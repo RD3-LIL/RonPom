@@ -77,6 +77,46 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
 .hbar-val { width: 104px; text-align: right; font-size: 13px;
   font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .hbar-legend { font-size: 12px; color: #656d76; margin: 2px 0 0; }
+.cmp-legend { font-size: 13px; margin: 8px 0 2px; }
+.cmp-legend .dot { display: inline-block; width: 12px; height: 12px;
+  border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+.dot-away { background: #0969da; }
+.dot-home { background: #d97706; }
+.cmp-row { display: flex; flex-wrap: wrap; align-items: center;
+  gap: 4px 8px; margin: 6px 0; }
+.cmp-label { width: 44px; font-weight: 600; font-size: 13px;
+  flex-shrink: 0; }
+.cmp-track { position: relative; flex: 1; min-width: 140px;
+  height: 30px; background: #eaeef2; border-radius: 7px;
+  margin-top: 14px; }
+.cmp-fill { position: absolute; left: 0; height: 11px;
+  border-radius: 6px; z-index: 1; }
+.cmp-away { top: 3px; background: #0969da; }
+.cmp-home { bottom: 3px; background: #d97706; }
+.cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
+  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+.cmp-avg-label { position: absolute; left: 50%; top: -14px;
+  transform: translateX(-50%); font-size: 10px; font-weight: 700;
+  color: #1f2328; white-space: nowrap; z-index: 2; }
+.cmp-vals { width: 176px; text-align: right; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.pred-search { display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center; margin: 12px 0 4px; }
+.pred-search input.filter { flex: 1; min-width: 200px; }
+.pred-search button { padding: 6px 14px; font-size: 14px;
+  border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
+  cursor: pointer; }
+.pred-search button:hover { background: #eaeef2; }
+.hub-cards { display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px; margin: 16px 0; }
+a.hub-card { display: block; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; text-decoration: none;
+  color: #1f2328; background: #f6f8fa; }
+a.hub-card:hover { background: #eef4ff; }
+a.hub-card strong { display: block; font-size: 16px;
+  color: #0969da; margin-bottom: 2px; }
+a.hub-card span { font-size: 14px; color: #656d76; }
 tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
 .detail-box { margin-bottom: 8px; }
 table.gamelog { font-size: 13px; width: auto; margin: 0; }
@@ -106,6 +146,7 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   .leaders { grid-template-columns: 1fr; }
   .matchup-cols { grid-template-columns: 1fr; }
   .hbar-val { width: 88px; }
+  .cmp-vals { width: 100%; text-align: left; padding-left: 52px; }
   .hero { padding: 12px; }
   /* Phone: the sticky nav wraps to several lines tall (about 145px),
      far more than the 40px the sticky table header assumes, so the
@@ -127,8 +168,8 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Detroit Mercy Titans</h1>
 <p class="subtitle">Horizon &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 1:52 PM CT · 1,716 events, 1,354 D1 games used</p>
-<nav class="topnav"><a href="../index.html">Ratings</a><a href="../ask.html">Ask</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a></nav>
+<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 2:28 PM CT · 1,716 events, 1,354 D1 games used</p>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 2 games: 1,716 events, 1,354 D1 games used.</p>
 <p>Net rank #348 &middot; AdjO 99.8 (#308) &middot; AdjD 120.4 (#356) &middot; Net -20.6 &middot; AdjT 70.1 (#106) &middot; Luck -0.104 (#268) &middot; SOS 4.5 (#76) &middot; 0-7 (D1 games)</p>
@@ -262,7 +303,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks behind these spreads are backtested; the spread magnitudes are not. Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions section on the main page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
+<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks behind these spreads are backtested; the spread magnitudes are not. Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
 <tr><td>Wed 06:00 PM</td><td><a href="purdue-fort-wayne-mastodons.html">Purdue FW</a></td><td>A</td><td>Purdue FW -12.7</td><td>20.5%</td><td>-12.5</td><td>-0.2</td><td>0</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
