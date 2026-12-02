@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-Season Ranking | College Ratings</title>
+<style>
+
+body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #1f2328;
+  line-height: 1.5; }
+h1 { font-size: 2em; margin-bottom: 0; }
+h2 { border-bottom: 1px solid #d0d7de; padding-bottom: 6px; margin-top: 40px; }
+h3 { margin-top: 28px; }
+.subtitle { color: #656d76; margin-top: 4px; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: left; }
+th { background: #f6f8fa; }
+nav.topnav { position: sticky; top: 0; z-index: 20; background: #fff;
+  border-bottom: 1px solid #d0d7de; padding: 8px 0; display: flex;
+  gap: 4px; flex-wrap: wrap; }
+nav.topnav a { padding: 4px 10px; border-radius: 6px; color: #0969da;
+  text-decoration: none; font-weight: 600; font-size: 14px; }
+nav.topnav a:hover { background: #eaeef2; }
+section, div[id] { scroll-margin-top: 54px; }
+table.ratings { font-size: 13px; }
+table.ratings th, table.ratings td { padding: 3px 8px; }
+table.ratings thead th { position: sticky; top: 40px; cursor: pointer;
+  user-select: none; }
+table.ratings thead th:hover { background: #eaeef2; }
+table.ratings thead th.sorted-asc::after { content: " \\25B2"; }
+table.ratings thead th.sorted-desc::after { content: " \\25BC"; }
+table.ratings tbody tr:nth-child(even) td { background: #f6f8fa; }
+table.ratings tbody tr.team { cursor: pointer; }
+table.ratings tbody tr.team:hover td { background: #eef4ff; }
+table.ratings td:nth-child(n+4) { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td.net { font-weight: 700; }
+table.ratings td .sub-rank { display: block; font-size: 10px;
+  line-height: 1.1; color: #656d76; font-weight: 400; }
+tr.ill td { background: #fff8e6 !important; font-weight: 600; }
+.prov-tag { font-size: 12px; font-weight: 700; color: #7a4a00;
+  background: #fff1cc; border: 1px solid #e3b341; border-radius: 999px;
+  padding: 2px 8px; vertical-align: middle; margin-left: 8px;
+  white-space: nowrap; }
+.home-flag { display: block; font-size: 10px; line-height: 1.2;
+  font-weight: 600; color: #7a4a00; white-space: nowrap; }
+tr.trap-row td { background: #fff8e6; }
+tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
+.detail-box { margin-bottom: 8px; }
+table.gamelog { font-size: 13px; width: auto; margin: 0; }
+table.gamelog th, table.gamelog td { padding: 2px 10px; }
+table.gamelog td:nth-child(n+3) { text-align: right; }
+.detail-box h4 { margin: 14px 0 4px; }
+table.roster { font-size: 13px; width: auto; margin: 0; }
+table.roster th, table.roster td { padding: 2px 10px; }
+table.roster td:nth-child(n+3) { text-align: right; }
+a.team-link, a.team-page-link { color: #0969da; text-decoration: none; }
+a.team-link:hover, a.team-page-link:hover { text-decoration: underline; }
+.conftabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; }
+button.conf-tab { padding: 3px 9px; font-size: 12px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.conf-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
+table.preds { font-size: 14px; }
+table.preds td:nth-child(n+3) { text-align: right;
+  font-variant-numeric: tabular-nums; }
+input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
+  border: 1px solid #d0d7de; border-radius: 6px; margin: 4px 0; }
+.leaders { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.leaders table { font-size: 15px; }
+.leaders td:nth-child(n+3) { text-align: right; }
+@media (max-width: 700px) {
+  .leaders { grid-template-columns: 1fr; }
+  /* Phone: the sticky nav wraps to several lines tall (about 145px),
+     far more than the 40px the sticky table header assumes, so the
+     header sticks underneath the nav and covers the first row
+     (SHARP rank 1, Curry, was blanked out on NBA). Unstick both on
+     phones; nothing can overlap a row then. Desktop keeps sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
+.note { color: #656d76; font-size: 14px; }
+.datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
+.table-scroll { overflow-x: auto; }
+.warn { background: #fff8e6; border: 1px solid #e3b341; padding: 10px 14px;
+  border-radius: 6px; }
+footer { margin-top: 48px; color: #656d76; font-size: 14px;
+  border-top: 1px solid #d0d7de; padding-top: 16px; }
+
+</style>
+</head>
+<body>
+<h1>College Ratings</h1>
+<nav class="topnav">
+<a href="index.html">&larr; College Ratings</a>
+<a href="distributions.html">Distributions</a>
+<a href="shot-profiles.html">Shot Profiles</a>
+<a href="players/">Top-25 players</a>
+<a href="ask.html">Ask</a>
+</nav>
+
+<h2>Best teams of the past 3 seasons</h2>
+<p class="datestamp">2026-27 ratings through Dec 2 games</p>
+<p>Which team has been the best over the past three seasons? This is
+the simple version: average Net across seasons, using our model
+(Net is AdjO minus AdjD, per 100 possessions), not KenPom's numbers.
+Click a team name for that team's own page.</p>
+
+<p class="warn"><strong>Read the second table first.</strong> The
+2026-27 season is only 5-9 games per team so far, and
+early-season Nets are inflated by blowouts. Illinois sits at 42.9
+right now, which lifts its 3-season average, and Michigan sits at
+23.1 after a 37.3 final last season, which drags its down. The
+two-completed-seasons ranking below is the cleaner read until the
+current season settles.</p>
+
+<h3>Past 3 seasons: average Net</h3>
+<p>Average Net across 2024-25 (final), 2025-26 (final) and 2026-27 so far. Net is AdjO minus AdjD, per 100 possessions.</p>
+<table>
+<thead><tr><th>#</th><th>Team</th><th>3-season avg Net</th><th>2024-25 Net (#)</th><th>2025-26 Net (#)</th><th>2026-27 Net (#)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>36.0</strong></td><td>37.7 (#1)</td><td>36.2 (#2)</td><td>34.0 (#3)</td></tr>
+<tr><td>2</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>33.5</strong></td><td>34.3 (#2)</td><td>31.0 (#6)</td><td>35.1 (#2)</td></tr>
+<tr><td>3</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>32.4</strong></td><td>23.3 (#14)</td><td>31.1 (#5)</td><td>42.9 (#1)</td></tr>
+<tr><td>4</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>30.6</strong></td><td>32.2 (#4)</td><td>31.6 (#4)</td><td>27.9 (#9)</td></tr>
+<tr><td>5</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.6</strong></td><td>25.0 (#11)</td><td>33.9 (#3)</td><td>29.9 (#6)</td></tr>
+<tr><td>6</td><td><a href="teams/gonzaga-bulldogs.html">Gonzaga Bulldogs</a></td><td><strong>27.9</strong></td><td>27.8 (#6)</td><td>28.2 (#9)</td><td>27.6 (#10)</td></tr>
+<tr><td>7</td><td><a href="teams/michigan-wolverines.html">Michigan Wolverines</a></td><td><strong>27.3</strong></td><td>21.4 (#21)</td><td>37.3 (#1)</td><td>23.1 (#24)</td></tr>
+<tr><td>8</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>26.5</strong></td><td>24.4 (#13)</td><td>25.1 (#13)</td><td>30.1 (#5)</td></tr>
+<tr><td>9</td><td><a href="teams/iowa-state-cyclones.html">Iowa State Cyclones</a></td><td><strong>26.5</strong></td><td>24.7 (#12)</td><td>30.7 (#7)</td><td>24.1 (#22)</td></tr>
+<tr><td>10</td><td><a href="teams/michigan-state-spartans.html">Michigan State Spartans</a></td><td><strong>25.9</strong></td><td>25.2 (#10)</td><td>26.0 (#11)</td><td>26.4 (#14)</td></tr>
+<tr><td>11</td><td><a href="teams/uconn-huskies.html">UConn Huskies</a></td><td><strong>25.6</strong></td><td>20.5 (#26)</td><td>27.1 (#10)</td><td>29.1 (#7)</td></tr>
+<tr><td>12</td><td><a href="teams/tennessee-volunteers.html">Tennessee Volunteers</a></td><td><strong>25.3</strong></td><td>28.0 (#5)</td><td>24.7 (#15)</td><td>23.3 (#23)</td></tr>
+<tr><td>13</td><td><a href="teams/alabama-crimson-tide.html">Alabama Crimson Tide</a></td><td><strong>25.1</strong></td><td>27.7 (#7)</td><td>24.5 (#16)</td><td>23.1 (#25)</td></tr>
+<tr><td>14</td><td><a href="teams/texas-tech-red-raiders.html">Texas Tech Red Raiders</a></td><td><strong>25.1</strong></td><td>26.4 (#9)</td><td>22.8 (#20)</td><td>26.0 (#16)</td></tr>
+<tr><td>15</td><td><a href="teams/purdue-boilermakers.html">Purdue Boilermakers</a></td><td><strong>24.3</strong></td><td>22.8 (#17)</td><td>28.6 (#8)</td><td>21.6 (#31)</td></tr>
+<tr><td>16</td><td><a href="teams/auburn-tigers.html">Auburn Tigers</a></td><td><strong>24.1</strong></td><td>32.8 (#3)</td><td>17.7 (#38)</td><td>21.8 (#30)</td></tr>
+<tr><td>17</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>23.9</strong></td><td>21.4 (#20)</td><td>21.8 (#23)</td><td>28.5 (#8)</td></tr>
+<tr><td>18</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>23.8</strong></td><td>15.3 (#49)</td><td>24.9 (#14)</td><td>31.2 (#4)</td></tr>
+<tr><td>19</td><td><a href="teams/louisville-cardinals.html">Louisville Cardinals</a></td><td><strong>23.4</strong></td><td>20.5 (#27)</td><td>25.2 (#12)</td><td>24.4 (#20)</td></tr>
+<tr><td>20</td><td><a href="teams/ucla-bruins.html">UCLA Bruins</a></td><td><strong>22.5</strong></td><td>21.9 (#19)</td><td>18.6 (#34)</td><td>27.1 (#11)</td></tr>
+<tr><td>21</td><td><a href="teams/saint-marys-gaels.html">Saint Mary&#x27;s Gaels</a></td><td><strong>22.1</strong></td><td>21.3 (#22)</td><td>20.8 (#25)</td><td>24.2 (#21)</td></tr>
+<tr><td>22</td><td><a href="teams/byu-cougars.html">BYU Cougars</a></td><td><strong>21.7</strong></td><td>20.6 (#25)</td><td>21.9 (#22)</td><td>22.7 (#26)</td></tr>
+<tr><td>23</td><td><a href="teams/nebraska-cornhuskers.html">Nebraska Cornhuskers</a></td><td><strong>21.6</strong></td><td>14.3 (#57)</td><td>24.3 (#17)</td><td>26.1 (#15)</td></tr>
+<tr><td>24</td><td><a href="teams/utah-state-aggies.html">Utah State Aggies</a></td><td><strong>20.9</strong></td><td>15.5 (#46)</td><td>20.4 (#28)</td><td>26.8 (#12)</td></tr>
+<tr><td>25</td><td><a href="teams/arkansas-razorbacks.html">Arkansas Razorbacks</a></td><td><strong>20.8</strong></td><td>18.2 (#36)</td><td>23.7 (#19)</td><td>20.6 (#36)</td></tr>
+</tbody></table>
+
+<h3>Two completed seasons only: average Net</h3>
+<p>Average Net across the two finished seasons, 2024-25 and 2025-26. The 2026-27 column is shown for context only and does not count toward this average.</p>
+<table>
+<thead><tr><th>#</th><th>Team</th><th>2-season avg Net</th><th>2024-25 Net (#)</th><th>2025-26 Net (#)</th><th>2026-27 Net (#)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>37.0</strong></td><td>37.7 (#1)</td><td>36.2 (#2)</td><td>34.0 (#3)</td></tr>
+<tr><td>2</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>32.6</strong></td><td>34.3 (#2)</td><td>31.0 (#6)</td><td>35.1 (#2)</td></tr>
+<tr><td>3</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>31.9</strong></td><td>32.2 (#4)</td><td>31.6 (#4)</td><td>27.9 (#9)</td></tr>
+<tr><td>4</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.4</strong></td><td>25.0 (#11)</td><td>33.9 (#3)</td><td>29.9 (#6)</td></tr>
+<tr><td>5</td><td><a href="teams/michigan-wolverines.html">Michigan Wolverines</a></td><td><strong>29.3</strong></td><td>21.4 (#21)</td><td>37.3 (#1)</td><td>23.1 (#24)</td></tr>
+<tr><td>6</td><td><a href="teams/gonzaga-bulldogs.html">Gonzaga Bulldogs</a></td><td><strong>28.0</strong></td><td>27.8 (#6)</td><td>28.2 (#9)</td><td>27.6 (#10)</td></tr>
+<tr><td>7</td><td><a href="teams/iowa-state-cyclones.html">Iowa State Cyclones</a></td><td><strong>27.7</strong></td><td>24.7 (#12)</td><td>30.7 (#7)</td><td>24.1 (#22)</td></tr>
+<tr><td>8</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>27.2</strong></td><td>23.3 (#14)</td><td>31.1 (#5)</td><td>42.9 (#1)</td></tr>
+<tr><td>9</td><td><a href="teams/tennessee-volunteers.html">Tennessee Volunteers</a></td><td><strong>26.4</strong></td><td>28.0 (#5)</td><td>24.7 (#15)</td><td>23.3 (#23)</td></tr>
+<tr><td>10</td><td><a href="teams/alabama-crimson-tide.html">Alabama Crimson Tide</a></td><td><strong>26.1</strong></td><td>27.7 (#7)</td><td>24.5 (#16)</td><td>23.1 (#25)</td></tr>
+<tr><td>11</td><td><a href="teams/purdue-boilermakers.html">Purdue Boilermakers</a></td><td><strong>25.7</strong></td><td>22.8 (#17)</td><td>28.6 (#8)</td><td>21.6 (#31)</td></tr>
+<tr><td>12</td><td><a href="teams/michigan-state-spartans.html">Michigan State Spartans</a></td><td><strong>25.6</strong></td><td>25.2 (#10)</td><td>26.0 (#11)</td><td>26.4 (#14)</td></tr>
+<tr><td>13</td><td><a href="teams/auburn-tigers.html">Auburn Tigers</a></td><td><strong>25.2</strong></td><td>32.8 (#3)</td><td>17.7 (#38)</td><td>21.8 (#30)</td></tr>
+<tr><td>14</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>24.8</strong></td><td>24.4 (#13)</td><td>25.1 (#13)</td><td>30.1 (#5)</td></tr>
+<tr><td>15</td><td><a href="teams/texas-tech-red-raiders.html">Texas Tech Red Raiders</a></td><td><strong>24.6</strong></td><td>26.4 (#9)</td><td>22.8 (#20)</td><td>26.0 (#16)</td></tr>
+<tr><td>16</td><td><a href="teams/uconn-huskies.html">UConn Huskies</a></td><td><strong>23.8</strong></td><td>20.5 (#26)</td><td>27.1 (#10)</td><td>29.1 (#7)</td></tr>
+<tr><td>17</td><td><a href="teams/louisville-cardinals.html">Louisville Cardinals</a></td><td><strong>22.9</strong></td><td>20.5 (#27)</td><td>25.2 (#12)</td><td>24.4 (#20)</td></tr>
+<tr><td>18</td><td><a href="teams/kentucky-wildcats.html">Kentucky Wildcats</a></td><td><strong>22.0</strong></td><td>23.2 (#15)</td><td>20.8 (#26)</td><td>14.6 (#63)</td></tr>
+<tr><td>19</td><td><a href="teams/wisconsin-badgers.html">Wisconsin Badgers</a></td><td><strong>21.7</strong></td><td>23.1 (#16)</td><td>20.3 (#29)</td><td>17.1 (#49)</td></tr>
+<tr><td>20</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>21.6</strong></td><td>21.4 (#20)</td><td>21.8 (#23)</td><td>28.5 (#8)</td></tr>
+<tr><td>21</td><td><a href="teams/byu-cougars.html">BYU Cougars</a></td><td><strong>21.2</strong></td><td>20.6 (#25)</td><td>21.9 (#22)</td><td>22.7 (#26)</td></tr>
+<tr><td>22</td><td><a href="teams/saint-marys-gaels.html">Saint Mary&#x27;s Gaels</a></td><td><strong>21.1</strong></td><td>21.3 (#22)</td><td>20.8 (#25)</td><td>24.2 (#21)</td></tr>
+<tr><td>23</td><td><a href="teams/arkansas-razorbacks.html">Arkansas Razorbacks</a></td><td><strong>20.9</strong></td><td>18.2 (#36)</td><td>23.7 (#19)</td><td>20.6 (#36)</td></tr>
+<tr><td>24</td><td><a href="teams/ucla-bruins.html">UCLA Bruins</a></td><td><strong>20.2</strong></td><td>21.9 (#19)</td><td>18.6 (#34)</td><td>27.1 (#11)</td></tr>
+<tr><td>25</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>20.1</strong></td><td>15.3 (#49)</td><td>24.9 (#14)</td><td>31.2 (#4)</td></tr>
+</tbody></table>
+
+<p>3 teams are missing from at least one season, so they
+have no 3-season average and are left out of the first table. Every
+team in the tables above has a Net and a rank for every season shown;
+a dash would mean that team was not rated that season.</p>
+</body>
+</html>

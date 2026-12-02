@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask the Ratings | College Ratings</title>
+<style>
+body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #1f2328;
+  line-height: 1.5; }
+h1 { font-size: 2em; margin-bottom: 0; }
+h2 { border-bottom: 1px solid #d0d7de; padding-bottom: 6px; margin-top: 40px; }
+h3 { margin-top: 28px; }
+.subtitle { color: #656d76; margin-top: 4px; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: left; }
+th { background: #f6f8fa; }
+nav.topnav { position: sticky; top: 0; z-index: 20; background: #fff;
+  border-bottom: 1px solid #d0d7de; padding: 8px 0; display: flex;
+  gap: 4px; flex-wrap: wrap; }
+nav.topnav a { padding: 4px 10px; border-radius: 6px; color: #0969da;
+  text-decoration: none; font-weight: 600; font-size: 14px; }
+nav.topnav a:hover { background: #eaeef2; }
+section, div[id] { scroll-margin-top: 54px; }
+table.ratings { font-size: 13px; }
+table.ratings th, table.ratings td { padding: 3px 8px; }
+table.ratings thead th { position: sticky; top: 40px; cursor: pointer;
+  user-select: none; }
+table.ratings thead th:hover { background: #eaeef2; }
+table.ratings thead th.sorted-asc::after { content: " \\25B2"; }
+table.ratings thead th.sorted-desc::after { content: " \\25BC"; }
+table.ratings tbody tr:nth-child(even) td { background: #f6f8fa; }
+table.ratings tbody tr.team { cursor: pointer; }
+table.ratings tbody tr.team:hover td { background: #eef4ff; }
+table.ratings td:nth-child(n+4) { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td.net { font-weight: 700; }
+table.ratings td .sub-rank { display: block; font-size: 10px;
+  line-height: 1.1; color: #656d76; font-weight: 400; }
+tr.ill td { background: #fff8e6 !important; font-weight: 600; }
+.prov-tag { font-size: 12px; font-weight: 700; color: #7a4a00;
+  background: #fff1cc; border: 1px solid #e3b341; border-radius: 999px;
+  padding: 2px 8px; vertical-align: middle; margin-left: 8px;
+  white-space: nowrap; }
+.home-flag { display: block; font-size: 10px; line-height: 1.2;
+  font-weight: 600; color: #7a4a00; white-space: nowrap; }
+tr.trap-row td { background: #fff8e6; }
+tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
+.detail-box { margin-bottom: 8px; }
+table.gamelog { font-size: 13px; width: auto; margin: 0; }
+table.gamelog th, table.gamelog td { padding: 2px 10px; }
+table.gamelog td:nth-child(n+3) { text-align: right; }
+.detail-box h4 { margin: 14px 0 4px; }
+table.roster { font-size: 13px; width: auto; margin: 0; }
+table.roster th, table.roster td { padding: 2px 10px; }
+table.roster td:nth-child(n+3) { text-align: right; }
+a.team-link, a.team-page-link { color: #0969da; text-decoration: none; }
+a.team-link:hover, a.team-page-link:hover { text-decoration: underline; }
+.conftabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; }
+button.conf-tab { padding: 3px 9px; font-size: 12px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.conf-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
+table.preds { font-size: 14px; }
+table.preds td:nth-child(n+3) { text-align: right;
+  font-variant-numeric: tabular-nums; }
+input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
+  border: 1px solid #d0d7de; border-radius: 6px; margin: 4px 0; }
+.leaders { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.leaders table { font-size: 15px; }
+.leaders td:nth-child(n+3) { text-align: right; }
+@media (max-width: 700px) {
+  .leaders { grid-template-columns: 1fr; }
+  /* Phone: the sticky nav wraps to several lines tall (about 145px),
+     far more than the 40px the sticky table header assumes, so the
+     header sticks underneath the nav and covers the first row
+     (SHARP rank 1, Curry, was blanked out on NBA). Unstick both on
+     phones; nothing can overlap a row then. Desktop keeps sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
+.note { color: #656d76; font-size: 14px; }
+.datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
+.table-scroll { overflow-x: auto; }
+.warn { background: #fff8e6; border: 1px solid #e3b341; padding: 10px 14px;
+  border-radius: 6px; }
+footer { margin-top: 48px; color: #656d76; font-size: 14px;
+  border-top: 1px solid #d0d7de; padding-top: 16px; }
+
+#ask-form { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 8px; }
+#ask-form input { flex: 1; min-width: 200px; padding: 10px 12px; font-size: 16px;
+  border: 1px solid #d0d7de; border-radius: 6px; }
+#ask-form button { padding: 10px 18px; font-size: 16px; font-weight: 600;
+  background: #1f2328; color: #fff; border: 1px solid #1f2328; border-radius: 6px; cursor: pointer; }
+#chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; }
+#chips button { padding: 5px 12px; font-size: 13px; border: 1px solid #d0d7de;
+  border-radius: 999px; background: #fff; cursor: pointer; }
+#chips button:hover { background: #eaeef2; }
+#answer { border: 1px solid #d0d7de; border-radius: 6px; padding: 4px 16px 12px; min-height: 120px; }
+#answer h3 { margin-top: 12px; }
+#ask-skipped { display: none; }
+</style>
+</head>
+<body>
+<h1>College Ratings</h1>
+<nav class="topnav">
+<a href="index.html">Ratings</a>
+<a href="distributions.html">Distributions</a>
+<a href="3season.html">3-Season</a>
+<a href="shot-profiles.html">Shot Profiles</a>
+<a href="players/">Top-25 players</a>
+</nav>
+
+<h2>Ask the Ratings</h2>
+<p class="datestamp" id="ask-meta">Loading ratings data...</p>
+<p id="ask-prov" style="display:none"><span class="prov-tag">Provisional</span> Provisional: early season, the median team has played 8 games so far, so the top of the table is still mostly noise, not a real ranking.</p>
+<p id="ask-skipped" class="warn"></p>
+<p class="subtitle">Ask in plain English and get the numbers straight from the
+ratings, players, and predictions already on this site. It is a search
+over the data, not a chatbot that makes things up: if it cannot answer
+from the numbers, it says so.</p>
+
+<form id="ask-form">
+<input id="q" type="search" placeholder="Ask about a team, a player, or a matchup..." autocomplete="off" aria-label="Ask about the ratings">
+<button type="submit">Ask</button>
+</form>
+<div id="chips">
+<button type="button" data-q="Who is number 1?">Who is number 1?</button>
+<button type="button" data-q="Bring up Michigan State and its players">Bring up Michigan State and its players</button>
+<button type="button" data-q="Compare Illinois vs Houston">Compare Illinois vs Houston</button>
+<button type="button" data-q="Best offense">Best offense</button>
+<button type="button" data-q="Best defense">Best defense</button>
+<button type="button" data-q="Jeremy Fears Jr.">Jeremy Fears Jr.</button>
+<button type="button" data-q="What is Luck?">What is Luck?</button>
+<button type="button" data-q="Top 10 teams">Top 10 teams</button>
+</div>
+
+<div id="answer"><p class="note">Try a question above, or type your own. For example:
+&ldquo;Bring up Michigan State and its players&rdquo;, &ldquo;Compare Illinois vs
+Houston&rdquo;, or &ldquo;Who wins Duke vs North Carolina?&rdquo;</p></div>
+
+<section><h2>What the numbers mean</h2>
+<div id="ask-defs"><p class="note">Loading definitions...</p></div>
+<p class="note">Full explanations, with the honest limits, are on the
+<a href="index.html#how-to-read">ratings page</a>.</p></section>
+
+<footer>
+<p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 2, 2026, 1:29 PM CT.
+Not affiliated with KenPom.</p>
+</footer>
+<script>
+/* Ask the Ratings: conversational search over the College Ratings
+   data. Client-side only, no network beyond loading
+   data/chat-data.json, no numbers invented: every number shown
+   comes from that file. Runs in the browser and under node for
+   tests (node: module.exports exposes answer() and friends). */
+(function () {
+'use strict';
+
+var DATA = null;
+
+/* Manual short names people actually type. Keys are normalized. */
+var ALIASES = {
+  'unc': "North Carolina Tar Heels",
+  'uconn': 'UConn Huskies',
+  'lsu': 'LSU Tigers',
+  'usc': 'USC Trojans',
+  'ucla': 'UCLA Bruins',
+  'byu': 'BYU Cougars',
+  'vcu': 'VCU Rams',
+  'tcu': 'TCU Horned Frogs',
+  'smu': 'SMU Mustangs',
+  'ole miss': 'Ole Miss Rebels',
+  'st johns': "St. John's Red Storm",
+  'saint johns': "St. John's Red Storm",
+  'st marys': "Saint Mary's Gaels",
+  'saint marys': "Saint Mary's Gaels",
+  'miami oh': 'Miami (OH) RedHawks',
+  'miami of ohio': 'Miami (OH) RedHawks',
+  'uab': 'UAB Blazers',
+  'ucf': 'UCF Knights',
+  'usf': 'South Florida Bulls',
+  'uc davis': 'UC Davis Aggies',
+  'uc irvine': 'UC Irvine Anteaters',
+  'uc san diego': 'UC San Diego Tritons',
+  'uc santa barbara': 'UC Santa Barbara Gauchos',
+  'uc riverside': 'UC Riverside Highlanders',
+  'saint louis': 'Saint Louis Billikens',
+  'slu': 'Saint Louis Billikens',
+  'texas a m': 'Texas A&M Aggies',
+  'a m': 'Texas A&M Aggies',
+  'nc state': 'NC State Wolfpack',
+  'florida state': 'Florida State Seminoles',
+  'fsu': 'Florida State Seminoles',
+  'ohio state': 'Ohio State Buckeyes',
+  'penn state': 'Penn State Nittany Lions',
+  'michigan state': 'Michigan State Spartans',
+  'washington state': 'Washington State Cougars',
+  'kansas state': 'Kansas State Wildcats',
+  'iowa state': 'Iowa State Cyclones',
+  'oklahoma state': 'Oklahoma State Cowboys',
+  'oregon state': 'Oregon State Beavers',
+  'arizona state': 'Arizona State Sun Devils',
+  'boise state': 'Boise State Broncos',
+  'fresno state': 'Fresno State Bulldogs',
+  'san diego state': 'San Diego State Aztecs',
+  'san jose state': 'San Jose State Spartans',
+  'new mexico state': 'New Mexico State Aggies',
+  'mississippi state': 'Mississippi State Bulldogs',
+  'murray state': 'Murray State Racers',
+  'utah state': 'Utah State Aggies',
+  'utah valley': 'Utah Valley Wolverines',
+  'weber state': 'Weber State Wildcats',
+  'montana state': 'Montana State Bobcats',
+  'north dakota state': 'North Dakota State Bison',
+  'south dakota state': 'South Dakota State Jackrabbits',
+  'illinois state': 'Illinois State Redbirds',
+  'indiana state': 'Indiana State Sycamores',
+  'missouri state': 'Missouri State Bears',
+  'ball state': 'Ball State Cardinals',
+  'kent state': 'Kent State Golden Flashes',
+  'wright state': 'Wright State Raiders',
+  'cleveland state': 'Cleveland State Vikings',
+  'cal state fullerton': 'Cal State Fullerton Titans',
+  'cal state bakersfield': 'Cal State Bakersfield Roadrunners',
+  'cal state northridge': 'Cal State Northridge Matadors',
+  'long beach state': 'Long Beach State Beach',
+  'sacramento state': 'Sacramento State Hornets',
+  'portland state': 'Portland State Vikings',
+  'southern utah': 'Southern Utah Thunderbirds',
+  'northern arizona': 'Northern Arizona Lumberjacks',
+  'northern colorado': 'Northern Colorado Bears',
+  'northern illinois': 'Northern Illinois Huskies',
+  'northern iowa': 'Northern Iowa Panthers',
+  'northern kentucky': 'Northern Kentucky Norse',
+  'north carolina': 'North Carolina Tar Heels',
+  'north carolina a t': 'North Carolina A&T Aggies',
+  'north carolina central': 'North Carolina Central Eagles',
+  'northwestern state': 'Northwestern State Demons',
+  'north florida': 'North Florida Ospreys',
+  'north texas': 'North Texas Mean Green',
+  'south carolina': 'South Carolina Gamecocks',
+  'south carolina state': 'South Carolina State Bulldogs',
+  'south carolina upstate': 'South Carolina Upstate Spartans',
+  'south florida': 'South Florida Bulls',
+  'south alabama': 'South Alabama Jaguars',
+  'south dakota': 'South Dakota Coyotes',
+  'east carolina': 'East Carolina Pirates',
+  'east tennessee state': 'East Tennessee State Buccaneers',
+  'east texas a m': 'East Texas A&M Lions',
+  'western kentucky': 'Western Kentucky Hilltoppers',
+  'western carolina': 'Western Carolina Catamounts',
+  'western illinois': 'Western Illinois Leathernecks',
+  'western michigan': 'Western Michigan Broncos',
+  'west virginia': 'West Virginia Mountaineers',
+  'central michigan': 'Central Michigan Chippewas',
+  'central arkansas': 'Central Arkansas Bears',
+  'central connecticut': 'Central Connecticut Blue Devils',
+  'george mason': 'George Mason Patriots',
+  'george washington': 'George Washington Revolutionaries',
+  'gwu': 'George Washington Revolutionaries',
+  'loyola chicago': 'Loyola Chicago Ramblers',
+  'loyola marymount': 'Loyola Marymount Lions',
+  'lmu': 'Loyola Marymount Lions',
+  'st bonaventure': 'St. Bonaventure Bonnies',
+  'st josephs': "Saint Joseph's Hawks",
+  'saint josephs': "Saint Joseph's Hawks",
+  'st thomas': 'St. Thomas Tommies',
+  'st francis': 'Saint Francis Red Wolves',
+  'saint francis': 'Saint Francis Red Wolves',
+  'saint peters': "Saint Peter's Peacocks",
+  'st peters': "Saint Peter's Peacocks",
+  'holy cross': 'Holy Cross Crusaders',
+  'notre dame': 'Notre Dame Fighting Irish',
+  'boston college': 'Boston College Eagles',
+  'boston university': 'Boston University Terriers',
+  'providence': 'Providence Friars',
+  'creighton': 'Creighton Bluejays',
+  'xavier': 'Xavier Musketeers',
+  'marquette': 'Marquette Golden Eagles',
+  'depaul': 'DePaul Blue Demons',
+  'butler': 'Butler Bulldogs',
+  'seton hall': 'Seton Hall Pirates',
+  'villanova': 'Villanova Wildcats',
+  'georgetown': 'Georgetown Hoyas',
+  'st johns': "St. John's Red Storm",
+  'st johns': "St. John's Red Storm",
+  'fairleigh dickinson': 'Fairleigh Dickinson Knights',
+  'fdu': 'Fairleigh Dickinson Knights'
+};
+
+function stripAccents(s) {
+  var out = '';
+  var n = s.normalize('NFD');
+  for (var i = 0; i < n.length; i++) {
+    var c = n.charCodeAt(i);
+    if (c < 0x0300 || c > 0x036f) out += n[i];
+  }
+  return out;
+}
+function norm(s) {
+  return stripAccents((s || '').toLowerCase())
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function fmt1(v) { return (v === null || v === undefined || isNaN(v)) ? '-' : Number(v).toFixed(1); }
+function fmt2(v) { return (v === null || v === undefined || isNaN(v)) ? '-' : Number(v).toFixed(2); }
+function fmtLuck(v) {
+  if (v === null || v === undefined || isNaN(v)) return '-';
+  var n = Number(v);
+  return (n > 0 ? '+' : '') + n.toFixed(3);
+}
+function fmtSharp(v) {
+  if (v === null || v === undefined || isNaN(v)) return '-';
+  var n = Number(v);
+  return (n > 0 ? '+' : '') + n.toFixed(2);
+}
+function pad(s) { return ' ' + s + ' '; }
+
+/* team: {r,n,s,w,l,g,o,d,e,t,k,u,v,x,ro,rd,re,rt,rk,ru,tp}
+   tp entries: [name, rpr, ppg, pageSlug|null] */
+function teamAliases(t) {
+  var name = norm(t.n);
+  var out = [name];
+  var words = name.split(' ');
+  if (words.length >= 3) out.push(words.slice(0, -1).join(' '));
+  if (words.length >= 3) out.push(words.slice(0, -2).join(' '));
+  if (words.length === 2) out.push(words[0]);
+  return out;
+}
+
+function findTeam(q) {
+  var nq = pad(norm(q));
+  var best = null, bestLen = 0;
+  var alias, team;
+  for (var a in ALIASES) {
+    if (nq.indexOf(pad(a)) !== -1 && a.length > bestLen) {
+      team = null;
+      for (var i = 0; i < DATA.teams.length; i++) {
+        if (norm(DATA.teams[i].n) === norm(ALIASES[a])) { team = DATA.teams[i]; break; }
+      }
+      if (team) { best = team; bestLen = a.length; }
+    }
+  }
+  for (var j = 0; j < DATA.teams.length; j++) {
+    var t = DATA.teams[j];
+    var als = teamAliases(t);
+    for (var k = 0; k < als.length; k++) {
+      alias = als[k];
+      if (alias.length < 3) continue;
+      if (nq.indexOf(pad(alias)) !== -1 && alias.length > bestLen) {
+        best = t; bestLen = alias.length;
+      }
+    }
+  }
+  return best;
+}
+
+function findTwoTeams(q) {
+  var nq = norm(q);
+  var parts = null;
+  var m = nq.split(/\s+vs\.?\s+|\s+versus\s+/);
+  if (m.length === 2) parts = m;
+  else if (/^compare\s+/.test(nq)) {
+    var rest = nq.replace(/^compare\s+/, '');
+    var m2 = rest.split(/\s+and\s+|\s+with\s+/);
+    if (m2.length === 2) parts = m2;
+  }
+  if (!parts) return null;
+  var a = findTeam(parts[0]), b = findTeam(parts[1]);
+  if (a && b && a.n !== b.n) return [a, b];
+  return null;
+}
+
+function playerNameKey(p) {
+  return norm(p.n).replace(/\s+(jr|sr|ii|iii|iv)\s*$/, '');
+}
+function findPlayer(q) {
+  var nq = norm(q);
+  var best = null, bestLen = 0;
+  for (var i = 0; i < DATA.players.length; i++) {
+    var p = DATA.players[i];
+    var key = playerNameKey(p);
+    if (nq.indexOf(key) !== -1 && key.length > bestLen) { best = p; bestLen = key.length; }
+  }
+  if (best) return { player: best, multiple: null };
+  /* Last-name-only: one word that is a unique last name. */
+  var words = nq.split(' ').filter(function (w) { return w.length > 2; });
+  for (var w = 0; w < words.length; w++) {
+    var matches = [];
+    for (var j = 0; j < DATA.players.length; j++) {
+      var toks = playerNameKey(DATA.players[j]).split(' ');
+      if (toks[toks.length - 1] === words[w]) matches.push(DATA.players[j]);
+    }
+    if (matches.length === 1) return { player: matches[0], multiple: null };
+    if (matches.length > 1 && matches.length <= 5) {
+      return { player: null, multiple: matches };
+    }
+  }
+  return { player: null, multiple: null };
+}
+
+function teamCard(t, emphasis) {
+  var h = '<h3><a href="teams/' + esc(t.s) + '.html">' + esc(t.n) + '</a></h3>';
+  h += '<p>Rank #' + t.r + ' &middot; ' + t.w + '-' + t.l + ' (D1 games) &middot; ' +
+    'Net ' + fmt1(t.e) + ' &middot; AdjO ' + fmt1(t.o) + ' (#' + t.ro + ') &middot; ' +
+    'AdjD ' + fmt1(t.d) + ' (#' + t.rd + ') &middot; AdjT ' + fmt1(t.t) + ' &middot; ' +
+    'Luck ' + fmtLuck(t.k) + ' &middot; SOS ' + fmt1(t.u) + '</p>';
+  if (emphasis) h += '<p>' + emphasis + '</p>';
+  return h;
+}
+
+function rosterTable(t) {
+  if (!t.tp || !t.tp.length) return '<p>No player page data for this roster yet.</p>';
+  var h = '<h4>Top players by RPR</h4><div class="table-scroll"><table class="roster">' +
+    '<thead><tr><th>Player</th><th>RPR</th><th>PPG</th></tr></thead><tbody>';
+  for (var i = 0; i < t.tp.length; i++) {
+    var row = t.tp[i];
+    var name = row[3]
+      ? '<a href="players/' + esc(row[3]) + '.html">' + esc(row[0]) + '</a>'
+      : esc(row[0]);
+    h += '<tr><td>' + name + '</td><td>' + fmt2(row[1]) + '</td><td>' + fmt1(row[2]) + '</td></tr>';
+  }
+  h += '</tbody></table></div><p class="note">Full roster on the ' +
+    '<a href="teams/' + esc(t.s) + '.html">team page</a>.</p>';
+  return h;
+}
+
+function playerCard(p) {
+  var h = '<h3>' + (p.p
+    ? '<a href="players/' + esc(p.p) + '.html">' + esc(p.n) + '</a>'
+    : esc(p.n)) + '</h3>';
+  h += '<p><a href="teams/' + esc(p.s) + '.html">' + esc(p.t) + '</a> &middot; ' +
+    fmt1(p.m) + ' MPG &middot; ' + p.gp + ' games</p>';
+  h += '<p>RPR ' + fmt2(p.r) + ' &middot; SHARP ' + fmtSharp(p.h) +
+    ' &middot; ' + fmt1(p.g) + ' PPG &middot; ' + fmt1(p.b) + ' RPG &middot; ' +
+    fmt1(p.a) + ' APG &middot; ORtg ' + fmt1(p.o) + '</p>';
+  return h;
+}
+
+function findPred(a, b) {
+  if (!DATA.preds) return null;
+  for (var i = 0; i < DATA.preds.length; i++) {
+    var pr = DATA.preds[i];
+    if ((pr.h === a.n && pr.a === b.n) || (pr.h === b.n && pr.a === a.n)) return pr;
+  }
+  return null;
+}
+function fmtDateShort(ds) {
+  if (!ds || ds.length !== 8) return ds;
+  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return months[parseInt(ds.slice(4, 6), 10) - 1] + ' ' + parseInt(ds.slice(6, 8), 10);
+}
+
+function metricFromQuery(nq) {
+  if (/\boffense\b|\badj ?o\b/.test(nq)) return { key: 'o', dir: -1, label: 'AdjO', note: 'points scored per 100 possessions, adjusted for opponent. Higher is better.' };
+  if (/\bdefense\b|\bdefence\b|\badj ?d\b/.test(nq)) return { key: 'd', dir: 1, label: 'AdjD', note: 'points allowed per 100 possessions, adjusted for opponent. Lower is better.' };
+  if (/\btempo\b|\badj ?t\b|\bfastest\b|\bslowest\b/.test(nq)) return { key: 't', dir: -1, label: 'AdjT', note: 'adjusted tempo, possessions per 40 minutes.' };
+  if (/\bluck/i.test(nq) || /luckiest|unluckiest/.test(nq)) return { key: 'k', dir: -1, label: 'Luck', note: 'actual win% minus Pythagorean expected win%. Positive means the record is better than the play.' };
+  if (/\bschedule\b|\bsos\b/.test(nq)) return { key: 'u', dir: -1, label: 'SOS', note: 'average Net of opponents. Positive means a harder schedule than average.' };
+  if (/\bnet\b/.test(nq)) return { key: 'e', dir: -1, label: 'Net', note: 'AdjO minus AdjD. The overall rating.' };
+  return null;
+}
+
+function bestWorst(nq) {
+  if (/\btop\s+\d+/.test(nq) && !metricFromQuery(nq)) return null;
+  var isBest = /\bbest\b|\btop\b|\bhighest\b|\bfastest\b|\bluckiest\b|\bhardest\b/.test(nq);
+  var isWorst = /\bworst\b|\bbottom\b|\blowest\b|\bslowest\b|\bunluckiest\b|\beasiest\b/.test(nq);
+  if (!isBest && !isWorst) return null;
+  var metric = metricFromQuery(nq);
+  var n = 5;
+  var mTop = nq.match(/\btop\s+(\d+)/);
+  if (mTop) n = Math.min(25, Math.max(1, parseInt(mTop[1], 10)));
+  if (!metric) {
+    if (/player/.test(nq)) return null;
+    metric = { key: 'e', dir: -1, label: 'Net', note: 'AdjO minus AdjD. The overall rating.' };
+  }
+  var dir = isWorst ? -metric.dir : metric.dir;
+  var rows = DATA.teams.slice().sort(function (a, b) { return (a[metric.key] - b[metric.key]) * dir; });
+  var head = (isWorst ? 'Worst' : 'Best') + ' ' + metric.label.toLowerCase() + ' in the country';
+  if (metric.key === 'd') head = (isWorst ? 'Worst' : 'Best') + ' defense in the country';
+  if (metric.key === 'o') head = (isWorst ? 'Worst' : 'Best') + ' offense in the country';
+  var h = '<h3>' + head + '</h3><p class="note">' + metric.note + '</p>' +
+    '<div class="table-scroll"><table class="roster"><thead><tr><th>#</th><th>Team</th><th>' +
+    metric.label + '</th><th>Net</th></tr></thead><tbody>';
+  for (var i = 0; i < Math.min(n, rows.length); i++) {
+    var t = rows[i];
+    h += '<tr><td>' + (i + 1) + '</td><td><a href="teams/' + esc(t.s) + '.html">' +
+      esc(t.n) + '</a></td><td>' + (metric.key === 'k' ? fmtLuck(t[metric.key]) : fmt1(t[metric.key])) +
+      '</td><td>' + fmt1(t.e) + '</td></tr>';
+  }
+  return h + '</tbody></table></div>';
+}
+
+function topN(nq) {
+  var m = nq.match(/\btop\s+(\d+)/);
+  if (!m) return null;
+  var n = Math.min(25, Math.max(1, parseInt(m[1], 10)));
+  var rows = DATA.teams.slice().sort(function (a, b) { return a.r - b.r; }).slice(0, n);
+  var h = '<h3>Top ' + n + ' teams by Net</h3><div class="table-scroll">' +
+    '<table class="roster"><thead><tr><th>#</th><th>Team</th><th>Net</th><th>AdjO</th><th>AdjD</th></tr></thead><tbody>';
+  for (var i = 0; i < rows.length; i++) {
+    var t = rows[i];
+    h += '<tr><td>' + t.r + '</td><td><a href="teams/' + esc(t.s) + '.html">' + esc(t.n) +
+      '</a></td><td>' + fmt1(t.e) + '</td><td>' + fmt1(t.o) + '</td><td>' + fmt1(t.d) + '</td></tr>';
+  }
+  return h + '</tbody></table></div>';
+}
+
+function definition(nq) {
+  var defs = DATA.defs;
+  var order = [
+    ['sharp', 'SHARP'], ['rpr', 'RPR'], ['ortg', 'ORtg'],
+    ['ncsos', 'NCSOS'], ['sos', 'SOS'], ['luck', 'Luck'],
+    ['adj o', 'AdjO'], ['adjo', 'AdjO'], ['offense', 'AdjO'],
+    ['adj d', 'AdjD'], ['adjd', 'AdjD'], ['defense', 'AdjD'], ['defence', 'AdjD'],
+    ['adj t', 'AdjT'], ['adjt', 'AdjT'], ['tempo', 'AdjT'],
+    ['net', 'Net'], ['exp', 'Exp W%']
+  ];
+  var wantsDef = /\bwhat\b|\bmean\b|\bmeans\b|\bdefine\b|\bdefinition\b|\bstand for\b/.test(nq);
+  for (var i = 0; i < order.length; i++) {
+    if (nq.indexOf(order[i][0]) !== -1 && (wantsDef || nq.split(' ').length <= 3)) {
+      var key = order[i][1];
+      if (defs[key]) return '<h3>' + key + '</h3><p>' + defs[key] + '</p>';
+    }
+  }
+  return null;
+}
+
+var SUGGESTIONS = [
+  'Who is number 1?',
+  'Bring up Michigan State and its players',
+  'Compare Illinois vs Houston',
+  'Best offense',
+  'Best defense',
+  'Jeremy Fears Jr.',
+  'What is Luck?',
+  'Top 10 teams'
+];
+
+function notUnderstood(q) {
+  var h = '<h3>I do not know how to answer that yet</h3>' +
+    '<p>This search only answers from the ratings, players, and predictions ' +
+    'already on the site. It does not guess or make up numbers. Try one of these:</p><ul>';
+  for (var i = 0; i < SUGGESTIONS.length; i++) {
+    h += '<li><a href="#" data-q="' + esc(SUGGESTIONS[i]) + '">' + esc(SUGGESTIONS[i]) + '</a></li>';
+  }
+  return h + '</ul>';
+}
+
+function answer(q) {
+  if (!DATA) return '<p>Data is still loading. Try again in a second.</p>';
+  var nq = norm(q);
+  if (!nq) return notUnderstood(q);
+  if (/number ?1|number one|^#1$|best team/.test(nq) && !/player/.test(nq) && !metricFromQuery(nq)) {
+    var first = null;
+    for (var i = 0; i < DATA.teams.length; i++) if (DATA.teams[i].r === 1) first = DATA.teams[i];
+    return teamCard(first, 'The top team in the country by Net.') + rosterTable(first);
+  }
+  if (/best player|top player/.test(nq)) {
+    var bp = DATA.players[0];
+    return '<h3>Best player by RPR</h3>' + playerCard(bp) +
+      '<p class="note">RPR is our single-number player rating. Leaderboards need ' +
+      'at least 40% of team minutes.</p>';
+  }
+  var two = findTwoTeams(nq);
+  if (two) {
+    var a = two[0], b = two[1];
+    if (/who wins|predict|pick|beat/.test(nq)) {
+      var pr = findPred(a, b);
+      if (pr) {
+        var fav = pr.m > 0 ? pr.h : pr.a;
+        var dog = pr.m > 0 ? pr.a : pr.h;
+        var wp = pr.m > 0 ? pr.w : (1 - pr.w);
+        return '<h3>' + esc(a.n) + ' vs ' + esc(b.n) + '</h3><p>The model picks ' +
+          '<strong>' + esc(fav) + '</strong> by ' + fmt1(Math.abs(pr.m)) + ' points ' +
+          '(' + Math.round(wp * 100) + '% to win), ' + fmtDateShort(pr.d) +
+          (pr.n ? ', neutral site' : '') + '.</p>' +
+          compareTable(a, b) +
+          '<p class="note">Prediction from the model, not a betting pick. ' +
+          'The model has no proven edge against the market.</p>';
+      }
+      return '<h3>' + esc(a.n) + ' vs ' + esc(b.n) + '</h3><p>No prediction for ' +
+        'this matchup in the next 3 days. Here is how they rate instead:</p>' +
+        compareTable(a, b);
+    }
+    return '<h3>' + esc(a.n) + ' vs ' + esc(b.n) + '</h3>' + compareTable(a, b);
+  }
+  var bw = bestWorst(nq);
+  if (bw) return bw;
+  var tn = topN(nq);
+  if (tn) return tn;
+  var namedTeam = findTeam(nq);
+  var def = definition(nq);
+  if (def && !namedTeam) return def;
+  var team = findTeam(nq);
+  if (team) {
+    var emphasis = null;
+    if (/\bdefense\b|\bdefence\b|\badj ?d\b/.test(nq)) {
+      emphasis = esc(team.n) + ' on defense: AdjD ' + fmt1(team.d) +
+        ', rank #' + team.rd + ' in the country (lower is better).';
+    } else if (/\boffense\b|\badj ?o\b/.test(nq)) {
+      emphasis = esc(team.n) + ' on offense: AdjO ' + fmt1(team.o) +
+        ', rank #' + team.ro + ' in the country.';
+    } else if (/\brank/.test(nq)) {
+      emphasis = esc(team.n) + ' is ranked #' + team.r + ' by Net (' + fmt1(team.e) + ').';
+    } else if (/\brecord\b|\bw ?- ?l\b|\bwin/.test(nq)) {
+      emphasis = esc(team.n) + ' is ' + team.w + '-' + team.l + ' in D1 games so far.';
+    } else if (/\bschedule\b|\bsos\b/.test(nq)) {
+      emphasis = esc(team.n) + ' has an SOS of ' + fmt1(team.u) +
+        ' (average Net of opponents; positive is harder than average).';
+    } else if (/\btempo\b|\bfast\b|\bslow\b/.test(nq)) {
+      emphasis = esc(team.n) + ' plays at an AdjT of ' + fmt1(team.t) +
+        ' possessions per 40 minutes, rank #' + team.rt + '.';
+    }
+    return teamCard(team, emphasis) + rosterTable(team);
+  }
+  var found = findPlayer(nq);
+  if (found.player) return playerCard(found.player);
+  if (found.multiple) {
+    var h = '<h3>Did you mean one of these?</h3><ul>';
+    for (var m = 0; m < found.multiple.length; m++) {
+      var p = found.multiple[m];
+      h += '<li><a href="#" data-q="' + esc(p.n) + '">' + esc(p.n) + '</a> (' +
+        esc(p.t) + ', RPR ' + fmt2(p.r) + ')</li>';
+    }
+    return h + '</ul>';
+  }
+  return notUnderstood(q);
+}
+
+function compareTable(a, b) {
+  function row(label, av, bv, fmt) {
+    return '<tr><td>' + label + '</td><td>' + fmt(av) + '</td><td>' + fmt(bv) + '</td></tr>';
+  }
+  return '<div class="table-scroll"><table class="roster"><thead><tr><th></th><th>' +
+    esc(a.n) + '</th><th>' + esc(b.n) + '</th></tr></thead><tbody>' +
+    row('Rank', a.r, b.r, function (v) { return '#' + v; }) +
+    row('Record (D1)', a.w + '-' + a.l, b.w + '-' + b.l, function (v) { return v; }) +
+    row('Net', a.e, b.e, fmt1) +
+    row('AdjO', a.o, b.o, fmt1) +
+    row('AdjD', a.d, b.d, fmt1) +
+    row('AdjT', a.t, b.t, fmt1) +
+    row('Luck', a.k, b.k, fmtLuck) +
+    row('SOS', a.u, b.u, fmt1) +
+    '</tbody></table></div><p class="note"><a href="teams/' + esc(a.s) + '.html">' + esc(a.n) +
+    '</a> &middot; <a href="teams/' + esc(b.s) + '.html">' + esc(b.n) + '</a></p>';
+}
+
+function setData(d) { DATA = d; return DATA; }
+function getData() { return DATA; }
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { answer: answer, setData: setData, getData: getData,
+    findTeam: findTeam, findPlayer: findPlayer, norm: norm,
+    SUGGESTIONS: SUGGESTIONS };
+}
+
+if (typeof window !== 'undefined') {
+  window.AskRatings = { answer: answer, setData: setData, getData: getData,
+    SUGGESTIONS: SUGGESTIONS };
+  document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('ask-form');
+    var input = document.getElementById('q');
+    var out = document.getElementById('answer');
+    var meta = document.getElementById('ask-meta');
+    function run(q) {
+      if (!q) return;
+      input.value = q;
+      out.innerHTML = answer(q);
+      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    fetch('data/chat-data.json').then(function (r) { return r.json(); }).then(function (d) {
+      setData(d);
+      if (meta && d.meta) {
+        var m = d.meta;
+        meta.textContent = 'Ratings through ' + m.through + ' games, built ' + m.built +
+          ' \u00b7 ' + m.events.toLocaleString() + ' events, ' +
+          m.d1.toLocaleString() + ' D1 games used';
+        var prov = document.getElementById('ask-prov');
+        if (prov && m.provisional) prov.style.display = '';
+        var skip = document.getElementById('ask-skipped');
+        if (skip && m.skipped && m.skipped.length) {
+          skip.style.display = '';
+          skip.textContent = 'Skipped: ' + m.skipped.map(function (s) {
+            return s.game + ' (' + s.date + '), ESPN published no box score.';
+          }).join(' ');
+        }
+        var defs = document.getElementById('ask-defs');
+        if (defs && d.defs) {
+          var h = '';
+          var order = ['Net', 'AdjO', 'AdjD', 'AdjT', 'Luck', 'SOS', 'NCSOS', 'RPR', 'SHARP', 'ORtg'];
+          for (var i = 0; i < order.length; i++) {
+            if (d.defs[order[i]]) h += '<p><strong>' + order[i] + '</strong>: ' + d.defs[order[i]] + '</p>';
+          }
+          defs.innerHTML = h;
+        }
+      }
+    }).catch(function () {
+      if (out) out.innerHTML = '<p>Could not load the ratings data. Check your connection and try again.</p>';
+    });
+    if (form) form.addEventListener('submit', function (e) { e.preventDefault(); run(input.value); });
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-q]') : null;
+      if (t) { e.preventDefault(); run(t.getAttribute('data-q')); }
+    });
+    var chips = document.querySelectorAll('#chips [data-q]');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].addEventListener('click', function (e) { e.preventDefault(); run(this.getAttribute('data-q')); });
+    }
+  });
+}
+})();
+
+</script>
+</body>
+</html>
