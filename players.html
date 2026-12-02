@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Players | College Ratings</title>
+<style>
+body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #1f2328;
+  line-height: 1.5; }
+h1 { font-size: 2em; margin-bottom: 0; }
+h2 { border-bottom: 1px solid #d0d7de; padding-bottom: 6px; margin-top: 40px; }
+h3 { margin-top: 28px; }
+.subtitle { color: #656d76; margin-top: 4px; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: left; }
+th { background: #f6f8fa; }
+nav.topnav { position: sticky; top: 0; z-index: 20; background: #fff;
+  border-bottom: 1px solid #d0d7de; padding: 8px 0; display: flex;
+  gap: 4px; flex-wrap: wrap; }
+nav.topnav a { padding: 4px 10px; border-radius: 6px; color: #0969da;
+  text-decoration: none; font-weight: 600; font-size: 14px; }
+nav.topnav a:hover { background: #eaeef2; }
+section, div[id] { scroll-margin-top: 54px; }
+table.ratings { font-size: 13px; }
+table.ratings th, table.ratings td { padding: 3px 8px; }
+table.ratings thead th { position: sticky; top: 40px; cursor: pointer;
+  user-select: none; }
+table.ratings thead th:hover { background: #eaeef2; }
+table.ratings thead th.sorted-asc::after { content: " \25B2"; }
+table.ratings thead th.sorted-desc::after { content: " \25BC"; }
+table.ratings tbody tr:nth-child(even) td { background: #f6f8fa; }
+table.ratings tbody tr.team { cursor: pointer; }
+table.ratings tbody tr.team:hover td { background: #eef4ff; }
+table.ratings td:nth-child(n+5) { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td.kp { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings th:nth-child(2) { text-align: right; }
+table.ratings td.net { font-weight: 700; }
+table.ratings td .sub-rank { display: block; font-size: 10px;
+  line-height: 1.1; color: #656d76; font-weight: 400; }
+tr.ill td { background: #fff8e6 !important; font-weight: 600; }
+.prov-tag { font-size: 12px; font-weight: 700; color: #7a4a00;
+  background: #fff1cc; border: 1px solid #e3b341; border-radius: 999px;
+  padding: 2px 8px; vertical-align: middle; margin-left: 8px;
+  white-space: nowrap; }
+.home-flag { display: block; font-size: 10px; line-height: 1.2;
+  font-weight: 600; color: #7a4a00; white-space: nowrap; }
+tr.trap-row td { background: #fff8e6; }
+table.preds tbody tr.pred-row { cursor: pointer; }
+table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
+tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
+  cursor: default; }
+.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.matchup-team { font-weight: 700; margin: 0 0 2px; }
+.matchup-detail p { margin: 8px 0; }
+.hero { border: 1px solid #d0d7de; border-radius: 8px;
+  padding: 14px 16px; margin: 12px 0 20px; background: #f6f8fa; }
+.hero-top { display: flex; flex-wrap: wrap; gap: 6px 16px;
+  align-items: baseline; }
+.hero-rank { font-size: 2em; font-weight: 700; line-height: 1.1; }
+.hero-net { font-size: 1.6em; font-weight: 700; line-height: 1.1; }
+.hero-meta { color: #656d76; font-size: 14px; }
+.hero-line { margin: 10px 0 0; line-height: 1.9; }
+.hbar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.hbar-label { width: 44px; font-weight: 600; font-size: 13px;
+  flex-shrink: 0; }
+.hbar-track { position: relative; flex: 1; height: 14px;
+  background: #eaeef2; border-radius: 7px; margin-top: 14px; }
+.hbar-fill { position: absolute; left: 0; top: 0; bottom: 0;
+  border-radius: 7px; background: #0969da; z-index: 1; }
+.hbar-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
+  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+.hbar-avg-label { position: absolute; left: 50%; top: -14px;
+  transform: translateX(-50%); font-size: 10px; font-weight: 700;
+  color: #1f2328; white-space: nowrap; z-index: 2; }
+.hbar-val { width: 104px; text-align: right; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.hbar-legend { font-size: 12px; color: #656d76; margin: 2px 0 0; }
+.cmp-legend { font-size: 13px; margin: 8px 0 2px; }
+.cmp-legend .dot { display: inline-block; width: 12px; height: 12px;
+  border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+.dot-away { background: #0969da; }
+.dot-home { background: #d97706; }
+.cmp-row { display: flex; flex-wrap: wrap; align-items: center;
+  gap: 4px 8px; margin: 6px 0; }
+.cmp-label { width: 44px; font-weight: 600; font-size: 13px;
+  flex-shrink: 0; }
+.cmp-track { position: relative; flex: 1; min-width: 140px;
+  height: 30px; background: #eaeef2; border-radius: 7px;
+  margin-top: 14px; }
+.cmp-fill { position: absolute; left: 0; height: 11px;
+  border-radius: 6px; z-index: 1; }
+.cmp-away { top: 3px; background: #0969da; }
+.cmp-home { bottom: 3px; background: #d97706; }
+.cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
+  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+.cmp-avg-label { position: absolute; left: 50%; top: -14px;
+  transform: translateX(-50%); font-size: 10px; font-weight: 700;
+  color: #1f2328; white-space: nowrap; z-index: 2; }
+.cmp-vals { width: 176px; text-align: right; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.pred-search { display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center; margin: 12px 0 4px; }
+.pred-search input.filter { flex: 1; min-width: 200px; }
+.pred-search button { padding: 6px 14px; font-size: 14px;
+  border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
+  cursor: pointer; }
+.pred-search button:hover { background: #eaeef2; }
+.hub-cards { display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px; margin: 16px 0; }
+a.hub-card { display: block; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; text-decoration: none;
+  color: #1f2328; background: #f6f8fa; }
+a.hub-card:hover { background: #eef4ff; }
+a.hub-card strong { display: block; font-size: 16px;
+  color: #0969da; margin-bottom: 2px; }
+a.hub-card span { font-size: 14px; color: #656d76; }
+tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
+.detail-box { margin-bottom: 8px; }
+table.gamelog { font-size: 13px; width: auto; margin: 0; }
+table.gamelog th, table.gamelog td { padding: 2px 10px; }
+table.gamelog td:nth-child(n+3) { text-align: right; }
+.detail-box h4 { margin: 14px 0 4px; }
+table.roster { font-size: 13px; width: auto; margin: 0; }
+table.roster th, table.roster td { padding: 2px 10px; }
+table.roster td:nth-child(n+3) { text-align: right; }
+a.team-link, a.team-page-link { color: #0969da; text-decoration: none; }
+a.team-link:hover, a.team-page-link:hover { text-decoration: underline; }
+.conftabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; }
+button.conf-tab { padding: 3px 9px; font-size: 12px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.conf-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
+table.preds { font-size: 14px; }
+table.preds td:nth-child(n+3) { text-align: right;
+  font-variant-numeric: tabular-nums; }
+input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
+  border: 1px solid #d0d7de; border-radius: 6px; margin: 4px 0; }
+.leaders { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.leaders table { font-size: 15px; }
+.leaders td:nth-child(n+3) { text-align: right; }
+@media (max-width: 700px) {
+  .leaders { grid-template-columns: 1fr; }
+  .matchup-cols { grid-template-columns: 1fr; }
+  .hbar-val { width: 88px; }
+  .cmp-vals { width: 100%; text-align: left; padding-left: 52px; }
+  .hero { padding: 12px; }
+  /* Phone: the sticky nav wraps to several lines tall (about 145px),
+     far more than the 40px the sticky table header assumes, so the
+     header sticks underneath the nav and covers the first row
+     (SHARP rank 1, Curry, was blanked out on NBA). Unstick both on
+     phones; nothing can overlap a row then. Desktop keeps sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
+.note { color: #656d76; font-size: 14px; }
+.datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
+.table-scroll { overflow-x: auto; }
+.warn { background: #fff8e6; border: 1px solid #e3b341; padding: 10px 14px;
+  border-radius: 6px; }
+footer { margin-top: 48px; color: #656d76; font-size: 14px;
+  border-top: 1px solid #d0d7de; padding-top: 16px; }
+</style>
+</head>
+<body>
+<h1>College Ratings</h1>
+<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 2:28 PM CT · 1,716 events, 1,354 D1 games used</p>
+<nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="players/">Top players</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="players"><h2>Player leaders</h2><div class="leaders">
+<div><h3>Top players by RPR</h3><table><thead><tr><th>Player</th><th>Team</th><th>RPR</th><th>ORtg</th><th>PPG</th></tr></thead><tbody>
+<tr><td><a href="players/motiejus-krivas-5174954-arizona-wildcats.html">Motiejus Krivas</a></td><td>Arizona Wildcats</td><td>10.13</td><td>130.8</td><td>19.56</td></tr>
+<tr><td><a href="players/quentin-coleman-5307569-illinois-fighting-illini.html">Quentin Coleman</a></td><td>Illinois Fighting Illini</td><td>9.57</td><td>124.5</td><td>20.0</td></tr>
+<tr><td><a href="players/dior-johnson-4432741-ucf-knights.html">Dior Johnson</a></td><td>UCF Knights</td><td>9.33</td><td>128.2</td><td>27.11</td></tr>
+<tr><td><a href="players/jake-hall-5254338-new-mexico-lobos.html">Jake Hall</a></td><td>New Mexico Lobos</td><td>9.27</td><td>126.7</td><td>28.71</td></tr>
+<tr><td><a href="players/pryce-sandfort-4858604-nebraska-cornhuskers.html">Pryce Sandfort</a></td><td>Nebraska Cornhuskers</td><td>9.12</td><td>130.0</td><td>20.0</td></tr>
+</tbody></table></div>
+<div><h3>Top players by ORtg</h3><table><thead><tr><th>Player</th><th>Team</th><th>ORtg</th><th>%Poss</th><th>PPG</th></tr></thead><tbody>
+<tr><td>Jared Turner</td><td>Old Dominion Monarchs</td><td>149.3</td><td>11.1</td><td>8.11</td></tr>
+<tr><td><a href="players/ethan-brown-5325990-illinois-fighting-illini.html">Ethan Brown</a></td><td>Illinois Fighting Illini</td><td>148.2</td><td>14.9</td><td>13.38</td></tr>
+<tr><td><a href="players/chendall-weaver-5105486-houston-cougars.html">Chendall Weaver</a></td><td>Houston Cougars</td><td>146.5</td><td>17.1</td><td>9.43</td></tr>
+<tr><td>Trevor Polite</td><td>Northern Illinois Huskies</td><td>145.6</td><td>8.2</td><td>5.25</td></tr>
+<tr><td><a href="players/j-p-estrella-5093142-michigan-wolverines.html">J.P. Estrella</a></td><td>Michigan Wolverines</td><td>143.5</td><td>20.0</td><td>16.67</td></tr>
+</tbody></table></div></div>
+<p class="note">Min 2 games and 40% of team minutes. Full profiles in <a href="data/players_2026_27.csv">players_2026_27.csv</a>.</p></section><section id="top-players"><h2>Top players</h2>
+<p>Top 150 players of 2026-27 by RPR, D1 teams only. Minimum 2 games and 40% of team minutes, same as the leader tables. Click a column header to sort; the filter box searches player names. Click a team name to open that team's own page. Click a player name to open their full profile, when their team is in the top 25 or they are in the top 150 by RPR.</p>
+<input class="filter" type="search" placeholder="Filter players..." data-table="top-players">
+<div class="table-scroll"><table class="ratings" id="top-players"><thead><tr><th data-t="num" tabindex="0" role="button" aria-sort="none">Rk</th><th data-t="text" tabindex="0" role="button" aria-sort="none">Player</th><th data-t="text" tabindex="0" role="button" aria-sort="none">Team</th><th data-t="text" tabindex="0" role="button" aria-sort="none">Pos</th><th data-t="num" tabindex="0" role="button" aria-sort="none">GP</th><th data-t="num" tabindex="0" role="button" aria-sort="none">PPG</th><th data-t="num" tabindex="0" role="button" aria-sort="none">ORtg</th><th data-t="num" tabindex="0" role="button" aria-sort="none">%Poss</th><th data-t="num" tabindex="0" role="button" aria-sort="none">%Min</th><th data-t="num" tabindex="0" role="button" aria-sort="none">RPR</th></tr></thead><tbody>
+<tr><td data-v="1">1</td><td data-v="motiejus krivas"><a href="players/motiejus-krivas-5174954-arizona-wildcats.html">Motiejus Krivas</a></td><td data-v="arizona wildcats"><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td data-v="c">C</td><td data-v="9">9</td><td data-v="19.56">19.56</td><td data-v="130.8">130.8</td><td data-v="26.1">26.1</td><td data-v="70.3">70.3</td><td data-v="10.13">10.13</td></tr>
+<tr><td data-v="2">2</td><td data-v="quentin coleman"><a href="players/quentin-coleman-5307569-illinois-fighting-illini.html">Quentin Coleman</a></td><td data-v="illinois fighting illini"><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="20.0">20.0</td><td data-v="124.5">124.5</td><td data-v="25.8">25.8</td><td data-v="57.8">57.8</td><td data-v="9.57">9.57</td></tr>
+<tr><td data-v="3">3</td><td data-v="dior johnson"><a href="players/dior-johnson-4432741-ucf-knights.html">Dior Johnson</a></td><td data-v="ucf knights"><a href="teams/ucf-knights.html">UCF Knights</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="27.11">27.11</td><td data-v="128.2">128.2</td><td data-v="31.6">31.6</td><td data-v="84.2">84.2</td><td data-v="9.33">9.33</td></tr>
+<tr><td data-v="4">4</td><td data-v="jake hall"><a href="players/jake-hall-5254338-new-mexico-lobos.html">Jake Hall</a></td><td data-v="new mexico lobos"><a href="teams/new-mexico-lobos.html">New Mexico Lobos</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="28.71">28.71</td><td data-v="126.7">126.7</td><td data-v="35.3">35.3</td><td data-v="77.9">77.9</td><td data-v="9.27">9.27</td></tr>
+<tr><td data-v="5">5</td><td data-v="pryce sandfort"><a href="players/pryce-sandfort-4858604-nebraska-cornhuskers.html">Pryce Sandfort</a></td><td data-v="nebraska cornhuskers"><a href="teams/nebraska-cornhuskers.html">Nebraska Cornhuskers</a></td><td data-v="f">F</td><td data-v="7">7</td><td data-v="20.0">20.0</td><td data-v="130.0">130.0</td><td data-v="24.8">24.8</td><td data-v="77.1">77.1</td><td data-v="9.12">9.12</td></tr>
+<tr><td data-v="6">6</td><td data-v="tyler tanner"><a href="players/tyler-tanner-5187600-vanderbilt-commodores.html">Tyler Tanner</a></td><td data-v="vanderbilt commodores"><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="18.25">18.25</td><td data-v="121.3">121.3</td><td data-v="23.5">23.5</td><td data-v="77.5">77.5</td><td data-v="9.02">9.02</td></tr>
+<tr><td data-v="7">7</td><td data-v="ethan brown"><a href="players/ethan-brown-5325990-illinois-fighting-illini.html">Ethan Brown</a></td><td data-v="illinois fighting illini"><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="13.38">13.38</td><td data-v="148.2">148.2</td><td data-v="14.9">14.9</td><td data-v="64.1">64.1</td><td data-v="8.97">8.97</td></tr>
+<tr><td data-v="8">8</td><td data-v="jevon porter"><a href="players/jevon-porter-4684798-loyola-marymount-lions.html">Jevon Porter</a></td><td data-v="loyola marymount lions"><a href="teams/loyola-marymount-lions.html">Loyola Marymount Lions</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="16.11">16.11</td><td data-v="124.7">124.7</td><td data-v="22.6">22.6</td><td data-v="70.3">70.3</td><td data-v="8.44">8.44</td></tr>
+<tr><td data-v="9">9</td><td data-v="brady koehler"><a href="players/brady-koehler-5312256-notre-dame-fighting-irish.html">Brady Koehler</a></td><td data-v="notre dame fighting irish"><a href="teams/notre-dame-fighting-irish.html">Notre Dame Fighting Irish</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="16.75">16.75</td><td data-v="128.1">128.1</td><td data-v="23.1">23.1</td><td data-v="75.0">75.0</td><td data-v="8.26">8.26</td></tr>
+<tr><td data-v="10">10</td><td data-v="j.p. estrella"><a href="players/j-p-estrella-5093142-michigan-wolverines.html">J.P. Estrella</a></td><td data-v="michigan wolverines"><a href="teams/michigan-wolverines.html">Michigan Wolverines</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="16.67">16.67</td><td data-v="143.5">143.5</td><td data-v="20.0">20.0</td><td data-v="64.4">64.4</td><td data-v="8.14">8.14</td></tr>
+<tr><td data-v="11">11</td><td data-v="will heimbrodt"><a href="players/will-heimbrodt-5177716-seattle-u-redhawks.html">Will Heimbrodt</a></td><td data-v="seattle u redhawks"><a href="teams/seattle-u-redhawks.html">Seattle U Redhawks</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="16.0">16.0</td><td data-v="110.0">110.0</td><td data-v="24.4">24.4</td><td data-v="74.2">74.2</td><td data-v="8.07">8.07</td></tr>
+<tr><td data-v="12">12</td><td data-v="james graham iii"><a href="players/james-graham-iii-4711691-alabama-a-m-bulldogs.html">James Graham III</a></td><td data-v="alabama a&amp;m bulldogs"><a href="teams/alabama-a-m-bulldogs.html">Alabama A&amp;M Bulldogs</a></td><td data-v="g">G</td><td data-v="6">6</td><td data-v="23.0">23.0</td><td data-v="130.8">130.8</td><td data-v="24.4">24.4</td><td data-v="66.6">66.6</td><td data-v="7.96">7.96</td></tr>
+<tr><td data-v="13">13</td><td data-v="michael ruzic"><a href="players/michael-ruzic-5458830-lsu-tigers.html">Michael Ruzic</a></td><td data-v="lsu tigers"><a href="teams/lsu-tigers.html">LSU Tigers</a></td><td data-v="c">C</td><td data-v="9">9</td><td data-v="12.78">12.78</td><td data-v="138.1">138.1</td><td data-v="19.0">19.0</td><td data-v="58.9">58.9</td><td data-v="7.89">7.89</td></tr>
+<tr><td data-v="14">14</td><td data-v="isaac garrett"><a href="players/isaac-garrett-5313714-high-point-panthers.html">Isaac Garrett</a></td><td data-v="high point panthers"><a href="teams/high-point-panthers.html">High Point Panthers</a></td><td data-v="f">F</td><td data-v="7">7</td><td data-v="12.14">12.14</td><td data-v="139.6">139.6</td><td data-v="16.1">16.1</td><td data-v="66.8">66.8</td><td data-v="7.87">7.87</td></tr>
+<tr><td data-v="15">15</td><td data-v="tounde yessoufou"><a href="players/tounde-yessoufou-5095152-st-johns-red-storm.html">Tounde Yessoufou</a></td><td data-v="st. john&#x27;s red storm"><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="15.22">15.22</td><td data-v="120.1">120.1</td><td data-v="25.0">25.0</td><td data-v="60.3">60.3</td><td data-v="7.82">7.82</td></tr>
+<tr><td data-v="16">16</td><td data-v="baye ndongo"><a href="players/baye-ndongo-5142356-pittsburgh-panthers.html">Baye Ndongo</a></td><td data-v="pittsburgh panthers"><a href="teams/pittsburgh-panthers.html">Pittsburgh Panthers</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="18.78">18.78</td><td data-v="115.9">115.9</td><td data-v="27.4">27.4</td><td data-v="74.4">74.4</td><td data-v="7.8">7.8</td></tr>
+<tr><td data-v="17">17</td><td data-v="asim djulovic"><a href="players/asim-djulovic-5459441-butler-bulldogs.html">Asim Djulovic</a></td><td data-v="butler bulldogs"><a href="teams/butler-bulldogs.html">Butler Bulldogs</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="19.5">19.5</td><td data-v="137.9">137.9</td><td data-v="24.3">24.3</td><td data-v="67.8">67.8</td><td data-v="7.8">7.8</td></tr>
+<tr><td data-v="18">18</td><td data-v="andrej stojakovic"><a href="players/andrej-stojakovic-5175007-illinois-fighting-illini.html">Andrej Stojakovic</a></td><td data-v="illinois fighting illini"><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="23.5">23.5</td><td data-v="123.3">123.3</td><td data-v="29.6">29.6</td><td data-v="68.4">68.4</td><td data-v="7.78">7.78</td></tr>
+<tr><td data-v="19">19</td><td data-v="caleb holt"><a href="players/caleb-holt-5142722-arizona-wildcats.html">Caleb Holt</a></td><td data-v="arizona wildcats"><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="19.33">19.33</td><td data-v="118.6">118.6</td><td data-v="26.6">26.6</td><td data-v="75.3">75.3</td><td data-v="7.73">7.73</td></tr>
+<tr><td data-v="20">20</td><td data-v="william berg"><a href="players/william-berg-5105857-wichita-state-shockers.html">William Berg</a></td><td data-v="wichita state shockers"><a href="teams/wichita-state-shockers.html">Wichita State Shockers</a></td><td data-v="c">C</td><td data-v="8">8</td><td data-v="18.88">18.88</td><td data-v="119.0">119.0</td><td data-v="26.9">26.9</td><td data-v="63.6">63.6</td><td data-v="7.73">7.73</td></tr>
+<tr><td data-v="21">21</td><td data-v="luigi suigo"><a href="players/luigi-suigo-5362459-villanova-wildcats.html">Luigi Suigo</a></td><td data-v="villanova wildcats"><a href="teams/villanova-wildcats.html">Villanova Wildcats</a></td><td data-v="c">C</td><td data-v="7">7</td><td data-v="15.71">15.71</td><td data-v="114.3">114.3</td><td data-v="26.1">26.1</td><td data-v="56.6">56.6</td><td data-v="7.72">7.72</td></tr>
+<tr><td data-v="22">22</td><td data-v="benjamin bill"><a href="players/benjamin-bill-5458305-st-bonaventure-bonnies.html">Benjamin Bill</a></td><td data-v="st. bonaventure bonnies"><a href="teams/st-bonaventure-bonnies.html">St. Bonaventure Bonnies</a></td><td data-v="c">C</td><td data-v="8">8</td><td data-v="15.62">15.62</td><td data-v="119.0">119.0</td><td data-v="23.9">23.9</td><td data-v="71.2">71.2</td><td data-v="7.71">7.71</td></tr>
+<tr><td data-v="23">23</td><td data-v="paul mcneil jr."><a href="players/paul-mcneil-jr-4873151-nc-state-wolfpack.html">Paul McNeil Jr.</a></td><td data-v="nc state wolfpack"><a href="teams/nc-state-wolfpack.html">NC State Wolfpack</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="18.78">18.78</td><td data-v="126.0">126.0</td><td data-v="23.5">23.5</td><td data-v="81.9">81.9</td><td data-v="7.7">7.7</td></tr>
+<tr><td data-v="24">24</td><td data-v="quinn ellis"><a href="players/quinn-ellis-5214635-st-johns-red-storm.html">Quinn Ellis</a></td><td data-v="st. john&#x27;s red storm"><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="10.11">10.11</td><td data-v="108.4">108.4</td><td data-v="13.8">13.8</td><td data-v="80.6">80.6</td><td data-v="7.7">7.7</td></tr>
+<tr><td data-v="25">25</td><td data-v="kanaan carlyle"><a href="players/kanaan-carlyle-4683761-florida-atlantic-owls.html">Kanaan Carlyle</a></td><td data-v="florida atlantic owls"><a href="teams/florida-atlantic-owls.html">Florida Atlantic Owls</a></td><td data-v="g">G</td><td data-v="6">6</td><td data-v="24.67">24.67</td><td data-v="121.4">121.4</td><td data-v="26.4">26.4</td><td data-v="78.2">78.2</td><td data-v="7.69">7.69</td></tr>
+<tr><td data-v="26">26</td><td data-v="jeremy fears jr."><a href="players/jeremy-fears-jr-4711255-michigan-state-spartans.html">Jeremy Fears Jr.</a></td><td data-v="michigan state spartans"><a href="teams/michigan-state-spartans.html">Michigan State Spartans</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="17.14">17.14</td><td data-v="117.5">117.5</td><td data-v="24.5">24.5</td><td data-v="73.2">73.2</td><td data-v="7.63">7.63</td></tr>
+<tr><td data-v="27">27</td><td data-v="toni bryant"><a href="players/toni-bryant-5144572-missouri-tigers.html">Toni Bryant</a></td><td data-v="missouri tigers"><a href="teams/missouri-tigers.html">Missouri Tigers</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="10.89">10.89</td><td data-v="136.5">136.5</td><td data-v="14.7">14.7</td><td data-v="67.8">67.8</td><td data-v="7.58">7.58</td></tr>
+<tr><td data-v="28">28</td><td data-v="keshawn fisher"><a href="players/keshawn-fisher-5313182-winthrop-eagles.html">Keshawn Fisher</a></td><td data-v="winthrop eagles"><a href="teams/winthrop-eagles.html">Winthrop Eagles</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="20.25">20.25</td><td data-v="114.1">114.1</td><td data-v="26.8">26.8</td><td data-v="73.8">73.8</td><td data-v="7.41">7.41</td></tr>
+<tr><td data-v="29">29</td><td data-v="bj davis"><a href="players/bj-davis-5176241-creighton-bluejays.html">BJ Davis</a></td><td data-v="creighton bluejays"><a href="teams/creighton-bluejays.html">Creighton Bluejays</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="17.0">17.0</td><td data-v="113.1">113.1</td><td data-v="25.5">25.5</td><td data-v="63.2">63.2</td><td data-v="7.41">7.41</td></tr>
+<tr><td data-v="30">30</td><td data-v="tim ibukunoluwa"><a href="players/tim-ibukunoluwa-5455089-siena-saints.html">Tim Ibukunoluwa</a></td><td data-v="siena saints"><a href="teams/siena-saints.html">Siena Saints</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="25.0">25.0</td><td data-v="115.6">115.6</td><td data-v="30.0">30.0</td><td data-v="81.2">81.2</td><td data-v="7.4">7.4</td></tr>
+<tr><td data-v="31">31</td><td data-v="patrick wessler"><a href="players/patrick-wessler-4838717-unc-wilmington-seahawks.html">Patrick Wessler</a></td><td data-v="unc wilmington seahawks"><a href="teams/unc-wilmington-seahawks.html">UNC Wilmington Seahawks</a></td><td data-v="c">C</td><td data-v="8">8</td><td data-v="20.25">20.25</td><td data-v="119.0">119.0</td><td data-v="26.2">26.2</td><td data-v="60.2">60.2</td><td data-v="7.29">7.29</td></tr>
+<tr><td data-v="32">32</td><td data-v="clayton parker"><a href="players/clayton-parker-5314330-morehead-state-eagles.html">Clayton Parker</a></td><td data-v="morehead state eagles"><a href="teams/morehead-state-eagles.html">Morehead State Eagles</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="19.78">19.78</td><td data-v="125.8">125.8</td><td data-v="28.3">28.3</td><td data-v="69.2">69.2</td><td data-v="7.28">7.28</td></tr>
+<tr><td data-v="33">33</td><td data-v="collin chandler"><a href="players/collin-chandler-5238207-byu-cougars.html">Collin Chandler</a></td><td data-v="byu cougars"><a href="teams/byu-cougars.html">BYU Cougars</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="19.75">19.75</td><td data-v="125.2">125.2</td><td data-v="26.4">26.4</td><td data-v="71.6">71.6</td><td data-v="7.28">7.28</td></tr>
+<tr><td data-v="34">34</td><td data-v="alijah arenas"><a href="players/alijah-arenas-5144495-usc-trojans.html">Alijah Arenas</a></td><td data-v="usc trojans"><a href="teams/usc-trojans.html">USC Trojans</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="23.25">23.25</td><td data-v="123.5">123.5</td><td data-v="28.8">28.8</td><td data-v="79.1">79.1</td><td data-v="7.21">7.21</td></tr>
+<tr><td data-v="35">35</td><td data-v="patrick ngongba ii"><a href="players/patrick-ngongba-ii-4873209-duke-blue-devils.html">Patrick Ngongba II</a></td><td data-v="duke blue devils"><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td data-v="c">C</td><td data-v="8">8</td><td data-v="16.0">16.0</td><td data-v="112.2">112.2</td><td data-v="24.1">24.1</td><td data-v="70.0">70.0</td><td data-v="7.15">7.15</td></tr>
+<tr><td data-v="36">36</td><td data-v="cam scott"><a href="players/cam-scott-4869784-temple-owls.html">Cam Scott</a></td><td data-v="temple owls"><a href="teams/temple-owls.html">Temple Owls</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="16.5">16.5</td><td data-v="129.0">129.0</td><td data-v="20.9">20.9</td><td data-v="78.8">78.8</td><td data-v="7.12">7.12</td></tr>
+<tr><td data-v="37">37</td><td data-v="jayden reid"><a href="players/jayden-reid-4895746-memphis-tigers.html">Jayden Reid</a></td><td data-v="memphis tigers"><a href="teams/memphis-tigers.html">Memphis Tigers</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="22.0">22.0</td><td data-v="115.4">115.4</td><td data-v="28.1">28.1</td><td data-v="81.9">81.9</td><td data-v="7.11">7.11</td></tr>
+<tr><td data-v="38">38</td><td data-v="hayden tibbits"><a href="players/hayden-tibbits-5177052-st-thomas-tommies.html">Hayden Tibbits</a></td><td data-v="st. thomas tommies"><a href="teams/st-thomas-tommies.html">St. Thomas Tommies</a></td><td data-v="g">G</td><td data-v="11">11</td><td data-v="15.82">15.82</td><td data-v="135.1">135.1</td><td data-v="19.7">19.7</td><td data-v="79.1">79.1</td><td data-v="7.09">7.09</td></tr>
+<tr><td data-v="39">39</td><td data-v="billy richmond iii"><a href="players/billy-richmond-iii-5060732-arkansas-razorbacks.html">Billy Richmond III</a></td><td data-v="arkansas razorbacks"><a href="teams/arkansas-razorbacks.html">Arkansas Razorbacks</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="15.75">15.75</td><td data-v="114.5">114.5</td><td data-v="21.7">21.7</td><td data-v="78.8">78.8</td><td data-v="7.09">7.09</td></tr>
+<tr><td data-v="40">40</td><td data-v="bradey henige"><a href="players/bradey-henige-5241326-fresno-state-bulldogs.html">Bradey Henige</a></td><td data-v="fresno state bulldogs"><a href="teams/fresno-state-bulldogs.html">Fresno State Bulldogs</a></td><td data-v="f">F</td><td data-v="7">7</td><td data-v="15.43">15.43</td><td data-v="138.0">138.0</td><td data-v="20.6">20.6</td><td data-v="60.0">60.0</td><td data-v="7.04">7.04</td></tr>
+<tr><td data-v="41">41</td><td data-v="flory bidunga"><a href="players/flory-bidunga-5044426-louisville-cardinals.html">Flory Bidunga</a></td><td data-v="louisville cardinals"><a href="teams/louisville-cardinals.html">Louisville Cardinals</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="12.33">12.33</td><td data-v="118.7">118.7</td><td data-v="17.9">17.9</td><td data-v="69.2">69.2</td><td data-v="7.03">7.03</td></tr>
+<tr><td data-v="42">42</td><td data-v="amari allen"><a href="players/amari-allen-5101833-alabama-crimson-tide.html">Amari Allen</a></td><td data-v="alabama crimson tide"><a href="teams/alabama-crimson-tide.html">Alabama Crimson Tide</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="14.62">14.62</td><td data-v="114.5">114.5</td><td data-v="20.6">20.6</td><td data-v="69.4">69.4</td><td data-v="6.97">6.97</td></tr>
+<tr><td data-v="43">43</td><td data-v="mambourou mara"><a href="players/mambourou-mara-5176950-houston-christian-huskies.html">Mambourou Mara</a></td><td data-v="houston christian huskies"><a href="teams/houston-christian-huskies.html">Houston Christian Huskies</a></td><td data-v="f">F</td><td data-v="7">7</td><td data-v="10.57">10.57</td><td data-v="122.4">122.4</td><td data-v="16.8">16.8</td><td data-v="62.5">62.5</td><td data-v="6.97">6.97</td></tr>
+<tr><td data-v="44">44</td><td data-v="vince iwuchukwu"><a href="players/vince-iwuchukwu-5105641-georgetown-hoyas.html">Vince Iwuchukwu</a></td><td data-v="georgetown hoyas"><a href="teams/georgetown-hoyas.html">Georgetown Hoyas</a></td><td data-v="c">C</td><td data-v="8">8</td><td data-v="18.5">18.5</td><td data-v="126.1">126.1</td><td data-v="29.6">29.6</td><td data-v="63.1">63.1</td><td data-v="6.95">6.95</td></tr>
+<tr><td data-v="45">45</td><td data-v="daniel jacobsen"><a href="players/daniel-jacobsen-5144147-purdue-boilermakers.html">Daniel Jacobsen</a></td><td data-v="purdue boilermakers"><a href="teams/purdue-boilermakers.html">Purdue Boilermakers</a></td><td data-v="c">C</td><td data-v="9">9</td><td data-v="15.0">15.0</td><td data-v="123.6">123.6</td><td data-v="23.0">23.0</td><td data-v="71.1">71.1</td><td data-v="6.95">6.95</td></tr>
+<tr><td data-v="46">46</td><td data-v="mercy miller"><a href="players/mercy-miller-4873086-houston-cougars.html">Mercy Miller</a></td><td data-v="houston cougars"><a href="teams/houston-cougars.html">Houston Cougars</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="15.12">15.12</td><td data-v="123.3">123.3</td><td data-v="22.0">22.0</td><td data-v="68.4">68.4</td><td data-v="6.95">6.95</td></tr>
+<tr><td data-v="47">47</td><td data-v="evan ipsaro"><a href="players/evan-ipsaro-5176212-miami-oh-redhawks.html">Evan Ipsaro</a></td><td data-v="miami (oh) redhawks"><a href="teams/miami-oh-redhawks.html">Miami (OH) RedHawks</a></td><td data-v="g">G</td><td data-v="6">6</td><td data-v="13.5">13.5</td><td data-v="119.1">119.1</td><td data-v="20.7">20.7</td><td data-v="68.3">68.3</td><td data-v="6.92">6.92</td></tr>
+<tr><td data-v="48">48</td><td data-v="jalen shelley"><a href="players/jalen-shelley-5037874-texas-a-m-aggies.html">Jalen Shelley</a></td><td data-v="texas a&amp;m aggies"><a href="teams/texas-a-m-aggies.html">Texas A&amp;M Aggies</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="13.12">13.12</td><td data-v="121.8">121.8</td><td data-v="20.6">20.6</td><td data-v="59.7">59.7</td><td data-v="6.91">6.91</td></tr>
+<tr><td data-v="49">49</td><td data-v="rakim chaney"><a href="players/rakim-chaney-5313883-valparaiso-beacons.html">Rakim Chaney</a></td><td data-v="valparaiso beacons"><a href="teams/valparaiso-beacons.html">Valparaiso Beacons</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="18.0">18.0</td><td data-v="113.2">113.2</td><td data-v="24.6">24.6</td><td data-v="80.7">80.7</td><td data-v="6.88">6.88</td></tr>
+<tr><td data-v="50">50</td><td data-v="darius bivins"><a href="players/darius-bivins-5210403-saint-marys-gaels.html">Darius Bivins</a></td><td data-v="saint mary&#x27;s gaels"><a href="teams/saint-marys-gaels.html">Saint Mary&#x27;s Gaels</a></td><td data-v="g">G</td><td data-v="10">10</td><td data-v="12.1">12.1</td><td data-v="113.9">113.9</td><td data-v="19.6">19.6</td><td data-v="68.2">68.2</td><td data-v="6.88">6.88</td></tr>
+<tr><td data-v="51">51</td><td data-v="matthew willenborg"><a href="players/matthew-willenborg-5464742-cal-state-fullerton-titans.html">Matthew Willenborg</a></td><td data-v="cal state fullerton titans"><a href="teams/cal-state-fullerton-titans.html">Cal State Fullerton Titans</a></td><td data-v="g">G</td><td data-v="6">6</td><td data-v="10.83">10.83</td><td data-v="99.8">99.8</td><td data-v="20.0">20.0</td><td data-v="62.1">62.1</td><td data-v="6.85">6.85</td></tr>
+<tr><td data-v="52">52</td><td data-v="jordan pope"><a href="players/jordan-pope-5105624-texas-a-m-aggies.html">Jordan Pope</a></td><td data-v="texas a&amp;m aggies"><a href="teams/texas-a-m-aggies.html">Texas A&amp;M Aggies</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="13.25">13.25</td><td data-v="135.5">135.5</td><td data-v="18.0">18.0</td><td data-v="61.9">61.9</td><td data-v="6.84">6.84</td></tr>
+<tr><td data-v="53">53</td><td data-v="tyrin jones"><a href="players/tyrin-jones-5236223-unlv-rebels.html">Tyrin Jones</a></td><td data-v="unlv rebels"><a href="teams/unlv-rebels.html">UNLV Rebels</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="14.88">14.88</td><td data-v="106.0">106.0</td><td data-v="20.9">20.9</td><td data-v="80.3">80.3</td><td data-v="6.78">6.78</td></tr>
+<tr><td data-v="54">54</td><td data-v="jaquay randolph"><a href="players/jaquay-randolph-5321954-portland-state-vikings.html">Jaquay Randolph</a></td><td data-v="portland state vikings"><a href="teams/portland-state-vikings.html">Portland State Vikings</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="15.12">15.12</td><td data-v="110.8">110.8</td><td data-v="19.6">19.6</td><td data-v="71.4">71.4</td><td data-v="6.76">6.76</td></tr>
+<tr><td data-v="55">55</td><td data-v="josiah lake ii"><a href="players/josiah-lake-ii-5175011-oregon-state-beavers.html">Josiah Lake II</a></td><td data-v="oregon state beavers"><a href="teams/oregon-state-beavers.html">Oregon State Beavers</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="14.22">14.22</td><td data-v="120.4">120.4</td><td data-v="20.1">20.1</td><td data-v="73.9">73.9</td><td data-v="6.75">6.75</td></tr>
+<tr><td data-v="56">56</td><td data-v="malachi moreno"><a href="players/malachi-moreno-5101849-kentucky-wildcats.html">Malachi Moreno</a></td><td data-v="kentucky wildcats"><a href="teams/kentucky-wildcats.html">Kentucky Wildcats</a></td><td data-v="c">C</td><td data-v="6">6</td><td data-v="13.83">13.83</td><td data-v="109.8">109.8</td><td data-v="23.5">23.5</td><td data-v="59.6">59.6</td><td data-v="6.74">6.74</td></tr>
+<tr><td data-v="57">57</td><td data-v="thijs de ridder"><a href="players/thijs-de-ridder-5311846-virginia-cavaliers.html">Thijs De Ridder</a></td><td data-v="virginia cavaliers"><a href="teams/virginia-cavaliers.html">Virginia Cavaliers</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="17.0">17.0</td><td data-v="115.2">115.2</td><td data-v="25.3">25.3</td><td data-v="68.9">68.9</td><td data-v="6.71">6.71</td></tr>
+<tr><td data-v="58">58</td><td data-v="kellen pickett"><a href="players/kellen-pickett-5314627-wright-state-raiders.html">Kellen Pickett</a></td><td data-v="wright state raiders"><a href="teams/wright-state-raiders.html">Wright State Raiders</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="13.5">13.5</td><td data-v="110.9">110.9</td><td data-v="19.7">19.7</td><td data-v="79.4">79.4</td><td data-v="6.71">6.71</td></tr>
+<tr><td data-v="59">59</td><td data-v="nick townsend"><a href="players/nick-townsend-5107174-stanford-cardinal.html">Nick Townsend</a></td><td data-v="stanford cardinal"><a href="teams/stanford-cardinal.html">Stanford Cardinal</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="13.22">13.22</td><td data-v="107.9">107.9</td><td data-v="19.3">19.3</td><td data-v="82.5">82.5</td><td data-v="6.66">6.66</td></tr>
+<tr><td data-v="60">60</td><td data-v="kashie natt"><a href="players/kashie-natt-5117648-oklahoma-state-cowboys.html">Kashie Natt</a></td><td data-v="oklahoma state cowboys"><a href="teams/oklahoma-state-cowboys.html">Oklahoma State Cowboys</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="12.75">12.75</td><td data-v="107.1">107.1</td><td data-v="22.1">22.1</td><td data-v="62.8">62.8</td><td data-v="6.66">6.66</td></tr>
+<tr><td data-v="61">61</td><td data-v="dovydas butka"><a href="players/dovydas-butka-5240935-boise-state-broncos.html">Dovydas Butka</a></td><td data-v="boise state broncos"><a href="teams/boise-state-broncos.html">Boise State Broncos</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="17.11">17.11</td><td data-v="115.7">115.7</td><td data-v="21.6">21.6</td><td data-v="75.8">75.8</td><td data-v="6.63">6.63</td></tr>
+<tr><td data-v="62">62</td><td data-v="max weisbrod"><a href="players/max-weisbrod-5241408-northern-illinois-huskies.html">Max Weisbrod</a></td><td data-v="northern illinois huskies"><a href="teams/northern-illinois-huskies.html">Northern Illinois Huskies</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="15.67">15.67</td><td data-v="110.4">110.4</td><td data-v="23.0">23.0</td><td data-v="80.6">80.6</td><td data-v="6.61">6.61</td></tr>
+<tr><td data-v="63">63</td><td data-v="stevie elam"><a href="players/stevie-elam-5313243-miami-oh-redhawks.html">Stevie Elam</a></td><td data-v="miami (oh) redhawks"><a href="teams/miami-oh-redhawks.html">Miami (OH) RedHawks</a></td><td data-v="g">G</td><td data-v="6">6</td><td data-v="13.5">13.5</td><td data-v="129.1">129.1</td><td data-v="22.4">22.4</td><td data-v="58.3">58.3</td><td data-v="6.59">6.59</td></tr>
+<tr><td data-v="64">64</td><td data-v="ben hammond"><a href="players/ben-hammond-4873105-virginia-tech-hokies.html">Ben Hammond</a></td><td data-v="virginia tech hokies"><a href="teams/virginia-tech-hokies.html">Virginia Tech Hokies</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="19.89">19.89</td><td data-v="110.6">110.6</td><td data-v="28.6">28.6</td><td data-v="77.2">77.2</td><td data-v="6.55">6.55</td></tr>
+<tr><td data-v="65">65</td><td data-v="damari wheeler-thomas"><a href="players/damari-wheeler-thomas-5107273-boise-state-broncos.html">Damari Wheeler-Thomas</a></td><td data-v="boise state broncos"><a href="teams/boise-state-broncos.html">Boise State Broncos</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="15.67">15.67</td><td data-v="116.8">116.8</td><td data-v="19.5">19.5</td><td data-v="76.1">76.1</td><td data-v="6.55">6.55</td></tr>
+<tr><td data-v="66">66</td><td data-v="legend smiley"><a href="players/legend-smiley-5101799-oregon-state-beavers.html">Legend Smiley</a></td><td data-v="oregon state beavers"><a href="teams/oregon-state-beavers.html">Oregon State Beavers</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="15.0">15.0</td><td data-v="142.5">142.5</td><td data-v="19.5">19.5</td><td data-v="68.1">68.1</td><td data-v="6.55">6.55</td></tr>
+<tr><td data-v="67">67</td><td data-v="paulius murauskas"><a href="players/paulius-murauskas-5174955-arizona-state-sun-devils.html">Paulius Murauskas</a></td><td data-v="arizona state sun devils"><a href="teams/arizona-state-sun-devils.html">Arizona State Sun Devils</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="26.62">26.62</td><td data-v="112.2">112.2</td><td data-v="31.8">31.8</td><td data-v="95.0">95.0</td><td data-v="6.54">6.54</td></tr>
+<tr><td data-v="68">68</td><td data-v="trey williams jr."><a href="players/trey-williams-jr-5313693-missouri-state-bears.html">Trey Williams Jr.</a></td><td data-v="missouri state bears"><a href="teams/missouri-state-bears.html">Missouri State Bears</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="18.29">18.29</td><td data-v="115.6">115.6</td><td data-v="28.7">28.7</td><td data-v="82.5">82.5</td><td data-v="6.51">6.51</td></tr>
+<tr><td data-v="69">69</td><td data-v="rashad king"><a href="players/rashad-king-5106715-northeastern-huskies.html">Rashad King</a></td><td data-v="northeastern huskies"><a href="teams/northeastern-huskies.html">Northeastern Huskies</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="23.75">23.75</td><td data-v="113.3">113.3</td><td data-v="29.8">29.8</td><td data-v="90.6">90.6</td><td data-v="6.5">6.5</td></tr>
+<tr><td data-v="70">70</td><td data-v="tre singleton"><a href="players/tre-singleton-5226071-iowa-state-cyclones.html">Tre Singleton</a></td><td data-v="iowa state cyclones"><a href="teams/iowa-state-cyclones.html">Iowa State Cyclones</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="18.12">18.12</td><td data-v="116.5">116.5</td><td data-v="24.8">24.8</td><td data-v="73.1">73.1</td><td data-v="6.5">6.5</td></tr>
+<tr><td data-v="71">71</td><td data-v="ivan juric"><a href="players/ivan-juric-5312025-penn-state-nittany-lions.html">Ivan Juric</a></td><td data-v="penn state nittany lions"><a href="teams/penn-state-nittany-lions.html">Penn State Nittany Lions</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="16.22">16.22</td><td data-v="112.3">112.3</td><td data-v="25.6">25.6</td><td data-v="70.6">70.6</td><td data-v="6.45">6.45</td></tr>
+<tr><td data-v="72">72</td><td data-v="dallin hall"><a href="players/dallin-hall-5105464-utah-state-aggies.html">Dallin Hall</a></td><td data-v="utah state aggies"><a href="teams/utah-state-aggies.html">Utah State Aggies</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="13.62">13.62</td><td data-v="121.8">121.8</td><td data-v="16.5">16.5</td><td data-v="80.3">80.3</td><td data-v="6.44">6.44</td></tr>
+<tr><td data-v="73">73</td><td data-v="mekhi mason"><a href="players/mekhi-mason-4905250-san-jose-state-spartans.html">Mekhi Mason</a></td><td data-v="san josé state spartans"><a href="teams/san-jose-state-spartans.html">San José State Spartans</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="21.0">21.0</td><td data-v="120.1">120.1</td><td data-v="27.0">27.0</td><td data-v="82.2">82.2</td><td data-v="6.42">6.42</td></tr>
+<tr><td data-v="74">74</td><td data-v="oziyah sellers"><a href="players/oziyah-sellers-5105642-smu-mustangs.html">Oziyah Sellers</a></td><td data-v="smu mustangs"><a href="teams/smu-mustangs.html">SMU Mustangs</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="17.0">17.0</td><td data-v="136.0">136.0</td><td data-v="20.7">20.7</td><td data-v="73.3">73.3</td><td data-v="6.42">6.42</td></tr>
+<tr><td data-v="75">75</td><td data-v="jackson hicke"><a href="players/jackson-hicke-5177174-princeton-tigers.html">Jackson Hicke</a></td><td data-v="princeton tigers"><a href="teams/princeton-tigers.html">Princeton Tigers</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="16.67">16.67</td><td data-v="111.8">111.8</td><td data-v="23.7">23.7</td><td data-v="81.9">81.9</td><td data-v="6.42">6.42</td></tr>
+<tr><td data-v="76">76</td><td data-v="amarion dickerson"><a href="players/amarion-dickerson-5241689-grand-canyon-lopes.html">Amarion Dickerson</a></td><td data-v="grand canyon lopes"><a href="teams/grand-canyon-lopes.html">Grand Canyon Lopes</a></td><td data-v="f">F</td><td data-v="7">7</td><td data-v="10.57">10.57</td><td data-v="130.2">130.2</td><td data-v="19.8">19.8</td><td data-v="46.8">46.8</td><td data-v="6.42">6.42</td></tr>
+<tr><td data-v="77">77</td><td data-v="bryson lucas"><a href="players/bryson-lucas-5458814-florida-gulf-coast-eagles.html">Bryson Lucas</a></td><td data-v="florida gulf coast eagles"><a href="teams/florida-gulf-coast-eagles.html">Florida Gulf Coast Eagles</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="14.12">14.12</td><td data-v="110.9">110.9</td><td data-v="21.6">21.6</td><td data-v="67.2">67.2</td><td data-v="6.38">6.38</td></tr>
+<tr><td data-v="78">78</td><td data-v="silas demary jr."><a href="players/silas-demary-jr-5054083-uconn-huskies.html">Silas Demary Jr.</a></td><td data-v="uconn huskies"><a href="teams/uconn-huskies.html">UConn Huskies</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="14.86">14.86</td><td data-v="101.6">101.6</td><td data-v="23.6">23.6</td><td data-v="76.4">76.4</td><td data-v="6.34">6.34</td></tr>
+<tr><td data-v="79">79</td><td data-v="deandre craig jr."><a href="players/deandre-craig-jr-5176937-purdue-fort-wayne-mastodons.html">DeAndre Craig Jr.</a></td><td data-v="purdue fort wayne mastodons"><a href="teams/purdue-fort-wayne-mastodons.html">Purdue Fort Wayne Mastodons</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="14.75">14.75</td><td data-v="116.4">116.4</td><td data-v="23.2">23.2</td><td data-v="70.0">70.0</td><td data-v="6.33">6.33</td></tr>
+<tr><td data-v="80">80</td><td data-v="mohammad habhab"><a href="players/mohammad-habhab-5242937-eastern-michigan-eagles.html">Mohammad Habhab</a></td><td data-v="eastern michigan eagles"><a href="teams/eastern-michigan-eagles.html">Eastern Michigan Eagles</a></td><td data-v="f">F</td><td data-v="7">7</td><td data-v="15.86">15.86</td><td data-v="113.4">113.4</td><td data-v="28.4">28.4</td><td data-v="63.6">63.6</td><td data-v="6.33">6.33</td></tr>
+<tr><td data-v="81">81</td><td data-v="sasha savkov"><a href="players/sasha-savkov-5462456-ut-martin-skyhawks.html">Sasha Savkov</a></td><td data-v="ut martin skyhawks"><a href="teams/ut-martin-skyhawks.html">UT Martin Skyhawks</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="11.56">11.56</td><td data-v="130.3">130.3</td><td data-v="16.8">16.8</td><td data-v="63.1">63.1</td><td data-v="6.32">6.32</td></tr>
+<tr><td data-v="82">82</td><td data-v="kyrone alexander"><a href="players/kyrone-alexander-5176037-boston-university-terriers.html">Kyrone Alexander</a></td><td data-v="boston university terriers"><a href="teams/boston-university-terriers.html">Boston University Terriers</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="19.56">19.56</td><td data-v="113.4">113.4</td><td data-v="24.7">24.7</td><td data-v="88.3">88.3</td><td data-v="6.31">6.31</td></tr>
+<tr><td data-v="83">83</td><td data-v="terry coner jr."><a href="players/terry-coner-jr-5458652-california-baptist-lancers.html">Terry Coner Jr.</a></td><td data-v="california baptist lancers"><a href="teams/california-baptist-lancers.html">California Baptist Lancers</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="18.0">18.0</td><td data-v="116.3">116.3</td><td data-v="24.6">24.6</td><td data-v="83.9">83.9</td><td data-v="6.31">6.31</td></tr>
+<tr><td data-v="84">84</td><td data-v="lejuan watts"><a href="players/lejuan-watts-5107312-washington-huskies.html">LeJuan Watts</a></td><td data-v="washington huskies"><a href="teams/washington-huskies.html">Washington Huskies</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="15.62">15.62</td><td data-v="124.4">124.4</td><td data-v="23.1">23.1</td><td data-v="70.0">70.0</td><td data-v="6.31">6.31</td></tr>
+<tr><td data-v="85">85</td><td data-v="jordan scott"><a href="players/jordan-scott-5196931-michigan-state-spartans.html">Jordan Scott</a></td><td data-v="michigan state spartans"><a href="teams/michigan-state-spartans.html">Michigan State Spartans</a></td><td data-v="f">F</td><td data-v="6">6</td><td data-v="10.0">10.0</td><td data-v="104.1">104.1</td><td data-v="18.4">18.4</td><td data-v="55.0">55.0</td><td data-v="6.31">6.31</td></tr>
+<tr><td data-v="86">86</td><td data-v="mikah ballew"><a href="players/mikah-ballew-5240973-cal-state-northridge-matadors.html">Mikah Ballew</a></td><td data-v="cal state northridge matadors"><a href="teams/cal-state-northridge-matadors.html">Cal State Northridge Matadors</a></td><td data-v="g">G</td><td data-v="5">5</td><td data-v="19.8">19.8</td><td data-v="119.1">119.1</td><td data-v="23.8">23.8</td><td data-v="64.2">64.2</td><td data-v="6.28">6.28</td></tr>
+<tr><td data-v="87">87</td><td data-v="dylan james"><a href="players/dylan-james-4895794-george-washington-revolutionaries.html">Dylan James</a></td><td data-v="george washington revolutionaries"><a href="teams/george-washington-revolutionaries.html">George Washington Revolutionaries</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="10.0">10.0</td><td data-v="123.8">123.8</td><td data-v="17.5">17.5</td><td data-v="54.7">54.7</td><td data-v="6.28">6.28</td></tr>
+<tr><td data-v="88">88</td><td data-v="mantas juzenas"><a href="players/mantas-juzenas-5313030-saint-marys-gaels.html">Mantas Juzenas</a></td><td data-v="saint mary&#x27;s gaels"><a href="teams/saint-marys-gaels.html">Saint Mary&#x27;s Gaels</a></td><td data-v="g">G</td><td data-v="10">10</td><td data-v="19.6">19.6</td><td data-v="113.5">113.5</td><td data-v="24.6">24.6</td><td data-v="88.2">88.2</td><td data-v="6.26">6.26</td></tr>
+<tr><td data-v="89">89</td><td data-v="ivan kharchenkov"><a href="players/ivan-kharchenkov-5311896-arizona-wildcats.html">Ivan Kharchenkov</a></td><td data-v="arizona wildcats"><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="21.25">21.25</td><td data-v="105.7">105.7</td><td data-v="28.8">28.8</td><td data-v="76.1">76.1</td><td data-v="6.22">6.22</td></tr>
+<tr><td data-v="90">90</td><td data-v="tey barbour"><a href="players/tey-barbour-5241728-harvard-crimson.html">Tey Barbour</a></td><td data-v="harvard crimson"><a href="teams/harvard-crimson.html">Harvard Crimson</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="14.56">14.56</td><td data-v="138.7">138.7</td><td data-v="18.1">18.1</td><td data-v="79.2">79.2</td><td data-v="6.22">6.22</td></tr>
+<tr><td data-v="91">91</td><td data-v="braeden smith"><a href="players/braeden-smith-5105672-notre-dame-fighting-irish.html">Braeden Smith</a></td><td data-v="notre dame fighting irish"><a href="teams/notre-dame-fighting-irish.html">Notre Dame Fighting Irish</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="13.12">13.12</td><td data-v="111.1">111.1</td><td data-v="20.8">20.8</td><td data-v="75.0">75.0</td><td data-v="6.22">6.22</td></tr>
+<tr><td data-v="92">92</td><td data-v="jalen haynes"><a href="players/jalen-haynes-5313875-southern-illinois-salukis.html">Jalen Haynes</a></td><td data-v="southern illinois salukis"><a href="teams/southern-illinois-salukis.html">Southern Illinois Salukis</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="23.88">23.88</td><td data-v="116.7">116.7</td><td data-v="32.2">32.2</td><td data-v="78.4">78.4</td><td data-v="6.2">6.2</td></tr>
+<tr><td data-v="93">93</td><td data-v="sebastian rancik"><a href="players/sebastian-rancik-5144392-florida-state-seminoles.html">Sebastian Rancik</a></td><td data-v="florida state seminoles"><a href="teams/florida-state-seminoles.html">Florida State Seminoles</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="20.56">20.56</td><td data-v="122.2">122.2</td><td data-v="26.7">26.7</td><td data-v="74.4">74.4</td><td data-v="6.2">6.2</td></tr>
+<tr><td data-v="94">94</td><td data-v="styles phipps"><a href="players/styles-phipps-5241336-nevada-wolf-pack.html">Styles Phipps</a></td><td data-v="nevada wolf pack"><a href="teams/nevada-wolf-pack.html">Nevada Wolf Pack</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="14.38">14.38</td><td data-v="108.6">108.6</td><td data-v="23.3">23.3</td><td data-v="69.7">69.7</td><td data-v="6.2">6.2</td></tr>
+<tr><td data-v="95">95</td><td data-v="torey alston"><a href="players/torey-alston-5176763-vcu-rams.html">Torey Alston</a></td><td data-v="vcu rams"><a href="teams/vcu-rams.html">VCU Rams</a></td><td data-v="f">F</td><td data-v="7">7</td><td data-v="11.29">11.29</td><td data-v="130.3">130.3</td><td data-v="16.0">16.0</td><td data-v="69.6">69.6</td><td data-v="6.19">6.19</td></tr>
+<tr><td data-v="96">96</td><td data-v="mo dioubate"><a href="players/mo-dioubate-4895780-lsu-tigers.html">Mo Dioubate</a></td><td data-v="lsu tigers"><a href="teams/lsu-tigers.html">LSU Tigers</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="13.56">13.56</td><td data-v="120.9">120.9</td><td data-v="21.6">21.6</td><td data-v="62.8">62.8</td><td data-v="6.18">6.18</td></tr>
+<tr><td data-v="97">97</td><td data-v="kellen thames"><a href="players/kellen-thames-5105980-saint-louis-billikens.html">Kellen Thames</a></td><td data-v="saint louis billikens"><a href="teams/saint-louis-billikens.html">Saint Louis Billikens</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="13.12">13.12</td><td data-v="136.2">136.2</td><td data-v="23.4">23.4</td><td data-v="50.9">50.9</td><td data-v="6.18">6.18</td></tr>
+<tr><td data-v="98">98</td><td data-v="layne taylor"><a href="players/layne-taylor-5239783-arkansas-state-red-wolves.html">Layne Taylor</a></td><td data-v="arkansas state red wolves"><a href="teams/arkansas-state-red-wolves.html">Arkansas State Red Wolves</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="19.25">19.25</td><td data-v="118.8">118.8</td><td data-v="21.3">21.3</td><td data-v="71.1">71.1</td><td data-v="6.17">6.17</td></tr>
+<tr><td data-v="99">99</td><td data-v="chendall weaver"><a href="players/chendall-weaver-5105486-houston-cougars.html">Chendall Weaver</a></td><td data-v="houston cougars"><a href="teams/houston-cougars.html">Houston Cougars</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="9.43">9.43</td><td data-v="146.5">146.5</td><td data-v="17.1">17.1</td><td data-v="40.3">40.3</td><td data-v="6.17">6.17</td></tr>
+<tr><td data-v="100">100</td><td data-v="evan mahaffey"><a href="players/evan-mahaffey-5105847-akron-zips.html">Evan Mahaffey</a></td><td data-v="akron zips"><a href="teams/akron-zips.html">Akron Zips</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="11.12">11.12</td><td data-v="102.0">102.0</td><td data-v="18.5">18.5</td><td data-v="71.6">71.6</td><td data-v="6.16">6.16</td></tr>
+<tr><td data-v="101">101</td><td data-v="magoon gwath"><a href="players/magoon-gwath-5176240-depaul-blue-demons.html">Magoon Gwath</a></td><td data-v="depaul blue demons"><a href="teams/depaul-blue-demons.html">DePaul Blue Demons</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="10.88">10.88</td><td data-v="126.3">126.3</td><td data-v="24.7">24.7</td><td data-v="44.4">44.4</td><td data-v="6.14">6.14</td></tr>
+<tr><td data-v="102">102</td><td data-v="bj ranson"><a href="players/bj-ranson-5458288-saint-josephs-hawks.html">BJ Ranson</a></td><td data-v="saint joseph&#x27;s hawks"><a href="teams/saint-josephs-hawks.html">Saint Joseph&#x27;s Hawks</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="16.75">16.75</td><td data-v="125.6">125.6</td><td data-v="21.4">21.4</td><td data-v="73.8">73.8</td><td data-v="6.13">6.13</td></tr>
+<tr><td data-v="103">103</td><td data-v="joey chammaa"><a href="players/joey-chammaa-5176449-san-jose-state-spartans.html">Joey Chammaa</a></td><td data-v="san josé state spartans"><a href="teams/san-jose-state-spartans.html">San José State Spartans</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="18.5">18.5</td><td data-v="120.8">120.8</td><td data-v="23.6">23.6</td><td data-v="82.2">82.2</td><td data-v="6.12">6.12</td></tr>
+<tr><td data-v="104">104</td><td data-v="mason falslev"><a href="players/mason-falslev-5107864-utah-state-aggies.html">Mason Falslev</a></td><td data-v="utah state aggies"><a href="teams/utah-state-aggies.html">Utah State Aggies</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="20.38">20.38</td><td data-v="107.1">107.1</td><td data-v="28.9">28.9</td><td data-v="77.8">77.8</td><td data-v="6.11">6.11</td></tr>
+<tr><td data-v="105">105</td><td data-v="thomas haugh"><a href="players/thomas-haugh-5080489-florida-gators.html">Thomas Haugh</a></td><td data-v="florida gators"><a href="teams/florida-gators.html">Florida Gators</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="16.11">16.11</td><td data-v="122.4">122.4</td><td data-v="19.9">19.9</td><td data-v="85.0">85.0</td><td data-v="6.11">6.11</td></tr>
+<tr><td data-v="106">106</td><td data-v="matas vokietaitis"><a href="players/matas-vokietaitis-5239838-texas-longhorns.html">Matas Vokietaitis</a></td><td data-v="texas longhorns"><a href="teams/texas-longhorns.html">Texas Longhorns</a></td><td data-v="c">C</td><td data-v="9">9</td><td data-v="19.22">19.22</td><td data-v="121.6">121.6</td><td data-v="29.1">29.1</td><td data-v="63.6">63.6</td><td data-v="6.1">6.1</td></tr>
+<tr><td data-v="107">107</td><td data-v="tunde vahlberg fasasi"><a href="players/tunde-vahlberg-fasasi-5174608-new-mexico-lobos.html">Tunde Vahlberg Fasasi</a></td><td data-v="new mexico lobos"><a href="teams/new-mexico-lobos.html">New Mexico Lobos</a></td><td data-v="f">F</td><td data-v="7">7</td><td data-v="10.29">10.29</td><td data-v="134.2">134.2</td><td data-v="14.6">14.6</td><td data-v="63.6">63.6</td><td data-v="6.09">6.09</td></tr>
+<tr><td data-v="108">108</td><td data-v="brock harding"><a href="players/brock-harding-5103589-tcu-horned-frogs.html">Brock Harding</a></td><td data-v="tcu horned frogs"><a href="teams/tcu-horned-frogs.html">TCU Horned Frogs</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="13.38">13.38</td><td data-v="94.3">94.3</td><td data-v="20.0">20.0</td><td data-v="84.7">84.7</td><td data-v="6.06">6.06</td></tr>
+<tr><td data-v="109">109</td><td data-v="vangelis zougris"><a href="players/vangelis-zougris-5311969-saint-marys-gaels.html">Vangelis Zougris</a></td><td data-v="saint mary&#x27;s gaels"><a href="teams/saint-marys-gaels.html">Saint Mary&#x27;s Gaels</a></td><td data-v="f">F</td><td data-v="10">10</td><td data-v="13.7">13.7</td><td data-v="121.0">121.0</td><td data-v="20.2">20.2</td><td data-v="70.2">70.2</td><td data-v="6.05">6.05</td></tr>
+<tr><td data-v="110">110</td><td data-v="adam clark"><a href="players/adam-clark-5177275-ole-miss-rebels.html">Adam Clark</a></td><td data-v="ole miss rebels"><a href="teams/ole-miss-rebels.html">Ole Miss Rebels</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="16.75">16.75</td><td data-v="107.6">107.6</td><td data-v="24.3">24.3</td><td data-v="77.8">77.8</td><td data-v="6.02">6.02</td></tr>
+<tr><td data-v="111">111</td><td data-v="jacolb fredson-cole"><a href="players/jacolb-fredson-cole-5238222-georgia-state-panthers.html">Jacolb Fredson-Cole</a></td><td data-v="georgia state panthers"><a href="teams/georgia-state-panthers.html">Georgia State Panthers</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="12.44">12.44</td><td data-v="98.3">98.3</td><td data-v="21.3">21.3</td><td data-v="75.3">75.3</td><td data-v="6.01">6.01</td></tr>
+<tr><td data-v="112">112</td><td data-v="aleksas bieliauskas"><a href="players/aleksas-bieliauskas-5312048-south-carolina-gamecocks.html">Aleksas Bieliauskas</a></td><td data-v="south carolina gamecocks"><a href="teams/south-carolina-gamecocks.html">South Carolina Gamecocks</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="14.5">14.5</td><td data-v="129.3">129.3</td><td data-v="22.7">22.7</td><td data-v="66.9">66.9</td><td data-v="6.0">6.0</td></tr>
+<tr><td data-v="113">113</td><td data-v="santiago trouet"><a href="players/santiago-trouet-5176444-ole-miss-rebels.html">Santiago Trouet</a></td><td data-v="ole miss rebels"><a href="teams/ole-miss-rebels.html">Ole Miss Rebels</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="11.0">11.0</td><td data-v="130.4">130.4</td><td data-v="19.5">19.5</td><td data-v="52.5">52.5</td><td data-v="6.0">6.0</td></tr>
+<tr><td data-v="114">114</td><td data-v="lucas toukam"><a href="players/lucas-toukam-5308449-northern-arizona-lumberjacks.html">Lucas Toukam</a></td><td data-v="northern arizona lumberjacks"><a href="teams/northern-arizona-lumberjacks.html">Northern Arizona Lumberjacks</a></td><td data-v="f">F</td><td data-v="7">7</td><td data-v="17.29">17.29</td><td data-v="116.8">116.8</td><td data-v="24.6">24.6</td><td data-v="81.8">81.8</td><td data-v="5.99">5.99</td></tr>
+<tr><td data-v="115">115</td><td data-v="jaden henley"><a href="players/jaden-henley-5105821-grand-canyon-lopes.html">Jaden Henley</a></td><td data-v="grand canyon lopes"><a href="teams/grand-canyon-lopes.html">Grand Canyon Lopes</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="15.71">15.71</td><td data-v="120.7">120.7</td><td data-v="24.1">24.1</td><td data-v="61.8">61.8</td><td data-v="5.98">5.98</td></tr>
+<tr><td data-v="116">116</td><td data-v="chase konieczny"><a href="players/chase-konieczny-5313661-florida-gulf-coast-eagles.html">Chase Konieczny</a></td><td data-v="florida gulf coast eagles"><a href="teams/florida-gulf-coast-eagles.html">Florida Gulf Coast Eagles</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="18.89">18.89</td><td data-v="131.7">131.7</td><td data-v="24.8">24.8</td><td data-v="73.9">73.9</td><td data-v="5.97">5.97</td></tr>
+<tr><td data-v="117">117</td><td data-v="chandler bing"><a href="players/chandler-bing-5311759-vanderbilt-commodores.html">Chandler Bing</a></td><td data-v="vanderbilt commodores"><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="11.62">11.62</td><td data-v="127.6">127.6</td><td data-v="17.5">17.5</td><td data-v="63.1">63.1</td><td data-v="5.95">5.95</td></tr>
+<tr><td data-v="118">118</td><td data-v="stephen williams"><a href="players/stephen-williams-5313202-south-alabama-jaguars.html">Stephen Williams</a></td><td data-v="south alabama jaguars"><a href="teams/south-alabama-jaguars.html">South Alabama Jaguars</a></td><td data-v="f">F</td><td data-v="11">11</td><td data-v="14.64">14.64</td><td data-v="118.7">118.7</td><td data-v="22.9">22.9</td><td data-v="71.4">71.4</td><td data-v="5.94">5.94</td></tr>
+<tr><td data-v="119">119</td><td data-v="josh scovens"><a href="players/josh-scovens-5176031-davidson-wildcats.html">Josh Scovens</a></td><td data-v="davidson wildcats"><a href="teams/davidson-wildcats.html">Davidson Wildcats</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="15.88">15.88</td><td data-v="109.2">109.2</td><td data-v="23.1">23.1</td><td data-v="82.8">82.8</td><td data-v="5.93">5.93</td></tr>
+<tr><td data-v="120">120</td><td data-v="david punch"><a href="players/david-punch-5164368-texas-longhorns.html">David Punch</a></td><td data-v="texas longhorns"><a href="teams/texas-longhorns.html">Texas Longhorns</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="11.33">11.33</td><td data-v="114.3">114.3</td><td data-v="17.4">17.4</td><td data-v="66.7">66.7</td><td data-v="5.92">5.92</td></tr>
+<tr><td data-v="121">121</td><td data-v="dominick stewart"><a href="players/dominick-stewart-5173445-richmond-spiders.html">Dominick Stewart</a></td><td data-v="richmond spiders"><a href="teams/richmond-spiders.html">Richmond Spiders</a></td><td data-v="g">G</td><td data-v="10">10</td><td data-v="20.8">20.8</td><td data-v="118.1">118.1</td><td data-v="31.1">31.1</td><td data-v="72.5">72.5</td><td data-v="5.89">5.89</td></tr>
+<tr><td data-v="122">122</td><td data-v="tae simmons"><a href="players/tae-simmons-5313925-san-diego-state-aztecs.html">Tae Simmons</a></td><td data-v="san diego state aztecs"><a href="teams/san-diego-state-aztecs.html">San Diego State Aztecs</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="12.12">12.12</td><td data-v="120.9">120.9</td><td data-v="22.1">22.1</td><td data-v="55.6">55.6</td><td data-v="5.88">5.88</td></tr>
+<tr><td data-v="123">123</td><td data-v="jaden jackson"><a href="players/jaden-jackson-5241454-georgia-state-panthers.html">Jaden Jackson</a></td><td data-v="georgia state panthers"><a href="teams/georgia-state-panthers.html">Georgia State Panthers</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="17.44">17.44</td><td data-v="125.4">125.4</td><td data-v="19.9">19.9</td><td data-v="88.6">88.6</td><td data-v="5.87">5.87</td></tr>
+<tr><td data-v="124">124</td><td data-v="jeremy elyzee"><a href="players/jeremy-elyzee-5243102-uab-blazers.html">Jeremy Elyzee</a></td><td data-v="uab blazers"><a href="teams/uab-blazers.html">UAB Blazers</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="9.5">9.5</td><td data-v="115.0">115.0</td><td data-v="14.0">14.0</td><td data-v="69.7">69.7</td><td data-v="5.87">5.87</td></tr>
+<tr><td data-v="125">125</td><td data-v="jalen langsy"><a href="players/jalen-langsy-5461606-south-alabama-jaguars.html">Jalen Langsy</a></td><td data-v="south alabama jaguars"><a href="teams/south-alabama-jaguars.html">South Alabama Jaguars</a></td><td data-v="g">G</td><td data-v="11">11</td><td data-v="20.91">20.91</td><td data-v="115.3">115.3</td><td data-v="26.7">26.7</td><td data-v="90.0">90.0</td><td data-v="5.85">5.85</td></tr>
+<tr><td data-v="126">126</td><td data-v="blake harper"><a href="players/blake-harper-5243101-vcu-rams.html">Blake Harper</a></td><td data-v="vcu rams"><a href="teams/vcu-rams.html">VCU Rams</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="18.86">18.86</td><td data-v="116.9">116.9</td><td data-v="24.7">24.7</td><td data-v="84.3">84.3</td><td data-v="5.84">5.84</td></tr>
+<tr><td data-v="127">127</td><td data-v="will shaver"><a href="players/will-shaver-4684838-samford-bulldogs.html">Will Shaver</a></td><td data-v="samford bulldogs"><a href="teams/samford-bulldogs.html">Samford Bulldogs</a></td><td data-v="c">C</td><td data-v="7">7</td><td data-v="14.57">14.57</td><td data-v="115.4">115.4</td><td data-v="28.0">28.0</td><td data-v="57.9">57.9</td><td data-v="5.84">5.84</td></tr>
+<tr><td data-v="128">128</td><td data-v="ethan potter"><a href="players/ethan-potter-5105471-utah-tech-trailblazers.html">Ethan Potter</a></td><td data-v="utah tech trailblazers"><a href="teams/utah-tech-trailblazers.html">Utah Tech Trailblazers</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="14.88">14.88</td><td data-v="112.1">112.1</td><td data-v="22.1">22.1</td><td data-v="71.2">71.2</td><td data-v="5.83">5.83</td></tr>
+<tr><td data-v="129">129</td><td data-v="nasir mann"><a href="players/nasir-mann-5176643-queens-university-royals.html">Nasir Mann</a></td><td data-v="queens university royals"><a href="teams/queens-university-royals.html">Queens University Royals</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="17.38">17.38</td><td data-v="119.3">119.3</td><td data-v="20.7">20.7</td><td data-v="84.4">84.4</td><td data-v="5.81">5.81</td></tr>
+<tr><td data-v="130">130</td><td data-v="christian gurdak"><a href="players/christian-gurdak-5101850-rutgers-scarlet-knights.html">Christian Gurdak</a></td><td data-v="rutgers scarlet knights"><a href="teams/rutgers-scarlet-knights.html">Rutgers Scarlet Knights</a></td><td data-v="c">C</td><td data-v="8">8</td><td data-v="16.0">16.0</td><td data-v="122.5">122.5</td><td data-v="26.0">26.0</td><td data-v="62.8">62.8</td><td data-v="5.81">5.81</td></tr>
+<tr><td data-v="131">131</td><td data-v="amari mccottry"><a href="players/amari-mccottry-5239707-saint-louis-billikens.html">Amari McCottry</a></td><td data-v="saint louis billikens"><a href="teams/saint-louis-billikens.html">Saint Louis Billikens</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="14.75">14.75</td><td data-v="107.7">107.7</td><td data-v="24.8">24.8</td><td data-v="68.1">68.1</td><td data-v="5.81">5.81</td></tr>
+<tr><td data-v="132">132</td><td data-v="garrett sundra"><a href="players/garrett-sundra-5142610-james-madison-dukes.html">Garrett Sundra</a></td><td data-v="james madison dukes"><a href="teams/james-madison-dukes.html">James Madison Dukes</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="10.12">10.12</td><td data-v="132.2">132.2</td><td data-v="14.3">14.3</td><td data-v="63.8">63.8</td><td data-v="5.81">5.81</td></tr>
+<tr><td data-v="133">133</td><td data-v="aaron ekwere"><a href="players/aaron-ekwere-5462486-the-citadel-bulldogs.html">Aaron Ekwere</a></td><td data-v="the citadel bulldogs"><a href="teams/the-citadel-bulldogs.html">The Citadel Bulldogs</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="13.22">13.22</td><td data-v="101.7">101.7</td><td data-v="21.5">21.5</td><td data-v="74.2">74.2</td><td data-v="5.8">5.8</td></tr>
+<tr><td data-v="134">134</td><td data-v="drew steffe"><a href="players/drew-steffe-4711281-buffalo-bulls.html">Drew Steffe</a></td><td data-v="buffalo bulls"><a href="teams/buffalo-bulls.html">Buffalo Bulls</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="16.14">16.14</td><td data-v="111.4">111.4</td><td data-v="21.9">21.9</td><td data-v="81.1">81.1</td><td data-v="5.8">5.8</td></tr>
+<tr><td data-v="135">135</td><td data-v="mike nwoko"><a href="players/mike-nwoko-4895795-xavier-musketeers.html">Mike Nwoko</a></td><td data-v="xavier musketeers"><a href="teams/xavier-musketeers.html">Xavier Musketeers</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="14.38">14.38</td><td data-v="122.0">122.0</td><td data-v="24.1">24.1</td><td data-v="55.9">55.9</td><td data-v="5.78">5.78</td></tr>
+<tr><td data-v="136">136</td><td data-v="michael zanoni"><a href="players/michael-zanoni-5108877-pennsylvania-quakers.html">Michael Zanoni</a></td><td data-v="pennsylvania quakers"><a href="teams/pennsylvania-quakers.html">Pennsylvania Quakers</a></td><td data-v="g">G</td><td data-v="10">10</td><td data-v="20.6">20.6</td><td data-v="122.9">122.9</td><td data-v="24.4">24.4</td><td data-v="83.5">83.5</td><td data-v="5.77">5.77</td></tr>
+<tr><td data-v="137">137</td><td data-v="liutauras lelevicius"><a href="players/liutauras-lelevicius-5245624-clemson-tigers.html">Liutauras Lelevicius</a></td><td data-v="clemson tigers"><a href="teams/clemson-tigers.html">Clemson Tigers</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="11.75">11.75</td><td data-v="141.2">141.2</td><td data-v="14.8">14.8</td><td data-v="65.8">65.8</td><td data-v="5.77">5.77</td></tr>
+<tr><td data-v="138">138</td><td data-v="teagan moore"><a href="players/teagan-moore-5176780-western-kentucky-hilltoppers.html">Teagan Moore</a></td><td data-v="western kentucky hilltoppers"><a href="teams/western-kentucky-hilltoppers.html">Western Kentucky Hilltoppers</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="19.22">19.22</td><td data-v="108.2">108.2</td><td data-v="30.4">30.4</td><td data-v="68.1">68.1</td><td data-v="5.73">5.73</td></tr>
+<tr><td data-v="139">139</td><td data-v="adonis ratliff"><a href="players/adonis-ratliff-5210968-usc-trojans.html">Adonis Ratliff</a></td><td data-v="usc trojans"><a href="teams/usc-trojans.html">USC Trojans</a></td><td data-v="f">F</td><td data-v="8">8</td><td data-v="10.25">10.25</td><td data-v="119.8">119.8</td><td data-v="21.1">21.1</td><td data-v="49.1">49.1</td><td data-v="5.73">5.73</td></tr>
+<tr><td data-v="140">140</td><td data-v="derin saran"><a href="players/derin-saran-5176395-richmond-spiders.html">Derin Saran</a></td><td data-v="richmond spiders"><a href="teams/richmond-spiders.html">Richmond Spiders</a></td><td data-v="g">G</td><td data-v="10">10</td><td data-v="6.9">6.9</td><td data-v="94.6">94.6</td><td data-v="12.8">12.8</td><td data-v="73.0">73.0</td><td data-v="5.73">5.73</td></tr>
+<tr><td data-v="141">141</td><td data-v="donovan dent"><a href="players/donovan-dent-5107782-lsu-tigers.html">Donovan Dent</a></td><td data-v="lsu tigers"><a href="teams/lsu-tigers.html">LSU Tigers</a></td><td data-v="g">G</td><td data-v="9">9</td><td data-v="16.56">16.56</td><td data-v="86.7">86.7</td><td data-v="25.8">25.8</td><td data-v="89.7">89.7</td><td data-v="5.71">5.71</td></tr>
+<tr><td data-v="142">142</td><td data-v="solomon callaghan"><a href="players/solomon-callaghan-5177215-utah-state-aggies.html">Solomon Callaghan</a></td><td data-v="utah state aggies"><a href="teams/utah-state-aggies.html">Utah State Aggies</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="13.5">13.5</td><td data-v="133.4">133.4</td><td data-v="16.3">16.3</td><td data-v="73.4">73.4</td><td data-v="5.69">5.69</td></tr>
+<tr><td data-v="143">143</td><td data-v="aden holloway"><a href="players/aden-holloway-4684276-alabama-crimson-tide.html">Aden Holloway</a></td><td data-v="alabama crimson tide"><a href="teams/alabama-crimson-tide.html">Alabama Crimson Tide</a></td><td data-v="g">G</td><td data-v="6">6</td><td data-v="15.0">15.0</td><td data-v="131.1">131.1</td><td data-v="18.7">18.7</td><td data-v="51.2">51.2</td><td data-v="5.69">5.69</td></tr>
+<tr><td data-v="144">144</td><td data-v="brandon benjamin"><a href="players/brandon-benjamin-5311734-boston-college-eagles.html">Brandon Benjamin</a></td><td data-v="boston college eagles"><a href="teams/boston-college-eagles.html">Boston College Eagles</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="8.22">8.22</td><td data-v="117.6">117.6</td><td data-v="17.9">17.9</td><td data-v="51.4">51.4</td><td data-v="5.68">5.68</td></tr>
+<tr><td data-v="145">145</td><td data-v="johnny kinziger"><a href="players/johnny-kinziger-5176352-illinois-state-redbirds.html">Johnny Kinziger</a></td><td data-v="illinois state redbirds"><a href="teams/illinois-state-redbirds.html">Illinois State Redbirds</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="14.12">14.12</td><td data-v="121.8">121.8</td><td data-v="17.3">17.3</td><td data-v="88.8">88.8</td><td data-v="5.65">5.65</td></tr>
+<tr><td data-v="146">146</td><td data-v="lance waddles"><a href="players/lance-waddles-5107275-campbell-fighting-camels.html">Lance Waddles</a></td><td data-v="campbell fighting camels"><a href="teams/campbell-fighting-camels.html">Campbell Fighting Camels</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="19.43">19.43</td><td data-v="117.7">117.7</td><td data-v="25.2">25.2</td><td data-v="87.9">87.9</td><td data-v="5.64">5.64</td></tr>
+<tr><td data-v="147">147</td><td data-v="braeden shrewsberry"><a href="players/braeden-shrewsberry-4912455-notre-dame-fighting-irish.html">Braeden Shrewsberry</a></td><td data-v="notre dame fighting irish"><a href="teams/notre-dame-fighting-irish.html">Notre Dame Fighting Irish</a></td><td data-v="g">G</td><td data-v="7">7</td><td data-v="16.57">16.57</td><td data-v="122.7">122.7</td><td data-v="22.9">22.9</td><td data-v="68.1">68.1</td><td data-v="5.64">5.64</td></tr>
+<tr><td data-v="148">148</td><td data-v="joshua dent"><a href="players/joshua-dent-5183875-saint-marys-gaels.html">Joshua Dent</a></td><td data-v="saint mary&#x27;s gaels"><a href="teams/saint-marys-gaels.html">Saint Mary&#x27;s Gaels</a></td><td data-v="g">G</td><td data-v="10">10</td><td data-v="14.1">14.1</td><td data-v="119.3">119.3</td><td data-v="17.3">17.3</td><td data-v="86.0">86.0</td><td data-v="5.63">5.63</td></tr>
+<tr><td data-v="149">149</td><td data-v="charles johnston"><a href="players/charles-johnston-5243230-furman-paladins.html">Charles Johnston</a></td><td data-v="furman paladins"><a href="teams/furman-paladins.html">Furman Paladins</a></td><td data-v="f">F</td><td data-v="10">10</td><td data-v="11.0">11.0</td><td data-v="117.1">117.1</td><td data-v="18.9">18.9</td><td data-v="61.0">61.0</td><td data-v="5.63">5.63</td></tr>
+<tr><td data-v="150">150</td><td data-v="dedan thomas jr."><a href="players/dedan-thomas-jr-4873093-houston-cougars.html">Dedan Thomas Jr.</a></td><td data-v="houston cougars"><a href="teams/houston-cougars.html">Houston Cougars</a></td><td data-v="g">G</td><td data-v="8">8</td><td data-v="16.75">16.75</td><td data-v="110.7">110.7</td><td data-v="24.3">24.3</td><td data-v="76.2">76.2</td><td data-v="5.62">5.62</td></tr>
+</tbody></table></div>
+<p class="note">ORtg is approximate (no assist credit); read it with %Poss. RPR is our own single-number rating, not KenPom's proprietary kPOY. Full profiles in <a href="data/players_2026_27.csv">players_2026_27.csv</a>.</p></section>
+<footer>
+<p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 2, 2026.
+Not affiliated with KenPom.</p>
+</footer>
+<script>var GAME_LOGS = {};</script>
+<script>var ROSTERS = {};</script>
+<script>
+// Ratings tables: click-to-sort, text filter, conference tabs,
+// and click a team row to expand its game log (GAME_LOGS is
+// embedded in the page by the builder). Plain script, no
+// network, no dependencies. Numeric columns sort on the
+// data-v value; team and conference sort as text; W-L sorts on
+// wins first (data-v is wins*100 - losses).
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+function fmt1(v) {
+  if (v === null || v === undefined) return "—";
+  // Normalize negative zero: -0.04 would render as "-0.0".
+  var r = Math.round(v * 10) / 10;
+  if (r === 0) r = 0;
+  return r.toFixed(1);
+}
+function closeDetails(table) {
+  table.querySelectorAll("tbody tr.detail").forEach(function (d) {
+    d.remove();
+  });
+}
+function applyFilter(table) {
+  var q = table._q || "";
+  var conf = table._conf || "";
+  table.querySelectorAll("tbody tr:not(.detail)").forEach(function (r) {
+    // Team is cells[2]: columns are Rk, KP, Team, Conf, ...
+    var team = r.cells[2].textContent.toLowerCase();
+    var ok = (q === "" || team.indexOf(q) !== -1)
+      && (conf === "" || r.dataset.conf === conf);
+    r.style.display = ok ? "" : "none";
+  });
+}
+function openDetail(table, row) {
+  var next = row.nextElementSibling;
+  if (next && next.classList.contains("detail")) {
+    next.remove();
+    return;
+  }
+  closeDetails(table);
+  var entry = GAME_LOGS[row.dataset.season];
+  if (!entry || row.dataset.tidx === "") return;
+  var games = entry.logs[row.dataset.tidx] || [];
+  var teams = entry.teams;
+  var c = row.cells;
+  // Columns are Rk, KP, Team, Conf, W-L, Home, AdjO, AdjD, Net,
+  // AdjT, Luck, SOS, [NCSOS].
+  var html = '<div class="detail-box"><strong>' + esc(c[2].textContent)
+    + '</strong> &mdash; AdjO ' + c[6].dataset.v + ' (#' + c[6].dataset.r + ') &middot; AdjD '
+    + c[7].dataset.v + ' (#' + c[7].dataset.r + ') &middot; Net ' + c[8].dataset.v
+    + ' &middot; AdjT ' + c[9].dataset.v + ' (#' + c[9].dataset.r + ') &middot; '
+    + c[4].textContent + ' (D1 games)</div>'
+    + '<table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th>'
+    + '<th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>';
+  games.forEach(function (g) {
+    var f = g[3], a = g[4];
+    html += "<tr><td>" + g[0].slice(4, 6) + "/" + g[0].slice(6, 8)
+      + "</td><td>" + esc(teams[g[1]]) + "</td><td>" + g[2]
+      + "</td><td>" + (f > a ? "W" : "L") + "</td><td>"
+      + f + "-" + a + "</td></tr>";
+  });
+  html += "</tbody></table>";
+  var roster = (ROSTERS[row.dataset.season] || {})[c[2].textContent];
+  if (roster && roster.length) {
+    html += "<h4>Roster</h4>"
+      + '<table class="roster"><thead><tr><th>Player</th><th>Pos</th>'
+      + "<th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th>"
+      + "<th>%Min</th><th>RPR</th></tr></thead><tbody>";
+    roster.forEach(function (p) {
+      var nm = esc(p[0]);
+      if (p[8]) { nm = '<a href="players/' + p[8] + '.html">' + nm + "</a>"; }
+      html += "<tr><td>" + nm + "</td><td>"
+        + ((p[1] && p[1] !== "NA") ? esc(p[1]) : "—")
+        + "</td><td>" + p[2] + "</td><td>" + fmt1(p[3]) + "</td><td>"
+        + fmt1(p[4]) + "</td><td>" + fmt1(p[5]) + "</td><td>"
+        + fmt1(p[6]) + "</td><td>" + fmt1(p[7]) + "</td></tr>";
+    });
+    html += "</tbody></table>"
+      + '<p class="note">Sorted by minutes. ORtg is approximate '
+      + "(no assist credit); RPR is our own rating, not KenPom’s "
+      + "kPOY."
+      + (row.dataset.season === "2026-27"
+        ? " Click a player name to open their profile page, "
+          + "when their team is in the top 25 or they are in the top 150 by RPR."
+        : " Rotation players only (%Min ≥ 20); full profiles "
+        + "in the players CSV.")
+      + "</p>";
+  }
+  var tr = document.createElement("tr");
+  tr.className = "detail";
+  var td = document.createElement("td");
+  td.colSpan = table.querySelectorAll("thead th").length;
+  td.innerHTML = html;
+  tr.appendChild(td);
+  row.after(tr);
+}
+document.querySelectorAll("table.ratings").forEach(function (table) {
+  var headers = table.querySelectorAll("thead th");
+  headers.forEach(function (th, i) {
+    th.addEventListener("click", function () {
+      closeDetails(table);
+      var asc = !th.classList.contains("sorted-asc");
+      headers.forEach(function (h) {
+        h.classList.remove("sorted-asc", "sorted-desc");
+        h.setAttribute("aria-sort", "none");
+      });
+      th.classList.add(asc ? "sorted-asc" : "sorted-desc");
+      th.setAttribute("aria-sort", asc ? "ascending" : "descending");
+      var rows = Array.from(table.querySelectorAll("tbody tr:not(.detail)"));
+      var numeric = th.dataset.t === "num" || th.dataset.t === "wl";
+      rows.sort(function (a, b) {
+        var va = a.cells[i].dataset.v, vb = b.cells[i].dataset.v;
+        // Blank cells (KP dashes) sort last in either direction.
+        var aBlank = va === "" || va === undefined;
+        var bBlank = vb === "" || vb === undefined;
+        if (aBlank && bBlank) return 0;
+        if (aBlank) return 1;
+        if (bBlank) return -1;
+        var cmp = numeric ? (parseFloat(va) - parseFloat(vb))
+          : (va < vb ? -1 : va > vb ? 1 : 0);
+        return asc ? cmp : -cmp;
+      });
+      var body = table.querySelector("tbody");
+      rows.forEach(function (r) { body.appendChild(r); });
+    });
+    // Keyboard: Enter or Space sorts, same as a click.
+    th.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        th.click();
+      }
+    });
+  });
+  table.querySelectorAll("tbody tr.team").forEach(function (row) {
+    row.addEventListener("click", function (e) {
+      // The team name is a link to the team page; let it go
+      // there instead of toggling the detail panel.
+      if (e.target.closest("a")) return;
+      openDetail(table, row);
+    });
+  });
+});
+document.querySelectorAll("input.filter").forEach(function (input) {
+  input.addEventListener("input", function () {
+    var table = document.getElementById(input.dataset.table);
+    closeDetails(table);
+    table._q = input.value.trim().toLowerCase();
+    applyFilter(table);
+  });
+});
+document.querySelectorAll(".conftabs").forEach(function (bar) {
+  bar.addEventListener("click", function (e) {
+    var btn = e.target.closest("button.conf-tab");
+    if (!btn) return;
+    bar.querySelectorAll("button").forEach(function (b) {
+      b.classList.remove("active");
+    });
+    btn.classList.add("active");
+    var table = document.getElementById(bar.dataset.table);
+    closeDetails(table);
+    table._conf = btn.dataset.conf;
+    applyFilter(table);
+  });
+});
+// Predictions tables: click a matchup row to expand its
+// detail panel (built into the hidden row right below it).
+// Clicking again, or another row, closes it.
+document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row) {
+  row.addEventListener("click", function () {
+    var next = row.nextElementSibling;
+    if (!next || !next.classList.contains("pred-detail")) return;
+    var open = next.style.display !== "none";
+    document.querySelectorAll("tr.pred-detail").forEach(function (d) {
+      d.style.display = "none";
+    });
+    next.style.display = open ? "none" : "";
+  });
+});
+// Predictions search: one box filters both predictions
+// tables live as you type (case-insensitive, matches team
+// names, short names, and tip-off text, since the row text
+// carries all of those). Non-matching rows and their hidden
+// detail panels are hidden; matching rows still expand on
+// click. The count is over the All predictions table, so a
+// trap game listed in both tables counts once.
+(function () {
+  var input = document.getElementById("pred-search");
+  if (!input) return;
+  var section = document.getElementById("predictions");
+  var count = document.getElementById("pred-count");
+  var nomatch = document.getElementById("pred-nomatch");
+  var clearBtn = document.getElementById("pred-clear");
+  function applyPredSearch() {
+    var q = input.value.trim().toLowerCase();
+    var total = 0, shown = 0;
+    section.querySelectorAll("table.preds").forEach(function (table) {
+      var isAll = table.id === "pred-all";
+      table.querySelectorAll("tbody tr.pred-row").forEach(function (row) {
+        var hay = (row.textContent + " " +
+          (row.getAttribute("data-search") || "")).toLowerCase();
+        var ok = q === "" || hay.indexOf(q) !== -1;
+        row.style.display = ok ? "" : "none";
+        var next = row.nextElementSibling;
+        if (next && next.classList.contains("pred-detail")) {
+          next.style.display = "none";
+        }
+        if (isAll) {
+          total++;
+          if (ok) shown++;
+        }
+      });
+    });
+    if (count) {
+      count.textContent = q === "" ? total + " games"
+        : shown + " of " + total + " games";
+    }
+    if (nomatch) {
+      nomatch.style.display = (q !== "" && shown === 0) ? "" : "none";
+    }
+  }
+  input.addEventListener("input", applyPredSearch);
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      input.value = "";
+      applyPredSearch();
+      input.focus();
+    });
+  }
+  applyPredSearch();
+})();
+// Team names in the ratings tables and the top-players table
+// are plain links to teams/<slug>.html, so they need no
+// handler here. Clicking a team row anywhere else still opens
+// the inline detail panel (see the guard in the row handler
+// above, which lets link clicks through).
+</script>
+</body>
+</html>
