@@ -32,7 +32,9 @@ table.ratings thead th.sorted-desc::after { content: " \\25BC"; }
 table.ratings tbody tr:nth-child(even) td { background: #f6f8fa; }
 table.ratings tbody tr.team { cursor: pointer; }
 table.ratings tbody tr.team:hover td { background: #eef4ff; }
-table.ratings td:nth-child(n+4) { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td:nth-child(n+5) { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td.kp { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings th:nth-child(2) { text-align: right; }
 table.ratings td.net { font-weight: 700; }
 table.ratings td .sub-rank { display: block; font-size: 10px;
   line-height: 1.1; color: #656d76; font-weight: 400; }
@@ -44,6 +46,77 @@ tr.ill td { background: #fff8e6 !important; font-weight: 600; }
 .home-flag { display: block; font-size: 10px; line-height: 1.2;
   font-weight: 600; color: #7a4a00; white-space: nowrap; }
 tr.trap-row td { background: #fff8e6; }
+table.preds tbody tr.pred-row { cursor: pointer; }
+table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
+tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
+  cursor: default; }
+.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.matchup-team { font-weight: 700; margin: 0 0 2px; }
+.matchup-detail p { margin: 8px 0; }
+.hero { border: 1px solid #d0d7de; border-radius: 8px;
+  padding: 14px 16px; margin: 12px 0 20px; background: #f6f8fa; }
+.hero-top { display: flex; flex-wrap: wrap; gap: 6px 16px;
+  align-items: baseline; }
+.hero-rank { font-size: 2em; font-weight: 700; line-height: 1.1; }
+.hero-net { font-size: 1.6em; font-weight: 700; line-height: 1.1; }
+.hero-meta { color: #656d76; font-size: 14px; }
+.hero-line { margin: 10px 0 0; line-height: 1.9; }
+.hbar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.hbar-label { width: 44px; font-weight: 600; font-size: 13px;
+  flex-shrink: 0; }
+.hbar-track { position: relative; flex: 1; height: 14px;
+  background: #eaeef2; border-radius: 7px; margin-top: 14px; }
+.hbar-fill { position: absolute; left: 0; top: 0; bottom: 0;
+  border-radius: 7px; background: #0969da; z-index: 1; }
+.hbar-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
+  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+.hbar-avg-label { position: absolute; left: 50%; top: -14px;
+  transform: translateX(-50%); font-size: 10px; font-weight: 700;
+  color: #1f2328; white-space: nowrap; z-index: 2; }
+.hbar-val { width: 104px; text-align: right; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.hbar-legend { font-size: 12px; color: #656d76; margin: 2px 0 0; }
+.cmp-legend { font-size: 13px; margin: 8px 0 2px; }
+.cmp-legend .dot { display: inline-block; width: 12px; height: 12px;
+  border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+.dot-away { background: #0969da; }
+.dot-home { background: #d97706; }
+.cmp-row { display: flex; flex-wrap: wrap; align-items: center;
+  gap: 4px 8px; margin: 6px 0; }
+.cmp-label { width: 44px; font-weight: 600; font-size: 13px;
+  flex-shrink: 0; }
+.cmp-track { position: relative; flex: 1; min-width: 140px;
+  height: 30px; background: #eaeef2; border-radius: 7px;
+  margin-top: 14px; }
+.cmp-fill { position: absolute; left: 0; height: 11px;
+  border-radius: 6px; z-index: 1; }
+.cmp-away { top: 3px; background: #0969da; }
+.cmp-home { bottom: 3px; background: #d97706; }
+.cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
+  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+.cmp-avg-label { position: absolute; left: 50%; top: -14px;
+  transform: translateX(-50%); font-size: 10px; font-weight: 700;
+  color: #1f2328; white-space: nowrap; z-index: 2; }
+.cmp-vals { width: 176px; text-align: right; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.pred-search { display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center; margin: 12px 0 4px; }
+.pred-search input.filter { flex: 1; min-width: 200px; }
+.pred-search button { padding: 6px 14px; font-size: 14px;
+  border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
+  cursor: pointer; }
+.pred-search button:hover { background: #eaeef2; }
+.hub-cards { display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px; margin: 16px 0; }
+a.hub-card { display: block; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; text-decoration: none;
+  color: #1f2328; background: #f6f8fa; }
+a.hub-card:hover { background: #eef4ff; }
+a.hub-card strong { display: block; font-size: 16px;
+  color: #0969da; margin-bottom: 2px; }
+a.hub-card span { font-size: 14px; color: #656d76; }
 tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
 .detail-box { margin-bottom: 8px; }
 table.gamelog { font-size: 13px; width: auto; margin: 0; }
@@ -71,6 +144,10 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
 .leaders td:nth-child(n+3) { text-align: right; }
 @media (max-width: 700px) {
   .leaders { grid-template-columns: 1fr; }
+  .matchup-cols { grid-template-columns: 1fr; }
+  .hbar-val { width: 88px; }
+  .cmp-vals { width: 100%; text-align: left; padding-left: 52px; }
+  .hero { padding: 12px; }
   /* Phone: the sticky nav wraps to several lines tall (about 145px),
      far more than the 40px the sticky table header assumes, so the
      header sticks underneath the nav and covers the first row
@@ -133,7 +210,8 @@ table.gamelog { font-size: 13px; }
 &middot; Data through December 2, 2026 (1716 events, 1354 D1 games used)
 &middot; <a href="../index.html">&larr; College Ratings</a>
 &middot; <a href="index.html">Top-25 players</a>
-&middot; <a href="../ask.html">Ask</a>
+&middot; <a href="../ratings.html">Ratings</a>
+&middot; <a href="../predictions.html">Predictions</a>
 &middot; <a href="../distributions.html">Distributions</a></p>
 <div class="profile-head"><img src="https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4873086.png" alt="Mercy Miller headshot"><div><div class="bio">G &middot; #25 &middot; 8 GP, 8 GS</div>
 <p>Team Net rank #2 &middot; 27.4 MPG, 68.4% of team minutes</p>
