@@ -32,7 +32,9 @@ table.ratings thead th.sorted-desc::after { content: " \25BC"; }
 table.ratings tbody tr:nth-child(even) td { background: #f6f8fa; }
 table.ratings tbody tr.team { cursor: pointer; }
 table.ratings tbody tr.team:hover td { background: #eef4ff; }
-table.ratings td:nth-child(n+4) { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td:nth-child(n+5) { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td.kp { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings th:nth-child(2) { text-align: right; }
 table.ratings td.net { font-weight: 700; }
 table.ratings td .sub-rank { display: block; font-size: 10px;
   line-height: 1.1; color: #656d76; font-weight: 400; }
@@ -44,6 +46,37 @@ tr.ill td { background: #fff8e6 !important; font-weight: 600; }
 .home-flag { display: block; font-size: 10px; line-height: 1.2;
   font-weight: 600; color: #7a4a00; white-space: nowrap; }
 tr.trap-row td { background: #fff8e6; }
+table.preds tbody tr.pred-row { cursor: pointer; }
+table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
+tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
+  cursor: default; }
+.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.matchup-team { font-weight: 700; margin: 0 0 2px; }
+.matchup-detail p { margin: 8px 0; }
+.hero { border: 1px solid #d0d7de; border-radius: 8px;
+  padding: 14px 16px; margin: 12px 0 20px; background: #f6f8fa; }
+.hero-top { display: flex; flex-wrap: wrap; gap: 6px 16px;
+  align-items: baseline; }
+.hero-rank { font-size: 2em; font-weight: 700; line-height: 1.1; }
+.hero-net { font-size: 1.6em; font-weight: 700; line-height: 1.1; }
+.hero-meta { color: #656d76; font-size: 14px; }
+.hero-line { margin: 10px 0 0; line-height: 1.9; }
+.hbar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.hbar-label { width: 44px; font-weight: 600; font-size: 13px;
+  flex-shrink: 0; }
+.hbar-track { position: relative; flex: 1; height: 14px;
+  background: #eaeef2; border-radius: 7px; margin-top: 14px; }
+.hbar-fill { position: absolute; left: 0; top: 0; bottom: 0;
+  border-radius: 7px; background: #0969da; z-index: 1; }
+.hbar-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
+  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+.hbar-avg-label { position: absolute; left: 50%; top: -14px;
+  transform: translateX(-50%); font-size: 10px; font-weight: 700;
+  color: #1f2328; white-space: nowrap; z-index: 2; }
+.hbar-val { width: 104px; text-align: right; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.hbar-legend { font-size: 12px; color: #656d76; margin: 2px 0 0; }
 tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
 .detail-box { margin-bottom: 8px; }
 table.gamelog { font-size: 13px; width: auto; margin: 0; }
@@ -71,6 +104,9 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
 .leaders td:nth-child(n+3) { text-align: right; }
 @media (max-width: 700px) {
   .leaders { grid-template-columns: 1fr; }
+  .matchup-cols { grid-template-columns: 1fr; }
+  .hbar-val { width: 88px; }
+  .hero { padding: 12px; }
   /* Phone: the sticky nav wraps to several lines tall (about 145px),
      far more than the 40px the sticky table header assumes, so the
      header sticks underneath the nav and covers the first row
@@ -91,11 +127,14 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Mississippi State Bulldogs</h1>
 <p class="subtitle">SEC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 1:28 PM CT · 1,716 events, 1,354 D1 games used</p>
+<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 1:52 PM CT · 1,716 events, 1,354 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Ratings</a><a href="../ask.html">Ask</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a></nav>
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 2 games: 1,716 events, 1,354 D1 games used.</p>
 <p>Net rank #82 &middot; AdjO 114.1 (#90) &middot; AdjD 102.4 (#72) &middot; Net 11.7 &middot; AdjT 68.6 (#194) &middot; Luck -0.151 (#303) &middot; SOS 3.7 (#94) &middot; 5-3 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#82</span><span class="hero-net">Net 11.7</span><span class="hero-meta">5-3 (D1) &middot; KP #71 &middot; Data through Dec 2 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:76%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.1 <span class="sub-rank">#90</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:80%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">102.4 <span class="sub-rank">#72</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:47%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.6 <span class="sub-rank">#194</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer is better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, average defense, unlucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>King Grace (12.6 PPG, RPR 4.8)<br>Tristan Reed (7.0 PPG, RPR 3.6)<br>Josh Hubbard (16.8 PPG, RPR 3.2)</p><p class="hero-line">Last 5: L W W L L &middot; Best win: Tennessee Tech Golden Eagles 106-88 (#133) &middot; Worst loss: Wake Forest Demon Deacons 71-78 (#73)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="tennessee-tech-golden-eagles.html">Tennessee Tech Golden Eagles</a></td><td>H</td><td>W</td><td>106-88</td></tr>
 <tr><td>11/05</td><td><a href="northwestern-state-demons.html">Northwestern State Demons</a></td><td>H</td><td>W</td><td>82-44</td></tr>
