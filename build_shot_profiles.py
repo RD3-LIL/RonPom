@@ -1,0 +1,1041 @@
+"""Build shot-profiles.html: the descriptive use of the mined shot data.
+
+Shot quality does not help predict spreads (v2, v3), but it is a real,
+persistent team trait and a good description of how a team plays:
+where its shots come from, how well it shoots them, and what it allows.
+This page is that description, for 2026-27 to date and for the full
+2025-26 season as the stable comparison. Nothing here is a prediction
+and nothing changes the ratings, predictions, or live site. The page
+is linked from the site topnav and rebuilt by daily_update.sh.
+
+Sources: data/mined/shots_2025_26.jsonl and shots_2026_27.jsonl,
+zone FG% from full 2025-26 (the stable table from v2), team names
+from data/games_*.json, player names from data/players_2026_27.json,
+win-prob series from data/mined/plays_*.jsonl for three notable games.
+
+Usage: python3 build_shot_profiles.py
+Writes: shot-profiles.html, and prints reconciliation counts.
+"""
+
+import json
+from collections import defaultdict
+from pathlib import Path
+
+BASE = Path("/home/hatch/workspace/kenpom-clone")
+MINED = BASE / "data" / "mined"
+ZONES = ["rim", "paint", "mid", "corner3", "above3"]
+ZONE_LABEL = {"rim": "Rim", "paint": "Paint", "mid": "Mid",
+              "corner3": "Corner 3", "above3": "Above-break 3"}
+
+# Legends that sit directly under a chart, before its Takeaway.
+# Real swatches matching the chart colors, not text alone.
+COURT_LEGEND = (
+    '<p class="legend chart-legend">'
+    '<span><span class="dot-swatch make-dot"></span>Make</span>'
+    '<span><span class="dot-swatch miss-dot"></span>Miss</span>'
+    '<span><span class="dot-swatch hoop-ring"></span>Basket (hoop at the top)</span>'
+    '</p>')
+SCATTER_LEGEND = (
+    '<p class="legend chart-legend">'
+    '<span><span class="dot-swatch scatter-dot"></span>Each dot is one team</span>'
+    '<span>Dashed line: actual points equal shot quality</span>'
+    '<span>Above the line: shooting hot (making more than their shots are worth)</span>'
+    '<span>Below the line: cold (making less)</span>'
+    '</p>')
+DEF_BAR_LEGEND = (
+    '<p class="legend chart-legend">'
+    '<span>Bar length is shot quality allowed: the expected points per shot '
+    'opponents get from the shots this team lets them take. Shorter bar is '
+    'better, opponents were forced into worse shots.</span>'
+    '</p>')
+
+
+def short_name(name):
+    """Short team name for chart labels: Illinois, not Illinois
+    Fighting Illini. Strip the mascot (usually the last word,
+    or the words from Fighting onward)."""
+    if " Fighting " in name:
+        return name.split(" Fighting ")[0]
+    two_word = (" Tar Heels", " Blue Devils", " Red Storm",
+                " Crimson Tide", " Golden Eagles", " Wolf Pack",
+                " Sun Devils", " Demon Deacons")
+    for suffix in two_word:
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name.rsplit(" ", 1)[0] if " " in name else name
+
+
+def load_shots(season):
+    path = MINED / f"shots_{season.replace('-', '_')}.jsonl"
+    rows = []
+    with open(path) as f:
+        for line in f:
+            rows.append(json.loads(line))
+    return rows
+
+
+def zone_rates(shots):
+    agg = {z: [0, 0] for z in ZONES}
+    for sh in shots:
+        if sh["x"] is None:
+            continue
+        agg[sh["zone"]][0] += 1 if sh["made"] is True else 0
+        agg[sh["zone"]][1] += 1
+    return {z: (m / n if n else 0.0, n) for z, (m, n) in agg.items()}
+
+
+def team_names(season):
+    games = json.load(open(BASE / f"data/games_{season.replace('-', '_')}.json"))
+    names = {}
+    gp = defaultdict(int)
+    for g in games:
+        names[str(g["home_id"])] = g["home"]
+        names[str(g["away_id"])] = g["away"]
+        gp[str(g["home_id"])] += 1
+        gp[str(g["away_id"])] += 1
+    return names, gp
+
+
+def aggregate(shots, rates, pairs):
+    """team_id -> dict with off/def per-zone [fga, made, xpts, pts].
+    pairs maps event_id to (home_id, away_id) from the games file, so
+    defense is credited to the real opponent even when a game has
+    coord-known shots from only one team (236 shots in 2025-26)."""
+    teams = defaultdict(lambda: {
+        "off": {z: [0, 0, 0.0, 0] for z in ZONES},
+        "def": {z: [0, 0, 0.0, 0] for z in ZONES}})
+    for sh in shots:
+        if sh["x"] is None:
+            continue
+        z = sh["zone"]
+        v = sh["points_value"]
+        xpts = rates[z][0] * v
+        pts = sh["points"] if sh["made"] is not None else 0
+        made = 1 if sh["made"] is True else 0
+        t = teams[sh["team_id"]]
+        t["off"][z][0] += 1
+        t["off"][z][1] += made
+        t["off"][z][2] += xpts
+        t["off"][z][3] += pts
+        pair = pairs.get(str(sh["event_id"]))
+        if not pair:
+            continue
+        opp_id = pair[1] if str(sh["team_id"]) == str(pair[0]) else pair[0]
+        d = teams[str(opp_id)]
+        d["def"][z][0] += 1
+        d["def"][z][1] += made
+        d["def"][z][2] += xpts
+        d["def"][z][3] += pts
+    return teams
+
+
+def game_pairs(season):
+    games = json.load(open(BASE / f"data/games_{season.replace('-', '_')}.json"))
+    return {str(g["event_id"]): (str(g["home_id"]), str(g["away_id"])) for g in games}
+
+
+def summary(t):
+    def side(s):
+        fga = sum(v[0] for v in s.values())
+        made = sum(v[1] for v in s.values())
+        xpts = sum(v[2] for v in s.values())
+        pts = sum(v[3] for v in s.values())
+        return {"fga": fga, "fgpct": made / fga if fga else 0.0,
+                "xpps": xpts / fga if fga else 0.0,
+                "pps": pts / fga if fga else 0.0,
+                "rim_share": s["rim"][0] / fga if fga else 0.0,
+                "three_share": (s["corner3"][0] + s["above3"][0]) / fga if fga else 0.0,
+                "zones": {z: (v[1] / v[0] if v[0] else 0.0, v[0]) for z, v in s.items()}}
+    return {"off": side(t["off"]), "def": side(t["def"])}
+
+
+def wp_chart(eid, season, home, away, final, note):
+    path = MINED / f"plays_{season.replace('-', '_')}.jsonl"
+    rec = None
+    with open(path) as f:
+        for line in f:
+            r = json.loads(line)
+            if str(r["event_id"]) == str(eid):
+                rec = r
+                break
+    assert rec is not None, f"game {eid} not in plays {season}"
+    wp = rec["wp"] or []
+    assert len(wp) > 10, f"game {eid} has only {len(wp)} wp points"
+    n = len(wp)
+    # downsample to at most 120 points, keep first and last
+    step = max(1, n // 120)
+    pts = wp[::step]
+    if pts[-1] != wp[-1]:
+        pts.append(wp[-1])
+    w, h = 620, 170
+    x_max = max(p[0] for p in pts) or 1
+    coords = []
+    for pi, val in pts:
+        x = 8 + (pi / x_max) * (w - 16)
+        y = h - 8 - val * (h - 16)
+        coords.append(f"{x:.1f},{y:.1f}")
+    poly = " ".join(coords)
+    wp_min = min(v for _, v in wp)
+    wp_max = max(v for _, v in wp)
+    half = rec["flow"]["margin_at_half"]
+    return (f'<h3>{away} at {home}, {final}</h3>'
+            f'<p class="note">{note} Halftime margin (home): {half:+d}. '
+            f'Home win prob ranged {wp_min:.3f} to {wp_max:.3f}.</p>'
+            f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+            f'style="max-width:{w}px;width:100%;height:auto;display:block" '
+            f'role="img" aria-label="Home win probability over the game">'
+            f'<rect x="0" y="0" width="{w}" height="{h}" fill="#f6f8fa"/>'
+            f'<line x1="8" y1="{h - 8 - 0.5 * (h - 16):.1f}" x2="{w - 8}" '
+            f'y2="{h - 8 - 0.5 * (h - 16):.1f}" stroke="#d0d7de" stroke-dasharray="4 4"/>'
+            f'<text x="12" y="18" font-size="11" fill="#656d76">Home win prob 1.0</text>'
+            f'<text x="12" y="{h - 12}" font-size="11" fill="#656d76">0.0</text>'
+            f'<polyline points="{poly}" fill="none" stroke="#0969da" '
+            f'stroke-width="2"/></svg>')
+
+
+def court_chart(shots, team_id, team_name, season_label):
+    """Half-court SVG shot chart for one team, from the real x/y coords.
+    Court coords: basket at (25, 0), x 0 to 50, y 0 to 47 (half court).
+    SVG scale is 10 px per foot, basket at the top. Shots with y below 0
+    are clamped to the baseline and counted; shots past half court
+    (y over 47, only heaves) are left out and counted. Made shots are
+    solid blue dots, missed shots are white dots with a red outline."""
+    team_shots = [s for s in shots if str(s["team_id"]) == str(team_id)
+                  and s["x"] is not None]
+    team_shots.sort(key=lambda s: (s["made"] is True))
+    plotted = 0
+    made = 0
+    clamped = 0
+    excluded = 0
+    dots = []
+    for sh in team_shots:
+        y = sh["y"]
+        if y > 47:
+            excluded += 1
+            continue
+        if y < 0:
+            y = 0.0
+            clamped += 1
+        sx = sh["x"] * 10.0
+        sy = y * 10.0
+        plotted += 1
+        if sh["made"] is True:
+            made += 1
+            dots.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="3.4" '
+                        f'fill="#0969da" fill-opacity="0.7"/>')
+        else:
+            dots.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="3.4" '
+                        f'fill="#ffffff" fill-opacity="0.85" stroke="#d73a49" '
+                        f'stroke-width="1.2"/>')
+    fgpct = made / plotted if plotted else 0.0
+    svg = (
+        f'<svg viewBox="0 0 500 470" style="max-width:520px;width:100%;'
+        f'height:auto;display:block" role="img" '
+        f'aria-label="Shot chart for {team_name}">'
+        f'<rect x="0" y="0" width="500" height="470" fill="#ffffff" '
+        f'stroke="#1f2328" stroke-width="2"/>'
+        f'<rect x="190" y="0" width="120" height="190" fill="#f6f8fa" '
+        f'stroke="#656d76"/>'
+        f'<circle cx="250" cy="190" r="60" fill="none" stroke="#656d76"/>'
+        f'<path d="M 30 0 L 30 21 A 221 221 0 0 0 470 21 L 470 0" '
+        f'fill="none" stroke="#656d76" stroke-width="2"/>'
+        f'<line x1="0" y1="470" x2="500" y2="470" stroke="#1f2328" '
+        f'stroke-width="2"/>'
+        f'<circle cx="250" cy="235" r="60" fill="none" stroke="#d0d7de"/>'
+        f'<circle cx="250" cy="8" r="8" fill="none" stroke="#e8590c" '
+        f'stroke-width="2"/>'
+        + "".join(dots) +
+        f'</svg>')
+    note = (f"{plotted} shots plotted, {made} made ({fgpct:.1%} from the field). "
+            f"{clamped} shots were clamped to the baseline (recorded just behind "
+            f"the basket); {excluded} heaves past half court were left out.")
+    return (f"<h3>{team_name}, {season_label}</h3>"
+            f"<p class=\"note\">{note}</p>{svg}{COURT_LEGEND}")
+
+
+def scatter_chart(rows, names):
+    """Scatter plot: every D1 team, xPPS (selection) vs PPS (making).
+    The dashed diagonal is PPS equals xPPS. Teams above it are shooting
+    hot, teams below it are shooting cold. Inline SVG, no JS library.
+    Mobile fix: short names only, every label is clamped inside the
+    plot area, labels near the right edge are anchored to end (text
+    runs left from the dot), and Iowa and Notre Dame get opposite
+    sides and different heights so they cannot overlap. The searched
+    team is highlighted by JS using the empty highlight elements at
+    the end of this SVG."""
+    w, h = 660, 460
+    left, right, top, bottom = 55, 15, 20, 50
+    pw, ph = w - left - right, h - top - bottom
+    x0, x1 = 0.97, 1.12
+    y0, y1 = 0.85, 1.35
+
+    def px(x):
+        return left + (x - x0) / (x1 - x0) * pw
+
+    def py(y):
+        return top + ph - (y - y0) / (y1 - y0) * ph
+
+    parts = [f'<svg id="scatter-svg" viewBox="0 0 {w} {h}" '
+             f'style="max-width:660px;width:100%;height:auto;display:block" '
+             f'role="img" '
+             f'aria-label="Scatter plot of shot selection versus actual points per shot">'
+             f'<rect x="0" y="0" width="{w}" height="{h}" fill="#ffffff" '
+             f'stroke="#d0d7de"/>']
+    for xv in (1.00, 1.05, 1.10):
+        parts.append(f'<line x1="{px(xv):.1f}" y1="{top}" x2="{px(xv):.1f}" '
+                     f'y2="{top + ph}" stroke="#eaeef2"/>'
+                     f'<text x="{px(xv):.1f}" y="{top + ph + 16}" font-size="11" '
+                     f'fill="#656d76" text-anchor="middle">{xv:.2f}</text>')
+    for yv in (0.9, 1.0, 1.1, 1.2, 1.3):
+        parts.append(f'<line x1="{left}" y1="{py(yv):.1f}" x2="{left + pw}" '
+                     f'y2="{py(yv):.1f}" stroke="#eaeef2"/>'
+                     f'<text x="{left - 6}" y="{py(yv) + 4:.1f}" font-size="11" '
+                     f'fill="#656d76" text-anchor="end">{yv:.1f}</text>')
+    parts.append(f'<line x1="{px(0.97):.1f}" y1="{py(0.97):.1f}" '
+                 f'x2="{px(1.12):.1f}" y2="{py(1.12):.1f}" stroke="#1f2328" '
+                 f'stroke-width="1.5" stroke-dasharray="5 4"/>'
+                 f'<text x="{px(1.045):.1f}" y="{py(1.075) - 8:.1f}" font-size="11" '
+                 f'fill="#1f2328" text-anchor="middle">Actual equals shot quality</text>')
+    for tid, s in rows:
+        parts.append(f'<circle id="scatter-dot-{tid}" data-tid="{tid}" '
+                     f'cx="{px(s["off"]["xpps"]):.1f}" '
+                     f'cy="{py(s["off"]["pps"]):.1f}" r="3" fill="#656d76" '
+                     f'fill-opacity="0.55"/>')
+    # Default labels: (full name, anchor, dx, dy). Anchor end for every
+    # label near the right edge, so no text runs past the plot. Iowa
+    # goes right and up, Notre Dame goes left and down, so the two
+    # close dots (Iowa 1.076/1.313, Notre Dame 1.036/1.302) cannot
+    # overlap. Short names only.
+    labels = [
+        ("Illinois Fighting Illini", "end", -10, -8),
+        ("Iowa Hawkeyes", "start", 10, -10),
+        ("Notre Dame Fighting Irish", "end", -10, 18),
+        ("Saint Louis Billikens", "end", -10, -8),
+        ("South Dakota Coyotes", "end", -10, 16),
+    ]
+    by_name = {names.get(tid, tid): (tid, s) for tid, s in rows}
+    for name, anchor, dx, dy in labels:
+        if name not in by_name:
+            continue
+        tid, s = by_name[name]
+        cx, cy = px(s["off"]["xpps"]), py(s["off"]["pps"])
+        label = f"{short_name(name)} {s['off']['xpps']:.3f}, {s['off']['pps']:.3f}"
+        parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="6" '
+                     f'fill="#0969da" stroke="#1f2328" stroke-width="1.5"/>'
+                     f'<text x="{cx + dx:.1f}" y="{cy + dy:.1f}" font-size="11" '
+                     f'font-weight="700" fill="#1f2328" '
+                     f'text-anchor="{anchor}">{label}</text>')
+    parts.append('<circle id="scatter-highlight-ring" r="11" fill="none" '
+                 'stroke="#0969da" stroke-width="2" style="display:none"/>'
+                 '<circle id="scatter-highlight" r="6" fill="#0969da" '
+                 'stroke="#1f2328" stroke-width="1.5" style="display:none"/>'
+                 '<text id="scatter-search-label" font-size="11" '
+                 'font-weight="700" fill="#1f2328" style="display:none"></text>')
+    parts.append(f'<text x="{left + pw / 2:.1f}" y="{h - 8}" font-size="12" '
+                 f'fill="#1f2328" text-anchor="middle">Shot quality '
+                 f'(higher is better shots)</text>'
+                 f'<text x="14" y="{top + ph / 2:.1f}" font-size="12" '
+                 f'fill="#1f2328" text-anchor="middle" '
+                 f'transform="rotate(-90 14 {top + ph / 2:.1f})">Actual points '
+                 f'per shot</text></svg>')
+    return "\n".join(parts)
+
+
+def def_bar_chart(rows_def, names):
+    """Small defensive visual: top 10 shot defenses, 2026-27.
+    Horizontal bars, shot quality allowed. Shorter bar is better:
+    it means opponents were forced into worse shots. Uses the
+    defensive side of aggregate(), already computed."""
+    top = rows_def[:10]
+    w, row_h = 660, 30
+    top_pad, bottom_pad = 8, 8
+    label_w = 150
+    bar_max = w - label_w - 60
+    lo, hi = 0.90, 1.05
+    h = top_pad + len(top) * row_h + bottom_pad
+    parts = [f'<svg viewBox="0 0 {w} {h}" style="max-width:660px;width:100%;height:auto;display:block" role="img" aria-label="Top 10 shot defenses, shot quality allowed">'
+             f'<rect x="0" y="0" width="{w}" height="{h}" fill="#ffffff" stroke="#d0d7de"/>']
+    for i, (tid, s) in enumerate(top):
+        v = s["def"]["xpps"]
+        y = top_pad + i * row_h
+        bw = max(4, (v - lo) / (hi - lo) * bar_max)
+        parts.append(f'<text x="{label_w - 8}" y="{y + 19}" font-size="12" fill="#1f2328" text-anchor="end">{short_name(names.get(tid, tid))}</text>'
+                     f'<rect x="{label_w}" y="{y + 5}" width="{bw:.1f}" height="18" fill="#0969da" fill-opacity="0.75"/>'
+                     f'<text x="{label_w + bw + 6:.1f}" y="{y + 19}" font-size="12" fill="#1f2328">{v:.3f}</text>')
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def d1_ids(season, names):
+    """Team ids that are D1 in that season, from the ratings table.
+    The shots files also hold non-D1 opponents (one or two games,
+    tiny samples); they polluted the first draft of the top lists,
+    so the page shows D1 teams only, like the rest of the site."""
+    import csv
+    rated = set()
+    with open(BASE / f"data/ratings_{season.replace('-', '_')}.csv") as f:
+        for row in csv.DictReader(f):
+            rated.add(row["team"])
+    return {tid for tid, name in names.items() if name in rated}
+
+
+def team_table(rows, names, gp, title, subtitle, table_id="off-table"):
+    # Digestible first view: Rank, Team, GP, Shot quality, Actual
+    # points per shot, and 3P share. The rest (FGA/G, rim share and
+    # FG%, 3P FG%, and the allowed columns) are extra columns, hidden
+    # until the reader taps "Show more columns". Hot means actual is
+    # well above shot quality (gap of 0.08 or more), cold is the
+    # opposite; the Actual cell is coloured green for hot, blue for cold.
+    lines = []
+    if table_id:
+        lines.append('<div class="search-wrap"><input id="filter-' + table_id + '" '
+                     'class="search-input" type="search" '
+                     'placeholder="Filter teams by name" autocomplete="off"></div>')
+    lines.extend([f"<h2>{title}</h2><p class=\"note\">{subtitle}</p>",
+             '<p class="legend"><span class="swatch hot-swatch"></span> Green: making more than the shots are worth (hot). '
+             '<span class="swatch cold-swatch"></span> Blue: making less than the shots are worth (cold).</p>',
+             f'<button type="button" class="toggle-cols" data-table="{table_id}">Show more columns</button>',
+             '<div class="table-scroll"><table class="ratings" id="' + table_id + '">',
+             "<thead><tr><th>Rank</th><th>Team</th><th>GP</th>"
+             "<th>Shot quality</th><th>Actual pts/shot</th><th>3P share</th>"
+             "<th class=\"extra\">FGA/G</th><th class=\"extra\">Rim share</th>"
+             "<th class=\"extra\">Rim FG%</th><th class=\"extra\">3P FG%</th>"
+             "<th class=\"extra\">Shot quality allowed</th>"
+             "<th class=\"extra\">Actual pts allowed</th></tr></thead><tbody>"])
+    for rank, (tid, s) in enumerate(rows, 1):
+        o, d = s["off"], s["def"]
+        three_fg = ((o["zones"]["corner3"][0] * o["zones"]["corner3"][1]
+                     + o["zones"]["above3"][0] * o["zones"]["above3"][1])
+                    / max(1, o["zones"]["corner3"][1] + o["zones"]["above3"][1]))
+        gap = o["pps"] - o["xpps"]
+        hot_cold = "hot" if gap >= 0.08 else ("cold" if gap <= -0.08 else "")
+        lines.append(
+            f"<tr><td>{rank}</td><td>{names.get(tid, tid)}</td><td>{gp.get(tid, 0)}</td>"
+            f"<td>{o['xpps']:.3f}</td><td class=\"{hot_cold}\">{o['pps']:.3f}</td>"
+            f"<td>{o['three_share']:.1%}</td>"
+            f"<td class=\"extra\">{o['fga'] / max(1, gp.get(tid, 1)):.1f}</td>"
+            f"<td class=\"extra\">{o['rim_share']:.1%}</td>"
+            f"<td class=\"extra\">{o['zones']['rim'][0]:.1%}</td>"
+            f"<td class=\"extra\">{three_fg:.1%}</td>"
+            f"<td class=\"extra\">{d['xpps']:.3f}</td>"
+            f"<td class=\"extra\">{d['pps']:.3f}</td></tr>")
+    lines.append("</tbody></table></div>")
+    return "\n".join(lines)
+
+
+def def_team_table(rows, names, gp, title, subtitle, table_id="def-table"):
+    """Defensive shot profiles, best (lowest shot quality allowed) at
+    the top. Rows are pre-sorted by defensive shot quality ascending,
+    rank 1 is best. Zone FG% allowed comes from the defensive side of
+    aggregate(). First view shows Rank, Team, GP, Shot quality
+    allowed, Actual pts allowed, and Rim share allowed; the rest are
+    extra columns behind the toggle."""
+    lines = []
+    if table_id:
+        lines.append('<div class="search-wrap"><input id="filter-' + table_id + '" '
+                     'class="search-input" type="search" '
+                     'placeholder="Filter teams by name" autocomplete="off"></div>')
+    lines.extend([f"<h2>{title}</h2><p class=\"note\">{subtitle}</p>",
+             f'<button type="button" class="toggle-cols" data-table="{table_id}">Show more columns</button>',
+             '<div class="table-scroll"><table class="ratings" id="' + table_id + '">',
+             "<thead><tr><th>Rank</th><th>Team</th><th>GP</th>"
+             "<th>Shot quality allowed</th><th>Actual pts allowed</th>"
+             "<th>Rim share allowed</th>"
+             "<th class=\"extra\">FGA/G allowed</th>"
+             "<th class=\"extra\">3P share allowed</th>"
+             "<th class=\"extra\">Rim FG% allowed</th>"
+             "<th class=\"extra\">Paint FG% allowed</th>"
+             "<th class=\"extra\">Mid FG% allowed</th>"
+             "<th class=\"extra\">Corner 3 FG% allowed</th>"
+             "<th class=\"extra\">Above-break 3 FG% allowed</th></tr></thead><tbody>"])
+    for rank, (tid, s) in enumerate(rows, 1):
+        d = s["def"]
+        z = d["zones"]
+        lines.append(
+            f"<tr><td>{rank}</td><td>{names.get(tid, tid)}</td><td>{gp.get(tid, 0)}</td>"
+            f"<td>{d['xpps']:.3f}</td><td>{d['pps']:.3f}</td>"
+            f"<td>{d['rim_share']:.1%}</td>"
+            f"<td class=\"extra\">{d['fga'] / max(1, gp.get(tid, 1)):.1f}</td>"
+            f"<td class=\"extra\">{d['three_share']:.1%}</td>"
+            f"<td class=\"extra\">{z['rim'][0]:.1%}</td>"
+            f"<td class=\"extra\">{z['paint'][0]:.1%}</td>"
+            f"<td class=\"extra\">{z['mid'][0]:.1%}</td>"
+            f"<td class=\"extra\">{z['corner3'][0]:.1%}</td>"
+            f"<td class=\"extra\">{z['above3'][0]:.1%}</td></tr>")
+    lines.append("</tbody></table></div>")
+    return "\n".join(lines)
+
+
+def def_top10_list(rows, names, title):
+    """Top 10 by defensive xPPS allowed, lowest first. Rows pre-sorted."""
+    out = [f"<h3>{title}</h3><ol>"]
+    for tid, s in rows[:10]:
+        out.append(f"<li>{names.get(tid, tid)}: {s['def']['xpps']:.3f} shot quality allowed, "
+                   f"{s['def']['pps']:.3f} actual pts allowed</li>")
+    out.append("</ol>")
+    return "\n".join(out)
+
+
+JS_TEMPLATE = r"""<script>
+function $(id) { return document.getElementById(id); }
+var TEAMS = __TEAMS__;
+var DEFAULT_LABELS = __LABELS__;
+var CHART_CACHE = null;
+var CHART_FETCH = null;
+function pct(x) { return (x * 100).toFixed(1) + "%"; }
+function teamStatsText(t) {
+  var madePct = t.fga ? (100 * t.made / t.fga).toFixed(1) + "%" : "0%";
+  return t.fga + " shots plotted, " + t.made + " made (" + madePct +
+    " from the field). Shot quality " + t.xpps.toFixed(3) + ", actual points per shot " + t.pps.toFixed(3) +
+    ", rim share " + pct(t.rim) + ", 3P share " + pct(t.three) +
+    ", rim FG% " + pct(t.rimfg) + ", 3P FG% " + pct(t.threefg) +
+    ". Defense: shot quality allowed " + t.dxpps.toFixed(3) + ", actual points allowed " +
+    t.dpps.toFixed(3) + ", rim share allowed " + pct(t.drim) +
+    ", 3P share allowed " + pct(t.dthree) + ".";
+}
+function courtSVG(shots, name) {
+  var dots = [];
+  var sorted = shots.slice().sort(function (a, b) { return a[2] - b[2]; });
+  for (var i = 0; i < sorted.length; i++) {
+    var s = sorted[i];
+    var sx = s[0] * 10, sy = s[1] * 10;
+    if (s[2] === 1) {
+      dots.push('<circle cx="' + sx + '" cy="' + sy + '" r="3.4" fill="#0969da" fill-opacity="0.7"/>');
+    } else {
+      dots.push('<circle cx="' + sx + '" cy="' + sy + '" r="3.4" fill="#ffffff" fill-opacity="0.85" stroke="#d73a49" stroke-width="1.2"/>');
+    }
+  }
+  return '<svg viewBox="0 0 500 470" style="max-width:520px;width:100%;height:auto;display:block" role="img" aria-label="Shot chart for ' + name + '"><rect x="0" y="0" width="500" height="470" fill="#ffffff" stroke="#1f2328" stroke-width="2"/><rect x="190" y="0" width="120" height="190" fill="#f6f8fa" stroke="#656d76"/><circle cx="250" cy="190" r="60" fill="none" stroke="#656d76"/><path d="M 30 0 L 30 21 A 221 221 0 0 0 470 21 L 470 0" fill="none" stroke="#656d76" stroke-width="2"/><line x1="0" y1="470" x2="500" y2="470" stroke="#1f2328" stroke-width="2"/><circle cx="250" cy="235" r="60" fill="none" stroke="#d0d7de"/><circle cx="250" cy="8" r="8" fill="none" stroke="#e8590c" stroke-width="2"/>' + dots.join("") + '</svg>';
+}
+function loadChartData(cb) {
+  if (CHART_CACHE) { cb(CHART_CACHE); return; }
+  if (CHART_FETCH) { CHART_FETCH.then(cb); return; }
+  CHART_FETCH = fetch("data/shot_charts_2026_27.json").then(function (r) {
+    if (!r.ok) { throw new Error("shot data did not load"); }
+    return r.json();
+  }).then(function (d) { CHART_CACHE = d; return d; });
+  CHART_FETCH.then(cb, function () {
+    var el = $("team-chart-stats");
+    if (el) { el.textContent = "Shot data did not load. Open this page from the site, not as a downloaded file, to load other teams."; }
+  });
+}
+function loadTeamChart(tid) {
+  var t = TEAMS[tid];
+  if (!t) { return; }
+  $("team-chart-title").textContent = t.name + ", 2026-27";
+  $("team-chart-stats").textContent = "Loading shots for " + t.name + "...";
+  loadChartData(function (data) {
+    var entry = data.teams[tid];
+    if (!entry) { $("team-chart-stats").textContent = "No shot data for " + t.name + "."; return; }
+    $("team-chart").innerHTML = courtSVG(entry.shots, t.name);
+    $("team-chart-stats").textContent = teamStatsText(t);
+  });
+}
+function filterList(inputEl, listEl, onPick) {
+  var q = inputEl.value.trim().toLowerCase();
+  if (q.length < 1) { listEl.style.display = "none"; listEl.innerHTML = ""; return; }
+  var matches = [];
+  for (var tid in TEAMS) {
+    var t = TEAMS[tid];
+    if (t.name.toLowerCase().indexOf(q) !== -1) { matches.push({ tid: tid, name: t.name }); }
+  }
+  matches.sort(function (a, b) { return a.name.localeCompare(b.name); });
+  matches = matches.slice(0, 8);
+  if (matches.length === 0) { listEl.style.display = "none"; listEl.innerHTML = ""; return; }
+  var html = "";
+  for (var i = 0; i < matches.length; i++) {
+    html += '<li><button type="button" data-tid="' + matches[i].tid + '">' + matches[i].name + '</button></li>';
+  }
+  listEl.innerHTML = html;
+  listEl.style.display = "block";
+  var btns = listEl.querySelectorAll("button");
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].addEventListener("mousedown", function (e) {
+      e.preventDefault();
+      onPick(this.getAttribute("data-tid"));
+    });
+  }
+}
+function scatterXY(t) {
+  return { x: 55 + (t.xpps - 0.97) / 0.15 * 590, y: 20 + 390 - (t.pps - 0.85) / 0.5 * 390 };
+}
+function highlightScatter(tid) {
+  var t = TEAMS[tid];
+  if (!t) { return; }
+  var p = scatterXY(t);
+  var ring = $("scatter-highlight-ring"), dot = $("scatter-highlight"), lab = $("scatter-search-label");
+  ring.setAttribute("cx", p.x); ring.setAttribute("cy", p.y); ring.style.display = "block";
+  dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y); dot.style.display = "block";
+  var isDefault = false;
+  for (var i = 0; i < DEFAULT_LABELS.length; i++) { if (DEFAULT_LABELS[i].tid === tid) { isDefault = true; } }
+  $("scatter-readout").textContent = t.name + ": shot quality " + t.xpps.toFixed(3) +
+    " (rank " + t.rank + " of 365), actual points per shot " + t.pps.toFixed(3) + ", " + t.fga +
+    " shots, " + t.made + " made. Defense: shot quality allowed " + t.dxpps.toFixed(3) +
+    ", actual points allowed " + t.dpps.toFixed(3) + ", rim share allowed " + pct(t.drim) +
+    ", 3P share allowed " + pct(t.dthree) + ".";
+  if (isDefault) { lab.style.display = "none"; return; }
+  var text = t.short + " " + t.xpps.toFixed(3) + ", " + t.pps.toFixed(3);
+  var w = text.length * 6.4;
+  var anchor = "start", lx = p.x + 10;
+  if (lx + w > 655) { anchor = "end"; lx = p.x - 10; }
+  function overlaps(x0, x1, y) {
+    for (var k = 0; k < DEFAULT_LABELS.length; k++) {
+      var d = DEFAULT_LABELS[k];
+      if (x1 > d.x0 - 4 && x0 < d.x1 + 4 && Math.abs(y - d.y) < 16) { return true; }
+    }
+    return false;
+  }
+  var dy = -12;
+  var x0 = anchor === "start" ? lx : lx - w;
+  var x1 = anchor === "start" ? lx + w : lx;
+  if (overlaps(x0, x1, p.y + dy)) { dy = 18; }
+  if (overlaps(x0, x1, p.y + dy)) { dy = -24; }
+  lab.textContent = text;
+  lab.setAttribute("x", lx);
+  lab.setAttribute("y", p.y + dy);
+  lab.setAttribute("text-anchor", anchor);
+  lab.style.display = "block";
+}
+function pickTeam(tid) {
+  var t = TEAMS[tid];
+  if (!t) { return; }
+  $("team-search").value = t.name;
+  $("scatter-search").value = t.name;
+  $("team-list").style.display = "none";
+  $("scatter-list").style.display = "none";
+  loadTeamChart(tid);
+  highlightScatter(tid);
+}
+function selectTeam(tid) { pickTeam(tid); }
+function selectScatter(tid) { pickTeam(tid); }
+function bindTableFilter(inputId, tableId) {
+  var inp = $(inputId);
+  if (!inp) { return; }
+  inp.addEventListener("input", function () {
+    var q = inp.value.trim().toLowerCase();
+    var rows = document.querySelectorAll("#" + tableId + " tbody tr");
+    for (var i = 0; i < rows.length; i++) {
+      var cells = rows[i].getElementsByTagName("td");
+      var name = cells.length > 1 ? cells[1].textContent.toLowerCase() : "";
+      rows[i].style.display = (q === "" || name.indexOf(q) !== -1) ? "" : "none";
+    }
+  });
+}
+(function () {
+  var ts = $("team-search"), tl = $("team-list");
+  if (ts) {
+    ts.addEventListener("input", function () { filterList(ts, tl, selectTeam); });
+    ts.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); var first = tl.querySelector("button"); if (first) { selectTeam(first.getAttribute("data-tid")); } }
+    });
+    ts.addEventListener("blur", function () { setTimeout(function () { tl.style.display = "none"; }, 200); });
+  }
+  var ss = $("scatter-search"), sl = $("scatter-list");
+  if (ss) {
+    ss.addEventListener("input", function () { filterList(ss, sl, selectScatter); });
+    ss.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); var first = sl.querySelector("button"); if (first) { selectScatter(first.getAttribute("data-tid")); } }
+    });
+    ss.addEventListener("blur", function () { setTimeout(function () { sl.style.display = "none"; }, 200); });
+  }
+  bindTableFilter("filter-off-2026-27", "off-2026-27");
+  bindTableFilter("filter-def-2026-27", "def-2026-27");
+  bindTableFilter("filter-off-2025-26", "off-2025-26");
+  bindTableFilter("filter-def-2025-26", "def-2025-26");
+  var toggles = document.querySelectorAll(".toggle-cols");
+  for (var k = 0; k < toggles.length; k++) {
+    toggles[k].addEventListener("click", function () {
+      var tbl = document.getElementById(this.getAttribute("data-table"));
+      if (!tbl) { return; }
+      var showing = tbl.classList.toggle("show-all");
+      this.textContent = showing ? "Hide extra columns" : "Show more columns";
+    });
+  }
+})();
+</script>
+"""
+
+
+def build_search_js(teams_js, default_labels_js):
+    return JS_TEMPLATE.replace("__TEAMS__", json.dumps(teams_js, separators=(",", ":"))).replace("__LABELS__", json.dumps(default_labels_js, separators=(",", ":")))
+
+
+def main():
+    shots25 = load_shots("2025-26")
+    shots26 = load_shots("2026-27")
+    rates = zone_rates(shots25)
+    print("zone rates 2025-26:",
+          {z: (round(v[0], 3), v[1]) for z, v in rates.items()}, flush=True)
+    names25, gp25 = team_names("2025-26")
+    names26, gp26 = team_names("2026-27")
+    agg25 = aggregate(shots25, rates, game_pairs("2025-26"))
+    agg26 = aggregate(shots26, rates, game_pairs("2026-27"))
+    sum25 = {t: summary(v) for t, v in agg25.items()}
+    sum26 = {t: summary(v) for t, v in agg26.items()}
+    # reconciliation: total coord-known FGA in each file
+    for label, shots, agg in (("2025-26", shots25, agg25),
+                              ("2026-27", shots26, agg26)):
+        coord = sum(1 for s in shots if s["x"] is not None)
+        agg_fga = sum(sum(v[0] for v in t["off"].values()) for t in agg.values())
+        print(f"{label}: shots {len(shots)}, coord-known {coord}, "
+              f"aggregated off FGA {agg_fga}, teams {len(agg)}", flush=True)
+        assert coord == agg_fga, "offense FGA does not reconcile"
+    # Compact per-team shot data for the search selector, 2026-27 only.
+    # One JSON file, loaded by the page only when a team is selected,
+    # so the page itself stays fast and does not embed 178k dots.
+    # Shots are [x, y, made] with x/y as ints and made as 1/0;
+    # y is clamped to the baseline and heaves past half court are
+    # left out, matching court_chart. D1 teams only.
+    d1_25 = d1_ids("2025-26", names25)
+    d1_26 = d1_ids("2026-27", names26)
+    chart_data = {"season": "2026-27", "teams": {}}
+    for sh in shots26:
+        if sh["x"] is None or str(sh["team_id"]) not in d1_26:
+            continue
+        y = sh["y"]
+        if y > 47:
+            continue
+        if y < 0:
+            y = 0.0
+        entry = chart_data["teams"].setdefault(str(sh["team_id"]), {
+            "name": names26.get(str(sh["team_id"]), str(sh["team_id"])),
+            "shots": []})
+        entry["shots"].append([int(sh["x"]), int(y),
+                              1 if sh["made"] is True else 0])
+    chart_path = BASE / "data" / "shot_charts_2026_27.json"
+    chart_path.write_text(json.dumps(chart_data, separators=(",", ":")))
+    n_chart = sum(len(v["shots"]) for v in chart_data["teams"].values())
+    print("shot chart JSON:", chart_path, chart_path.stat().st_size,
+          "bytes,", len(chart_data["teams"]), "teams,", n_chart, "shots",
+          flush=True)
+    print(f"D1 teams: 2025-26 {len(d1_25)}, 2026-27 {len(d1_26)}", flush=True)
+    rows26 = sorted(((t, s) for t, s in sum26.items() if t in d1_26),
+                    key=lambda kv: -kv[1]["off"]["xpps"])
+    rows25 = sorted(((t, s) for t, s in sum25.items() if t in d1_25),
+                    key=lambda kv: -kv[1]["off"]["xpps"])
+    rows26_def = sorted(((t, s) for t, s in sum26.items() if t in d1_26),
+                        key=lambda kv: kv[1]["def"]["xpps"])
+    rows25_def = sorted(((t, s) for t, s in sum25.items() if t in d1_25),
+                        key=lambda kv: kv[1]["def"]["xpps"])
+    print(f"defense top 2025-26: {[(names25.get(t, t), round(s['def']['xpps'], 3)) for t, s in rows25_def[:3]]}", flush=True)
+    print(f"defense top 2026-27: {[(names26.get(t, t), round(s['def']['xpps'], 3)) for t, s in rows26_def[:3]]}", flush=True)
+    # UT Martin note, computed from the data, not hardcoded: the best
+    # 2025-26 shot defense, and the league-wide shares it beat.
+    utm_tid = next((t for t, n in names25.items() if n.startswith("UT Martin")), None)
+    utm_note = ""
+    if utm_tid is not None and utm_tid in sum25:
+        _ud = sum25[utm_tid]["def"]
+        _tot = sum(s["def"]["fga"] for _, s in rows25)
+        _rim = sum(s["def"]["zones"]["rim"][1] for _, s in rows25) / max(1, _tot)
+        _paint = sum(s["def"]["zones"]["paint"][1] for _, s in rows25) / max(1, _tot)
+        _mid = sum(s["def"]["zones"]["mid"][1] for _, s in rows25) / max(1, _tot)
+        utm_note = (f"Example: UT Martin had the best shot defense in 2025-26 at "
+                    f"{_ud['xpps']:.3f} shot quality allowed. Opponents took only "
+                    f"{_ud['rim_share']:.1%} of their shots at the rim, against "
+                    f"{_rim:.1%} league wide, and were forced into the paint "
+                    f"{_ud['zones']['paint'][1] / max(1, _ud['fga']):.1%} and mid-range "
+                    f"{_ud['zones']['mid'][1] / max(1, _ud['fga']):.1%} instead "
+                    f"(league paint {_paint:.1%}, mid {_mid:.1%}).")
+
+    # player shot table, 2026-27, min 40 FGA with coordinates
+    players = json.load(open(BASE / "data/players_2026_27.json"))["players"]
+    pname = {str(p["athlete_id"]): (p["name"], p["team"]) for p in players}
+    p_agg = defaultdict(lambda: [0, 0.0, 0, 0, 0])
+    for sh in shots26:
+        if sh["x"] is None or sh.get("athlete_id") is None:
+            continue
+        a = p_agg[str(sh["athlete_id"])]
+        a[0] += 1
+        a[1] += rates[sh["zone"]][0] * sh["points_value"]
+        a[2] += sh["points"] if sh["made"] is not None else 0
+        if sh["zone"] == "rim":
+            a[3] += 1
+        if sh["zone"] in ("corner3", "above3"):
+            a[4] += 1
+    plist = [(aid, v) for aid, v in p_agg.items() if v[0] >= 40]
+    plist.sort(key=lambda kv: -kv[1][0])
+    print(f"player table: {len(plist)} players with 40+ coord-known FGA "
+          f"in 2026-27", flush=True)
+    # Data for the search boxes: one small record per 2026-27 D1 team.
+    # The shot dots themselves stay out of the page and load from
+    # data/shot_charts_2026_27.json only when a team is picked.
+    teams_js = {}
+    for rank26, (tid26, s26) in enumerate(rows26, 1):
+        o26, d26 = s26["off"], s26["def"]
+        three_n = o26["zones"]["corner3"][1] + o26["zones"]["above3"][1]
+        three_made = (o26["zones"]["corner3"][0] * o26["zones"]["corner3"][1]
+                      + o26["zones"]["above3"][0] * o26["zones"]["above3"][1])
+        teams_js[str(tid26)] = {
+            "tid": str(tid26),
+            "name": names26.get(tid26, str(tid26)),
+            "short": short_name(names26.get(tid26, str(tid26))),
+            "rank": rank26, "gp": gp26.get(tid26, 0),
+            "fga": o26["fga"], "made": int(round(o26["fgpct"] * o26["fga"])),
+            "xpps": round(o26["xpps"], 3), "pps": round(o26["pps"], 3),
+            "rim": round(o26["rim_share"], 3),
+            "three": round(o26["three_share"], 3),
+            "rimfg": round(o26["zones"]["rim"][0], 3),
+            "threefg": round(three_made / three_n, 3) if three_n else 0.0,
+            "dxpps": round(d26["xpps"], 3), "dpps": round(d26["pps"], 3),
+            "drim": round(d26["rim_share"], 3),
+            "dthree": round(d26["three_share"], 3),
+        }
+    # Default scatter label boxes, in SVG units, for the JS overlap
+    # check when a searched team gets a label. Same geometry as
+    # scatter_chart: viewBox 660x460, left 55, right 15, top 20,
+    # bottom 50, x 0.97 to 1.12, y 0.85 to 1.35, font 11.
+    def _spx(x):
+        return 55 + (x - 0.97) / 0.15 * 590
+    def _spy(y):
+        return 20 + 390 - (y - 0.85) / 0.5 * 390
+    default_labels_js = []
+    for _name, _anchor, _dx, _dy in [
+            ("Illinois Fighting Illini", "end", -10, -8),
+            ("Iowa Hawkeyes", "start", 10, -10),
+            ("Notre Dame Fighting Irish", "end", -10, 18),
+            ("Saint Louis Billikens", "end", -10, -8),
+            ("South Dakota Coyotes", "end", -10, 16)]:
+        _tid, _s = {names26.get(t, t): (t, s) for t, s in rows26}[_name]
+        _cx, _cy = _spx(_s["off"]["xpps"]), _spy(_s["off"]["pps"])
+        _txt = (f"{short_name(_name)} {_s['off']['xpps']:.3f}, "
+                f"{_s['off']['pps']:.3f}")
+        _w = len(_txt) * 6.4
+        _x = _cx + _dx if _anchor == "start" else _cx + _dx - _w
+        default_labels_js.append({"tid": str(_tid), "x0": round(_x, 1),
+                                  "x1": round(_x + _w, 1),
+                                  "y": round(_cy + _dy, 1)})
+
+    css = (BASE / "index.html").read_text().split("<style>")[1].split("</style>")[0]
+    css += ("\n h2, h3 { scroll-margin-top: 70px; }\n"
+            " .chart-wrap { overflow: visible; }\n"
+            " .chart-wrap svg { max-width: 100%; height: auto; }\n"
+            " .search-wrap { position: relative; max-width: 480px; margin: 8px 0; }\n"
+            " .search-input { width: 100%; padding: 10px 12px; font-size: 16px;\n"
+            "   border: 1px solid #d0d7de; border-radius: 6px; box-sizing: border-box; }\n"
+            " .search-list { position: absolute; left: 0; right: 0; top: 100%;\n"
+            "   background: #fff; border: 1px solid #d0d7de; border-radius: 6px;\n"
+            "   margin: 2px 0 0; padding: 0; list-style: none; z-index: 30;\n"
+            "   max-height: 240px; overflow-y: auto;\n"
+            "   box-shadow: 0 4px 12px rgba(0,0,0,0.12); }\n"
+            " .search-list li button { display: block; width: 100%; text-align: left;\n"
+            "   padding: 9px 12px; background: none; border: 0; font-size: 15px;\n"
+            "   cursor: pointer; }\n"
+            " .search-list li button:hover { background: #eef4ff; }\n"
+            " .summary-box { background: #f6f8fa; border: 1px solid #d0d7de;\n"
+            "   border-radius: 8px; padding: 12px 16px; margin: 12px 0; }\n"
+            " .summary-box ul { margin: 6px 0 0; padding-left: 20px; }\n"
+            " .summary-box li { margin: 6px 0; font-size: 15px; }\n"
+            " .takeaway { background: #fff8e6; border-left: 4px solid #e3b341;\n"
+            "   padding: 10px 14px; border-radius: 4px; }\n"
+            " .legend { font-size: 13px; color: #656d76; margin: 4px 0; }\n"
+            " .chart-legend { font-size: 14px; color: #1f2328; margin: 8px 0;\n"
+            "   display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }\n"
+            " .dot-swatch { display: inline-block; width: 12px; height: 12px;\n"
+            "   border-radius: 50%; vertical-align: middle; margin-right: 4px; }\n"
+            " .make-dot { background: #0969da; opacity: 0.7; }\n"
+            " .miss-dot { background: #ffffff; border: 1.5px solid #d73a49;\n"
+            "   box-sizing: border-box; }\n"
+            " .hoop-ring { background: transparent; border: 2px solid #e8590c;\n"
+            "   box-sizing: border-box; }\n"
+            " .scatter-dot { background: #656d76; opacity: 0.55; }\n"
+            " .swatch { display: inline-block; width: 12px; height: 12px;\n"
+            "   border-radius: 3px; vertical-align: middle; margin: 0 2px; }\n"
+            " .hot-swatch { background: #2da44e; }\n"
+            " .cold-swatch { background: #0969da; }\n"
+            " td.hot { background: #d1f2d1; font-weight: 700; }\n"
+            " td.cold { background: #dbeafe; }\n"
+            " .toggle-cols { padding: 6px 12px; font-size: 14px; margin: 4px 0 8px;\n"
+            "   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;\n"
+            "   cursor: pointer; }\n"
+            " table.ratings th.extra, table.ratings td.extra { display: none; }\n"
+            " table.ratings.show-all th.extra, table.ratings.show-all td.extra { display: table-cell; }\n"
+            " details.more-section { margin-top: 24px; }\n"
+            " details.more-section summary { cursor: pointer; font-size: 17px;\n"
+            "   font-weight: 700; padding: 10px 0; }\n"
+            " .footnote { font-size: 13px; color: #656d76; }\n")
+    html = []
+    html.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+                "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+                "<title>Shot Profiles - College Ratings</title>\n<style>" + css + "</style>\n"
+                "</head>\n<body>\n<h1>Shot Profiles</h1>\n"
+                "<p class=\"datestamp\">2026-27 through Nov 28 games (1,496 games mined, "
+                "179,105 shots); 2025-26 full season for comparison (6,275 games, "
+                "738,247 shots)</p>\n"
+                "<div class=\"summary-box\"><strong>In short:</strong><ul>"
+                f"<li>Shot quality means how good the shots are. Layups and open threes are good shots. Long twos are bad shots.</li>"
+                f"<li>Illinois takes good shots and is making far more than they are worth, so expect its scoring per shot to cool off.</li>"
+                f"<li>Best shots this season: {names26.get(rows26[0][0], '')}, {rows26[0][1]['off']['xpps']:.3f}. Best at forcing bad shots: {names26.get(rows26_def[0][0], '')}, {rows26_def[0][1]['def']['xpps']:.3f} allowed this season; {names25.get(rows25_def[0][0], '')}, {rows25_def[0][1]['def']['xpps']:.3f} allowed last season.</li>"
+                f"<li>This page describes how teams play. It does not predict spreads. The full best-to-worst lists are at the bottom of the page.</li>"
+                "</ul></div>\n"
+                "<nav class=\"topnav\">\n"
+                "<a href=\"index.html\">Home</a>\n"
+                "<a href=\"ratings.html\">Ratings</a>\n"
+                "<a href=\"players.html\">Players</a>\n"
+                "<a href=\"predictions.html\">Predictions</a>\n"
+                "<a href=\"distributions.html\">Distributions</a>\n"
+                "<a href=\"3season.html\">3-Season</a>\n"
+                "<a href=\"shot-profiles.html\">Shot Profiles</a>\n"
+                "<a href=\"players/\">Top-25 players</a>\n"
+                "<a href=\"history.html\">History</a>\n"
+                "<a href=\"how-to-read.html\">How to read</a>\n</nav>\n")
+    # First screen, in this order: scatter plot, then the Illinois
+    # shot chart, each with a short takeaway underneath. The Saint
+    # Louis chart moves further down, after the 2026-27 tables.
+    def team_id_by_name(names, want):
+        for tid, name in names.items():
+            if name == want:
+                return tid
+        return None
+    ill_id = team_id_by_name(names26, "Illinois Fighting Illini")
+    slu_id = team_id_by_name(names26, "Saint Louis Billikens")
+    html.append("<h2>Every team at a glance, 2026-27</h2>"
+                "<p class=\"note\">Each dot is one team. Dots above the dashed line are making more than their shots are worth. Dots below it are making less.</p>"
+                '<div class="search-wrap"><input id="scatter-search" class="search-input" '
+                'type="search" placeholder="Search a team on the scatter, for example Duke" '
+                'autocomplete="off" aria-label="Search a team on the scatter">'
+                '<ul id="scatter-list" class="search-list" style="display:none"></ul></div>'
+                '<p class="note" id="scatter-readout">Search a team above to highlight it on the scatter and see its shot chart below. '
+                "Illinois, Iowa, Notre Dame, Saint Louis, and South Dakota are labelled already.</p>")
+    html.append(scatter_chart(rows26, names26))
+    html.append(SCATTER_LEGEND)
+    html.append('<p class="takeaway"><strong>Takeaway:</strong> Illinois, Iowa, and Notre Dame sit well above the line. They are making far more than their shots are worth. South Dakota sits almost on the line: the best shots in the country, making about what they should.</p>')
+    ill_svg = ""
+    ill_stats = ""
+    if ill_id is not None:
+        ill_chart = court_chart(shots26, ill_id, "Illinois Fighting Illini",
+                                "2026-27")
+        _s = ill_chart.index("<svg")
+        _e = ill_chart.index("</svg>") + len("</svg>")
+        ill_svg = ill_chart[_s:_e]
+        ill_rec = teams_js.get(str(ill_id), {})
+        ill_stats = (f"{ill_rec.get("fga", 0)} shots plotted, "
+                     f"{ill_rec.get("made", 0)} made "
+                     f"({ill_rec.get("made", 0) / max(1, ill_rec.get("fga", 1)):.1%} from the field). "
+                     f"Shot quality {ill_rec.get("xpps", 0):.3f}, "
+                     f"actual points per shot {ill_rec.get("pps", 0):.3f}, "
+                     f"rim share {ill_rec.get("rim", 0):.1%}, "
+                     f"3P share {ill_rec.get("three", 0):.1%}.")
+    html.append("<h3>Find any team: shot chart</h3>"
+                "<p class=\"note\">Type a team name and tap it. The chart below swaps "
+                "to that team, and the team is highlighted on the scatter above too. "
+                "Illinois is the default. Shot dots load only when "
+                "you pick a team, so the page stays fast.</p>"
+                '<div class="search-wrap"><input id="team-search" class="search-input" '
+                'type="search" placeholder="Search a team, for example Duke" '
+                'value="Illinois Fighting Illini" autocomplete="off" '
+                'aria-label="Search a team for the shot chart">'
+                '<ul id="team-list" class="search-list" style="display:none"></ul></div>'
+                '<h3 id="team-chart-title">Illinois Fighting Illini, 2026-27</h3>'
+                '<p class="note" id="team-chart-stats">' + ill_stats + "</p>"
+                '<div id="team-chart" class="chart-wrap">' + ill_svg + "</div>"
+                + COURT_LEGEND +
+                '<p class="takeaway"><strong>Takeaway:</strong> Illinois lives at the rim and behind the three point line and almost never shoots from mid range. It is making far more than those shots are worth, so expect scoring per shot to fall back.</p>')
+    if slu_id is not None:
+        html.append("<h2>One more example: Saint Louis</h2>"
+                    "<p class=\"note\">Saint Louis takes the second best shots in the country this season. "
+                    "Compare its chart with Illinois above.</p>")
+        html.append(court_chart(shots26, slu_id, "Saint Louis Billikens",
+                                "2026-27"))
+    html.append("<h2>Defense at a glance, 2026-27</h2>"
+                "<p class=\"note\">The 10 teams that force the worst shots so far. Shorter bar is better: "
+                "opponents were forced into worse shots.</p>")
+    html.append(def_bar_chart(rows26_def, names26))
+    html.append(DEF_BAR_LEGEND)
+    html.append(f'<p class="takeaway"><strong>Takeaway:</strong> {names26.get(rows26_def[0][0], "")} forces the worst shots so far, {rows26_def[0][1]["def"]["xpps"]:.3f} shot quality allowed. The best defenses keep opponents away from the rim and push them into long twos.</p>')
+    html.append('<details class="more-section"><summary>Full list, best to worst</summary>')
+    html.append(team_table(
+        rows26, names26, gp26, "2026-27 team shot profiles, best to worst",
+        "Best shots at the top, rank 1 to 365. Early season: "
+        "6 to 8 games per team, so these numbers will move. The 2025-26 table "
+        "further down is the stable one.", table_id="off-2026-27"))
+    html.append("<h2>2026-27 defensive shot profiles</h2>"
+                "<p class=\"note\">Best shot defense at the top, ranked by shot quality allowed, "
+                "lowest is best. Shot quality allowed is how good the shots are that a team lets opponents take, "
+                "not whether opponents make them. A low number means "
+                "opponents are forced into bad shots. Use the filter box to find a team, "
+                "or search a team above to see its offense and defense together.</p>")
+    html.append(def_top10_list(rows26_def, names26,
+                               "Best shot defense, 2026-27 (lowest shot quality allowed)"))
+    html.append(def_team_table(
+        rows26_def, names26, gp26, "2026-27 defensive shot profiles",
+        "Sorted by shot quality allowed, best at the top, rank 1 to 365. Early season: "
+        "6 to 8 games per team, so these numbers will move.", table_id="def-2026-27"))
+
+    html.append("<h2>2026-27 players: most shots</h2>"
+                "<p class=\"note\">Players with 40 or more field-goal "
+                "attempts in 2026-27, by attempts. Shot quality is expected points per shot "
+                "from location; actual points per shot is what went in.</p>"
+                '<div class="table-scroll"><table class="ratings">'
+                "<thead><tr><th>Player</th><th>Team</th><th>FGA</th><th>Shot quality</th>"
+                "<th>Actual pts/shot</th><th>Rim share</th><th>3P share</th></tr></thead><tbody>")
+    for aid, v in plist[:25]:
+        name, team = pname.get(aid, (aid, ""))
+        html.append(f"<tr><td>{name}</td><td>{team}</td><td>{v[0]}</td>"
+                    f"<td>{v[1] / v[0]:.3f}</td><td>{v[2] / v[0]:.3f}</td>"
+                    f"<td>{v[3] / v[0]:.1%}</td><td>{v[4] / v[0]:.1%}</td></tr>")
+    html.append("</tbody></table></div>")
+
+    def top_list(rows, key, title, fmt, n=10, reverse=True):
+        srt = sorted(rows, key=lambda kv: key(kv[1]), reverse=reverse)[:n]
+        out = [f"<h3>{title}</h3><ol>"]
+        for tid, s in srt:
+            out.append(f"<li>{names25.get(tid, tid)}: {fmt(s)}</li>")
+        out.append("</ol>")
+        return "\n".join(out)
+    html.append("<h2>2025-26: the stable picture</h2>"
+                "<p class=\"note\">Full season, 6,275 games. These are the teams "
+                "whose shot profiles held up over a whole season.</p>")
+    html.append(top_list(rows25, lambda s: s["off"]["xpps"], "Best shot selection",
+                         lambda s: f"{s['off']['xpps']:.3f} shot quality, {s['off']['pps']:.3f} actual pts/shot"))
+    html.append(top_list(rows25, lambda s: s["def"]["xpps"], "Best shot defense (lowest shot quality allowed)",
+                         lambda s: f"{s['def']['xpps']:.3f} allowed, {s['def']['pps']:.3f} actual pts allowed",
+                         reverse=False))
+    html.append(top_list(rows25, lambda s: s["off"]["three_share"], "Most three-heavy (3P share)",
+                         lambda s: f"{s['off']['three_share']:.1%} of shots, {s['off']['xpps']:.3f} shot quality"))
+    html.append(top_list(rows25, lambda s: s["off"]["rim_share"], "Most rim-heavy (rim share)",
+                         lambda s: f"{s['off']['rim_share']:.1%} of shots, {s['off']['xpps']:.3f} shot quality"))
+    html.append(team_table(
+        rows25, names25, gp25, "2025-26 team shot profiles (full season)",
+        "Sorted by shot quality, best at the top, rank 1 to 365. "
+        "Full-season table, the one to compare 2026-27 against.", table_id="off-2025-26"))
+
+    html.append("<h2>2025-26 defensive shot profiles (full season)</h2>"
+                "<p class=\"note\">Best shot defense at the top, ranked by shot quality allowed, "
+                "lowest is best. " + utm_note + "</p>")
+    html.append(def_top10_list(rows25_def, names25,
+                               "Best shot defense, 2025-26 (lowest shot quality allowed)"))
+    html.append(def_team_table(
+        rows25_def, names25, gp25, "2025-26 defensive shot profiles (full season)",
+        "Sorted by shot quality allowed, best at the top, rank 1 to 365. "
+        "Full-season table, the one to compare 2026-27 against.", table_id="def-2025-26"))
+    html.append("<h2>Win-probability flow: three games</h2>"
+                "<p class=\"note\">Home win probability over the game, from the mined "
+                "ESPN live series. These are the games the earlier reports kept "
+                "citing as examples.</p>")
+    html.append(wp_chart("401909566", "2026-27", "Duke Blue Devils",
+                         "Illinois Fighting Illini", "Illinois 99, Duke 78",
+                         "Illinois at Duke, Nov 17, 2026. The model had Duke about "
+                         "70% pregame; Illinois won by 21."))
+    html.append(wp_chart("401828464", "2025-26", "Duquesne Dukes",
+                         "Richmond Spiders", "Duquesne 79, Richmond 77",
+                         "Mar 7, 2026. Duquesne trailed by 30, was down 21 at half, "
+                         "and won. Home win prob bottomed at 0.008."))
+    html.append(wp_chart("401824361", "2025-26", "New Hampshire Wildcats",
+                         "Boston University Terriers", "New Hampshire 88, Boston U 82",
+                         "Dec 6, 2025. New Hampshire trailed by 16 with 5:00 left "
+                         "and won. Home win prob bottomed at 0.001."))
+    html.append("</details>")
+    html.append("<footer>Built from the mined ESPN play-by-play and shot "
+                "coordinates in data/mined/. Zone rates from full 2025-26. "
+                "Linked from the site topnav. Rebuilt by daily_update.sh from "
+                "the mined shot files.</footer>\n"
+                "<p class=\"footnote\">Technical note: shot quality is xPPS, expected points per shot from shot location, using the 2025-26 league rate for each zone. Actual points per shot is PPS, what actually went in. Shot quality allowed is the same idea for opponents.</p>\n")
+    html.append(build_search_js(teams_js, default_labels_js))
+    html.append("</body>\n</html>\n")
+    out = BASE / "shot-profiles.html"
+    out.write_text("\n".join(html))
+    print(f"wrote {out} {out.stat().st_size} bytes", flush=True)
+
+
+if __name__ == "__main__":
+    main()

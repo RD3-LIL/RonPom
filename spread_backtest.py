@@ -57,7 +57,8 @@ def with_spread(games):
     return [g for g in played_d1(games) if g.get("spread") is not None]
 
 
-def cross_fitted_spread_pairs(fit_games, prior_weight=300.0):
+def cross_fitted_spread_pairs(fit_games, prior_weight=300.0,
+                              margin_cap=None):
     """(predicted, actual) margin pairs with no in-sample leakage.
 
     Same chronological split as backtest.cross_fitted_margins,
@@ -74,6 +75,7 @@ def cross_fitted_spread_pairs(fit_games, prior_weight=300.0):
     out = []
     for train, test in ((first, second), (second, first)):
         ratings, lo, lt, _ = solve(train, prior_weight=prior_weight,
+                                   margin_cap=margin_cap,
                                    return_info=True)
         for g in test:
             out.append((predict_margin(ratings, lo, lt, g),
@@ -112,7 +114,8 @@ def fit_margin_scale_slope_only(pairs):
     return 0.0, sxy / sxx if sxx else 1.0
 
 
-def evaluate(fit_games, test_games, scale=None, prior_weight=300.0):
+def evaluate(fit_games, test_games, scale=None, prior_weight=300.0,
+             margin_cap=None):
     """Predict test-season spreads from fit-season ratings.
 
     Returns (rows, summary). Each row carries the predicted
@@ -121,7 +124,8 @@ def evaluate(fit_games, test_games, scale=None, prior_weight=300.0):
     predicted, the calibrated margin.
     """
     ratings, league_o, league_t, info = solve(
-        fit_games, prior_weight=prior_weight, return_info=True)
+        fit_games, prior_weight=prior_weight, margin_cap=margin_cap,
+        return_info=True)
     rows = []
     for g in test_games:
         pred = predict_margin(ratings, league_o, league_t, g)
@@ -138,6 +142,7 @@ def evaluate(fit_games, test_games, scale=None, prior_weight=300.0):
         })
     summary = summarize(rows)
     summary["prior_weight"] = prior_weight
+    summary["margin_cap"] = margin_cap
     summary["n_fit"] = info["n_games"]
     summary["n_teams"] = info["n_teams"]
     summary["league_o"] = league_o
@@ -233,9 +238,13 @@ def report(summary, variants=None):
     lines.append(f"# Spread backtest: fit {FIT_SEASON}, "
                  f"predict {TEST_SEASON}")
     lines.append("")
+    cap_note = ""
+    if s["margin_cap"] is not None:
+        cap_note = ("; margins capped at +/-"
+                    f"{s['margin_cap']:.0f} pts")
     lines.append(f"Fit on {s['n_fit']} {FIT_SEASON} games "
                  f"(league-average prior, prior weight "
-                 f"{s['prior_weight']:.0f} possessions), "
+                 f"{s['prior_weight']:.0f} possessions{cap_note}), "
                  f"{s['n_teams']} teams, "
                  f"league OffEff {s['league_o']:.1f}, tempo "
                  f"{s['league_t']:.1f}. Scored on {s['n']} "
@@ -391,17 +400,25 @@ def main():
         help="prior strength in possessions (default 300.0, the "
              "published baseline; lower lets ratings spread out "
              "more)")
+    parser.add_argument(
+        "--blowout-cap", type=float, default=None,
+        help="cap final margins at +/-cap points before solving "
+             "(default: no cap)")
     args = parser.parse_args()
     fit_games = played_d1(load_games(FIT_SEASON))
     test_games = with_spread(load_games(TEST_SEASON))
     print(f"Fit: {FIT_SEASON}, {len(fit_games)} games, prior "
-          f"weight {args.prior_weight:.0f}")
+          f"weight {args.prior_weight:.0f}"
+          + (f", blowout cap {args.blowout_cap:.0f}"
+             if args.blowout_cap is not None else ""))
     print(f"Test: {TEST_SEASON}, {len(test_games)} games "
           "with a market spread")
     rows, summary = evaluate(fit_games, test_games,
-                             prior_weight=args.prior_weight)
+                             prior_weight=args.prior_weight,
+                             margin_cap=args.blowout_cap)
     pairs = cross_fitted_spread_pairs(fit_games,
-                                      prior_weight=args.prior_weight)
+                                      prior_weight=args.prior_weight,
+                                      margin_cap=args.blowout_cap)
     scale_lin = fit_margin_scale(pairs)
     scale_slope = fit_margin_scale_slope_only(pairs)
     print(f"Margin scales from {len(pairs)} cross-fitted "
@@ -413,7 +430,8 @@ def main():
                          ("Slope only", scale_slope)):
         _, scaled_summary = evaluate(fit_games, test_games,
                                      scale=scale,
-                                     prior_weight=args.prior_weight)
+                                     prior_weight=args.prior_weight,
+                                     margin_cap=args.blowout_cap)
         variants.append((label, scale, scaled_summary))
     text = report(summary, variants=variants)
     Path(args.out).write_text(text)

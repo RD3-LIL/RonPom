@@ -8,8 +8,9 @@ from the same ratings and games, no new data pull.
 The CSVs are what goes on GitHub; the games JSONs stay local.
 
 Prior: 2026-27 uses the real preseason prior from
-data/prior_2026_27.json (2025-26 final ratings faded by
-returning minutes, built by build_prior_2026.py). 2024-25 and
+data/prior_2026_27.json (own 2025-26 final rating, regressed
+0.85 toward league, weight 600 scaled by informed minutes
+share; adopted Nov 14, 2026, built by build_prior_2026.py). 2024-25 and
 2025-26 still use the league-average prior: no prior season is
 wired in for them yet (2025-26 could use 2024-25 the same way,
 not done yet). If the prior file is missing for 2026-27, the
@@ -82,6 +83,42 @@ def run_season(season):
                              round(e["sos"], 1),
                              (round(e["ncsos"], 1)
                               if e["ncsos"] is not None else "")])
+    # Cap-20 sensitivity, 2026-27 only, for the site (not live):
+    # re-solve with every margin capped at +/-20 points and
+    # write data/cap20_2026_27.json (top 10 cap Net/rank).
+    # The cap is NOT adopted live: the Nov 20 backtest
+    # (comparisons/cap_experiment_2026-11-20.md) says cap-20
+    # wins only spread MAE (10.34 vs 10.38) and loses Brier
+    # and log loss, so the uncapped table stays live. The
+    # sensitivity exists so a reader can see how much of the
+    # top of the table is blowout-driven: on Nov 23 Illinois
+    # falls from #1 (39.9) to #4 (25.6) under cap-20 and
+    # Houston becomes #1 (28.2).
+    if season == "2026-27":
+        cap_teams, cap_lo, cap_lt, cap_info = solve(
+            games, prior=prior, margin_cap=20, return_info=True)
+        cap_ranked = sorted(cap_teams.items(),
+                            key=lambda kv: kv[1]["net"], reverse=True)
+        cap_top = [{"rank": i + 1, "team": name,
+                    "net": round(t["net"], 1)}
+                   for i, (name, t) in enumerate(cap_ranked[:10], 1)]
+        cap_path = DATA / "cap20_2026_27.json"
+        cap_path.write_text(json.dumps({
+            "season": season,
+            "margin_cap": 20,
+            "note": ("Sensitivity only, cap NOT adopted live. "
+                     "Backtest: cap-20 wins spread MAE only "
+                     "(10.34 vs 10.38) and loses Brier/log loss."),
+            "live_top10": [{"rank": i + 1, "team": name,
+                            "net": round(t["net"], 1)}
+                           for i, (name, t) in enumerate(ranked[:10], 1)],
+            "cap20_top10": cap_top,
+        }, indent=2))
+        print(f"  cap-20 sensitivity -> {cap_path.name}: "
+              f"Illinois cap-20 "
+              f"#{[i for i, (n, _) in enumerate(cap_ranked, 1) if 'Illinois' in n][0]} "
+              f"Net {dict(cap_ranked)['Illinois Fighting Illini']['net']:.1f}, "
+              f"Houston #1 Net {cap_ranked[0][1]['net']:.1f}")
     print(f"{season}: {info['n_games']} games used, "
           f"{info['n_teams']} teams, league OffEff {league_o:.1f}, "
           f"tempo {league_t:.1f}, {info['iterations']} iterations, "

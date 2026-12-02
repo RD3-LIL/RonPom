@@ -9,6 +9,7 @@ Seasons (default order: smallest first, so the pipeline validates fast):
   2026-27  2026-11-02 .. 2026-11-09  (to date)
   2025-26  2025-11-03 .. 2026-04-06  (full)
   2024-25  2024-11-04 .. 2025-04-07  (full, for prior + backtest)
+  2023-24  2023-11-06 .. 2024-04-08  (full, added Nov 28, 2026)
 
 Why groups=50: the default scoreboard returns only featured games
 (18 events on 2026-11-02). With groups=50 it returns the full slate
@@ -87,6 +88,7 @@ SEASONS = {
     '2026-27': (date(2026, 11, 2), date(2026, 11, 9)),
     '2025-26': (date(2025, 11, 3), date(2026, 4, 6)),
     '2024-25': (date(2024, 11, 4), date(2025, 4, 7)),
+    '2023-24': (date(2023, 11, 6), date(2024, 4, 8)),
 }
 SUMMARY_SLEEP = 0.9
 SCOREBOARD_SLEEP = 0.3

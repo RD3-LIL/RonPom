@@ -30,7 +30,8 @@ def check_season(season):
         return None
     games = json.loads(path.read_text())
     teams = {g['home'] for g in games} | {g['away'] for g in games}
-    d1 = [g for g in games if g.get('home_conf_id') and g.get('away_conf_id')]
+    d1 = [g for g in games if g.get('home_conf_id') and g.get('away_conf_id')
+          and not g.get('stats_missing')]
     d1_teams = {g['home'] for g in d1} | {g['away'] for g in d1}
     bad = []
     poss_range = []

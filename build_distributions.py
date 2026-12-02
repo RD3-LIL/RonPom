@@ -1,8 +1,11 @@
 """Build a Distributions page for the College Ratings site (RonPom).
 
-Reads data/players_2026_27.json (all 8,015 players) and
-data/sharp_2026_27.json (1,411 qualified), writes
-distributions.html at the repo root.
+Reads data/players_2026_27.json and data/sharp_2026_27.json,
+D1 players only, and writes distributions.html at the repo
+root. Counts are printed at build time, not hardcoded here:
+the players file carries thousands of non-D1 players, and
+hardcoded counts in this docstring went stale twice (8,015 /
+1,411 / 354, then 8,229 / 1,724 / 352).
 
 The page is static with vanilla JS only, no external libraries.
 Pick a stat and it builds a histogram of every player with a
@@ -12,14 +15,16 @@ or tap a bar to see the players in that bin (linked to their
 profile when one exists), and search a name to mark their spot
 on the distribution.
 
-Only the 354 players on top-25 teams have a profile page under
-players/, so the bin lists link a player only when their slug
-is in that set. The page says so. Per-40 stats are qualified
-only (min 2 games, 40% of team minutes), 2,475 players.
+Only players on top-25 teams, plus the top 150 by RPR, have
+a profile page under players/, so the bin lists link a player
+only when their slug is in that set. The page says so.
+Per-40 stats are qualified only (min 2 games, 40% of team
+minutes).
 
 No network, stdlib only.
 """
 
+import csv
 import json
 import re
 import unicodedata
@@ -105,9 +110,19 @@ def _round(v):
 
 
 def main():
-    players = json.loads((DATA / "players_2026_27.json").read_text())["players"]
-    sharp = json.loads((DATA / "sharp_2026_27.json").read_text())["players"]
+    # D1 only, from the ratings CSV. The players JSON carries
+    # 3,157 non-D1 players; without this filter the
+    # distributions, top-5s and league context included NAIA
+    # and other non-D1 players.
+    with open(DATA / "ratings_2026_27.csv", newline="") as f:
+        d1 = {r["team"] for r in csv.DictReader(f)}
+    all_players = json.loads((DATA / "players_2026_27.json").read_text())["players"]
+    players = [p for p in all_players if p["team"] in d1]
+    sharp_all = json.loads((DATA / "sharp_2026_27.json").read_text())["players"]
+    sharp = [p for p in sharp_all if p["team"] in d1]
     sharp_by_key = {(p["athlete_id"], p["team"]): p["sharp"] for p in sharp}
+    print(f"D1 players: {len(players)} of {len(all_players)}, "
+          f"SHARP qualified D1: {len(sharp)} of {len(sharp_all)}")
 
     # Slugs of the profile pages that actually exist on disk.
     profile_slugs = {p.stem for p in (HERE / "players").glob("*.html")
@@ -211,18 +226,27 @@ __EXTRA_CSS__
 <body>
 <h1>College Ratings</h1>
 <nav class="topnav">
-<a href="index.html">&larr; College Ratings</a>
-<a href="players/">Top-25 players</a>
+<a href="index.html">Home</a>
+<a href="ratings.html">Ratings</a>
+<a href="players.html">Players</a>
+<a href="predictions.html">Predictions</a>
+<a href="distributions.html">Distributions</a>
+<a href="3season.html">3-Season</a>
+<a href="shot-profiles.html">Shot Profiles</a>
+<a href="players/">Top players</a>
+<a href="history.html">History</a>
+<a href="how-to-read.html">How to read</a>
 </nav>
 
 <h2>Distributions</h2>
 <p>Pick a stat and see how all __PLAYER_COUNT__ players are spread across it.
 The bars are a histogram of the real players, and the dark line is a smooth
 curve that follows the shape of the data. The dashed grey line is the mean.</p>
-<p>These distributions cover every player with a value for that stat, not just
-the top-25 teams. Only players on top-25 teams have a profile page, so a
+<p>These distributions cover every D1 player with a value for that stat, not just
+the top-25 teams. Only players on top-25 teams, plus the top 150 by RPR,
+have a profile page, so a
 player without a profile shows as plain text in the bin lists. Per-40 stats
-use qualified players only (min 2 games, 40% of team minutes), 2,475 players,
+use qualified players only (min 2 games, 40% of team minutes),
 so a one-minute cameo cannot top the chart.</p>
 
 <div class="stat-buttons" id="stat-buttons"></div>

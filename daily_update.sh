@@ -41,16 +41,57 @@
 # and then waits for his one tap to push. If nothing changed
 # (no new games), it exits without pushing.
 #
+# GitHub Actions path (Dec 2, 2026, Ron's decision, reversing
+# the Nov 20, 2026 decision to stay Muse-only): --push-git (or
+# DAILY_UPDATE_PUSH=git) runs the exact same fetch, validation
+# and rebuild, then pushes with plain git instead of the Muse
+# push-files batches, and never touches the sync record. The
+# workflow file is .github/workflows/daily-update.yml; it must
+# be added by hand in the GitHub web UI (the Muse connector
+# returns 403 for anything under .github/). The Muse batch path
+# stays the default for manual runs. The Muse 6 AM cron stays
+# enabled until the first Actions run succeeds, then it should
+# be disabled to avoid double runs.
+#
 # Usage:
 #   daily_update.sh [--no-push]
+#   daily_update.sh --push-only   (push already-built batches, no fetch/rebuild)
+#   daily_update.sh --resume-push (same as --push-only: push only the
+#                                  batches in the state file that have
+#                                  no confirmed SHA yet)
+#   daily_update.sh --plan-push   (dry run: print the batch plan only,
+#                                  write manifests to /tmp, push nothing)
+#   daily_update.sh --push-git    (fetch/rebuild as usual, then push
+#                                  with plain git: explicit add list,
+#                                  commit "Daily update YYYY-MM-DD:
+#                                  N games", git push origin main.
+#                                  No Muse push-files calls, no sync
+#                                  record. For GitHub Actions.)
 #   DAILY_UPDATE_PUSH=0 daily_update.sh
+#   DAILY_UPDATE_PUSH=git daily_update.sh
 set -u
 cd /home/hatch/workspace/kenpom-clone || exit 1
 
 NO_PUSH=0
-if [ "${1:-}" = "--no-push" ] || [ "${DAILY_UPDATE_PUSH:-1}" = "0" ]; then
+PUSH_ONLY=0
+PLAN_PUSH=0
+PUSH_GIT=0
+for arg in "$@"; do
+  case "$arg" in
+    --no-push) NO_PUSH=1 ;;
+    --push-only|--resume-push) PUSH_ONLY=1 ;;
+    --plan-push) PLAN_PUSH=1 ;;
+    --push-git) PUSH_GIT=1 ;;
+  esac
+done
+if [ "${DAILY_UPDATE_PUSH:-1}" = "0" ]; then
   NO_PUSH=1
 fi
+if [ "${DAILY_UPDATE_PUSH:-}" = "git" ]; then
+  PUSH_GIT=1
+fi
+SYNC_RECORD=/home/hatch/workspace/kenpom-clone.muse-github-snapshot-sync.json
+BATCH_STATE=/home/hatch/workspace/ronpom-push-batches.json
 
 export TZ=America/Chicago
 TODAY=$(date +%Y%m%d)
@@ -62,6 +103,221 @@ HASH_BEFORE=""
 if [ -f data/games_2026_27.json ]; then
   GAMES_BEFORE=$(python3 -c "import json; print(len(json.load(open('data/games_2026_27.json'))))")
   HASH_BEFORE=$(sha256sum data/games_2026_27.json | cut -d' ' -f1)
+fi
+
+# --- Batched push (Nov 23, 2026) -------------------------------------
+# A single push-files call for the whole manifest (~730 files /
+# ~19 MB, now ~840 files with the top-150 player pages) already
+# failed with HTTP 413 on Nov 20 and again Nov 22-23. The push
+# is therefore split into batches of at most 90 files and about
+# 1.7 MB each, index + data first, then team pages, then player
+# pages. A single file may exceed 1.7 MB on its own (index.html
+# is ~2.4 MB); it goes in a batch by itself, never split.
+# Each batch is one push-files call, so one approval tap per
+# batch, in order. The confirmed SHA for a batch is recorded
+# in the sync record AND in $BATCH_STATE before the next batch
+# starts, so a timed-out approval resumes from the next
+# unpushed batch with --resume-push instead of restarting.
+# Never retry a failed push as the same single snapshot.
+#
+# _plan_batches <outdir> <pred_file>: write one
+#   ronpom-push-batch-N.bin manifest per batch (NUL-separated
+#   paths, as push-files expects) and a state JSON listing
+#   each batch's paths, bytes and sha (null until pushed).
+#   Prints "batches: N, files: F, bytes: B" plus one line per
+#   batch. Exits non-zero if a listed file is missing.
+_plan_batches() {
+  local outdir="$1" pred_file="$2"
+  mkdir -p "$outdir"
+  python3 - "$outdir" "$pred_file" <<'PYEOF'
+import json, os, sys
+from pathlib import Path
+outdir, pred_file = Path(sys.argv[1]), sys.argv[2]
+repo = Path("/home/hatch/workspace/kenpom-clone")
+ordered = ["index.html", "ratings.html", "players.html",
+           "predictions.html", "history.html", "how-to-read.html",
+           "distributions.html", "3season.html",
+           "shot-profiles.html",
+           "data/shot_charts_2026_27.json",
+           "data/kenpom_2026_27.json",
+           "data/players_2026_27.csv", "data/ratings_2026_27.csv",
+           "data/prior_2026_27.json", "data/cap20_2026_27.json",
+           pred_file, "data/prediction_scores.csv"]
+ordered += sorted(str(p) for p in (repo / "teams").glob("*.html"))
+ordered += sorted(str(p) for p in (repo / "players").glob("*.html"))
+# Ordered paths are repo-relative; teams/players globs above
+# are absolute, so relativise them.
+ordered = [str(Path(x).relative_to(repo)) if os.path.isabs(x) else x
+           for x in ordered]
+missing = [x for x in ordered if not (repo / x).exists()]
+if missing:
+    print(f"batch plan: missing files: {missing[:10]}", file=sys.stderr)
+    sys.exit(1)
+MAX_FILES, MAX_BYTES = 90, 1700000
+batches, cur, cur_bytes = [], [], 0
+for rel in ordered:
+    size = (repo / rel).stat().st_size
+    if cur and (len(cur) >= MAX_FILES or cur_bytes + size > MAX_BYTES):
+        batches.append((cur, cur_bytes)); cur, cur_bytes = [], 0
+    cur.append(rel); cur_bytes += size
+if cur:
+    batches.append((cur, cur_bytes))
+state = {"batches": []}
+total = 0
+for i, (paths, nbytes) in enumerate(batches, 1):
+    manifest = outdir / f"ronpom-push-batch-{i}.bin"
+    manifest.write_bytes(b"\0".join(paths.encode() for paths in paths) + b"\0")
+    state["batches"].append({"n": i, "paths": paths, "bytes": nbytes,
+                             "sha": None, "manifest": str(manifest)})
+    total += nbytes
+    print(f"  batch {i}: {len(paths)} files, {nbytes} bytes, "
+          f"first {paths[0]}, last {paths[-1]}")
+print(f"batches: {len(batches)}, files: {sum(len(b['paths']) for b in state['batches'])}, bytes: {total}")
+(outdir / "ronpom-push-batches.json").write_text(json.dumps(state, indent=2))
+PYEOF
+}
+
+# _push_batches: push every batch in $BATCH_STATE with no SHA yet,
+# in order, recording each confirmed SHA before the next batch.
+# $1 is the commit-message prefix, e.g. "Daily update: 1244 games".
+_push_batches() {
+  local msg_prefix="$1"
+  local state_file="$BATCH_STATE"
+  if [ ! -f "$state_file" ]; then
+    echo "no batch state at $state_file; run without --resume-push to plan and push"
+    exit 1
+  fi
+  python3 - "$state_file" <<'PYEOF'
+import json, sys
+state = json.loads(open(sys.argv[1]).read())
+print(f"pushing {len(state['batches'])} batches, "
+      f"{sum(1 for b in state['batches'] if b['sha'])} already pushed")
+PYEOF
+  local n_batches
+  n_batches=$(python3 -c "import json; print(len(json.load(open('$state_file'))['batches']))")
+  local i
+  for i in $(seq 1 "$n_batches"); do
+    local sha manifest nfiles nbytes
+    sha=$(python3 -c "import json; print(json.load(open('$state_file'))['batches'][$((i-1))].get('sha') or '')")
+    if [ -n "$sha" ]; then
+      echo "batch $i/$n_batches already pushed ($sha), skipping"
+      continue
+    fi
+    manifest=$(python3 -c "import json; print(json.load(open('$state_file'))['batches'][$((i-1))]['manifest'])")
+    nfiles=$(python3 -c "import json; print(len(json.load(open('$state_file'))['batches'][$((i-1))]['paths']))")
+    nbytes=$(python3 -c "import json; print(json.load(open('$state_file'))['batches'][$((i-1))]['bytes'])")
+    echo "batch $i/$n_batches: $nfiles files, $nbytes bytes - waiting for approval tap"
+    # Sync-base check per batch: the branch head must match the
+    # last sync record entry (the previous batch's SHA on a
+    # resumed run), or someone else pushed since, and we stop
+    # rather than pushing blind over an unknown head.
+    local last_sha live_sha
+    last_sha=$(python3 -c "import json; print(json.load(open('$SYNC_RECORD'))[-1]['commit_sha'])")
+    live_sha=$(/opt/hatch/bin/github call-read-tool --name list_commits --arguments-json '{"owner":"RD3-LIL","repo":"RonPom","branch":"main","perPage":1}' 2>/dev/null | python3 -c "import sys, json; d = json.load(sys.stdin); print(json.loads(d['result']['content'][0]['text'])[0]['sha'])")
+    if [ "$live_sha" != "$last_sha" ]; then
+      echo "branch head moved ($last_sha -> $live_sha) before batch $i, stopping without pushing"
+      echo "resume later with: daily_update.sh --resume-push"
+      exit 1
+    fi
+    local push_out new_sha
+    push_out=$(/opt/hatch/bin/github push-files --owner RD3-LIL --repo RonPom --branch main \
+      --message "$msg_prefix (batch $i/$n_batches)" \
+      --source-dir /home/hatch/workspace/kenpom-clone \
+      --paths-file "$manifest" 2>&1) || {
+      echo "batch $i push failed or was not approved; files are rebuilt locally"
+      echo "$push_out"
+      echo "resume later with: daily_update.sh --resume-push"
+      exit 1
+    }
+    new_sha=$(echo "$push_out" | python3 -c "import sys, json; d = json.load(sys.stdin); print(json.loads(d['result']['content'][0]['text'])['object']['sha'])" 2>/dev/null)
+    if [ -z "$new_sha" ]; then
+      echo "batch $i push output did not include a commit SHA; sync record NOT updated"
+      echo "$push_out"
+      exit 1
+    fi
+    python3 - "$new_sha" "$i" "$manifest" <<'PYEOF'
+import json, os, sys, uuid
+from pathlib import Path
+new_sha, batch_n, manifest = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+rec_path = '/home/hatch/workspace/kenpom-clone.muse-github-snapshot-sync.json'
+records = json.load(open(rec_path))
+paths = [p for p in Path(manifest).read_bytes().decode('utf-8').split('\0') if p]
+records.append({
+    'owner': 'RD3-LIL', 'repo': 'RonPom', 'branch': 'main',
+    'source_dir': '/home/hatch/workspace/kenpom-clone',
+    'commit_sha': new_sha, 'paths': paths,
+})
+tmp = rec_path + '.tmp-' + uuid.uuid4().hex[:8]
+with open(tmp, 'w') as f:
+    json.dump(records, f, indent=2)
+os.replace(tmp, rec_path)
+state_path = '/home/hatch/workspace/ronpom-push-batches.json'
+state = json.loads(open(state_path).read())
+state['batches'][batch_n - 1]['sha'] = new_sha
+tmp2 = state_path + '.tmp-' + uuid.uuid4().hex[:8]
+with open(tmp2, 'w') as f:
+    json.dump(state, f, indent=2)
+os.replace(tmp2, state_path)
+print(f'batch {batch_n} pushed, head {new_sha[:8]}, sync record + batch state updated')
+PYEOF
+  done
+  echo "all batches pushed"
+}
+
+# _push_git <pred_file> <games> <today>: plain-git push for
+# the Actions path. Explicit add list only, never `git add -A`,
+# so data/raw/, data/mined/, kenpom.db, .venv and the other
+# local-only files can never be committed. Commits only if
+# something actually changed, message "Daily update YYYY-MM-DD:
+# N games", then git push origin main with the default
+# GITHUB_TOKEN. No Muse push-files calls, no sync record.
+# NOTE: data/players_2026_27.json is in the list below, but
+# .gitignore excludes data/players_*.json, so plain `git add`
+# skips it unless that ignore is lifted; the staged list is
+# printed so the log shows the truth. Do not force-add it.
+_push_git() {
+  local pred_file="$1" games="$2" today="$3"
+  git config user.name "github-actions"
+  git config user.email "github-actions@github.com"
+  git add index.html ratings.html players.html predictions.html \
+    history.html how-to-read.html distributions.html 3season.html \
+    shot-profiles.html \
+    data/ratings_2026_27.csv data/players_2026_27.csv \
+    data/players_2025_26.csv data/players_2024_25.csv \
+    data/sharp_2026_27.json data/sharp_2026_27.csv \
+    data/players_2026_27.json data/prior_2026_27.json \
+    data/cap20_2026_27.json data/kenpom_2026_27.json \
+    data/shot_charts_2026_27.json \
+    "$pred_file" data/prediction_scores.csv \
+    FETCH_STATUS.md teams/*.html players/*.html
+  echo "staged for commit:"
+  git diff --cached --name-only
+  if git diff --cached --quiet; then
+    echo "no changes to commit, nothing pushed"
+    return 0
+  fi
+  git commit -m "Daily update $today: $games games"
+  git push origin main
+}
+
+if [ "$PLAN_PUSH" -eq 1 ]; then
+  # Dry run only: plan batches from the files on disk now,
+  # write manifests to /tmp, push nothing, touch no repo file.
+  LATEST_PRED=$(ls data/predictions_*.csv 2>/dev/null | sort | tail -1)
+  _plan_batches /tmp/ronpom-push-plan "$LATEST_PRED" || {
+    echo "batch plan failed (a listed file is missing, for example"
+    echo "data/cap20_2026_27.json before write_ratings.py has run)"
+    exit 1
+  }
+  echo "plan only, nothing pushed"
+  exit 0
+fi
+
+if [ "$PUSH_ONLY" -eq 1 ]; then
+  # Resume a previous run: push only batches with no SHA yet.
+  # The message prefix comes from the state file if present.
+  _push_batches "Daily update (resumed push)"
+  exit 0
 fi
 
 # Clear the window's cached scoreboards and done_dates so the
@@ -110,13 +366,26 @@ python3 validate_full.py 2026-27 || exit 1
 python3 - <<'PYEOF'
 import json, sys
 games = json.load(open('data/games_2026_27.json'))
+skipped = set()
+try:
+    skipped = {str(s['event_id']) for s in
+               json.load(open('data/skipped_games.json'))}
+except (OSError, ValueError, KeyError):
+    skipped = set()
 bad = []
 n_missing = 0
+n_skipped = 0
 for g in games:
     if not (g.get('home_conf_id') and g.get('away_conf_id')):
         continue
     if g.get('stats_missing'):
         n_missing += 1
+        # Known-skipped game: ESPN never published a box score
+        # (see data/skipped_games.json). It is excluded from the
+        # ratings, so it must not fail the gate either.
+        if str(g['event_id']) in skipped:
+            n_skipped += 1
+            continue
         if not (g.get('home_score') == 0 and g.get('away_score') == 0):
             bad.append((g['event_id'], 'stats_missing but played'))
         continue
@@ -128,7 +397,8 @@ for g in games:
         if s.get('orb') is None or s.get('tov') is None:
             bad.append((g['event_id'], side, 'missing orb/tov'))
 print(f'validation gate: {len(bad)} bad D1 rows, '
-      f'{n_missing} stats_missing D1 games')
+      f'{n_missing} stats_missing D1 games '
+      f'({n_skipped} known-skipped, see data/skipped_games.json)')
 if bad:
     print(f'bad D1 rows: {bad[:10]}')
     sys.exit(1)
@@ -172,78 +442,64 @@ python3 score_predictions.py || {
 
 python3 build_page.py || exit 1
 python3 sharp_rating.py || exit 1
+# Ask is parked (Dec 2, 2026): build_chat_data.py, ask.js,
+# ask.html, and data/chat-data.json stay local in the workspace
+# and are NOT rebuilt or pushed, so the live site has no Ask
+# until Ron asks for it back. Do not re-add the build step
+# below without his go-ahead.
+# python3 build_chat_data.py || exit 1
+# Player pages: top-25 teams plus top 150 by RPR plus the
+# qualified top 25 by RPR (min 5 games, 40% of minutes), all
+# selected inside build_player_pages.py, so a player entering
+# the qualified top 25 gains a page on the next daily run
+# with no change here. _plan_batches below globs
+# players/*.html into the push manifest, so the new pages
+# are pushed with the rest of the player pages.
 python3 build_player_pages.py || exit 1
 python3 build_distributions.py || exit 1
+# 3-season ranking: reads the three ratings CSVs, so it must run
+# after write_ratings.py rebuilds 2026-27. It is in the push
+# manifest via _plan_batches (3season.html, index + data batch).
+python3 build_3season.py || exit 1
+# Shot profiles: reads the mined shot files on disk (through Nov 28
+# until mining is re-run), rebuilds shot-profiles.html and the
+# per-team shot chart JSON. Both are in the push manifest above.
+# In the git (Actions) path the mined data (772 MB) is not on the
+# runner, so the step is skipped when the mined files are absent
+# and the existing shot-profiles.html + shot_charts JSON from the
+# repo are kept; the step is static until mining is re-run, so
+# skipping it loses nothing. A missing mined dir must not fail
+# the day. In the Muse path the files are local, so it always runs.
+if [ "$PUSH_GIT" -eq 1 ] && [ ! -f data/mined/shots_2026_27.jsonl ]; then
+  echo "no data/mined/ on this machine, skipping build_shot_profiles.py (keeping existing shot-profiles.html)"
+else
+  python3 build_shot_profiles.py || exit 1
+fi
 
 if [ "$NO_PUSH" -eq 1 ]; then
   echo "push skipped (--no-push), files rebuilt locally"
   exit 0
 fi
 
-# The manifest is the two rebuilt CSVs, the prior, the index,
-# the fresh predictions file and the prediction scores, every
-# team page build_page.py just wrote, and every player profile
-# page build_player_pages.py just wrote (top-25 teams only).
-# nullglob so an (impossible after a successful build) empty
-# dir would expand to nothing instead of a literal "*.html".
-# NOTE: this manifest is now about 730 files / 15 MB. A single
-# push-files call that big already failed with HTTP 413 on
-# Nov 20 (the 370-file team-pages push), so if this push fails
-# with 413, split it into batches of about 90 files / 1.7 MB
-# as the Nov 20 fix did, index plus data first, then team
-# pages, then player pages, recording each confirmed SHA in
-# the sync record before the next batch.
-shopt -s nullglob
-TEAM_PAGES=(teams/*.html)
-PLAYER_PAGES=(players/*.html)
-printf '%s\0' data/players_2026_27.csv data/ratings_2026_27.csv data/prior_2026_27.json index.html distributions.html "$PRED_FILE" data/prediction_scores.csv "${TEAM_PAGES[@]}" "${PLAYER_PAGES[@]}" > /home/hatch/workspace/ronpom-push-manifest.bin
-
-# Sync-base check: the branch head must match the last sync
-# record entry, or someone else pushed since our last run.
-# If it moved, stop and let a human reconcile; never push
-# blind over an unknown head.
-SYNC_RECORD=/home/hatch/workspace/kenpom-clone.muse-github-snapshot-sync.json
-LAST_SHA=$(python3 -c "import json; print(json.load(open('$SYNC_RECORD'))[-1]['commit_sha'])")
-LIVE_SHA=$(/opt/hatch/bin/github call-read-tool --name list_commits --arguments-json '{"owner":"RD3-LIL","repo":"RonPom","branch":"main","perPage":1}' 2>/dev/null | python3 -c "import sys, json; d = json.load(sys.stdin); print(json.loads(d['result']['content'][0]['text'])[0]['sha'])")
-if [ "$LIVE_SHA" != "$LAST_SHA" ]; then
-  echo "branch head moved ($LAST_SHA -> $LIVE_SHA), stopping without pushing"
-  exit 1
+if [ "$PUSH_GIT" -eq 1 ]; then
+  _push_git "$PRED_FILE" "$GAMES_AFTER" "$TODAY" || {
+    echo "git push failed, stopping"
+    exit 1
+  }
+  echo "pushed daily update via git ($GAMES_AFTER games through $TODAY)"
+  exit 0
 fi
 
-PUSH_OUT=$(/opt/hatch/bin/github push-files --owner RD3-LIL --repo RonPom --branch main \
-  --message "Daily update: $GAMES_AFTER games through $TODAY" \
-  --source-dir /home/hatch/workspace/kenpom-clone \
-  --paths-file /home/hatch/workspace/ronpom-push-manifest.bin 2>&1) || {
-  echo "push failed or was not approved; files are rebuilt locally"
-  echo "$PUSH_OUT"
+# Batched push: plan the batches from the files just built
+# (index + data first, then team pages, then player pages),
+# then push them one at a time, recording each confirmed SHA
+# before the next batch. See _plan_batches / _push_batches
+# above. The old single push-files call is gone: it failed
+# with HTTP 413 on Nov 20 and Nov 22-23 at ~730 files / 15 MB.
+_plan_batches /home/hatch/workspace "$PRED_FILE" || {
+  echo "batch planning failed, stopping without pushing"
   exit 1
 }
-NEW_SHA=$(echo "$PUSH_OUT" | python3 -c "import sys, json; d = json.load(sys.stdin); print(json.loads(d['result']['content'][0]['text'])['object']['sha'])" 2>/dev/null)
-if [ -z "$NEW_SHA" ]; then
-  echo "push output did not include a commit SHA; sync record NOT updated"
-  echo "$PUSH_OUT"
-  exit 1
-fi
-python3 - "$NEW_SHA" <<'PYEOF'
-import json, os, sys, uuid
-from pathlib import Path
-rec_path = '/home/hatch/workspace/kenpom-clone.muse-github-snapshot-sync.json'
-records = json.load(open(rec_path))
-# Paths come from the manifest just pushed, not a hardcoded
-# list, so the record matches the commit exactly (including
-# all the team pages).
-manifest = Path('/home/hatch/workspace/ronpom-push-manifest.bin').read_bytes()
-paths = [p for p in manifest.decode('utf-8').split('\0') if p]
-records.append({
-    'owner': 'RD3-LIL', 'repo': 'RonPom', 'branch': 'main',
-    'source_dir': '/home/hatch/workspace/kenpom-clone',
-    'commit_sha': sys.argv[1],
-    'paths': paths,
-})
-tmp = rec_path + '.tmp-' + uuid.uuid4().hex[:8]
-with open(tmp, 'w') as f:
-    json.dump(records, f, indent=2)
-os.replace(tmp, rec_path)
-print(f'sync record updated, head {sys.argv[1][:8]}')
-PYEOF
+cp /home/hatch/workspace/ronpom-push-batches.json "$BATCH_STATE"
+_push_batches "Daily update: $GAMES_AFTER games through $TODAY"
 echo "pushed daily update ($GAMES_AFTER games through $TODAY)"

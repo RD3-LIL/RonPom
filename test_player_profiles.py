@@ -15,7 +15,8 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 
 from player_profiles import (aggregate_players, compute_ortg,  # noqa: E402
-                             compute_rpr, compute_usage,
+                             compute_rpr, compute_rpr_v12,
+                             compute_usage,
                              load_game_map, main, possessions_used,
                              rank_players)
 
@@ -260,6 +261,41 @@ def test_ratings_formulas():
     assert compute_rpr(None, 11.94, per_game) is None
 
 
+def test_rpr_v12_centering():
+    """v1.2: counting terms centered on league per-40 rates, so a
+    league-average player scores about 0 from every term, and
+    the four components sum exactly to RPR."""
+    centers = {"play_per40": 0.5, "defense_per40": 2.0,
+               "rebounding_per40": 1.5}
+    per_40 = {"ast": 5.0, "to": 3.0, "stl": 1.0, "blk": 1.0, "reb": 6.0}
+    # scoring (125.628 - 110) * 11.94 / 100 = 1.866;
+    # playmaking (0.5*2.0 - 0.5) * 30/40 = 0.375;
+    # defense (2.0 - 2.0) * 0.75 = 0; rebounding (1.5 - 1.5) * 0.75 = 0.
+    rpr, comp = compute_rpr_v12(125.628, 110.0, 11.94, per_40, 30.0,
+                                centers)
+    assert abs(rpr - 2.241) < 0.01
+    assert abs(sum(comp.values()) - rpr) < 1e-9
+    assert abs(comp["scoring"] - 1.866) < 0.01
+    assert abs(comp["playmaking"] - 0.375) < 0.01
+    assert comp["defense"] == 0.0 and comp["rebounding"] == 0.0
+    # A player at exactly league rates in every counting term,
+    # with league-average efficiency, scores 0.
+    avg40 = {"ast": 4.0, "to": 3.0, "stl": 1.2, "blk": 0.8, "reb": 6.0}
+    rpr2, comp2 = compute_rpr_v12(110.0, 110.0, 10.0, avg40, 25.0,
+                                  centers)
+    assert abs(rpr2) < 1e-9
+    assert all(abs(v) < 1e-9 for v in comp2.values())
+    # Zero possessions used: scoring 0, counting terms alone,
+    # ORtg stays None (not invented).
+    rpr3, comp3 = compute_rpr_v12(None, 110.0, 0.0, per_40, 30.0,
+                                  centers)
+    assert rpr3 is not None and abs(comp3["scoring"]) < 1e-9
+    assert abs(sum(comp3.values()) - rpr3) < 1e-9
+    # ORtg None with possessions used: no RPR at all.
+    assert compute_rpr_v12(None, 110.0, 5.0, per_40, 30.0,
+                           centers) == (None, None)
+
+
 def test_ratings_on_real_aggregation():
     """Sam Star's ORtg, %Poss, %Min, and RPR from the two-game set."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -297,7 +333,14 @@ def test_ratings_on_real_aggregation():
         # Alpha played 2 games, so one roster spot had 80 minutes
         # available; Sam played 50 of them.
         assert abs(r["min_pct"] - 62.5) < 0.01, r
-        assert abs(r["rpr"] - 6.31) < 0.01, r
+        # ratings.rpr is v1.2 now: scoring is centered on the
+        # fixture's league ORtg (110.80), counting terms on the
+        # league per-40 rates, so 2.42, not the v1 6.31. The
+        # uncentered v1 value is kept as rpr_v1, and the four
+        # components sum exactly to the v1.2 RPR.
+        assert abs(r["rpr_v1"] - 6.31) < 0.01, r
+        assert abs(r["rpr"] - 2.42) < 0.01, r
+        assert abs(sum(r["rpr_components"].values()) - r["rpr"]) < 1e-9, r
 
 
 def test_top_minutes_floor():
@@ -382,6 +425,7 @@ if __name__ == "__main__":
     test_bad_and_unmapped_files_skipped()
     test_zero_attempts_give_null_percentages()
     test_ratings_formulas()
+    test_rpr_v12_centering()
     test_ratings_on_real_aggregation()
     test_top_minutes_floor()
     print("all player profile tests passed")

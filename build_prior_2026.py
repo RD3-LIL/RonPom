@@ -221,6 +221,14 @@ def build_prior_noshrink(last_ratings, profiles_last, profiles_this,
             entry["ret"] += mins
         else:
             entry["tr"] += mins
+    # Note: info_share also carries non-D1 opponents from the
+    # player profiles. Those are filtered out in main(), not
+    # here: build_prior_noshrink must still return a
+    # league-average entry for a team with no last-season
+    # rating at all (a genuinely new D1 team), and the builder
+    # cannot tell that team from a non-D1 opponent without
+    # the games file. main() applies the D1 filter using
+    # conference ids from games_2026_27.json.
     prior = {}
     for team in set(last_ratings) | set(info_share):
         entry = info_share.get(team)
@@ -268,6 +276,21 @@ def build_prior_noshrink(last_ratings, profiles_last, profiles_this,
     return prior
 
 
+def _d1_teams_2026_27():
+    """D1 teams in 2026-27, from conference ids in the games
+    file (the solver's D1 definition: a team with a
+    conference id). Used only to filter the written prior
+    file; the builder itself must not filter, see above."""
+    games = json.loads((DATA / "games_2026_27.json").read_text())
+    out = set()
+    for g in games:
+        if g.get("home_conf_id"):
+            out.add(g["home"])
+        if g.get("away_conf_id"):
+            out.add(g["away"])
+    return out
+
+
 def main():
     profiles_last = load_profiles("2025-26")
     profiles_this = load_profiles("2026-27")
@@ -275,6 +298,15 @@ def main():
     prior = build_prior_noshrink(
         last_ratings, profiles_last, profiles_this,
         league_o=LEAGUE_O_2025_26, league_t=LEAGUE_T_2025_26)
+    # D1 only in the written file: the profiles carry 227
+    # non-D1 opponents, which used to make the file 592 teams.
+    # The solver only looks up rated teams, so they were
+    # harmless, but the file was mostly irrelevant entries.
+    d1 = _d1_teams_2026_27()
+    dropped = [t for t in prior if t not in d1]
+    prior = {t: v for t, v in prior.items() if t in d1}
+    print(f"D1 filter: dropped {len(dropped)} non-D1 teams "
+          f"from the prior file")
     out = DATA / "prior_2026_27.json"
     out.write_text(json.dumps(prior, indent=1))
     with_prior = [v for v in prior.values() if v["has_prior"]]

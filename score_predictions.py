@@ -63,6 +63,30 @@ SCORE_FIELDS = [
 ]
 BASELINE = {"accuracy": 0.669, "brier": 0.2105, "logloss": 0.6081}
 BREAKEVEN = 0.524
+# Full-season spread backtest, fit 2024-25 / predict 2025-26
+# (comparisons/spread_backtest_2025_26.md). Shown next to the
+# live edge cover so a small live sample is never read alone:
+# the full season says the model has no edge over the market.
+FULL_SEASON_EDGE = {2.0: {"n": 3651, "rate": 0.505},
+                    3.0: {"n": 3106, "rate": 0.504},
+                    5.0: {"n": 2096, "rate": 0.493}}
+
+
+def _edge_significance(rate, n):
+    """Normal-approx z / one-sided p vs the 52.4% breakeven,
+    plus a 95% CI. Returns None when n is 0. A rate above
+    breakeven on ~100 games is not significant: at n=110,
+    59.1% is z~1.4, p~0.08 one-sided."""
+    if not n or rate is None:
+        return None
+    se_breakeven = math.sqrt(BREAKEVEN * (1 - BREAKEVEN) / n)
+    z = (rate - BREAKEVEN) / se_breakeven
+    p_one_sided = 0.5 * (1 - math.erf(z / math.sqrt(2)))
+    se_rate = math.sqrt(rate * (1 - rate) / n)
+    return {"z": z, "p_one_sided": p_one_sided,
+            "ci_low": rate - 1.96 * se_rate,
+            "ci_high": rate + 1.96 * se_rate,
+            "significant": p_one_sided < 0.05}
 
 
 def _float(row, key):
@@ -193,6 +217,14 @@ def summarize(rows):
     market_rows = [r for r in rows if r.get("market_abs_err") != ""]
     out["market_mae"] = _mean(market_rows, "market_abs_err")
     out["n_market"] = len(market_rows)
+    # Same-subset MAE: model MAE on only the games that have a
+    # market line, so it is comparable to market MAE. The old
+    # headline compared model MAE over ALL scored games
+    # (10.51) with market MAE over only the 224 with a line
+    # (10.41); on the same 224 games the model is 10.79, so
+    # the gap is 0.38, not 0.10.
+    out["model_mae_market_subset"] = _mean(market_rows,
+                                           "model_abs_err")
     out["edge_cover"] = {}
     for t in (2.0, 3.0, 5.0):
         sub = [r for r in rows
@@ -200,7 +232,11 @@ def summarize(rows):
                and abs(float(r["edge"])) >= t
                and r.get("edge_cover") != ""]
         rate, cnt = _rate(sub, "edge_cover")
-        out["edge_cover"][t] = {"n": cnt, "rate": rate}
+        out["edge_cover"][t] = {
+            "n": cnt, "rate": rate,
+            "sig": _edge_significance(rate, cnt),
+            "full_season": FULL_SEASON_EDGE[t],
+        }
     traps = [r for r in rows if r.get("trap") == "True"]
     out["n_trap"] = len(traps)
     out["trap_dog_cover"], _ = _rate(traps, "trap_dog_covers")
@@ -238,19 +274,49 @@ def report_text(summary, n_new):
                  f"{BASELINE['brier']:.4f} |")
     lines.append(f"| Log loss | {s['logloss']:.4f} | "
                  f"{BASELINE['logloss']:.4f} |")
-    lines.append(f"| Spread MAE, model | {s['model_mae']:.2f} | - |")
+    lines.append(f"| Spread MAE, model (all scored) | "
+                 f"{s['model_mae']:.2f} (n={s['n']}) | - |")
+    lines.append(f"| Spread MAE, model (games with a line only) | "
+                 f"{s['model_mae_market_subset']:.2f} "
+                 f"(n={s['n_market']}) | - |")
     lines.append(f"| Spread MAE, market | {s['market_mae']:.2f} "
                  f"(n={s['n_market']}) | - |")
     lines.append("")
+    gap = (s['model_mae_market_subset'] - s['market_mae']
+           if s['model_mae_market_subset'] is not None
+           and s['market_mae'] is not None else None)
+    lines.append("Model vs market MAE must be read on the same "
+                 "games: the same-subset row above is the "
+                 "comparable one."
+                 + (f" On this run that gap is {gap:.2f} "
+                    f"({s['model_mae_market_subset']:.2f} vs "
+                    f"{s['market_mae']:.2f}), not the smaller gap "
+                    "the old all-games-vs-market-subset "
+                    "comparison implied."
+                    if gap is not None else ""))
+    lines.append("")
     lines.append("## Edge cover (does disagreeing with the market pay?)")
     lines.append("")
-    lines.append("| Min disagreement | Games | Model cover rate |")
-    lines.append("| --- | --- | --- |")
+    lines.append("| Min disagreement | Games | Model cover rate | "
+                 "z vs breakeven | One-sided p | Full-season backtest |")
+    lines.append("| --- | --- | --- | --- | --- | --- |")
     for t, c in s["edge_cover"].items():
+        sig = c.get("sig") or {}
+        fs = c.get("full_season") or {}
         lines.append(f"| {t:.0f} pts | {c['n']} | "
-                     f"{_pct(c['rate'])} |")
+                     f"{_pct(c['rate'])} | "
+                     f"{sig.get('z', 0):+.2f} | "
+                     f"{sig.get('p_one_sided', 1):.3f} | "
+                     f"{_pct(fs.get('rate'))} (n={fs.get('n')}) |")
     lines.append("")
-    lines.append(f"Breakeven at -110 is {BREAKEVEN:.1%}.")
+    lines.append(f"Breakeven at -110 is {BREAKEVEN:.1%}. None of "
+                 "the live edge rates is significant at p < 0.05 "
+                 "on its sample size (for example 59.1% on 110 "
+                 "games is z~1.4, p~0.08), and the full-season "
+                 "backtest (fit 2024-25, predict 2025-26, "
+                 "thousands of games) is about 50% at every "
+                 "threshold: no edge. The live 59% is a small, "
+                 "home-heavy early-season sample, not a finding.")
     lines.append("")
     lines.append("## Trap games")
     lines.append("")
@@ -336,7 +402,9 @@ def main():
     if summary["n"]:
         print(f"Accuracy {_pct(summary['accuracy'])}, "
               f"Brier {summary['brier']:.4f}, "
-              f"model MAE {summary['model_mae']:.2f}, "
+              f"model MAE {summary['model_mae']:.2f} (all), "
+              f"model MAE {summary['model_mae_market_subset']:.2f} "
+              f"(market subset), "
               f"market MAE {summary['market_mae']:.2f} "
               f"(n={summary['n_market']})")
     if args.report:

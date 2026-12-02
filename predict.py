@@ -15,11 +15,22 @@ market's implied home margin (margin + market line): positive
 means the model likes the home team more than the market does.
 
 Constants are locked by the backtest
-(comparisons/backtest_2025_26.md, fit 2024-25, predict 2025-26):
-home court 4.69 pts/100 poss, cross-fitted logistic a=0.150,
-b=0.148. If the backtest is re-run on a new fit season, update
-them here. Neutral-site games get no home court; the backtest's
-margin function does not make that distinction, this tool does.
+(comparisons/backtest_2025_26.md, fit 2024-25, predict 2025-26),
+with home court re-estimated Nov 20, 2026
+(comparisons/home_court_2026-11-20.md): home court 5.33
+pts/100 poss (non-neutral, non-OT games only; the old 4.69
+included neutral-site and OT games and dragged the estimate
+down), cross-fitted logistic a=0.150, b=0.148. The re-estimate
+moved the backtest slightly in the right direction
+(accuracy 0.669 to 0.670, Brier 0.2105 to 0.2102, log loss
+0.6081 to 0.6074 on 5,752 test games). Live validation of
+5.33 is pending: the live scorecard to date was scored from
+predictions made with 4.69, so it cannot validate 5.33;
+judge 5.33 on predictions made after this change, not on
+the old log. If the backtest is re-run on a new fit season,
+update them here. Neutral-site games get no home court; the
+backtest's margin function does not make that distinction,
+this tool does.
 
 Market lines usually appear on the scoreboard only close to
 tip-off (the day before, 0 of 67 games had one), so the market
@@ -66,9 +77,24 @@ from trap import build_history, flags_for_game, rank_map  # noqa: E402
 from write_ratings import load_prior  # noqa: E402
 
 SEASON = "2026-27"
-HOME_COURT = 4.69
-LOGISTIC_A = 0.150
-LOGISTIC_B = 0.148
+HOME_COURT = 5.33
+# Temperature calibration, adopted Nov 29, 2026 (comparisons/
+# grok_fixes.md): win probabilities are shrunk toward 0.5 by
+# temperature T=1.5, which is the same as dividing the locked
+# logistic coefficients by 1.5 (0.150/1.5 = 0.100, 0.148/1.5 =
+# 0.099). On the 2025-26 test season this moved Brier 0.2102
+# to 0.2047 and log loss 0.6074 to 0.5913, and closed the
+# 60-90% calibration gap from +0.087 to +0.013, with spread
+# MAE unchanged by construction (temperature is monotonic).
+# Honest caveat: T=1.5 was picked by scanning 5 temperatures
+# on the test season, so that gain carries selection bias.
+# It is locked now and must be judged on 2026-27 live
+# predictions without re-tuning. T=1.25 (Brier 0.2061) is the
+# conservative fallback if live validation disappoints.
+# Platt recalibration was tested and rejected: it is a no-op
+# on the same logistic family (alpha 0, beta 1).
+LOGISTIC_A = 0.100
+LOGISTIC_B = 0.099
 SB_BASE = ("https://site.api.espn.com/apis/site/v2/sports/basketball/"
            "mens-college-basketball/scoreboard")
 HEADERS = {

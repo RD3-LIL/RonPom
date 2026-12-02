@@ -46,9 +46,19 @@ def _shrink(makes, attempts, league_rate, m):
     return (makes + m * league_rate) / (attempts + m)
 
 
+def _d1_teams():
+    """Rated (D1) teams, from the 2026-27 ratings CSV."""
+    with open(DATA / "ratings_2026_27.csv", newline="") as f:
+        return {r["team"] for r in csv.DictReader(f)}
+
+
 def main():
     payload = json.loads((DATA / "players_2026_27.json").read_text())
-    players = payload["players"]
+    # D1 only: the players JSON carries 3,157 non-D1 players,
+    # and the old code computed league rates over all of them
+    # and let 21 non-D1 players qualify for SHARP.
+    d1 = _d1_teams()
+    players = [p for p in payload["players"] if p["team"] in d1]
 
     tot_fga = sum(p["totals"]["fga"] for p in players)
     tot_fta = sum(p["totals"]["fta"] for p in players)
@@ -105,6 +115,7 @@ def main():
         "season": SEASON,
         "games_included": payload.get("games_included"),
         "player_count": len(out),
+        "d1_only": True,
         "method": (
             "SHARP = (3P% shrunk m=100 - league 3P%) * 3 * 3PA/g "
             "+ (FT% shrunk m=50 - league FT%) * FTA/g, in points per "
