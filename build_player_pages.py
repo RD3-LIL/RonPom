@@ -3,26 +3,39 @@ of the College Ratings site (RonPom), in the style of the NBA
 ratings player profiles.
 
 Reads data/ratings_2026_27.csv (top 25 teams by Net),
-data/players_2026_27.json (all 8,105 profiles, 2026-27 only),
+data/players_2026_27.json (all profiles, 2026-27 only; D1 only for ranks),
 and the raw ESPN summaries under data/raw/summary/ for a
 per-player game log.
 
-Writes players/<slug>.html for every player on a top-25 team
-(350 players on the Nov 21 run) plus players/index.html, a
-filterable directory of those profiles. No network, stdlib
-only. Re-run after regenerating the ratings files; stale
-players/*.html files are deleted.
+Writes players/<slug>.html for every player on a top-25 team,
+plus every player in the top 150 by RPR (D1, min 2 games,
+40% of team minutes), plus every player in the qualified
+top 25 by RPR (D1, min 5 games, 40% of team minutes),
+plus players/index.html, a filterable directory of those
+profiles. No network, stdlib only. Re-run after regenerating
+the ratings files; stale players/*.html files are deleted.
 
-Why top 25 only: all 8,105 players would be about 8,000 pages
-and over 100 MB of HTML, far past what the GitHub snapshot
-push route can carry in reasonable batches, and almost all of
-them are bench players on teams nobody is following yet. The
-top 25 is the set a reader actually wants profiles for, and
-it is the same cut KenPom's own front page uses. If the cut
-ever moves, change TOP_N below and rebuild; the builder
-re-derives the team set from the ratings CSV every run, so
-a team falling out of the top 25 drops its pages (stale
-deletion) and a team entering gains them.
+Why top 25 plus top 150, not every player: all D1 players
+would be about 5,000 pages and over 100 MB of HTML, far past
+what the GitHub snapshot push route can carry in reasonable
+batches, and almost all of them are bench players on teams
+nobody is following yet. The top 25 is the set a reader
+actually wants profiles for, and it is the same cut KenPom's
+own front page uses. The top-150 exception exists because
+the team cut alone left the site's RPR #1 (Dior Johnson,
+UCF, 11.62) with no profile while every player on a top-25
+team had one. The qualified top-25 rule is named separately
+even though it is currently a subset of the top 150 (the
+qualified top 25 are ranks 1-25 in the GP>=2 set too, so no
+2-to-4-game player outranks any of them): it is the rule
+that guarantees a real top-25 player list on the site, so
+it must survive any future change to the top-150 cut. If
+either cut ever moves, change TOP_N / TOP150_N /
+QUALIFIED_TOP_N below and rebuild; the builder re-derives
+the team set from the ratings CSV every run, so a team
+falling out of the top 25 drops its pages (stale deletion)
+and a team entering gains them, and a player entering the
+qualified top 25 gains a page the same way.
 
 What a profile shows, and where it differs from the NBA
 version (same site shape, college data):
@@ -31,7 +44,7 @@ version (same site shape, college data):
   has not run yet, so those fields do not exist in the data
   and are not invented. The page says so.
 - At a glance: RPR, PPG, RPG, APG, ORtg (approx), TS%, SPG, BPG,
-  SHARP, each with its rank among ALL 8,105 players with a value for
+  SHARP, each with its rank among D1 players with a value for
   that stat (denominator shown). Ranks are competition ranks
   (1, 2, 2, 4). A small-sample note appears when a player is
   under 40% of team minutes or has played 2 or fewer games:
@@ -45,22 +58,22 @@ version (same site shape, college data):
   exist in this data) with bars against the league average,
   and a stacked bar for where the points come from
   (2s / 3s / FTs).
-- RPR: a single number with its formula and scale. There is
-  NO component breakdown in this data: college RPR is the
-  v1 formula, (ORtg - 100) * possessions used per game / 100
-  + 0.5 * (AST - TO) per game + (STL + BLK) per game
-  + 0.25 * REB per game, uncentered (a star is about +6 to
-  +10, an average rotation player about +1 to +3, below
-  average about 0 or negative). The NBA site's RPR v1.2
-  recenters the counting terms so an average player scores
-  about 0; that recentering has not been applied here, so
-  the two sites' RPRs are not on the same scale. The page
-  says so instead of pretending they are.
+- RPR: v1.2, centered on league averages like the NBA
+  site, so an average player scores about 0 and a star
+  about +3 to +7, on the same scale idea as the NBA. Four
+  components (scoring, playmaking, defense, rebounding)
+  sum exactly to RPR, shown as diverging bars right after
+  At a glance. Scoring is (ORtg - league ORtg) * possessions
+  used per game / 100; each counting term is a per-40 rate
+  minus the minutes-weighted league per-40 rate, scaled by
+  MPG/40; weights 0.5, 1, 0.25, unchanged. College ORtg is
+  the approx version, no assist credit, no opponent
+  adjustment, no shrinkage, used as is.
 - Defense: its own section with STL, BLK, STL+BLK, DREB and
   PF as totals, per game and per 40, each with its NCAA rank
-  among all 8,105 players, bars against the league per-40
-  average, and the (STL+BLK) + 0.25*REB contribution to the
-  v1 RPR. Box-score defense only: no DRtg, opponent shooting
+  among D1 players, bars against the league per-40
+  average, and the centered defense and rebounding
+  components of the v1.2 RPR. Box-score defense only: no DRtg, opponent shooting
   or tracking exists in the ESPN box scores, so none is invented.
 - Playmaking / rebounding, consistency (points
   std dev, games with 20+ / 30+), and trending (last-7-days
@@ -97,6 +110,12 @@ HERE = Path(__file__).parent
 DATA = HERE / "data"
 SEASON = "2026-27"
 TOP_N = 25
+TOP150_N = 150
+# Qualified top 25 by RPR: D1, min 5 games, 40% of team
+# minutes. The stricter GP bar (5, not 2) is what keeps
+# 1-to-4-game hot streaks out of the site's top-25 list.
+QUALIFIED_TOP_N = 25
+QUALIFIED_MIN_GP = 5
 REPO = "https://github.com/RD3-LIL/RonPom"
 BUILT = datetime.now(ZoneInfo("America/Chicago")).strftime("%B %-d, %Y")
 STAT_NAMES = ["MIN", "PTS", "FG", "3PT", "FT", "REB", "AST", "TO",
@@ -283,7 +302,15 @@ def load_game_logs():
 
 
 def data_through():
-    """(display date, n_played_games) from the games file."""
+    """(display date, n_events, n_d1_games, last_date).
+
+    Same definitions as build_page.DATASTAMP, so the player
+    pages, team pages and index agree: events is every event
+    in the games file (1,244 on Nov 23), D1 games used is
+    sum of GP / 2 from the ratings CSV (957), the game set
+    the ratings were actually solved on. The old version
+    counted played games including non-D1 (1,239), which
+    disagreed with the index on the same run."""
     games = json.loads((DATA / "games_2026_27.json").read_text())
     played = [g for g in games
               if (g.get("home_score") or g.get("away_score"))
@@ -291,7 +318,9 @@ def data_through():
     last = max(g["date"] for g in played) if played else None
     disp = datetime.strptime(last, "%Y%m%d").strftime("%B %-d, %Y") \
         if last else "unknown"
-    return disp, len(played), last
+    with open(DATA / "ratings_2026_27.csv", newline="") as f:
+        d1 = sum(int(r["gp"]) for r in csv.DictReader(f)) // 2
+    return disp, len(games), d1, last
 
 
 EXTRA_CSS = """
@@ -337,7 +366,7 @@ table.gamelog { font-size: 13px; }
 
 
 TIPS = {
-    "RPR": "Our single-number rating for how much a player helps his team, where a star scores about +6 to +10 and an average rotation player scores about +1 to +3.",
+    "RPR": "Our single-number rating for how much a player helps his team, centered so an average player scores about 0 and a star about +3 to +7.",
     "PPG": "Points scored per game.",
     "RPG": "Rebounds grabbed per game.",
     "APG": "Assists per game.",
@@ -377,7 +406,7 @@ def rank_rows(p, ranks):
 
 
 def profile_html(p, ranks, league, league_def, logs, teammates,
-                 team_net_rank, through, n_games, last_date, css):
+                 team_net_rank, through, n_events, n_d1, last_date, css):
     """One player's full profile page, as an HTML string."""
     t = p["totals"]
     pg = p["per_game"]
@@ -551,6 +580,38 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
             "the floor of 5 games and 20 minutes per game, so a "
             "small sample would move the number too much.</p>")
 
+    # RPR breakdown, v1.2: four centered components that sum
+    # exactly to RPR. Diverging bars, scale +/-5 (college
+    # scoring runs wider than the NBA +/-4: p99 4.44, max 7.67
+    # among qualified D1 players, so 5 keeps 99% of bars
+    # unclipped; anything wider pins at the edge).
+    comp = r.get("rpr_components") or {}
+    comp_rows = []
+    for _label, _key_c in [("Scoring", "scoring"),
+                          ("Playmaking", "playmaking"),
+                          ("Defense", "defense"),
+                          ("Rebounding", "rebounding")]:
+        _v = comp.get(_key_c)
+        if _v is None:
+            comp_rows.append(
+                f'<div class="comp-row"><span>{_label}</span>'
+                f'<span class="comp-track"><span class="comp-center"></span></span>'
+                f'<span class="comp-value">-</span></div>')
+            continue
+        _w = min(50.0, abs(float(_v)) / 5.0 * 50.0)
+        _cls = "pos" if _v >= 0 else "neg"
+        comp_rows.append(
+            f'<div class="comp-row"><span>{_label}</span>'
+            f'<span class="comp-track"><span class="comp-center"></span>'
+            f'<span class="comp-fill {_cls}" style="width:{_w:.1f}%"></span></span>'
+            f'<span class="comp-value">{float(_v):+.2f}</span></div>')
+    _no_poss = (r.get("ortg") is None and rpr is not None)
+    rpr_breakdown = f"""<h2>RPR breakdown</h2>
+<div class="comp-chart">{''.join(comp_rows)}</div>
+<p>RPR v1.2 <strong>{_fmt(rpr, 2)}</strong> = scoring {_fmt(comp.get("scoring"), 2)} + playmaking {_fmt(comp.get("playmaking"), 2)} + defense {_fmt(comp.get("defense"), 2)} + rebounding {_fmt(comp.get("rebounding"), 2)}. Centered on league averages, so an average player scores about 0 and a star about +3 to +7, the same scale idea as the NBA site. Scoring is (ORtg - league ORtg) &times; possessions used per game / 100; each counting term is a per-40 rate minus the league per-40 rate, scaled by minutes played, with weights 0.5 playmaking, 1 defense, 0.25 rebounding. That is {_fmt(r.get("ortg"))} ORtg against a league {_fmt(r.get("league_ortg"))}, {poss_pg:.1f} possessions used per game, {_fmt(pg["ast"])} AST, {_fmt(pg["to"])} TO, {_fmt(pg["stl"] + pg["blk"])} STL+BLK, {_fmt(pg["reb"])} REB per game. Usage {_fmt(r.get("poss_pct"))}% of team possessions.</p>
+<p class="note">Bars are centered at 0, league average, on a scale of plus or minus 5. Positive goes right, negative goes left.{" No possessions used, so no ORtg was observed; RPR here is the counting terms only, with scoring 0." if _no_poss else ""}</p>
+"""
+
     # Defense section: totals / per game / per 40, NCAA ranks
     # among all players, and bars against the league per-40
     # average. Scales are fixed per stat so the bar and the grey
@@ -584,21 +645,25 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 </tbody></table>
 <p>STL {_fmt(pg["stl"])} per game ({_def_rank("stl_pg")} in the NCAA) &middot; BLK {_fmt(pg["blk"])} per game ({_def_rank("blk_pg")}) &middot; STL+BLK {_fmt(_stl_blk_pg)} per game ({_def_rank("stlblk_pg")}) &middot; DREB {_fmt(pg["dreb"])} per game ({_def_rank("dreb_pg")}).</p>
 {''.join(_def_bars)}
-<p class="note">Bars are the player's per-40 rate; the grey tick is the league per-40 average. In the v1 RPR this defense is worth {_fmt(_stl_blk_pg)} (STL+BLK per game) + {_fmt(0.25 * pg["reb"])} (0.25 &times; REB per game) = {_fmt(_stl_blk_pg + 0.25 * pg["reb"])} points of the RPR total.</p>
+<p class="note">Bars are the player's per-40 rate; the grey tick is the league per-40 average. In the v1.2 RPR this defense is worth {f'{comp.get("defense"):+.2f}' if comp.get("defense") is not None else '-'} points (STL+BLK above the league per-40 rate, scaled by minutes played) and rebounding adds {f'{comp.get("rebounding"):+.2f}' if comp.get("rebounding") is not None else '-'}.</p>
 <p class="note">Box-score defense only. Steals, blocks, defensive boards and fouls are what the ESPN box scores carry; there is no DRtg, opponent shooting or tracking in this data, so none is shown or invented.</p>"""
     body = f"""<h1>{html.escape(p["name"])}</h1>
 <p class="subtitle"><a href="../teams/{tslug}.html">{html.escape(p["team"])}</a>
-&middot; Data through {through} ({n_games} games)
+&middot; Data through {through} ({n_events} events, {n_d1} D1 games used)
 &middot; <a href="../index.html">&larr; College Ratings</a>
-&middot; <a href="index.html">Top-25 players</a></p>
+&middot; <a href="index.html">Top-25 players</a>
+&middot; <a href="../ratings.html">Ratings</a>
+&middot; <a href="../predictions.html">Predictions</a>
+&middot; <a href="../distributions.html">Distributions</a></p>
 <div class="profile-head">{headshot}<div><div class="bio">{bio}</div>
 <p>Team Net rank #{team_net_rank} &middot; {_fmt(pg["min"], 1)} MPG, {_fmt(min_pct, 1)}% of team minutes</p>
 <p class="note">Height, weight, and class year are not in this data yet (the roster pull has not run), so they are not shown here.</p></div></div>
 {small}
 <h2>At a glance</h2>
 <div class="stat-grid">{''.join(cards)}</div>
-<p class="note">RPR is our own single-number rating (a star is about +6 to +10, an average rotation player about +1 to +3), not KenPom's proprietary kPOY. ORtg is the simplified approximation (points per 100 possessions used, no assist credit), so it underrates playmakers; read it with %Poss. Ranks are among all players with a value for that stat; the bar shows the percentile (100% is best in the country).</p>
+<p class="note">RPR is our own single-number rating, v1.2 centered so an average player scores about 0 and a star about +3 to +7, not KenPom's proprietary kPOY. ORtg is the simplified approximation (points per 100 possessions used, no assist credit), so it underrates playmakers; read it with %Poss. Ranks are among D1 players with a value for that stat; the bar shows the percentile (100% is best in the country).</p>
 
+{rpr_breakdown}
 <h2>Season line</h2>
 <table class="profile"><thead><tr><th></th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>PF</th></tr></thead><tbody>
 <tr><td>Totals</td><td>{t["pts"]}</td><td>{t["reb"]}</td><td>{t["ast"]}</td><td>{t["stl"]}</td><td>{t["blk"]}</td><td>{t["to"]}</td><td>{t["pf"]}</td></tr>
@@ -617,9 +682,6 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 <div class="stacked">{stack}</div>
 <p class="legend">{legend}</p>
 
-<h2>RPR</h2>
-<p>RPR <strong>{_fmt(rpr, 2)}</strong>. Formula: (ORtg - 100) &times; possessions used per game / 100 + 0.5 &times; (AST - TO) per game + (STL + BLK) per game + 0.25 &times; REB per game. That is {_fmt(r.get("ortg"))} ORtg, {poss_pg:.1f} possessions used per game, {_fmt(pg["ast"])} AST, {_fmt(pg["to"])} TO, {_fmt(pg["stl"] + pg["blk"])} STL+BLK, {_fmt(pg["reb"])} REB per game.</p>
-<p class="note">This is the v1 RPR, uncentered: an average rotation player scores about +1 to +3, so almost everyone gets some credit just for playing. The NBA site's RPR v1.2 recenters the counting terms on league averages so an average player scores about 0; that recentering has not been applied here, so the two sites' RPRs are not on the same scale. There is no component breakdown in this data. Usage {_fmt(r.get("poss_pct"))}% of team possessions.</p>
 
 <h2>Defense</h2>
 {_defense}
@@ -650,7 +712,7 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
 <a href="{REPO}">RD3-LIL/RonPom on GitHub</a>. Data through {through}
-({n_games} games). Built {BUILT}. Not affiliated with KenPom.</p>
+({n_events} events, {n_d1} D1 games used). Built {BUILT}. Not affiliated with KenPom.</p>
 </footer>
 </body>
 </html>
@@ -658,7 +720,7 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 
 
 
-def players_index_html(players, top_list, through, n_games, css):
+def players_index_html(players, top_list, through, n_events, n_d1, css):
     """Filterable directory of the top-25 profiles, sorted by RPR."""
     rows = []
     for p in sorted(players, key=lambda x: (x.get("ratings") or {}).get("rpr") if (x.get("ratings") or {}).get("rpr") is not None else -99, reverse=True):
@@ -684,14 +746,14 @@ def players_index_html(players, top_list, through, n_games, css):
 </head>
 <body>
 <h1>Top-25 players</h1>
-<p class="subtitle">Data through {through} ({n_games} games) &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p>{len(players)} profiles, one per player on a top-25 team, sorted by RPR. Type to filter by player or team name. Click a player for their full profile: season line, shooting, RPR, game log, and NCAA ranks.</p>
-<p class="note">Top 25 teams by Net: {html.escape(top_names)}. Only these teams have profile pages; the other 341 teams' players are in the CSVs, not as pages.</p>
+<p class="subtitle">Data through {through} ({n_events} events, {n_d1} D1 games used) &middot; <a href="../index.html">&larr; College Ratings</a> &middot; <a href="../ratings.html">Ratings</a> &middot; <a href="../predictions.html">Predictions</a> &middot; <a href="../distributions.html">Distributions</a></p>
+<p>{len(players)} profiles, one per player on a top-25 team plus the top 150 by RPR plus every qualified top-25 player by RPR (min 5 games, 40% of team minutes), sorted by RPR. Type to filter by player or team name. Click a player for their full profile: season line, shooting, RPR, game log, and NCAA ranks.</p>
+<p class="note">Top 25 teams by Net: {html.escape(top_names)}. Those teams plus the top 150 players by RPR plus the qualified top 25 by RPR have profile pages; other players are in the CSVs, not as pages.</p>
 <input class="filter" type="search" placeholder="Filter players..." id="q" style="width: 280px;">
 <div class="table-scroll"><table class="ratings" id="players"><thead><tr><th>Player</th><th>Team</th><th>Pos</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>RPR</th></tr></thead><tbody>
 {''.join(rows)}
 </tbody></table></div>
-<footer><p>Data: ESPN public scoreboard and box scores. Code and full CSVs: <a href="{REPO}">RD3-LIL/RonPom on GitHub</a>. Data through {through} ({n_games} games). Built {BUILT}. Not affiliated with KenPom.</p></footer>
+<footer><p>Data: ESPN public scoreboard and box scores. Code and full CSVs: <a href="{REPO}">RD3-LIL/RonPom on GitHub</a>. Data through {through} ({n_events} events, {n_d1} D1 games used). Built {BUILT}. Not affiliated with KenPom.</p></footer>
 <script>
 document.getElementById("q").addEventListener("input", function (e) {{
   var q = e.target.value.trim().toLowerCase();
@@ -706,10 +768,48 @@ document.getElementById("q").addEventListener("input", function (e) {{
 
 
 def main():
-    through, n_games, last_date = data_through()
+    through, n_events, n_d1, last_date = data_through()
     top_list, team_net_rank = top_teams()
+    # Full Net rank for every rated team, so a top-150 player
+    # on a non-top-25 team (for example Dior Johnson, UCF)
+    # does not show "Team Net rank #0".
+    with open(DATA / "ratings_2026_27.csv", newline="") as f:
+        full_team_rank = {r["team"]: int(r["rank"]) for r in csv.DictReader(f)}
     top_set = {team for team, _, _ in top_list}
     all_players = json.loads((DATA / "players_2026_27.json").read_text())["players"]
+    # D1 only for ranks, league averages and the top-150 cut:
+    # the JSON carries 3,157 non-D1 players. Ranks used to be
+    # among all 8,229 players; they are now among D1 players.
+    with open(DATA / "ratings_2026_27.csv", newline="") as f:
+        d1_teams = {r["team"] for r in csv.DictReader(f)}
+    d1_players = [p for p in all_players if p["team"] in d1_teams]
+    top150 = sorted(
+        [p for p in d1_players
+         if (p.get("ratings") or {}).get("rpr") is not None
+         and p["totals"]["gp"] >= 2
+         and (p.get("ratings") or {}).get("min_pct") is not None
+         and (p.get("ratings") or {}).get("min_pct") >= 40],
+        key=lambda x: (x.get("ratings") or {}).get("rpr"), reverse=True)[:TOP150_N]
+    top150_keys = {(p["athlete_id"], p["team"]) for p in top150}
+    # Qualified top 25 by RPR: the site's real top-25 player
+    # list. Stricter GP bar (5 games) than the top 150, so a
+    # 2-to-4-game hot streak cannot take a top-25 spot. Named
+    # separately from the top 150 even though it is currently
+    # a subset of it, so it survives any future change to the
+    # top-150 cut and picks up future movers on its own.
+    top25_qualified = sorted(
+        [p for p in d1_players
+         if (p.get("ratings") or {}).get("rpr") is not None
+         and p["totals"]["gp"] >= QUALIFIED_MIN_GP
+         and (p.get("ratings") or {}).get("min_pct") is not None
+         and (p.get("ratings") or {}).get("min_pct") >= 40],
+        key=lambda x: (x.get("ratings") or {}).get("rpr"),
+        reverse=True)[:QUALIFIED_TOP_N]
+    top25q_keys = {(p["athlete_id"], p["team"]) for p in top25_qualified}
+    if not top25q_keys <= top150_keys:
+        print(f"note: {len(top25q_keys - top150_keys)} qualified "
+              f"top-25 players are outside the top 150; they get "
+              f"pages via the qualified top-25 rule")
     sharp_path = DATA / "sharp_2026_27.json"
     sharp_map = {}
     if sharp_path.exists():
@@ -718,13 +818,27 @@ def main():
                      for row in sharp_data["players"]}
     for p in all_players:
         p["sharp"] = sharp_map.get((str(p["athlete_id"]), p["team"]))
-    players = [p for p in all_players if p["team"] in top_set]
-    if len(players) != sum(1 for p in all_players if p["team"] in top_set):
-        raise SystemExit("top-25 filter mismatch")
+    players = [p for p in all_players
+               if p["team"] in top_set
+               or (p["athlete_id"], p["team"]) in top150_keys
+               or (p["athlete_id"], p["team"]) in top25q_keys]
+    expected = (sum(1 for p in all_players if p["team"] in top_set)
+                + sum(1 for p in top150 if p["team"] not in top_set)
+                + sum(1 for p in top25_qualified
+                      if p["team"] not in top_set
+                      and (p["athlete_id"], p["team"]) not in top150_keys))
+    if len(players) != expected:
+        raise SystemExit("top-25 + top-150 + qualified-top-25 filter mismatch")
+    missing_q = [p for p in top25_qualified
+                 if (p["athlete_id"], p["team"]) not in
+                 {(q["athlete_id"], q["team"]) for q in players}]
+    if missing_q:
+        raise SystemExit(f"qualified top-25 players missing from "
+                         f"profiles: {[p['name'] for p in missing_q]}")
     css = load_site_css()
 
-    # League shooting averages, from every player's totals.
-    tot = {k: sum(p["totals"][k] for p in all_players)
+    # League shooting averages, from D1 players' totals only.
+    tot = {k: sum(p["totals"][k] for p in d1_players)
            for k in ("fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "pts")}
     league = {
         "fg_pct": tot["fgm"] / tot["fga"] if tot["fga"] else None,
@@ -736,37 +850,37 @@ def main():
                    if tot["fga"] + tot["fta"] else None),
     }
 
-    # League defensive per-40 averages, from every player's totals.
-    _tot_min = sum(p["totals"]["min"] for p in all_players)
+    # League defensive per-40 averages, from D1 players' totals.
+    _tot_min = sum(p["totals"]["min"] for p in d1_players)
     league_def = {
-        "stl_per40": (sum(p["totals"]["stl"] for p in all_players) / _tot_min * 40
+        "stl_per40": (sum(p["totals"]["stl"] for p in d1_players) / _tot_min * 40
                       if _tot_min else None),
-        "blk_per40": (sum(p["totals"]["blk"] for p in all_players) / _tot_min * 40
+        "blk_per40": (sum(p["totals"]["blk"] for p in d1_players) / _tot_min * 40
                       if _tot_min else None),
-        "dreb_per40": (sum(p["totals"]["dreb"] for p in all_players) / _tot_min * 40
+        "dreb_per40": (sum(p["totals"]["dreb"] for p in d1_players) / _tot_min * 40
                        if _tot_min else None),
-        "pf_per40": (sum(p["totals"]["pf"] for p in all_players) / _tot_min * 40
+        "pf_per40": (sum(p["totals"]["pf"] for p in d1_players) / _tot_min * 40
                      if _tot_min else None),
         "stlblk_per40": (sum(p["totals"]["stl"] + p["totals"]["blk"]
-                             for p in all_players) / _tot_min * 40
+                             for p in d1_players) / _tot_min * 40
                          if _tot_min else None),
     }
 
-    # NCAA ranks, among ALL players with a value for that stat,
+    # NCAA (D1) ranks, among D1 players with a value for that stat,
     # plus the defensive ranks used in the Defense section.
     ranks = {
-        "rpr": _rank_map(all_players, lambda p: (p.get("ratings") or {}).get("rpr")),
-        "pts_pg": _rank_map(all_players, lambda p: p["per_game"]["pts"]),
-        "reb_pg": _rank_map(all_players, lambda p: p["per_game"]["reb"]),
-        "ast_pg": _rank_map(all_players, lambda p: p["per_game"]["ast"]),
-        "ortg": _rank_map(all_players, lambda p: (p.get("ratings") or {}).get("ortg")),
-        "ts_pct": _rank_map(all_players, lambda p: p["shooting"].get("ts_pct")),
-        "sharp": _rank_map(all_players, lambda p: p.get("sharp")),
-        "stl_pg": _rank_map(all_players, lambda p: p["per_game"]["stl"]),
-        "blk_pg": _rank_map(all_players, lambda p: p["per_game"]["blk"]),
+        "rpr": _rank_map(d1_players, lambda p: (p.get("ratings") or {}).get("rpr")),
+        "pts_pg": _rank_map(d1_players, lambda p: p["per_game"]["pts"]),
+        "reb_pg": _rank_map(d1_players, lambda p: p["per_game"]["reb"]),
+        "ast_pg": _rank_map(d1_players, lambda p: p["per_game"]["ast"]),
+        "ortg": _rank_map(d1_players, lambda p: (p.get("ratings") or {}).get("ortg")),
+        "ts_pct": _rank_map(d1_players, lambda p: p["shooting"].get("ts_pct")),
+        "sharp": _rank_map(d1_players, lambda p: p.get("sharp")),
+        "stl_pg": _rank_map(d1_players, lambda p: p["per_game"]["stl"]),
+        "blk_pg": _rank_map(d1_players, lambda p: p["per_game"]["blk"]),
         "stlblk_pg": _rank_map(
-            all_players, lambda p: p["per_game"]["stl"] + p["per_game"]["blk"]),
-        "dreb_pg": _rank_map(all_players, lambda p: p["per_game"]["dreb"]),
+            d1_players, lambda p: p["per_game"]["stl"] + p["per_game"]["blk"]),
+        "dreb_pg": _rank_map(d1_players, lambda p: p["per_game"]["dreb"]),
     }
 
     logs = load_game_logs()
@@ -786,13 +900,13 @@ def main():
         text = profile_html(
             p, ranks, league, league_def,
             logs.get((p["athlete_id"], p["team_id"]), []),
-            mates, team_net_rank.get(p["team"], 0),
-            through, n_games, last_date, css)
+            mates, full_team_rank.get(p["team"], team_net_rank.get(p["team"], 0)),
+            through, n_events, n_d1, last_date, css)
         path = out_dir / f"{slug}.html"
         path.write_text(text)
         written.add(path.name)
         total += len(text.encode("utf-8"))
-    index_text = players_index_html(players, top_list, through, n_games, css)
+    index_text = players_index_html(players, top_list, through, n_events, n_d1, css)
     (out_dir / "index.html").write_text(index_text)
     written.add("index.html")
     total += len(index_text.encode("utf-8"))
@@ -800,7 +914,10 @@ def main():
         if stale.name not in written:
             stale.unlink()
     print(f"Wrote {len(written)} player pages in players/: {total} bytes")
-    print(f"Top-25 players: {len(players)}, all players: {len(all_players)}, "
+    print(f"Top-25 + top-150 players: {len(players)}, qualified top-25: "
+          f"{len(top25_qualified)} "
+          f"({sum(1 for p in top25_qualified if p['team'] not in top_set)} "
+          f"on teams outside the top 25), D1 players: {len(d1_players)}, all players: {len(all_players)}, "
           f"game-log entries: {sum(len(v) for v in logs.values())}, "
           f"league FG% {league['fg_pct']:.3f} 3P% {league['fg3_pct']:.3f} "
           f"TS% {league['ts_pct']:.3f}")

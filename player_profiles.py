@@ -49,15 +49,34 @@ Ratings (added Nov 10, 2026, KenPom-style, from the same box scores):
       20% is average, 25% a go-to guy, 15% a limited role.
   %Min = player MIN / (team games x 40), the share of one roster
       spot's available minutes. Slightly high in overtime games.
-  RPR = our own single-number rating, in the
-      spirit of KenPom's kPOY but a different, documented formula
-      (kPOY itself is proprietary and not published):
-      (ORtg - 100) * poss used per game / 100
-          + 0.5 * (AST - TO) per game
-          + (STL + BLK) per game
-          + 0.25 * REB per game
-      Rough scale: a star is about +6 to +10, an average rotation
-      player about +1 to +3, below average about 0 or negative.
+  RPR v1.2 (Dec 2, 2026, ported from the NBA site's v1.2): the
+      same formula, but the counting terms are centered on the
+      league average, so an average player scores about 0
+      instead of about +2. Each counting term is a per-40 rate
+      minus the minutes-weighted league-average per-40 rate
+      for that term, scaled by the player's minutes per game
+      over 40, so a player at league rates contributes 0 from
+      that term at any minutes load, and a player above league
+      rates contributes in proportion to how much he plays:
+        scoring    = (ORtg - league ORtg) * poss used per game / 100
+        playmaking = (0.5*(AST40 - TO40) - play center) * MPG / 40
+        defense    = ((STL40 + BLK40) - defense center) * MPG / 40
+        rebounding = (0.25*REB40 - rebounding center) * MPG / 40
+      The scoring center is the season league ORtg on the
+      player scale (100 * total points / total possessions
+      used), never a fixed 100. Weights (0.5, 1, 0.25) are
+      unchanged: the fix is centering, not re-weighting.
+      Components sum exactly to RPR and are stored as
+      ratings.rpr_components; the old v1 value is kept in
+      parallel as ratings.rpr_v1, and ratings.rpr IS v1.2.
+      Rough scale in v1.2: a star is about +3 to +7, an average
+      player about 0, below average negative. A player who used
+      zero possessions gets scoring 0 and the centered counting
+      terms alone, with ORtg left as None. No v1.3 (defense
+      half-weighted, minutes shrink, GP floor) is applied here:
+      Ron kept v1.2 live on the NBA site and did not adopt v1.3,
+      and there is no BUCK or contract in college, no salaries
+      exist to build one from.
       None when ORtg is None (no possessions used).
 
 DNP handling: a player with didNotPlay true, or with an empty stats
@@ -169,7 +188,7 @@ def compute_usage(totals, team):
 
 
 def compute_rpr(ortg, poss_used_per_game, per_game):
-    """RPR: our own single-number player rating.
+    """RPR v1: our own single-number player rating.
 
     (ORtg - 100) * possessions used per game / 100
         + 0.5 * (AST - TO) per game
@@ -177,6 +196,7 @@ def compute_rpr(ortg, poss_used_per_game, per_game):
         + 0.25 * REB per game
     Baseline ORtg 100 is about average. None when ORtg is None.
     This is NOT KenPom's kPOY; that formula is proprietary.
+    Kept in parallel as ratings.rpr_v1; ratings.rpr is v1.2.
     """
     if ortg is None:
         return None
@@ -184,6 +204,43 @@ def compute_rpr(ortg, poss_used_per_game, per_game):
             + 0.5 * (per_game["ast"] - per_game["to"])
             + (per_game["stl"] + per_game["blk"])
             + 0.25 * per_game["reb"])
+
+
+def compute_rpr_v12(ortg, league_ortg, poss_used_per_game,
+                    per_40, mpg, centers):
+    """RPR v1.2: the v1 formula with the counting terms centered
+    on league averages, adapted to college (per-40 rates, MPG/40
+    scale; college games are 40 minutes, not 48).
+
+    scoring    = (ORtg - league ORtg) * poss used per game / 100
+    playmaking = (0.5*(AST40 - TO40) - play center) * MPG / 40
+    defense    = ((STL40 + BLK40) - defense center) * MPG / 40
+    rebounding = (0.25*REB40 - rebounding center) * MPG / 40
+    Centers are minutes-weighted league per-40 rates for the
+    season, from the profiles themselves; the scoring center is
+    the season league ORtg on the player scale (100 * total
+    points / total possessions used), never a fixed 100 and
+    never the team-scale efficiency. Weights (0.5, 1, 0.25) are
+    unchanged from v1: the fix is centering, not re-weighting.
+    Components sum exactly to RPR. Returns (rpr, components)
+    or (None, None) when ORtg is None and possessions were used.
+    A player who used zero possessions gets scoring 0 and the
+    centered counting terms alone, with ORtg left as None.
+    """
+    if ortg is None and poss_used_per_game:
+        return None, None
+    scale = mpg / 40.0 if mpg else 0.0
+    components = {
+        "scoring": (((ortg - league_ortg) * poss_used_per_game / 100.0)
+                    if ortg is not None else 0.0),
+        "playmaking": (0.5 * (per_40["ast"] - per_40["to"])
+                       - centers["play_per40"]) * scale,
+        "defense": ((per_40["stl"] + per_40["blk"])
+                    - centers["defense_per40"]) * scale,
+        "rebounding": (0.25 * per_40["reb"]
+                       - centers["rebounding_per40"]) * scale,
+    }
+    return sum(components.values()), components
 
 
 def load_game_map(data_dir=DATA):
@@ -403,6 +460,30 @@ def aggregate_players(data_dir=DATA, season_filter=None):
             team_totals.setdefault(key, {"fga": 0, "fta": 0, "to": 0,
                                          "min": 0, "games": 0})
             team_totals[key]["min"] += profile["totals"]["min"]
+    # RPR v1.2 league centers per season: minutes-weighted league
+    # per-40 rates, plus the season league ORtg on the player
+    # scale (100 * total points / total possessions used), all
+    # from the profiles themselves. A center is the per-40 rate
+    # of a league-average minute played, so a player at league
+    # rates contributes 0 from that term at any minutes load.
+    league_v12 = {}
+    for season, profiles in profiles_by_season.items():
+        tot_min = sum(p["totals"]["min"] for p in profiles)
+        tot_pts = sum(p["totals"]["pts"] for p in profiles)
+        tot_pu = sum(possessions_used(p["totals"]) for p in profiles)
+
+        def _mw(field, _profiles=profiles, _tot_min=tot_min):
+            return (sum(p["per_40"][field] * p["totals"]["min"]
+                        for p in _profiles) / _tot_min) if _tot_min else 0.0
+
+        league_v12[season] = {
+            "ortg": (100 * tot_pts / tot_pu if tot_pu else 100.0),
+            "centers": {
+                "play_per40": 0.5 * (_mw("ast") - _mw("to")),
+                "defense_per40": _mw("stl") + _mw("blk"),
+                "rebounding_per40": 0.25 * _mw("reb"),
+            },
+        }
     for season, profiles in profiles_by_season.items():
         for profile in profiles:
             totals = profile["totals"]
@@ -413,13 +494,20 @@ def aggregate_players(data_dir=DATA, season_filter=None):
             poss_used_pg = (possessions_used(totals) / totals["gp"]
                             if totals["gp"] else 0.0)
             team_games = team["games"]
+            mpg = totals["min"] / totals["gp"] if totals["gp"] else 0.0
+            rpr12, comp12 = compute_rpr_v12(
+                ortg, league_v12[season]["ortg"], poss_used_pg,
+                profile["per_40"], mpg, league_v12[season]["centers"])
             profile["ratings"] = {
                 "ortg": ortg,
                 "poss_pct": compute_usage(totals, team),
                 "min_pct": (100 * totals["min"] / (team_games * 40)
                             if team_games else None),
-                "rpr": compute_rpr(ortg, poss_used_pg,
-                                   profile["per_game"]),
+                "rpr": rpr12,
+                "rpr_v1": compute_rpr(ortg, poss_used_pg,
+                                      profile["per_game"]),
+                "rpr_components": comp12,
+                "league_ortg": league_v12[season]["ortg"],
             }
 
     for season in profiles_by_season:
@@ -446,7 +534,10 @@ def write_players_json(season, profiles, games_included, out_path):
             "simplified ORtg (points per 100 possessions used, no "
             "assist credit), an approximation of KenPom's full Dean "
             "Oliver formula. ratings.rpr is our own single-number "
-            "rating, not KenPom's proprietary kPOY."
+            "rating v1.2, centered so an average player scores about "
+            "0, with its four components in ratings.rpr_components; "
+            "the uncentered v1 value is kept as ratings.rpr_v1. "
+            "Not KenPom's proprietary kPOY."
         ),
     }
     Path(out_path).write_text(json.dumps(payload, separators=(",", ":")))

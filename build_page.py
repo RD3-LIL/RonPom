@@ -40,7 +40,10 @@ import csv
 import glob
 import html
 import json
+import math
 import re
+import statistics
+import sys
 import unicodedata
 from datetime import datetime
 from pathlib import Path
@@ -123,12 +126,89 @@ def _top25_teams():
 TOP25_TEAMS = _top25_teams()
 
 
+def _d1_teams():
+    """Rated (D1) team names, from the 2026-27 ratings CSV.
+
+    Player leader tables, the top-150, SHARP and the
+    distributions are D1 only: the players CSV carries 3,157
+    non-D1 players (38%), and without this filter a NAIA
+    player on 2 games topped the ORtg leaders (Tim Ferguson
+    III, Louisiana Christian, 160.0)."""
+    return {r["team"] for r in read_csv(DATA / "ratings_2026_27.csv")}
+
+
+D1_TEAMS = _d1_teams()
+
+# Players who get a profile page even though their team is
+# outside the top 25: the top-150 players by RPR, plus every
+# player in the qualified top 25 by RPR (D1, min 5 games, 40%
+# of team minutes). Without this, the site's RPR #1 (Dior
+# Johnson, UCF, 11.62) had no profile while every Illinois
+# roster player did, including 1-game players.
+# build_player_pages.py uses the same rule; keep the two in
+# sync. The qualified top 25 is currently a subset of the top
+# 150, but it is named separately so a future top-25 player
+# keeps both a page and a link even if the top-150 cut moves.
+TOP150_PROFILE_PLAYERS = set()
+
+
+def _top150_profile_players():
+    players = read_csv(DATA / "players_2026_27.csv")
+    qualified = [p for p in players
+                 if p["team"] in D1_TEAMS and int(p["gp"]) >= 2
+                 and p["rpr"] and p["min_pct"]
+                 and float(p["min_pct"]) >= 40]
+    top = sorted(qualified, key=lambda p: float(p["rpr"]),
+                 reverse=True)[:150]
+    out = {(p["athlete_id"], p["team"]) for p in top}
+    qualified25 = [p for p in players
+                   if p["team"] in D1_TEAMS and int(p["gp"]) >= 5
+                   and p["rpr"] and p["min_pct"]
+                   and float(p["min_pct"]) >= 40]
+    top25 = sorted(qualified25, key=lambda p: float(p["rpr"]),
+                   reverse=True)[:25]
+    out |= {(p["athlete_id"], p["team"]) for p in top25}
+    return out
+
+
+TOP150_PROFILE_PLAYERS = _top150_profile_players()
+
+
 def profile_slug(name, athlete_id, team):
     """players/<slug>.html for a player, or '' if the player
-    has no profile page (their team is not in the top 25)."""
-    if team not in TOP25_TEAMS:
+    has no profile page (their team is not in the top 25 and
+    they are not in the top 150 by RPR or the qualified top 25
+    by RPR)."""
+    if team not in TOP25_TEAMS and (athlete_id, team) not in TOP150_PROFILE_PLAYERS:
         return ""
     return player_slug(name, athlete_id, team)
+
+
+def _cap20_sensitivity():
+    """Cap-20 sensitivity from data/cap20_2026_27.json, if present.
+
+    Written by write_ratings.py on the 2026-27 run. Returns
+    None when the file is missing (older build), so the page
+    degrades to a text note instead of showing stale numbers."""
+    path = DATA / "cap20_2026_27.json"
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def _edge_significance(rate, n):
+    """z / one-sided p vs the 52.4% breakeven, 95% CI."""
+    if not n or rate is None:
+        return None
+    se = math.sqrt(0.524 * (1 - 0.524) / n)
+    z = (rate - 0.524) / se
+    p = 0.5 * (1 - math.erf(z / math.sqrt(2)))
+    se_rate = math.sqrt(rate * (1 - rate) / n)
+    return {"z": z, "p": p, "ci_low": rate - 1.96 * se_rate,
+            "ci_high": rate + 1.96 * se_rate}
 
 
 def is_d1_game(g):
@@ -244,15 +324,22 @@ def season_records(season):
     boxscore present), so W+L equals the GP in the ratings CSV.
     Conference ids are read from every game, including games
     against non-D1 opponents, since a team's conference does
-    not depend on the opponent.
+    not depend on the opponent. Games played after the date the
+    ratings were solved through do not count (see
+    _rated_cutoff): the games file can run a day fresher than
+    the ratings, and counting the extra day would make W-L sum
+    to more than GP.
     """
     records = {}
     team_conf = {}
+    rated_cutoff, _d1 = _rated_cutoff(season)
     for g in season_games(season):
         if g.get("home_conf_id"):
             team_conf.setdefault(g["home"], g["home_conf_id"])
         if g.get("away_conf_id"):
             team_conf.setdefault(g["away"], g["away_conf_id"])
+        if g["date"] > rated_cutoff:
+            continue  # played after the ratings were solved through
         if g["home_score"] == 0 and g["away_score"] == 0:
             continue  # not played yet
         if not is_d1_game(g):
@@ -266,19 +353,149 @@ def season_records(season):
     return records, team_conf
 
 
+# Home-heavy flag (Nov 28, 2026, Grok review follow-up): a team
+# is flagged "home heavy so far" when at least 75% of its games
+# were at home, or when it has not played an away game yet and
+# at least half its games were at home. The second clause needs
+# the half-at-home floor so a neutral-heavy team (Houston: 2
+# home, 0 away, 4 neutral through Nov 26) is not called home
+# heavy just for never leaving a neutral floor. Neutral-site
+# games count in the total but not as home games.
+HOME_HEAVY_MIN_SHARE = 0.75
+HOME_HEAVY_MIN_SHARE_NO_AWAY = 0.5
+# Provisional table (same review): the current-season table
+# stays provisional while the median team has fewer than 12
+# games; the banner says to wait for about 12 to 15 games.
+PROVISIONAL_MEDIAN_GP = 12
+
+_HOME_SPLIT_CACHE = {}
+
+
+def _rated_cutoff(season):
+    """(cutoff date, D1 games used) for the ratings on display.
+
+    Derived, not hardcoded: the latest date where the cumulative
+    count of played D1 games with a box score equals the sum of
+    GP in the ratings CSV divided by 2. The games file can run
+    a day fresher than the ratings (on Nov 28 the file runs
+    through Nov 27 while the ratings stop at Nov 26), and the
+    page must describe the ratings, not the file: the stamp,
+    the W-L column, the game logs, and the home share all use
+    this cutoff, so they agree with each other. When the files
+    agree, the cutoff is simply the latest played date. Cached
+    per season.
+    """
+    if season in _RATED_CUTOFF_CACHE:
+        return _RATED_CUTOFF_CACHE[season]
+    ratings = read_csv(DATA / f"ratings_{season.replace('-', '_')}.csv")
+    target = sum(int(r["gp"]) for r in ratings) // 2
+    used = [g for g in season_games(season)
+            if not (g["home_score"] == 0 and g["away_score"] == 0)
+            and is_d1_game(g) and not g.get("stats_missing")]
+    by_date = {}
+    for g in used:
+        by_date[g["date"]] = by_date.get(g["date"], 0) + 1
+    cum, cutoff = 0, ""
+    for d in sorted(by_date):
+        if cum + by_date[d] > target:
+            break
+        cum += by_date[d]
+        cutoff = d
+    out = (cutoff, cum)
+    _RATED_CUTOFF_CACHE[season] = out
+    return out
+
+
+_RATED_CUTOFF_CACHE = {}
+
+
+def season_home_split(season):
+    """team -> (home, away, neutral, total), plus cutoff and count.
+
+    Same game set as the ratings: played, D1 vs D1, boxscore
+    present, on or before the date the ratings were solved
+    through (see _rated_cutoff). That matters because the games
+    file can run a day fresher than the ratings (on Nov 28 the
+    file runs through Nov 27 while the ratings stop at Nov 26):
+    counting the extra day would put a team's home share out of
+    step with the W-L in its own row. When the files agree, the
+    cutoff is simply the latest played date.
+    Returns (split, cutoff_date, d1_games). Cached per season.
+    """
+    if season in _HOME_SPLIT_CACHE:
+        return _HOME_SPLIT_CACHE[season]
+    cutoff, d1 = _rated_cutoff(season)
+    used = [g for g in season_games(season)
+            if g["date"] <= cutoff
+            and not (g["home_score"] == 0 and g["away_score"] == 0)
+            and is_d1_game(g) and not g.get("stats_missing")]
+    split = {}
+    for g in used:
+        for team, side in ((g["home"], "H"), (g["away"], "A")):
+            h, a, n, t = split.get(team, (0, 0, 0, 0))
+            if g.get("neutral_site"):
+                n += 1
+            elif side == "H":
+                h += 1
+            else:
+                a += 1
+            split[team] = (h, a, n, t + 1)
+    ratings = read_csv(DATA / f"ratings_{season.replace('-', '_')}.csv")
+    gp = {r["team"]: int(r["gp"]) for r in ratings}
+    bad = [(t, split.get(t, (0, 0, 0, 0))[3], gp[t]) for t in gp
+           if split.get(t, (0, 0, 0, 0))[3] != gp[t]]
+    if bad:
+        print(f"WARNING: home split game counts do not match "
+              f"ratings GP for {season}: {bad[:5]}")
+    out = (split, cutoff, d1)
+    _HOME_SPLIT_CACHE[season] = out
+    return out
+
+
+def is_home_heavy(split_entry):
+    """True if a (home, away, neutral, total) entry is home heavy.
+
+    At least 75% of games at home, or no away game yet with at
+    least half the games at home. See HOME_HEAVY_MIN_SHARE."""
+    home, away, _neutral, total = split_entry
+    if total <= 0:
+        return False
+    share = home / total
+    if share >= HOME_HEAVY_MIN_SHARE:
+        return True
+    return away == 0 and share >= HOME_HEAVY_MIN_SHARE_NO_AWAY
+
+
+def _gp_summary(season):
+    """(min, median, max) games played from a season's ratings CSV.
+
+    Median is an int when whole, so the banner can say
+    "about 6 games" instead of "about 6.0 games"."""
+    gps = [int(r["gp"]) for r in
+           read_csv(DATA / f"ratings_{season.replace('-', '_')}.csv")]
+    med = statistics.median(gps)
+    if med == int(med):
+        med = int(med)
+    return min(gps), med, max(gps)
+
+
 def season_game_logs(season):
     """(team_names, logs) for the expandable game-log panels.
 
     Same game set as the ratings (played, D1 vs D1, boxscore
-    present). team_names is the sorted list of team names in
-    that set; logs maps a team's index in that list to a list
-    of [date, opponent index, venue, points for, points
-    against], in date order. Venue is H, A, or N (neutral).
-    Opponents are indices, not names, to keep the embedded
-    JSON compact: all three seasons together add about 650 KB.
+    present, on or before the date the ratings were solved
+    through, see _rated_cutoff). team_names is the sorted list
+    of team names in that set; logs maps a team's index in that
+    list to a list of [date, opponent index, venue, points for,
+    points against], in date order. Venue is H, A, or N
+    (neutral). Opponents are indices, not names, to keep the
+    embedded JSON compact: all three seasons together add about
+    650 KB.
     """
+    rated_cutoff, _d1 = _rated_cutoff(season)
     games = [g for g in season_games(season)
-             if not (g["home_score"] == 0 and g["away_score"] == 0)
+             if g["date"] <= rated_cutoff
+             and not (g["home_score"] == 0 and g["away_score"] == 0)
              and is_d1_game(g) and not g.get("stats_missing")]
     names = sorted({g["home"] for g in games}
                    | {g["away"] for g in games})
@@ -324,15 +541,25 @@ def season_rosters(season, rated_teams):
     out = {}
     for team, lst in by_team.items():
         lst.sort(key=lambda p: float(p["min"]), reverse=True)
-        out[team] = [[p["name"], p["position"], int(p["gp"]),
-                      float(p["pts_pg"]),
-                      float(p["ortg"]) if p["ortg"] else None,
-                      float(p["poss_pct"]) if p["poss_pct"] else None,
-                      float(p["min_pct"]) if p["min_pct"] else None,
-                      float(p["rpr"]) if p["rpr"] else None,
-                      profile_slug(p["name"], p["athlete_id"], p["team"])
-                      if season == "2026-27" else ""]
-                     for p in lst]
+        rows = []
+        for p in lst:
+            # Roster ORtg floor: a 1-game ORtg is not a rate,
+            # it is a cameo. Jake Davis (Illinois) showed
+            # ORtg 227.3 on 1 game, 6 minutes, 0 field-goal
+            # attempts; the roster now shows a dash for
+            # players with fewer than 2 games, instead of
+            # a number that reads as a real rating.
+            ortg = float(p["ortg"]) if p["ortg"] else None
+            if int(p["gp"]) < 2:
+                ortg = None
+            rows.append([p["name"], p["position"], int(p["gp"]),
+                         float(p["pts_pg"]), ortg,
+                         float(p["poss_pct"]) if p["poss_pct"] else None,
+                         float(p["min_pct"]) if p["min_pct"] else None,
+                         float(p["rpr"]) if p["rpr"] else None,
+                         profile_slug(p["name"], p["athlete_id"], p["team"])
+                         if season == "2026-27" else ""])
+        out[team] = rows
     return out
 
 
@@ -386,8 +613,10 @@ def top_players_section():
     that team's row in the 2026-27 ratings table.
     """
     players = read_csv(DATA / "players_2026_27.csv")
+    # D1 only: the CSV carries 3,157 non-D1 players.
     qualified = [p for p in players
-                 if int(p["gp"]) >= 2 and p["rpr"]
+                 if p["team"] in D1_TEAMS
+                 and int(p["gp"]) >= 2 and p["rpr"]
                  and p["min_pct"] and float(p["min_pct"]) >= 40]
     top = sorted(qualified, key=lambda p: float(p["rpr"]),
                  reverse=True)[:150]
@@ -398,12 +627,13 @@ def top_players_section():
                 else "<td data-v=\"0\">&mdash;</td>")
 
     out = ["<section id=\"top-players\"><h2>Top players</h2>",
-           "<p>Top 150 players of 2026-27 by RPR. Minimum 2 games "
+           "<p>Top 150 players of 2026-27 by RPR, D1 teams only. "
+           "Minimum 2 games "
            "and 40% of team minutes, same as the leader tables. "
            "Click a column header to sort; the filter box searches "
            "player names. Click a team name to open that team's "
            "own page. Click a player name to open their full "
-           "profile, when their team is in the top 25.</p>",
+           "profile, when their team is in the top 25 or they are in the top 150 by RPR.</p>",
            "<input class=\"filter\" type=\"search\" "
            "placeholder=\"Filter players...\" data-table=\"top-players\">",
            "<div class=\"table-scroll\">"
@@ -495,9 +725,228 @@ def _metric_cell(data_v, disp, rank):
             f"<span class=\"sub-rank\">{rank}</span></td>")
 
 
+def _pct_from_rank(rank, total=365):
+    """Percentile 0-100 from a competition rank (rank 1 -> 100,
+    rank 365 -> 0). Longer bar is better for every metric,
+    because the rank already encodes direction (AdjD rank 1
+    is the best defense)."""
+    if rank is None or total <= 1:
+        return 0
+    rank = int(rank)
+    return round(100 * (total - rank) / (total - 1))
+
+
+def _bar_html(label, value_disp, rank, total=365, better=False):
+    """One percentile bar: label, track, fill, and a dark
+    vertical tick at the 50% mark labelled Avg (league
+    average). The tick sits above the fill (z-index) so it
+    stays visible on mobile and is never hidden by the bar.
+    better=True bolds the value (used in matchup panels for
+    the team with the better number)."""
+    pct = _pct_from_rank(rank, total)
+    val = (f"<strong>{value_disp}</strong>" if better else value_disp)
+    return (f"<div class=\"hbar-row\"><span class=\"hbar-label\">"
+            f"{label}</span><span class=\"hbar-track\">"
+            f"<span class=\"hbar-fill\" style=\"width:{pct}%\"></span>"
+            f"<span class=\"hbar-avg\"></span>"
+            f"<span class=\"hbar-avg-label\">Avg</span></span>"
+            f"<span class=\"hbar-val\">{val} "
+            f"<span class=\"sub-rank\">#{rank}</span></span></div>")
+
+
+def _bar_legend():
+    return ("<p class=\"hbar-legend\">Bar length is the percentile "
+            "vs all 365 teams (longer is better). The dark line "
+            "is the league average (50th percentile): a bar past "
+            "it is above average, a bar short of it is below.</p>")
+
+
+def _merged_bar_row(label, a_disp, a_rank, a_better,
+                    h_disp, h_rank, h_better, total=365):
+    """One row of a merged two-team comparison chart: a single
+    track holding two thin bars, top = away (blue), bottom =
+    home (orange), with the league-average tick at 50% drawn
+    above both fills. Values and ranks for both teams sit on
+    the right, away first, the better number bolded. Tempo
+    and SOS never get a winner mark: tempo is not better or
+    worse, SOS is context."""
+    pa = _pct_from_rank(a_rank, total)
+    ph = _pct_from_rank(h_rank, total)
+
+    def val(disp, rank, better):
+        v = (f"<strong>{disp}</strong>" if better else disp)
+        return (f"{v} <span class=\"sub-rank\">#{rank}</span>"
+                if rank is not None else v)
+    return (f"<div class=\"cmp-row\"><span class=\"cmp-label\">"
+            f"{label}</span><span class=\"cmp-track\">"
+            f"<span class=\"cmp-fill cmp-away\" "
+            f"style=\"width:{pa}%\"></span>"
+            f"<span class=\"cmp-fill cmp-home\" "
+            f"style=\"width:{ph}%\"></span>"
+            f"<span class=\"cmp-avg\"></span>"
+            f"<span class=\"cmp-avg-label\">Avg</span></span>"
+            f"<span class=\"cmp-vals\">"
+            f"{val(a_disp, a_rank, a_better)} vs "
+            f"{val(h_disp, h_rank, h_better)}</span></div>")
+
+
+def _merged_compare_chart(away, home, ar, hr, aranks, hranks):
+    """One merged chart for a matchup: one row per metric
+    (Net, AdjO, AdjD, AdjT, Luck, SOS), both teams in the
+    same track. Longer is better for every metric because
+    the bar length is the percentile of the rank, and AdjD
+    rank 1 is the best defense, so a better defense is a
+    longer bar. The better raw number is bolded (Net/AdjO/
+    Luck higher, AdjD lower); AdjT and SOS get no bold."""
+    better = {}
+    for key, col, lower in (("net", "net", False),
+                            ("adj_o", "adj_o", False),
+                            ("adj_d", "adj_d", True),
+                            ("luck", "luck", False)):
+        av, hv = float(ar[key]), float(hr[key])
+        if av == hv:
+            continue
+        better[key] = away if (av < hv) == lower else home
+    rows = []
+    for label, key, adisp, hdisp in (
+            ("Net", "net", _clean_zero_disp(ar["net"]),
+             _clean_zero_disp(hr["net"])),
+            ("AdjO", "adj_o", _clean_zero_disp(ar["adj_o"]),
+             _clean_zero_disp(hr["adj_o"])),
+            ("AdjD", "adj_d", _clean_zero_disp(ar["adj_d"]),
+             _clean_zero_disp(hr["adj_d"])),
+            ("AdjT", "adj_t", _clean_zero_disp(ar["adj_t"]),
+             _clean_zero_disp(hr["adj_t"])),
+            ("Luck", "luck", _fmt_signed3(ar["luck"]),
+             _fmt_signed3(hr["luck"])),
+            ("SOS", "sos", _clean_zero_disp(ar["sos"]),
+             _clean_zero_disp(hr["sos"]))):
+        arank = (int(ar["rank"]) if key == "net"
+                 else aranks.get(key))
+        hrank = (int(hr["rank"]) if key == "net"
+                 else hranks.get(key))
+        rows.append(_merged_bar_row(
+            label, adisp, arank, better.get(key) == away,
+            hdisp, hrank, better.get(key) == home))
+    legend = (f"<p class=\"cmp-legend\">"
+              f"<span class=\"dot dot-away\"></span>"
+              f"{html.escape(away)} (away, top bar) &nbsp; "
+              f"<span class=\"dot dot-home\"></span>"
+              f"{html.escape(home)} (home, bottom bar)</p>")
+    return legend + "\n".join(rows) + _bar_legend()
+
+
+def _strength_line(ranks, total=365):
+    """One plain-English line from the metric ranks only:
+    elite/strong/solid/below-average/weak offense and defense,
+    fast/slow tempo, lucky/unlucky, tough/easy schedule.
+    No narrative beyond what the ranks say."""
+    def word(rank, labels):
+        if rank is None:
+            return None
+        if rank <= 10:
+            return labels[0]
+        if rank <= 50:
+            return labels[1]
+        if rank <= 150:
+            return labels[2]
+        if rank <= 250:
+            return labels[3]
+        return labels[4]
+    bits = []
+    o = word(ranks.get("adj_o"),
+             ("elite offense", "strong offense", "average offense",
+              "below-average offense", "weak offense"))
+    d = word(ranks.get("adj_d"),
+             ("elite defense", "strong defense", "average defense",
+              "below-average defense", "weak defense"))
+    if o:
+        bits.append(o)
+    if d:
+        bits.append(d)
+    t = ranks.get("adj_t")
+    if t is not None and t <= 50:
+        bits.append("plays fast")
+    elif t is not None and t >= 316:
+        bits.append("plays slow")
+    lk = ranks.get("luck")
+    if lk is not None and lk <= 65:
+        bits.append("lucky so far")
+    elif lk is not None and lk >= 300:
+        bits.append("unlucky so far")
+    s = ranks.get("sos")
+    if s is not None and s <= 50:
+        bits.append("tough schedule")
+    elif s is not None and s >= 316:
+        bits.append("easy schedule")
+    if not bits:
+        return ""
+    return bits[0][0].upper() + bits[0][1:] + ", " + ", ".join(bits[1:]) + "."
+
+
+def _last5_form(games):
+    """'W L W W L' from a chronological game list (each game
+    is [date, opp_idx, venue, f_pts, a_pts]), last 5 first-to-last."""
+    if not games:
+        return ""
+    return " ".join("W" if g[3] > g[4] else "L" for g in games[-5:])
+
+
+def _best_worst(games, names, rank_of):
+    """(best win, worst loss) as display strings, from
+    opponent rank: the best win is the win over the
+    best-ranked opponent, the worst loss the loss to the
+    worst-ranked opponent. None for a side with no games."""
+    best_win, worst_loss = None, None
+    for g in games:
+        opp = names[g[1]]
+        rk = rank_of.get(opp)
+        if rk is None:
+            continue
+        won = g[3] > g[4]
+        score = f"{g[3]}-{g[4]}"
+        if won and (best_win is None or rk < best_win[0]):
+            best_win = (rk, f"Best win: {opp} {score} (#{rk})")
+        if not won and (worst_loss is None or rk > worst_loss[0]):
+            worst_loss = (rk, f"Worst loss: {opp} {score} (#{rk})")
+    return ((best_win[1] if best_win else None),
+            (worst_loss[1] if worst_loss else None))
+
+
+def _top_players_by_rpr(team, season, n=3):
+    """Top n roster players by RPR (falls back to minutes
+    when RPR is missing), as (name, ppg, rpr, slug) tuples."""
+    roster = (ROSTERS.get(season) or {}).get(team) or []
+    with_rpr = [p for p in roster if len(p) > 7 and p[7] is not None]
+    if with_rpr:
+        top = sorted(with_rpr, key=lambda p: p[7], reverse=True)[:n]
+    else:
+        top = sorted(roster,
+                     key=lambda p: p[6] if len(p) > 6 and p[6] is not None else 0,
+                     reverse=True)[:n]
+    out = []
+    for p in top:
+        out.append((p[0], p[3], p[7] if len(p) > 7 else None,
+                    p[8] if len(p) > 8 else None))
+    return out
+
+
+def _player_link_html(name, ppg, rpr, slug, prefix=""):
+    nm = html.escape(name)
+    if slug:
+        nm = f"<a href=\"{prefix}players/{slug}.html\">{nm}</a>"
+    bits = []
+    if ppg is not None:
+        bits.append(f"{_fmt1(ppg)} PPG")
+    if rpr is not None:
+        bits.append(f"RPR {_fmt1(rpr)}")
+    return f"{nm} ({', '.join(bits)})" if bits else nm
+
+
 def team_table(season, rows, records, conf_names, log_idx):
     ranks = metric_ranks(rows)
     SEASON_RANKS[season] = ranks
+    home_split, _cutoff, _d1 = season_home_split(season)
     tid = season.replace("-", "_")
     # NCSOS is hidden until conference play starts: with only a
     # handful of conference games it duplicates SOS for nearly
@@ -518,9 +967,11 @@ def team_table(season, rows, records, conf_names, log_idx):
               f"<table class=\"ratings\" id=\"teams-{tid}\">"
               "<thead><tr>"
               + _sortable_th("Rk", "num")
+              + _sortable_th("KP", "num")
               + _sortable_th("Team", "text")
               + _sortable_th("Conf", "text")
               + _sortable_th("W-L", "wl")
+              + _sortable_th("Home", "num")
               + _sortable_th("AdjO", "num")
               + _sortable_th("AdjD", "num")
               + _sortable_th("Net", "num")
@@ -539,10 +990,30 @@ def team_table(season, rows, records, conf_names, log_idx):
         ncsos_cell = (
             f"{_metric_cell(r['ncsos'] or '0', r['ncsos'] or '-', ranks['ncsos'].get(r['team']))}"
             if show_ncsos else "")
+        # Home share, on the same game set as the ratings (see
+        # season_home_split): home games over all D1 games, with
+        # neutral-site games in the total but not counted as home.
+        h, a, _n, t = home_split.get(r["team"], (0, 0, 0, 0))
+        share = h / t if t else 0.0
+        flag = is_home_heavy((h, a, _n, t))
+        home_cell = (
+            f"<td data-v=\"{share:.3f}\" "
+            f"title=\"{h} of {t} games at home, {a} away\">"
+            f"{share * 100:.0f}%"
+            f"{'<span class=\"home-flag\">home heavy so far</span>' if flag else ''}"
+            f"</td>")
+        # KP is a 2026-27-only snapshot; older seasons show a
+        # dash. Blanks carry data-v="" so the sort puts them
+        # last in either direction (see the JS comparator).
+        kp = KP_MAP.get(r["team"]) if season == "2026-27" else None
+        kp_cell = (f"<td class=\"kp\" data-v=\"{kp}\">{kp}</td>"
+                   if kp is not None else
+                   "<td class=\"kp\" data-v=\"\">&mdash;</td>")
         out.append(
             f"<tr class=\"{cls}\" data-conf=\"{html.escape(conf.lower())}\" "
             f"data-season=\"{season}\" data-tidx=\"{log_idx.get(r['team'], '')}\">"
             f"<td data-v=\"{r['rank']}\">{r['rank']}</td>"
+            f"{kp_cell}"
             f"<td data-v=\"{html.escape(r['team'].lower())}\">"
             f"<a class=\"team-page-link\" "
             f"href=\"teams/{team_slug(r['team'])}.html\">"
@@ -550,6 +1021,7 @@ def team_table(season, rows, records, conf_names, log_idx):
             f"<td data-v=\"{html.escape(conf.lower())}\">"
             f"{html.escape(conf)}</td>"
             f"<td data-v=\"{w * 100 - l}\">{w}-{l}</td>"
+            f"{home_cell}"
             f"{_metric_cell(r['adj_o'], r['adj_o'], ranks['adj_o'].get(r['team']))}"
             f"{_metric_cell(r['adj_d'], r['adj_d'], ranks['adj_d'].get(r['team']))}"
             f"<td class=\"net\" data-v=\"{r['net']}\">{_clean_zero_disp(r['net'])}</td>"
@@ -564,7 +1036,18 @@ def team_table(season, rows, records, conf_names, log_idx):
         f"{season.replace('-', '_')}.csv\">ratings_"
         f"{season.replace('-', '_')}.csv</a>. W-L is the record in "
         f"the D1 games these ratings are built from; non-D1 games "
-        f"are excluded, same as the ratings.</p>")
+        f"are excluded, same as the ratings. Home is the share of "
+        f"a team's games played at home so far (neutral site "
+        f"games count in the total, not as home games). Home "
+        f"heavy so far means at least 75% of games at home, or no "
+        f"away game yet with at least half the games at home.</p>")
+    if season == "2026-27":
+        kp_note = _kp_footnote()
+        if kp_note:
+            out.append(f"<p class=\"note\">{kp_note}</p>")
+    else:
+        out.append("<p class=\"note\">KP is only shown for the "
+                   "2026-27 season.</p>")
     if not show_ncsos:
         out.append(
             f"<p class=\"note\">NCSOS is hidden until conference play "
@@ -577,8 +1060,14 @@ def team_table(season, rows, records, conf_names, log_idx):
 
 
 def player_leaders(season, players, min_games=20):
+    # D1 only for 2026-27 (the current season's CSV carries
+    # non-D1 players; older seasons' leader tables are
+    # already D1-filtered by the roster/ratings join).
+    # Without this, Tim Ferguson III (Louisiana Christian,
+    # NAIA) was #3 on the ORtg leaders at 160.0 on 2 games.
     qualified = [p for p in players
-                 if int(p["gp"]) >= min_games and p["rpr"]
+                 if (season != "2026-27" or p["team"] in D1_TEAMS)
+                 and int(p["gp"]) >= min_games and p["rpr"]
                  and float(p["min_pct"]) >= 40]
     by_rpr = sorted(qualified, key=lambda p: float(p["rpr"]),
                     reverse=True)[:5]
@@ -641,31 +1130,109 @@ def season_section(season, conf_by_id):
         }
     tid = season.replace("-", "_")
     warn = ""
+    cap_html = ""
+    team_heading = "<h3>Team ratings</h3>"
     if season == "2026-27":
-        warn = ("<p class=\"warn\">Early season: most teams have only "
-                "a few games so far. "
-                "The ratings start from last season's ratings faded by "
-                "returning minutes, so the top of the table is still "
-                "mostly blowout noise, not a real ranking.</p>")
+        _gp_min, gp_med, _gp_max = _gp_summary(season)
+        _split, rated_cutoff, rated_d1 = season_home_split(season)
+        provisional = gp_med < PROVISIONAL_MEDIAN_GP
+        if provisional:
+            team_heading = ("<h3>Team ratings "
+                            "<span class=\"prov-tag\">Provisional"
+                            "</span></h3>")
+            warn = (
+                "<p class=\"warn\"><strong>Provisional table.</strong> "
+                f"Most teams have only about {gp_med} games so far, "
+                "and these ratings are still mostly last season plus "
+                "a few blowouts. The ratings start from each team's "
+                "own last season rating, regressed 0.85 toward the "
+                "league average, with the prior weight (not the "
+                "value) scaled by returning minutes, so the top of "
+                "the table is not a settled ranking. Early ranks "
+                "move a lot, so treat the top 25 as a rough sketch "
+                "until teams have about 12 to 15 games. "
+                f"Data through {_fmt_date(rated_cutoff)}, "
+                f"{rated_d1:,} D1 games.</p>")
+        # Home court, in plain language, whether the table is
+        # provisional or not: the ratings do not remove home
+        # court, but the predictions add it back, so a team
+        # that has mostly played at home reads a little high.
+        warn += (
+            "<p class=\"warn\">Home court is not taken out of "
+            "these ratings, but predictions add it back (5.33 "
+            "points per 100 possessions), so a team that has "
+            "mostly played at home reads a little high. Teams "
+            "marked home heavy so far in the Home column have "
+            "played at least 75% of their games at home, or have "
+            "not played away yet.</p>")
+        cap = _cap20_sensitivity()
+        if cap is not None:
+            live = {r["team"]: r for r in cap["live_top10"]}
+            cap_rows = "".join(
+                f"<tr><td>{c['rank']}</td>"
+                f"<td>{html.escape(c['team'])}</td>"
+                f"<td>{live.get(c['team'], {}).get('net', '-')}</td>"
+                f"<td>{live.get(c['team'], {}).get('rank', '-')}</td>"
+                f"<td>{c['net']}</td></tr>"
+                for c in cap["cap20_top10"])
+            cap_html = (
+                "<h3>Blowout sensitivity: what if margins were "
+                "capped at 20?</h3>"
+                "<p>Margins count at full value in the live "
+                "ratings, so a 75-point win moves a team a lot. "
+                "Re-solving with every margin capped at +/-20 "
+                "points gives the table below. The cap is a "
+                "sensitivity check only, it is NOT the live "
+                "rating: the Nov 20 backtest says cap-20 wins "
+                "only spread MAE (10.34 vs 10.38) and loses "
+                "Brier and log loss, so the uncapped table "
+                "stays live. Read the cap table as how much of "
+                "the top 10 is blowout-driven.</p>"
+                "<table class=\"preds\"><thead><tr>"
+                "<th>Cap-20 rank</th><th>Team</th>"
+                "<th>Live Net</th><th>Live rank</th>"
+                "<th>Cap-20 Net</th></tr></thead><tbody>"
+                f"{cap_rows}</tbody></table>"
+                "<p class=\"note\">The cap-20 #1 is "
+                f"{html.escape(cap['cap20_top10'][0]['team'])}; "
+                "compare its live rank in the table above. "
+                "A flip at the top is the point: early-season "
+                "#1 is not a settled claim.</p>")
+        else:
+            cap_html = (
+                "<p class=\"note\">Blowout sensitivity (cap-20 "
+                "table) is not in this build: "
+                "data/cap20_2026_27.json was not written by "
+                "write_ratings.py on this run.</p>")
     # 2026-27 has only a few games per player, so the usual
     # 20-game floor would leave the leaders tables empty.
     min_games = 2 if season == "2026-27" else 20
     leaders = player_leaders(season, players, min_games)
-    if season == "2026-27":
-        # The nav's Players link lands on the current season's
-        # leaders; older seasons keep their own leaders inline.
-        leaders = f"<div id=\"players\">{leaders}</div>"
-    return (f"<section id=\"season-{tid}\"><h2>{season}</h2>{warn}"
+    # The 2026-27 leaders carry the #players anchor the old
+    # index nav used; other seasons keep their leaders plain.
+    leaders_wrapped = (f"<div id=\"players\">{leaders}</div>"
+                       if season == "2026-27" else leaders)
+    body = (f"{warn}"
             f"<p>{len(ratings)} teams rated, {len(players)} players. "
             f"Click a column header to sort (or focus it and press "
             f"Enter). Click a team name for "
             f"that team's own page, or a team row to see its game "
             f"log and roster here.</p>"
-            f"<h3>Team ratings</h3>"
+            f"{team_heading}"
             f"{team_table(season, ratings, records, conf_names, log_idx)}"
-            f"<h3>Player leaders</h3>"
-            f"{leaders}"
-            f"</section>")
+            f"{cap_html}")
+    # full: the old single-page section, ratings table plus
+    # leaders (used for History). ratings: table only, no
+    # leaders (used for ratings.html). leaders: the leaders
+    # block on its own (used for players.html).
+    return {
+        "full": (f"<section id=\"season-{tid}\"><h2>{season}</h2>"
+                 f"{body}<h3>Player leaders</h3>"
+                 f"{leaders_wrapped}</section>"),
+        "ratings": (f"<section id=\"season-{tid}\"><h2>{season}</h2>"
+                    f"{body}</section>"),
+        "leaders": leaders,
+    }
 
 
 def fmt_tipoff(tipoff, date_str):
@@ -725,10 +1292,30 @@ def _scorecard_html():
         if covered:
             trap_cover = (sum(int(r["trap_dog_covers"])
                               for r in covered) / len(covered))
+    # Same-subset MAE: model MAE on only the games with a
+    # market line, the only fair comparison with market MAE.
+    model_mae_subset = (sum(float(r["model_abs_err"])
+                            for r in market_rows) / len(market_rows)
+                        if market_rows else None)
     market_txt = (f"{market_mae:.2f} (n={len(market_rows)})"
                   if market_mae is not None else "-")
+    model_subset_txt = (f"{model_mae_subset:.2f} "
+                        f"(n={len(market_rows)})"
+                        if model_mae_subset is not None else "-")
+    edge_sig = _edge_significance(edge_rate, len(edge_rows))
     edge_txt = (f"{edge_rate:.1%} (n={len(edge_rows)})"
                 if edge_rate is not None else "-")
+    if edge_sig is not None:
+        edge_txt += (f", z={edge_sig['z']:+.2f} vs 52.4% breakeven, "
+                     f"p={edge_sig['p']:.3f} (one-sided), "
+                     f"95% CI {edge_sig['ci_low']:.1%}-"
+                     f"{edge_sig['ci_high']:.1%} "
+                     f"({'not significant' if edge_sig['p'] >= 0.05 else 'significant'})")
+    # Full-season spread backtest edge cover, for context:
+    # 50.4% on 3,106 games at 3+ pts (see
+    # comparisons/spread_backtest_2025_26.md). The live rate
+    # is a small early-season sample, not a finding on its own.
+    edge_txt += " Full-season backtest at 3+ pts: 50.4% (n=3,106)."
     trap_txt = (f"{len(traps)} scored, underdog cover "
                 f"{trap_cover:.1%}" if trap_cover is not None
                 else f"{len(traps)} scored")
@@ -761,17 +1348,19 @@ def _scorecard_html():
             "appends it to data/prediction_scores.csv. Backtest "
             "baseline (fit 2024-25, predict 2025-26): accuracy "
             "66.9%, Brier 0.2105, log loss 0.6081.</p>"
-            "<table class=\"preds\"><thead><tr><th>Metric</th>"
-            "<th>Live</th></tr></thead><tbody>"
-            f"<tr><td>Accuracy</td><td>{acc:.1%} (n={n})</td></tr>"
-            f"<tr><td>Brier</td><td>{brier:.4f}</td></tr>"
-            f"<tr><td>Log loss</td><td>{logloss:.4f}</td></tr>"
-            f"<tr><td>Spread MAE, model</td><td>{model_mae:.2f}</td></tr>"
-            f"<tr><td>Spread MAE, market</td><td>{market_txt}</td></tr>"
+            "<div class=\"table-scroll\"><table class=\"preds\"><thead><tr><th>Metric</th>"
+            "<th>What it means</th><th>Live</th></tr></thead><tbody>"
+            f"<tr><td>Accuracy</td><td>How often we picked the winner right.</td><td>{acc:.1%} (n={n})</td></tr>"
+            f"<tr><td>Brier</td><td>How good our win probabilities were. Lower is better, 0 is perfect, 0.25 is just guessing.</td><td>{brier:.4f}</td></tr>"
+            f"<tr><td>Log loss</td><td>Same idea as Brier, but it punishes confident wrong picks more. Lower is better.</td><td>{logloss:.4f}</td></tr>"
+            f"<tr><td>Spread MAE, model (all scored)</td><td>On average, how many points our predicted margin was off by.</td><td>{model_mae:.2f} (n={n})</td></tr>"
+            f"<tr><td>Spread MAE, model (games with a line only)</td><td>Same, but only for games where Vegas had a line, so we can compare fairly.</td><td>{model_subset_txt}</td></tr>"
+            f"<tr><td>Spread MAE, market</td><td>On average, how many points the Vegas line was off by. Lower is better.</td><td>{market_txt}</td></tr>"
             f"<tr><td>Edge cover, model vs market by 3+ pts</td>"
+            f"<td>When we disagreed with Vegas by 3 or more points, how often our side covered. You need 52.4% to break even.</td>"
             f"<td>{edge_txt}</td></tr>"
-            f"<tr><td>Trap games</td><td>{trap_txt}</td></tr>"
-            "</tbody></table>"
+            f"<tr><td>Trap games</td><td>How often the underdog covered in trap games. Tiny sample, do not read it as an edge.</td><td>{trap_txt}</td></tr>"
+            "</tbody></table></div>"
             f"<p class=\"note\">Full log in "
             "<a href=\"data/prediction_scores.csv\">"
             "prediction_scores.csv</a> and the written report in "
@@ -779,6 +1368,249 @@ def _scorecard_html():
             "comparisons/live_predictions_scorecard.md\">"
             "live_predictions_scorecard.md</a>."
             f"{warn}</p>")
+
+
+def _live_edge_text():
+    """Live edge-cover line for matchup panels, computed
+    from data/prediction_scores.csv the same way the
+    scorecard does (|edge| >= 3 games)."""
+    if not SCORES_CSV.exists():
+        return ("Win/loss picks and spread magnitudes are both "
+                "backtested (2025-26: model MAE 10.38, market 8.86), "
+                "and there is no proven betting edge yet "
+                "(no scored games).")
+    rows = read_csv(SCORES_CSV)
+    edge_rows = [r for r in rows
+                 if r.get("edge") and abs(float(r["edge"])) >= 3
+                 and r.get("edge_cover") != ""]
+    if not edge_rows:
+        return ("Win/loss picks and spread magnitudes are both "
+                "backtested (2025-26: model MAE 10.38, market 8.86), "
+                "and there is no proven betting edge yet "
+                "(no scored edge games).")
+    rate = (sum(int(r["edge_cover"]) for r in edge_rows)
+            / len(edge_rows))
+    sig = _edge_significance(rate, len(edge_rows))
+    sig_txt = ""
+    if sig is not None:
+        sig_txt = ("not significant" if sig["p"] >= 0.05
+                   else "significant")
+    return (f"Win/loss picks and spread magnitudes are both "
+            f"backtested (2025-26: model MAE 10.38, market 8.86), "
+            f"and there is no proven betting edge: live "
+            f"edge cover is {rate:.1%} (n={len(edge_rows)}) vs the "
+            f"52.4% breakeven"
+            + (f" ({sig_txt})" if sig_txt else "") + ".")
+
+
+def _clash_lines(a, h, ra, rh):
+    """One or two plain-English lines on the key clash,
+    from the ranks only: elite offense vs weak defense,
+    and a tempo clash. No invented narrative."""
+    lines = []
+    for att, att_r, dfn, dfn_r in ((a, ra, h, rh), (h, rh, a, ra)):
+        ao, dd = att_r.get("adj_o"), dfn_r.get("adj_d")
+        if ao is not None and ao <= 25 and dd is not None and dd >= 100:
+            lines.append(f"{att} brings an elite offense (AdjO "
+                         f"#{ao}) against {dfn}'s #{dd}-ranked "
+                         f"defense.")
+    if not lines:
+        for att, att_r, dfn, dfn_r in ((a, ra, h, rh), (h, rh, a, ra)):
+            ao, dd = att_r.get("adj_o"), dfn_r.get("adj_d")
+            if ao is not None and ao <= 50 and dd is not None and dd >= 200:
+                lines.append(f"{att} has a strong offense (AdjO "
+                             f"#{ao}) against {dfn}'s #{dd}-ranked "
+                             f"defense.")
+    ta, th = ra.get("adj_t"), rh.get("adj_t")
+    if ta is not None and th is not None:
+        if ta <= 50 and th >= 316:
+            lines.append(f"Tempo clash: {a} plays fast (AdjT "
+                         f"#{ta}), {h} plays slow (AdjT #{th}).")
+        elif th <= 50 and ta >= 316:
+            lines.append(f"Tempo clash: {h} plays fast (AdjT "
+                         f"#{th}), {a} plays slow (AdjT #{ta}).")
+    return lines[:2]
+
+
+def _matchup_team_col(team):
+    """One side of a matchup panel: record, KP, percentile
+    bars, key players, recent form. Links are root-relative
+    (the panel lives on index.html)."""
+    d = (TEAM_SEASONS.get(team) or {}).get("2026-27")
+    slug = team_slug(team)
+    name_html = (f"<a href=\"teams/{slug}.html\">"
+                 f"{html.escape(team)}</a>")
+    if not d:
+        return (f"<div><p class=\"matchup-team\">{name_html}</p>"
+                "<p>No ratings for this team.</p></div>")
+    r = d["row"]
+    w, l = d["record"]
+    ranks = (SEASON_RANKS.get("2026-27") or {})
+    rk = {k: (ranks.get(k) or {}).get(team) for k in
+          ("adj_o", "adj_d", "adj_t", "luck", "sos")}
+    kp = KP_MAP.get(team)
+    head = (f"<p class=\"matchup-team\">{name_html}</p>"
+            f"<p class=\"hero-meta\">{w}-{l} (D1) &middot; "
+            f"Rank #{r['rank']} &middot; Net "
+            f"{_clean_zero_disp(r['net'])}"
+            + (f" &middot; KP #{kp}" if kp is not None else
+               " &middot; KP &mdash;") + "</p>")
+    return {"head": head, "row": r, "ranks": rk, "kp": kp,
+            "record": (w, l)}
+
+
+def _matchup_detail(r):
+    """Expandable detail panel for one prediction row, from
+    data already on file. Rendered into a hidden row under
+    the prediction; the JS toggles it on click."""
+    home, away = r["home"], r["away"]
+    a = _matchup_team_col(away)
+    h = _matchup_team_col(home)
+    if isinstance(a, dict) and isinstance(h, dict):
+        ar, hr = a["row"], h["row"]
+        aranks, hranks = a["ranks"], h["ranks"]
+        # One merged chart for both teams (top bar = away,
+        # bottom bar = home), instead of two separate bar
+        # blocks. The key players and recent form stay in
+        # two columns below the chart.
+        chart = _merged_compare_chart(
+            away, home, ar, hr, aranks, hranks)
+        cols = []
+        for team, col in ((away, a), (home, h)):
+            players = _top_players_by_rpr(team, "2026-27", 3)
+            plist = ("<br>".join(
+                _player_link_html(nm, ppg, rpr, slug)
+                for nm, ppg, rpr, slug in players)
+                if players else "No roster data.")
+            entry = LOGS.get("2026-27")
+            tidx = (LOG_IDX.get("2026-27") or {}).get(team)
+            form = ""
+            if entry is not None and tidx is not None:
+                games = entry["logs"].get(tidx, [])
+                form = _last5_form(games)
+            cols.append(
+                f"<div>{col['head']}"
+                f"<p class=\"hero-line\"><strong>Key players:</strong><br>{plist}</p>"
+                f"<p class=\"hero-line\"><strong>Recent form:</strong> "
+                f"{form or '-'} (last 5)</p></div>")
+        side = (chart + "<div class=\"matchup-cols\">" + "".join(cols)
+                + "</div>")
+        clash = _clash_lines(away, home, aranks, hranks)
+        clash_html = ("<p>" + "<br>".join(clash) + "</p>"
+                      if clash else "")
+    else:
+        side, clash_html = "", ""
+    # The pick, in plain English.
+    margin = float(r["margin"]) if r.get("margin") else 0.0
+    fav = home if margin >= 0 else away
+    pick = (f"<strong>Model has {html.escape(fav)} by "
+            f"{abs(margin):.1f}.</strong> "
+            f"Model gives {html.escape(home)} a "
+            f"{float(r['home_win_prob']) * 100:.0f}% chance to win.")
+    if r.get("market_spread"):
+        mm = -float(r["market_spread"])
+        m_fav = home if mm >= 0 else away
+        pick += (f" Market has {html.escape(m_fav)} by "
+                 f"{abs(mm):.1f}.")
+        if r.get("edge"):
+            edge = float(r["edge"])
+            e_team = home if edge >= 0 else away
+            pick += (f" Edge {abs(edge):.1f} to "
+                     f"{html.escape(e_team)}.")
+    else:
+        pick += " No market line yet, so no edge to compare."
+    tip = fmt_tipoff(r["tipoff"], r["date"])
+    neutral = (" &middot; neutral site"
+               if r.get("neutral_site") == "True" else "")
+    trap_html = ""
+    if r.get("trap") in ("True", True):
+        reasons = html.escape(r.get("trap_reasons") or
+                              r.get("trap_flags") or "")
+        trap_html = (f"<p><strong>Trap flags:</strong> {reasons}. "
+                     "This is a watch list, not a pick: trap "
+                     "underdogs covered 47.4% in the 2025-26 "
+                     "backtest (76 games), below the 52.4% "
+                     "breakeven.</p>")
+    return (f"<div class=\"matchup-detail\">"
+            f"<p class=\"matchup-head\">"
+            f"<a href=\"teams/{team_slug(away)}.html\">"
+            f"{html.escape(r['away_short'])}</a> @ "
+            f"<a href=\"teams/{team_slug(home)}.html\">"
+            f"{html.escape(r['home_short'])}</a>"
+            f" &middot; {tip}{neutral}</p>"
+            f"<p>{pick}</p>"
+            f"<p class=\"note\">{_live_edge_text()}</p>"
+            f"{side}{clash_html}{trap_html}</div>")
+
+
+def _spread_backtest_html():
+    """Spread magnitude backtest, fit 2024-25, predict 2025-26.
+
+    Static numbers from the filed Nov 11 run
+    (comparisons/spread_backtest_2025_26.md, n=4,766 games
+    with a market spread), published here so the page and
+    the report agree. A Dec 2 re-run of the same script
+    gives MAE 10.39 and bias +0.38 instead of 10.38 and
+    -0.00 (solver/predict changed Nov 20/29, after the Nov 11
+    run); the pattern and the conclusion are the same, and
+    the filed Nov 11 numbers stand until the backtest is
+    re-filed. No live 2026-27 data is used here, that would
+    be in-sample; the live check is the scorecard above.
+    """
+    return ("<h3>Spread magnitude backtest</h3>"
+            "<p>Fit 2024-25, predict 2025-26, 4,766 games with a "
+            "market spread. Home court 4.69 pts/100 poss, none on "
+            "a neutral floor. Full report: "
+            "<a href=\"https://github.com/RD3-LIL/RonPom/blob/main/"
+            "comparisons/spread_backtest_2025_26.md\">"
+            "spread_backtest_2025_26.md</a>.</p>"
+            "<div class=\"table-scroll\"><table class=\"preds\">"
+            "<thead><tr><th></th><th>MAE vs actual</th>"
+            "<th>Bias vs actual</th><th>What it means</th></tr></thead><tbody>"
+            "<tr><td>Model</td><td>10.38</td><td>-0.00</td>"
+            "<td>On average, our predicted margin was off by 10.38 points.</td></tr>"
+            "<tr><td>Market</td><td>8.86</td><td>+0.19</td>"
+            "<td>On average, the Vegas line was off by 8.86 points. Lower is better, and the market beats us by about 1.5 points.</td></tr>"
+            "</tbody></table></div>"
+            "<p class=\"note\">MAE is the average points off, lower is better. "
+            "Bias is the average signed miss: near zero overall, "
+            "so the model is not tilted one way on average.</p>"
+            "<div class=\"table-scroll\"><table class=\"preds\">"
+            "<thead><tr><th>Min disagreement</th><th>Games</th>"
+            "<th>Model cover rate</th><th>What it means</th></tr></thead><tbody>"
+            "<tr><td>2 pts</td><td>3,651</td><td>50.5%</td>"
+            "<td>When we disagreed with Vegas by 2 or more points, our side covered about half the time.</td></tr>"
+            "<tr><td>3 pts</td><td>3,106</td><td>50.4%</td>"
+            "<td>Same at 3 or more points: about half.</td></tr>"
+            "<tr><td>5 pts</td><td>2,096</td><td>49.3%</td>"
+            "<td>Same at 5 or more points: under half.</td></tr>"
+            "</tbody></table></div>"
+            "<p class=\"note\">You need 52.4% to break even at -110 odds, "
+            "so all three are below breakeven: disagreeing with "
+            "Vegas is no betting edge.</p>"
+            "<div class=\"table-scroll\"><table class=\"preds\">"
+            "<thead><tr><th>Market line</th><th>Games</th>"
+            "<th>Model MAE</th><th>Market MAE</th>"
+            "<th>Model bias</th></tr></thead><tbody>"
+            "<tr><td>Away by 14+</td><td>55</td><td>11.38</td><td>7.66</td><td>+7.33</td></tr>"
+            "<tr><td>Away by 7-14</td><td>342</td><td>10.72</td><td>8.75</td><td>+5.38</td></tr>"
+            "<tr><td>Away by 0-7</td><td>1,110</td><td>10.26</td><td>8.88</td><td>+2.71</td></tr>"
+            "<tr><td>Home by 0-7</td><td>1,669</td><td>10.17</td><td>8.82</td><td>+0.09</td></tr>"
+            "<tr><td>Home by 7-14</td><td>1,035</td><td>10.04</td><td>8.68</td><td>-2.15</td></tr>"
+            "<tr><td>Home by 14-21</td><td>346</td><td>10.94</td><td>9.21</td><td>-4.69</td></tr>"
+            "<tr><td>Home by 21+</td><td>209</td><td>12.54</td><td>9.98</td><td>-7.46</td></tr>"
+            "</tbody></table></div>"
+            "<p class=\"note\">Bias is the model average miss in each "
+            "bucket, in home-margin points. For big away favorites "
+            "we were +7.33 (called the favorite by too little); "
+            "for big home favorites -7.46 (the same, the other "
+            "way). The model shrinks big spreads toward zero.</p>"
+            "<p><strong>Takeaway:</strong> the model is compressed, "
+            "it undercalls big favorites in both directions. "
+            "Stretching the margins with a global scale did not "
+            "help (linear and slope-only scales both made MAE "
+            "worse on the test season), so the fix has to come "
+            "from the ratings themselves, not a post-hoc scale.</p>")
 
 
 def predictions_section():
@@ -827,7 +1659,8 @@ def predictions_section():
                 + ". Fresh predictions come from the 6 AM daily "
                 "run, which runs predict.py after the ratings "
                 "rebuild; this build did not regenerate them.</p>"
-                + _scorecard_html() + "</section>")
+                + _scorecard_html() + _spread_backtest_html()
+                + "</section>")
     dates = sorted({r["date"] for r in rows})
     date_range = ""
     if dates:
@@ -846,13 +1679,24 @@ def predictions_section():
            stale_note,
            "<p>Predicted spreads for the next three days, "
            + gen +
-           "model-consistent margin plus 4.69 home court (none on "
+           "model-consistent margin plus 5.33 home court (none on "
            "neutral floors), win probability from the cross-fitted "
            "logistic. The market line is ESPN's when one is out yet; "
            "lines move, and some of these games may already have "
-           "tipped. The win/loss picks behind these spreads are "
-           "backtested; the spread magnitudes are not.</p>",
+           "tipped. The win/loss picks and the spread magnitudes "
+           "behind these spreads are both backtested (2025-26 "
+           "backtest: model MAE 10.38, market 8.86, edge cover "
+           "below the 52.4% breakeven, so no betting edge).</p>",
            _scorecard_html(),
+           "<div class=\"pred-search\">"
+           "<input id=\"pred-search\" class=\"filter\" type=\"search\" "
+           "placeholder=\"Search for a game or team...\" "
+           "aria-label=\"Search predictions\">"
+           "<button id=\"pred-clear\" type=\"button\">Clear</button>"
+           "<span id=\"pred-count\" class=\"note\"></span></div>"
+           "<p id=\"pred-nomatch\" class=\"note\" style=\"display:none\">"
+           "No games match that search.</p>",
+           _spread_backtest_html(),
            "<h3>Trap games</h3>",
            "<p>A trap is a favorite the market likes even more "
            "than the model does (market gap of 4+ points), plus at "
@@ -866,8 +1710,16 @@ def predictions_section():
            "52.4% breakeven, and trap games were mostly blowout "
            "favorites (median market line 16.5). This is a watch "
            "list, what is weird, not a pick.</p>"]
+    # Full names plus short names on every row, so the search
+    # box matches "UConn Huskies", "Illini", "Central Arkansas",
+    # and the short "UConn" alike: the row text itself only
+    # carries the short names and the tip-off.
+    def _search_attr(r):
+        return html.escape(" ".join((r["away"], r["home"],
+                                     r["away_short"],
+                                     r["home_short"])), quote=True)
     if traps:
-        out.append("<table class=\"preds\"><thead><tr><th>Tip-off</th>"
+        out.append("<table class=\"preds\" id=\"pred-traps\"><thead><tr><th>Tip-off</th>"
                    "<th>Matchup</th><th>Predicted spread</th>"
                    "<th>Market</th><th>Why it is a trap</th>"
                    "</tr></thead><tbody>")
@@ -880,17 +1732,24 @@ def predictions_section():
                       if r["market_spread"] else "-")
             reasons = html.escape(r.get("trap_reasons") or
                                   r.get("trap_flags") or "")
-            out.append(f"<tr class=\"trap-row\"><td>{tip}</td>"
+            out.append(f"<tr class=\"trap-row pred-row\" "
+                       f"data-search=\"{_search_attr(r)}\"><td>{tip}</td>"
                        f"<td>{html.escape(matchup)}</td>"
                        f"<td>{html.escape(r['spread'])}</td>"
                        f"<td>{market}</td><td>{reasons}</td></tr>")
+            out.append("<tr class=\"pred-detail\" "
+                       "style=\"display:none\"><td colspan=\"5\">"
+                       f"{_matchup_detail(r)}</td></tr>")
         out.append("</tbody></table>")
     else:
         out.append("<p>No trap games in this window. That usually "
                    "means few market lines are out yet, since a "
                    "market gap is required for a trap.</p>")
     out.append("<h3>All predictions</h3>")
-    out.append("<table class=\"preds\"><thead><tr><th>Tip-off</th>"
+    out.append("<p class=\"note\">Click a row to see the full "
+               "matchup: the pick in plain English, both teams "
+               "side by side, key players, and recent form.</p>")
+    out.append("<table class=\"preds\" id=\"pred-all\"><thead><tr><th>Tip-off</th>"
                "<th>Matchup</th><th>Predicted spread</th>"
                "<th>Home win%</th><th>Market</th><th>Edge</th>"
                "<th>Trap flags</th>"
@@ -903,14 +1762,18 @@ def predictions_section():
         market = (f"{float(r['market_spread']):+.1f}"
                   if r["market_spread"] else "-")
         edge = (f"{float(r['edge']):+.1f}" if r["edge"] else "-")
-        cls = (" class=\"trap-row\""
-               if r.get("trap") in ("True", True) else "")
-        out.append(f"<tr{cls}><td>{tip}</td>"
+        cls = (" class=\"trap-row pred-row\""
+               if r.get("trap") in ("True", True)
+               else " class=\"pred-row\"")
+        out.append(f"<tr{cls} data-search=\"{_search_attr(r)}\"><td>{tip}</td>"
                    f"<td>{html.escape(matchup)}</td>"
                    f"<td>{html.escape(r['spread'])}</td>"
                    f"<td>{float(r['home_win_prob']) * 100:.1f}%</td>"
                    f"<td>{market}</td><td>{edge}</td>"
                    f"{_trap_cell(r)}</tr>")
+        out.append("<tr class=\"pred-detail\" "
+                   "style=\"display:none\"><td colspan=\"7\">"
+                   f"{_matchup_detail(r)}</td></tr>")
     out.append("</tbody></table>")
     out.append(f"<p class=\"note\">{len(rows)} games"
                + (f", {date_range}" if date_range else "")
@@ -930,6 +1793,91 @@ def _rank_str(season, team, key):
     or '' when the team has no rank in it."""
     r = SEASON_RANKS.get(season, {}).get(key, {}).get(team)
     return f" (#{r})" if r is not None else ""
+
+
+def _hero_html(team, season, d):
+    """'At a glance' hero card at the top of a team page
+    (2026-27 only): big rank and Net, KP rank, record,
+    data-through date, percentile bars for AdjO/AdjD/AdjT
+    with the league-average tick, a strengths line from the
+    ranks, top 3 players by RPR, and recent form with best
+    win and worst loss. Everything comes from data already
+    on file."""
+    r = d["row"]
+    w, l = d["record"]
+    ranks = (SEASON_RANKS.get(season) or {})
+    rk = {k: (ranks.get(k) or {}).get(team) for k in
+          ("adj_o", "adj_d", "adj_t", "luck", "sos")}
+    kp = KP_MAP.get(team)
+    cutoff, _events, _d1 = CUTOFFS[season]
+    kp_txt = (f" &middot; KP #{kp}" if kp is not None
+              else " &middot; KP &mdash;")
+    head = (f"<div class=\"hero\">"
+            f"<div class=\"hero-top\">"
+            f"<span class=\"hero-rank\">#{r['rank']}</span>"
+            f"<span class=\"hero-net\">Net "
+            f"{_clean_zero_disp(r['net'])}</span>"
+            f"<span class=\"hero-meta\">{w}-{l} (D1){kp_txt}"
+            f" &middot; Data through {_fmt_date(cutoff)} "
+            f"games</span></div>")
+    bars = "\n".join([
+        _bar_html("AdjO", _clean_zero_disp(r["adj_o"]), rk["adj_o"]),
+        _bar_html("AdjD", _clean_zero_disp(r["adj_d"]), rk["adj_d"]),
+        _bar_html("AdjT", _clean_zero_disp(r["adj_t"]), rk["adj_t"]),
+    ])
+    strength = _strength_line(rk)
+    players = _top_players_by_rpr(team, season, 3)
+    plist = ("<br>".join(
+        _player_link_html(nm, ppg, rpr, slug, prefix="../")
+        for nm, ppg, rpr, slug in players)
+        if players else "No roster data.")
+    form_html = ""
+    entry = LOGS.get(season)
+    tidx = LOG_IDX.get(season, {}).get(team)
+    if entry is not None and tidx is not None:
+        games = entry["logs"].get(tidx, [])
+        names = entry["teams"]
+        rank_of = {t: v[season]["row"]["rank"]
+                   for t, v in TEAM_SEASONS.items()
+                   if season in v}
+        form = _last5_form(games)
+        best, worst = _best_worst(games, names, rank_of)
+        bits = []
+        if form:
+            bits.append(f"Last 5: {form}")
+        if best:
+            bits.append(best)
+        if worst:
+            bits.append(worst)
+        if bits:
+            form_html = ("<p class=\"hero-line\">"
+                         + " &middot; ".join(bits) + "</p>")
+    return (head + bars + _bar_legend()
+            + (f"<p class=\"hero-line\"><strong>{strength}"
+               f"</strong></p>" if strength else "")
+            + f"<p class=\"hero-line\"><strong>Key players:</strong>"
+              f"<br>{plist}</p>"
+            + form_html + "</div>")
+
+
+def _nav_html(prefix=""):
+    """The shared topnav, on every page the builder writes.
+    prefix is "../" for pages under teams/ or players/.
+    Ask was removed Dec 2, 2026 (parked, see build_chat_data.py);
+    it is deliberately not in this list."""
+    links = [("index.html", "Home"),
+             ("ratings.html", "Ratings"),
+             ("players.html", "Players"),
+             ("predictions.html", "Predictions"),
+             ("distributions.html", "Distributions"),
+             ("3season.html", "3-Season"),
+             ("shot-profiles.html", "Shot Profiles"),
+             ("players/", "Top players"),
+             ("history.html", "History"),
+             ("how-to-read.html", "How to read")]
+    return ('<nav class="topnav">' + "".join(
+        f'<a href="{prefix}{href}">{label}</a>'
+        for href, label in links) + '</nav>')
 
 
 def team_page_html(team, slug_by_team, upcoming):
@@ -952,7 +1900,8 @@ def team_page_html(team, slug_by_team, upcoming):
              f"{html.escape(conf) if conf else 'College basketball'}"
              f" &middot; <a href=\"../index.html\">&larr; College "
              f"Ratings</a></p>",
-             f"<p class=\"datestamp\">{DATASTAMP}</p>"]
+             f"<p class=\"datestamp\">{DATASTAMP}</p>",
+             _nav_html("../")]
     for season in DISPLAY_SEASONS:
         if season not in seasons_data:
             continue
@@ -985,6 +1934,8 @@ def team_page_html(team, slug_by_team, upcoming):
             f"{_rank_str(season, team, 'sos')}"
             f"{ncsos_txt} &middot; {w}-{l} "
             f"(D1 games)</p>")
+        if season == "2026-27":
+            parts.append(_hero_html(team, season, d))
         entry = LOGS.get(season)
         tidx = LOG_IDX.get(season, {}).get(team)
         if entry is not None and tidx is not None:
@@ -1038,7 +1989,7 @@ def team_page_html(team, slug_by_team, upcoming):
                             else " Rotation players only (%Min \u2265 20); "
                             "full profiles in the players CSV.")
                          + (" Click a player name to open their profile "
-                            "page, when their team is in the top 25."
+                            "page, when their team is in the top 25 or they are in the top 150 by RPR."
                             if season == "2026-27" else "")
                          + "</p>")
         else:
@@ -1049,12 +2000,14 @@ def team_page_html(team, slug_by_team, upcoming):
                      "<p>Predicted spreads for this team from the "
                      "predictions file. Lines move, and "
                      "some of these games may already have tipped. "
-                     "The win/loss picks behind these spreads are "
-                     "backtested; the spread magnitudes are not. "
+                     "The win/loss picks and the spread magnitudes "
+                     "behind these spreads are both backtested "
+                     "(2025-26: model MAE 10.38, market 8.86, no "
+                     "betting edge). "
                      "Trap flags is the count of trap flags for the "
                      "favorite; a bold score means the game is "
                      "flagged as a trap, a plain score does not. See "
-                     "the Predictions section on the main page for "
+                     "the Predictions page for "
                      "the rules and the backtest.</p>"
                      "<div class=\"table-scroll\">"
                      '<table class="preds"><thead><tr><th>Tip-off</th>'
@@ -1191,12 +2144,91 @@ table.ratings thead th.sorted-desc::after { content: " \\25BC"; }
 table.ratings tbody tr:nth-child(even) td { background: #f6f8fa; }
 table.ratings tbody tr.team { cursor: pointer; }
 table.ratings tbody tr.team:hover td { background: #eef4ff; }
-table.ratings td:nth-child(n+4) { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td:nth-child(n+5) { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td.kp { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings th:nth-child(2) { text-align: right; }
 table.ratings td.net { font-weight: 700; }
 table.ratings td .sub-rank { display: block; font-size: 10px;
   line-height: 1.1; color: #656d76; font-weight: 400; }
 tr.ill td { background: #fff8e6 !important; font-weight: 600; }
+.prov-tag { font-size: 12px; font-weight: 700; color: #7a4a00;
+  background: #fff1cc; border: 1px solid #e3b341; border-radius: 999px;
+  padding: 2px 8px; vertical-align: middle; margin-left: 8px;
+  white-space: nowrap; }
+.home-flag { display: block; font-size: 10px; line-height: 1.2;
+  font-weight: 600; color: #7a4a00; white-space: nowrap; }
 tr.trap-row td { background: #fff8e6; }
+table.preds tbody tr.pred-row { cursor: pointer; }
+table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
+tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
+  cursor: default; }
+.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.matchup-team { font-weight: 700; margin: 0 0 2px; }
+.matchup-detail p { margin: 8px 0; }
+.hero { border: 1px solid #d0d7de; border-radius: 8px;
+  padding: 14px 16px; margin: 12px 0 20px; background: #f6f8fa; }
+.hero-top { display: flex; flex-wrap: wrap; gap: 6px 16px;
+  align-items: baseline; }
+.hero-rank { font-size: 2em; font-weight: 700; line-height: 1.1; }
+.hero-net { font-size: 1.6em; font-weight: 700; line-height: 1.1; }
+.hero-meta { color: #656d76; font-size: 14px; }
+.hero-line { margin: 10px 0 0; line-height: 1.9; }
+.hbar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.hbar-label { width: 44px; font-weight: 600; font-size: 13px;
+  flex-shrink: 0; }
+.hbar-track { position: relative; flex: 1; height: 14px;
+  background: #eaeef2; border-radius: 7px; margin-top: 14px; }
+.hbar-fill { position: absolute; left: 0; top: 0; bottom: 0;
+  border-radius: 7px; background: #0969da; z-index: 1; }
+.hbar-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
+  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+.hbar-avg-label { position: absolute; left: 50%; top: -14px;
+  transform: translateX(-50%); font-size: 10px; font-weight: 700;
+  color: #1f2328; white-space: nowrap; z-index: 2; }
+.hbar-val { width: 104px; text-align: right; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.hbar-legend { font-size: 12px; color: #656d76; margin: 2px 0 0; }
+.cmp-legend { font-size: 13px; margin: 8px 0 2px; }
+.cmp-legend .dot { display: inline-block; width: 12px; height: 12px;
+  border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+.dot-away { background: #0969da; }
+.dot-home { background: #d97706; }
+.cmp-row { display: flex; flex-wrap: wrap; align-items: center;
+  gap: 4px 8px; margin: 6px 0; }
+.cmp-label { width: 44px; font-weight: 600; font-size: 13px;
+  flex-shrink: 0; }
+.cmp-track { position: relative; flex: 1; min-width: 140px;
+  height: 30px; background: #eaeef2; border-radius: 7px;
+  margin-top: 14px; }
+.cmp-fill { position: absolute; left: 0; height: 11px;
+  border-radius: 6px; z-index: 1; }
+.cmp-away { top: 3px; background: #0969da; }
+.cmp-home { bottom: 3px; background: #d97706; }
+.cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
+  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+.cmp-avg-label { position: absolute; left: 50%; top: -14px;
+  transform: translateX(-50%); font-size: 10px; font-weight: 700;
+  color: #1f2328; white-space: nowrap; z-index: 2; }
+.cmp-vals { width: 176px; text-align: right; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.pred-search { display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center; margin: 12px 0 4px; }
+.pred-search input.filter { flex: 1; min-width: 200px; }
+.pred-search button { padding: 6px 14px; font-size: 14px;
+  border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
+  cursor: pointer; }
+.pred-search button:hover { background: #eaeef2; }
+.hub-cards { display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px; margin: 16px 0; }
+a.hub-card { display: block; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; text-decoration: none;
+  color: #1f2328; background: #f6f8fa; }
+a.hub-card:hover { background: #eef4ff; }
+a.hub-card strong { display: block; font-size: 16px;
+  color: #0969da; margin-bottom: 2px; }
+a.hub-card span { font-size: 14px; color: #656d76; }
 tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
 .detail-box { margin-bottom: 8px; }
 table.gamelog { font-size: 13px; width: auto; margin: 0; }
@@ -1224,6 +2256,10 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
 .leaders td:nth-child(n+3) { text-align: right; }
 @media (max-width: 700px) {
   .leaders { grid-template-columns: 1fr; }
+  .matchup-cols { grid-template-columns: 1fr; }
+  .hbar-val { width: 88px; }
+  .cmp-vals { width: 100%; text-align: left; padding-left: 52px; }
+  .hero { padding: 12px; }
   /* Phone: the sticky nav wraps to several lines tall (about 145px),
      far more than the 40px the sticky table header assumes, so the
      header sticks underneath the nav and covers the first row
@@ -1268,7 +2304,8 @@ function applyFilter(table) {
   var q = table._q || "";
   var conf = table._conf || "";
   table.querySelectorAll("tbody tr:not(.detail)").forEach(function (r) {
-    var team = r.cells[1].textContent.toLowerCase();
+    // Team is cells[2]: columns are Rk, KP, Team, Conf, ...
+    var team = r.cells[2].textContent.toLowerCase();
     var ok = (q === "" || team.indexOf(q) !== -1)
       && (conf === "" || r.dataset.conf === conf);
     r.style.display = ok ? "" : "none";
@@ -1286,11 +2323,13 @@ function openDetail(table, row) {
   var games = entry.logs[row.dataset.tidx] || [];
   var teams = entry.teams;
   var c = row.cells;
-  var html = '<div class="detail-box"><strong>' + esc(c[1].textContent)
-    + '</strong> &mdash; AdjO ' + c[4].dataset.v + ' (#' + c[4].dataset.r + ') &middot; AdjD '
-    + c[5].dataset.v + ' (#' + c[5].dataset.r + ') &middot; Net ' + c[6].dataset.v
-    + ' &middot; AdjT ' + c[7].dataset.v + ' (#' + c[7].dataset.r + ') &middot; '
-    + c[3].textContent + ' (D1 games)</div>'
+  // Columns are Rk, KP, Team, Conf, W-L, Home, AdjO, AdjD, Net,
+  // AdjT, Luck, SOS, [NCSOS].
+  var html = '<div class="detail-box"><strong>' + esc(c[2].textContent)
+    + '</strong> &mdash; AdjO ' + c[6].dataset.v + ' (#' + c[6].dataset.r + ') &middot; AdjD '
+    + c[7].dataset.v + ' (#' + c[7].dataset.r + ') &middot; Net ' + c[8].dataset.v
+    + ' &middot; AdjT ' + c[9].dataset.v + ' (#' + c[9].dataset.r + ') &middot; '
+    + c[4].textContent + ' (D1 games)</div>'
     + '<table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th>'
     + '<th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>';
   games.forEach(function (g) {
@@ -1301,7 +2340,7 @@ function openDetail(table, row) {
       + f + "-" + a + "</td></tr>";
   });
   html += "</tbody></table>";
-  var roster = (ROSTERS[row.dataset.season] || {})[c[1].textContent];
+  var roster = (ROSTERS[row.dataset.season] || {})[c[2].textContent];
   if (roster && roster.length) {
     html += "<h4>Roster</h4>"
       + '<table class="roster"><thead><tr><th>Player</th><th>Pos</th>'
@@ -1322,7 +2361,7 @@ function openDetail(table, row) {
       + "kPOY."
       + (row.dataset.season === "2026-27"
         ? " Click a player name to open their profile page, "
-          + "when their team is in the top 25."
+          + "when their team is in the top 25 or they are in the top 150 by RPR."
         : " Rotation players only (%Min \u2265 20); full profiles "
         + "in the players CSV.")
       + "</p>";
@@ -1351,6 +2390,12 @@ document.querySelectorAll("table.ratings").forEach(function (table) {
       var numeric = th.dataset.t === "num" || th.dataset.t === "wl";
       rows.sort(function (a, b) {
         var va = a.cells[i].dataset.v, vb = b.cells[i].dataset.v;
+        // Blank cells (KP dashes) sort last in either direction.
+        var aBlank = va === "" || va === undefined;
+        var bBlank = vb === "" || vb === undefined;
+        if (aBlank && bBlank) return 0;
+        if (aBlank) return 1;
+        if (bBlank) return -1;
         var cmp = numeric ? (parseFloat(va) - parseFloat(vb))
           : (va < vb ? -1 : va > vb ? 1 : 0);
         return asc ? cmp : -cmp;
@@ -1397,6 +2442,72 @@ document.querySelectorAll(".conftabs").forEach(function (bar) {
     applyFilter(table);
   });
 });
+// Predictions tables: click a matchup row to expand its
+// detail panel (built into the hidden row right below it).
+// Clicking again, or another row, closes it.
+document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row) {
+  row.addEventListener("click", function () {
+    var next = row.nextElementSibling;
+    if (!next || !next.classList.contains("pred-detail")) return;
+    var open = next.style.display !== "none";
+    document.querySelectorAll("tr.pred-detail").forEach(function (d) {
+      d.style.display = "none";
+    });
+    next.style.display = open ? "none" : "";
+  });
+});
+// Predictions search: one box filters both predictions
+// tables live as you type (case-insensitive, matches team
+// names, short names, and tip-off text, since the row text
+// carries all of those). Non-matching rows and their hidden
+// detail panels are hidden; matching rows still expand on
+// click. The count is over the All predictions table, so a
+// trap game listed in both tables counts once.
+(function () {
+  var input = document.getElementById("pred-search");
+  if (!input) return;
+  var section = document.getElementById("predictions");
+  var count = document.getElementById("pred-count");
+  var nomatch = document.getElementById("pred-nomatch");
+  var clearBtn = document.getElementById("pred-clear");
+  function applyPredSearch() {
+    var q = input.value.trim().toLowerCase();
+    var total = 0, shown = 0;
+    section.querySelectorAll("table.preds").forEach(function (table) {
+      var isAll = table.id === "pred-all";
+      table.querySelectorAll("tbody tr.pred-row").forEach(function (row) {
+        var hay = (row.textContent + " " +
+          (row.getAttribute("data-search") || "")).toLowerCase();
+        var ok = q === "" || hay.indexOf(q) !== -1;
+        row.style.display = ok ? "" : "none";
+        var next = row.nextElementSibling;
+        if (next && next.classList.contains("pred-detail")) {
+          next.style.display = "none";
+        }
+        if (isAll) {
+          total++;
+          if (ok) shown++;
+        }
+      });
+    });
+    if (count) {
+      count.textContent = q === "" ? total + " games"
+        : shown + " of " + total + " games";
+    }
+    if (nomatch) {
+      nomatch.style.display = (q !== "" && shown === 0) ? "" : "none";
+    }
+  }
+  input.addEventListener("input", applyPredSearch);
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      input.value = "";
+      applyPredSearch();
+      input.focus();
+    });
+  }
+  applyPredSearch();
+})();
 // Team names in the ratings tables and the top-players table
 // are plain links to teams/<slug>.html, so they need no
 // handler here. Clicking a team row anywhere else still opens
@@ -1437,6 +2548,12 @@ SEASON_RANKS = {}
 TODAY_CT = datetime.now(ZoneInfo("America/Chicago"))
 TODAY_STR = TODAY_CT.strftime("%Y%m%d")
 BUILT_FULL = TODAY_CT.strftime("%B %-d, %Y, %-I:%M %p CT")
+# Date-only stamp for the page footers. This must live at module
+# level: team_page_html (called by build_team_pages at the end
+# of main) reads the global BUILT, and a local definition inside
+# main is not visible to it. That scoping mistake broke the
+# Nov 25 daily build with NameError: BUILT not defined.
+BUILT = TODAY_CT.strftime("%B %-d, %Y")
 
 
 def _fmt_date(ds):
@@ -1459,13 +2576,12 @@ def _season_cutoff(season):
     bug was fixed Nov 20 (both games re-fetched, validation
     gate added to daily_update.sh), and the counts agree again
     (854 on the Nov 21 run). The stamp must match the ratings
-    on display, so the CSV is the source here."""
+    on display, so the CSV is the source here. The cutoff date
+    is derived the same way (see _rated_cutoff): on Nov 28 the
+    games file runs through Nov 27 while the ratings stop at
+    Nov 26, so the stamp says Nov 26, not Nov 27."""
     games = season_games(season)
-    played = [g for g in games
-              if g["home_score"] or g["away_score"]]
-    cutoff = max((g["date"] for g in played), default="")
-    ratings = read_csv(DATA / f"ratings_{season.replace('-', '_')}.csv")
-    d1 = sum(int(r["gp"]) for r in ratings) // 2
+    cutoff, d1 = _rated_cutoff(season)
     return cutoff, len(games), d1
 
 
@@ -1525,15 +2641,325 @@ _cut, _ev, _d1 = CUTOFFS["2026-27"]
 DATASTAMP = (f"Ratings through {_fmt_date(_cut)} games, built "
              f"{BUILT_FULL} · {_ev:,} events, {_d1:,} D1 games used")
 
-SECTIONS = "\n".join(season_section(s, CONF_BY_ID)
-                     for s in DISPLAY_SEASONS)
-LOGS_JSON = json.dumps(LOGS, separators=(",", ":"))
-ROSTERS_JSON = json.dumps(ROSTERS, separators=(",", ":"))
-TOP_PLAYERS = top_players_section()
-PREDICTIONS = predictions_section()
-BUILT = datetime.now(ZoneInfo("America/Chicago")).strftime("%B %-d, %Y")
 
-PAGE = f"""<!DOCTYPE html>
+def _skipped_note():
+    """One-line flag for games excluded from the ratings.
+
+    Read from data/skipped_games.json (ESPN published a final
+    score but no box score). Empty string when nothing is
+    skipped, so the index stays clean most days.
+    """
+    try:
+        skipped = json.loads((DATA / "skipped_games.json").read_text())
+    except (OSError, ValueError):
+        return ""
+    if not skipped:
+        return ""
+    bits = []
+    for s in skipped:
+        bits.append(f"{s['away']} {s['away_score']}, "
+                    f"{s['home']} {s['home_score']} "
+                    f"({_fmt_date(s['date'])})")
+    return ('<p class="warn">Skipped from the ratings: ' + "; ".join(bits) +
+            " &mdash; ESPN published a final score but no box score, "
+            "so there are no stats to rate from.</p>")
+
+
+SKIPPED_NOTE = _skipped_note()
+
+
+# KenPom comparison column, from data/kenpom_2026_27.json.
+# Hand-recorded from kenpom.com's public front page (see
+# map_kenpom.py); never auto-fetched or auto-overwritten by
+# daily_update.sh. Empty when the file is absent, so a build
+# without it still works and just shows dashes.
+KP_MAP = {}
+KP_META = {}
+try:
+    _kp = json.loads((DATA / "kenpom_2026_27.json").read_text())
+    KP_MAP = _kp.get("ranks", {}) or {}
+    KP_META = {k: _kp.get(k) for k in
+               ("source", "kenpom_date", "kenpom_checked_at",
+                "our_data_date", "our_built")}
+except (OSError, ValueError):
+    pass
+
+
+def _kp_footnote():
+    """One-line KP footnote for the 2026-27 table and team
+    pages, from the KP file's own metadata."""
+    if not KP_MAP:
+        return ""
+    return ("KP is KenPom's rank from his public front page, "
+            f"checked {KP_META.get('kenpom_checked_at') or KP_META.get('kenpom_date')}; "
+            "our ratings are through "
+            f"{_fmt_date((KP_META.get('our_data_date') or '20261202').replace('-', ''))} games. "
+            "KP is a comparison column only, it does not feed our "
+            "ratings. A dash means no KP rank was recorded for "
+            "that team.")
+
+def _how_to_read_html(gp_min, gp_med, gp_max):
+    """The How to read this section, as its own page.
+    No Ask mention: Ask was removed Dec 2, 2026 (parked)."""
+    return f"""<section id="how-to-read"><h2>How to read this</h2>
+    <p><strong>Getting around</strong>: the bar at the top links to
+    Ratings (the 2026-27 table), Players (player leaders and the
+    Top 150), Predictions (spreads and matchup detail), History
+    (past seasons), and How to read, plus Distributions, 3-Season,
+    Shot Profiles, and the Top-25 players index. Conference tabs
+    above the ratings table filter to one conference; the filter box
+    searches team names. Click a team name anywhere to open that
+    team's own page, with its ratings, game log, roster, and
+    upcoming games for every season it played in. On the Ratings
+    page, click a team row to see its game log and roster for the
+    season right there.</p>
+    <p><strong>AdjO / AdjD</strong>: points scored and allowed per 100
+    possessions, adjusted for opponent. The small number under each
+    value is that team's rank in the metric; AdjD rank 1 is the best
+    defense. <strong>Net</strong> is AdjO minus AdjD, the same idea as
+    KenPom's AdjEM, and its rank is the Rk column. <strong>KP</strong> is
+    KenPom's own rank from his public front page, checked Dec 2, 2026
+    (5:14 PM CT), shown only for comparison; it does not feed our
+    ratings, and a dash means no KP rank was recorded for that team.
+    <strong>AdjT</strong> is
+    adjusted tempo, possessions per 40 minutes.
+    <strong>Conf</strong> is the ESPN conference abbreviation.
+    <strong>W-L</strong> is the record in the D1 games these ratings
+    are built from, so W+L equals GP; non-D1 games are excluded.
+    <strong>Home</strong> is the share of a team's games played at
+    home so far, with home heavy teams marked in that column.</p>
+    <p><strong>Luck</strong>: actual winning percentage minus the
+    Pythagorean expected winning percentage from AdjO and AdjD
+    (exponent 11.5). Positive Luck means the record is better than
+    the play, usually close wins and blowout losses; negative means
+    the reverse. Ours is the Pythagorean version; KenPom's own Luck
+    uses a correlated-Gaussian method on per-game margins.
+    <strong>SOS</strong> is the average Net rating of a team's
+    opponents, positive means a harder schedule than average.
+    <strong>NCSOS</strong> is the same average over non-conference
+    games only, where a team chooses its difficulty. NCSOS is
+    hidden from the tables until conference play starts, since
+    it duplicates SOS before then.</p>
+    <p><strong>ORtg</strong> (players) is a simplified approximation:
+    points per 100 possessions used, with no assist credit, so it
+    underrates playmakers. Read it with %Poss. <strong>RPR</strong> is
+    our own single-number player rating v1.2, not KenPom's proprietary
+    kPOY: the counting terms are centered on league averages, so an
+    average player scores about 0 and a star about +3 to +7, and the
+    four components (scoring, playmaking, defense, rebounding) sum to
+    the total, shown on each profile page. Leaderboards only include D1 players with at least 40% of their
+    team's minutes, so a two-minute cameo cannot top the list.
+    Players on top-25 teams, plus the top 150 players by RPR,
+    plus every qualified top-25 player by RPR (min 5 games),
+    have a full profile page (season line,
+    shooting, RPR breakdown, game log, NCAA ranks); click a player name in the
+    leaders, the top-150 table, or a team roster to open it.
+    Roster ORtg is blank for players with fewer than 2 games:
+    a 1-game ORtg (for example 227.3 on 6 minutes) is a cameo,
+    not a rate.</p>
+    <p><strong>Honest limits</strong>: 2026-27 is {gp_min} to {gp_max} games
+    per team (median {gp_med}), so its order is mostly noise. The 2024-25 and 2025-26
+    seasons are full seasons. The ratings are also home-schedule-biased
+    early in the season: home court is off in the solver (a 5.33 pts/100
+    poss home-court term was tested and lost to 0.0 on Brier and log loss),
+    so teams that have played most of their first games at home get no
+    home-court effect removed from their ratings; home court lives only
+    in the predictions (5.33 pts/100 poss, re-estimated Nov 20
+    from non-neutral, non-OT games). KenPom's rankings are not used
+    in our ratings; the KP column is his public front-page ranking,
+    recorded by hand on Dec 2, 2026, shown only for comparison. The cap-20 sensitivity table on the
+    Ratings page, below the 2026-27 table, shows how much of the top 10 is
+    blowout-driven; the cap itself is not adopted, because the
+    backtest says it predicts worse.</p></section>"""
+
+
+def _write_page(filename, title, body, logs_seasons=()):
+    """Write one split page (hub, ratings, players, predictions,
+    history, how-to-read) with the shared nav already in the
+    body. Game-log and roster JSON are embedded only for the
+    seasons the page actually shows, so no page carries the
+    other seasons' data: that is what made the old single
+    index 3.1 MB."""
+    logs = {s: LOGS[s] for s in logs_seasons if s in LOGS}
+    rosters = {s: ROSTERS[s] for s in logs_seasons if s in ROSTERS}
+    logs_json = json.dumps(logs, separators=(",", ":"))
+    rosters_json = json.dumps(rosters, separators=(",", ":"))
+    doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} | College Ratings</title>
+<style>{CSS}</style>
+</head>
+<body>
+{body}
+<footer>
+<p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
+<a href="{REPO}">RD3-LIL/RonPom on GitHub</a>. Built {BUILT}.
+Not affiliated with KenPom.</p>
+</footer>
+<script>var GAME_LOGS = {logs_json};</script>
+<script>var ROSTERS = {rosters_json};</script>
+<script>{JS}</script>
+</body>
+</html>
+"""
+    out = HERE / filename
+    out.write_text(doc)
+    print(f"Wrote {out}: {len(doc)} bytes")
+    return len(doc)
+
+
+def main():
+    """Build the split site: a short home hub plus one page per
+    section (ratings, players, predictions, history,
+    how-to-read), and all team pages.
+
+    The old single index.html was 3.1 MB and one long scroll;
+    each new page carries only its own section plus the game
+    logs for the seasons it shows. Guarded so importing this
+    module does not rebuild the whole site.
+    """
+    sections = {s: season_section(s, CONF_BY_ID)
+                for s in DISPLAY_SEASONS}
+    top_players = top_players_section()
+    predictions = predictions_section()
+    _gp_min, _gp_med, _gp_max = _gp_summary("2026-27")
+    how_to_read = _how_to_read_html(_gp_min, _gp_med, _gp_max)
+
+    subtitle = ("College basketball ratings in the style of KenPom, "
+                "built from free ESPN data. Adjusted offense and "
+                "defense per 100 possessions, solved properly "
+                "(damped Gauss-Seidel), starting from each team's "
+                "own last-season rating, regressed 0.85 toward the "
+                "league average, with the prior weight (not the "
+                "value) scaled by returning minutes.")
+    head = (f"<h1>College Ratings</h1>\n"
+            f"<p class=\"datestamp\">{DATASTAMP}</p>\n"
+            f"{SKIPPED_NOTE}\n"
+            f"<p class=\"subtitle\">{subtitle}</p>\n"
+            f"{_nav_html()}")
+    nav_only = (f"<h1>College Ratings</h1>\n"
+                f"<p class=\"datestamp\">{DATASTAMP}</p>\n"
+                f"{_nav_html()}")
+
+    # Ratings: 2026-27 table only, with KP, sort, conference
+    # tabs, filter, blowout sensitivity, provisional and
+    # home-court notes.
+    _write_page("ratings.html", "2026-27 Ratings",
+                head
+                + "<p class=\"note\">Past seasons live on "
+                  "<a href=\"history.html\">History</a>; player "
+                  "leaders live on <a href=\"players.html\">Players</a>."
+                  "</p>"
+                + sections["2026-27"]["ratings"],
+                logs_seasons=("2026-27",))
+
+    # Players: 2026-27 leaders plus the Top 150 by RPR.
+    _write_page("players.html", "Players",
+                nav_only
+                + "<section id=\"players\"><h2>Player leaders</h2>"
+                + sections["2026-27"]["leaders"]
+                + "</section>"
+                + top_players,
+                logs_seasons=())
+
+    # Predictions: scorecard, trap games, all predictions,
+    # with the search box and merged matchup detail panels.
+    _write_page("predictions.html", "Predictions",
+                nav_only + predictions,
+                logs_seasons=())
+
+    # History: past seasons, ratings plus leaders, as they
+    # were on the old index.
+    _write_page("history.html", "History",
+                nav_only
+                + sections["2025-26"]["full"]
+                + sections["2024-25"]["full"],
+                logs_seasons=("2025-26", "2024-25"))
+
+    # How to read: method, definitions, honest limits.
+    _write_page("how-to-read.html", "How to read",
+                nav_only + how_to_read,
+                logs_seasons=())
+
+    # Home hub: short, fast, no full table and no game-log
+    # JSON. Title, subtitle, data date, provisional tag,
+    # top 5, and cards to every page.
+    ratings26 = read_csv(DATA / "ratings_2026_27.csv")
+    top5 = sorted(ratings26, key=lambda r: int(r["rank"]))[:5]
+    top5_rows = "".join(
+        f"<tr><td>{r['rank']}</td>"
+        f"<td><a href=\"teams/{team_slug(r['team'])}.html\">"
+        f"{html.escape(r['team'])}</a></td>"
+        f"<td>{_clean_zero_disp(r['net'])}</td>"
+        f"<td>{KP_MAP.get(r['team']) or '&mdash;'}</td></tr>"
+        for r in top5)
+    prov = ""
+    if _gp_med < PROVISIONAL_MEDIAN_GP:
+        prov = ("<p class=\"warn\"><strong>Provisional table.</strong> "
+                f"Most teams have only about {_gp_med} games so far, "
+                "so the top 25 is a rough sketch until teams have "
+                "about 12 to 15 games. See the Ratings page for the "
+                "full note.</p>")
+    cards = [
+        ("ratings.html", "Ratings",
+         "2026-27 team ratings, all 365 teams, with the KenPom "
+         "column, sorting, conference tabs, and a filter."),
+        ("players.html", "Players",
+         "2026-27 player leaders and the Top 150 players by RPR."),
+        ("predictions.html", "Predictions",
+         "Spreads for the next three days, trap games, and click "
+         "any game for the full matchup."),
+        ("distributions.html", "Distributions",
+         "How every D1 player is spread across each stat."),
+        ("3season.html", "3-Season",
+         "Best single-season teams of the past three years, ranked by Net."),
+        ("shot-profiles.html", "Shot Profiles",
+         "Shot quality and shot selection, best to worst."),
+        ("players/", "Top players",
+         "Full profiles for players on top-25 teams and the top "
+         "150 by RPR."),
+        ("history.html", "History",
+         "2025-26 and 2024-25 team ratings and player leaders."),
+        ("how-to-read.html", "How to read",
+         "What Net, AdjO, AdjD, Luck, SOS, RPR, SHARP, and KP "
+         "mean, and the honest limits."),
+    ]
+    cards_html = ("<div class=\"hub-cards\">" + "".join(
+        f"<a class=\"hub-card\" href=\"{href}\"><strong>{title}</strong>"
+        f"<span>{desc}</span></a>"
+        for href, title, desc in cards) + "</div>")
+    hub = (head + prov
+           + "<p class=\"note\">The site is now split into pages: the "
+             "2026-27 table lives on Ratings, predictions on "
+             "Predictions, and past seasons on History. Old "
+             "bookmarks to a section of the home page still work, "
+             "they jump to the right page.</p>"
+           + "<h2>Top 5</h2>"
+           + "<div class=\"table-scroll\"><table class=\"preds\">"
+             "<thead><tr><th>Rk</th><th>Team</th><th>Net</th>"
+             "<th>KP</th></tr></thead><tbody>"
+           + top5_rows + "</tbody></table></div>"
+           + cards_html
+           + "<script>(function () {"
+             "var map = {\"#season-2026_27\": "
+             "\"ratings.html#season-2026_27\", "
+             "\"#season-2025_26\": "
+             "\"history.html#season-2025_26\", "
+             "\"#season-2024_25\": "
+             "\"history.html#season-2024_25\", "
+             "\"#players\": \"players.html#players\", "
+             "\"#top-players\": \"players.html#top-players\", "
+             "\"#predictions\": \"predictions.html\", "
+             "\"#how-to-read\": \"how-to-read.html\"};"
+             "var dest = map[location.hash];"
+             "if (dest) location.replace(dest);"
+             "})();</script>")
+    # The hub carries no game-log JSON and no table JS: it
+    # has no tables to sort or expand, so it stays small.
+    hub_doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1542,95 +2968,25 @@ PAGE = f"""<!DOCTYPE html>
 <style>{CSS}</style>
 </head>
 <body>
-<h1>College Ratings</h1>
-<p class="datestamp">{DATASTAMP}</p>
-<p class="subtitle">College basketball ratings in the style of KenPom,
-built from free ESPN data. Adjusted offense and defense per 100
-possessions, solved properly (damped Gauss-Seidel), starting from
-last season's ratings faded by returning minutes.</p>
-
-<nav class="topnav">
-<a href="#season-2026_27">2026-27</a>
-<a href="#season-2025_26">2025-26</a>
-<a href="#season-2024_25">2024-25</a>
-<a href="#players">Players</a>
-<a href="distributions.html">Distributions</a>
-<a href="#top-players">Top players</a>
-<a href="#predictions">Predictions</a>
-<a href="#how-to-read">How to read this</a>
-</nav>
-
-{SECTIONS}
-
-{TOP_PLAYERS}
-
-{PREDICTIONS}
-
-<section id="how-to-read"><h2>How to read this</h2>
-<p><strong>Getting around</strong>: the bar at the top jumps to any
-season, the player leaders, the top 150 players, or the
-predictions. Conference tabs above each table filter to one
-conference; the filter box searches team names. Click a team
-name anywhere to open that team's own page, with its ratings,
-game log, roster, and upcoming games for every season it
-played in. Click a team row to see its game log and roster
-for the season right here.</p>
-<p><strong>AdjO / AdjD</strong>: points scored and allowed per 100
-possessions, adjusted for opponent. The small number under each
-value is that team's rank in the metric; AdjD rank 1 is the best
-defense. <strong>Net</strong> is AdjO minus AdjD, the same idea as
-KenPom's AdjEM, and its rank is the Rk column. <strong>AdjT</strong> is
-adjusted tempo, possessions per 40 minutes.
-<strong>Conf</strong> is the ESPN conference abbreviation.
-<strong>W-L</strong> is the record in the D1 games these ratings
-are built from, so W+L equals GP; non-D1 games are excluded.</p>
-<p><strong>Luck</strong>: actual winning percentage minus the
-Pythagorean expected winning percentage from AdjO and AdjD
-(exponent 11.5). Positive Luck means the record is better than
-the play, usually close wins and blowout losses; negative means
-the reverse. Ours is the Pythagorean version; KenPom's own Luck
-uses a correlated-Gaussian method on per-game margins.
-<strong>SOS</strong> is the average Net rating of a team's
-opponents, positive means a harder schedule than average.
-<strong>NCSOS</strong> is the same average over non-conference
-games only, where a team chooses its difficulty. NCSOS is
-hidden from the tables until conference play starts, since
-it duplicates SOS before then.</p>
-<p><strong>ORtg</strong> (players) is a simplified approximation:
-points per 100 possessions used, with no assist credit, so it
-underrates playmakers. Read it with %Poss. <strong>RPR</strong> is
-our own single-number player rating, not KenPom's proprietary
-kPOY. Leaderboards only include players with at least 40% of their
-team's minutes, so a two-minute cameo cannot top the list.
-Players on top-25 teams have a full profile page (season line,
-shooting, game log, NCAA ranks); click a player name in the
-leaders, the top-150 table, or a team roster to open it.</p>
-<p><strong>Honest limits</strong>: 2026-27 is one to eight games
-per team (median five), so its order is mostly noise. The 2024-25 and 2025-26
-seasons are full seasons. The ratings are also home-schedule-biased
-early in the season: home court is off in the solver (a 5.33 pts/100
-poss home-court term was tested and lost to 0.0 on Brier and log loss),
-so teams that have played most of their first games at home get no
-home-court effect removed from their ratings; home court lives only
-in the predictions. No KenPom data was used or scraped; his
-published rankings are only a benchmark to compare against.</p></section>
-
+{hub}
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
 <a href="{REPO}">RD3-LIL/RonPom on GitHub</a>. Built {BUILT}.
 Not affiliated with KenPom.</p>
 </footer>
-<script>var GAME_LOGS = {LOGS_JSON};</script>
-<script>var ROSTERS = {ROSTERS_JSON};</script>
-<script>{JS}</script>
 </body>
 </html>
 """
+    out = HERE / "index.html"
+    out.write_text(hub_doc)
+    print(f"Wrote {out}: {len(hub_doc)} bytes")
 
-out = HERE / "index.html"
-out.write_text(PAGE)
-print(f"Wrote {out}: {len(PAGE)} bytes")
+    n_team_pages, team_pages_bytes = build_team_pages()
+    print(f"Wrote {n_team_pages} team pages in teams/: "
+          f"{team_pages_bytes} bytes")
 
-N_TEAM_PAGES, TEAM_PAGES_BYTES = build_team_pages()
-print(f"Wrote {N_TEAM_PAGES} team pages in teams/: "
-      f"{TEAM_PAGES_BYTES} bytes")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
