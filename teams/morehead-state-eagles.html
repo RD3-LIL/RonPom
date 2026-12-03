@@ -156,6 +156,15 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   nav.topnav { position: static; }
   table.ratings thead th { position: static; }
 }
+@media (max-width: 1020px) {
+  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
+     well before the 700px phone breakpoint, while the sticky
+     table header still assumes a one-line nav (top: 40px), so the
+     header would slide under the nav. Unstick both here too;
+     only viewports wide enough for a one-line nav keep sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
@@ -168,14 +177,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Morehead State Eagles</h1>
 <p class="subtitle">OVC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 5:25 PM CT · 1,716 events, 1,354 D1 games used</p>
+<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 8:00 PM CT · 1,716 events, 1,354 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 2 games: 1,716 events, 1,354 D1 games used.</p>
 <p>Net rank #332 &middot; AdjO 105.7 (#217) &middot; AdjD 122.6 (#363) &middot; Net -16.9 &middot; AdjT 67.1 (#287) &middot; Luck -0.011 (#189) &middot; SOS 0.8 (#156) &middot; 1-6 (D1 games)</p>
 <div class="hero"><div class="hero-top"><span class="hero-rank">#332</span><span class="hero-net">Net -16.9</span><span class="hero-meta">1-6 (D1) &middot; KP #330 &middot; Data through Dec 2 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:41%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.7 <span class="sub-rank">#217</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:1%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">122.6 <span class="sub-rank">#363</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:21%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.1 <span class="sub-rank">#287</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer is better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/clayton-parker-5314330-morehead-state-eagles.html">Clayton Parker</a> (19.8 PPG, RPR 5.7)<br>Kenyata Carbon (5.6 PPG, RPR 1.0)<br>Dalman Alexander (7.2 PPG, RPR 1.0)</p><p class="hero-line">Last 5: W L L L L &middot; Best win: IU Indianapolis Jaguars 79-75 (#278) &middot; Worst loss: Charleston Southern Buccaneers 86-88 (#237)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:21%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.1 <span class="sub-rank">#287</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/clayton-parker-5314330-morehead-state-eagles.html">Clayton Parker</a> (19.8 PPG, RPR 5.1)<br>Kenyata Carbon (5.6 PPG, RPR 0.8)<br>Dalman Alexander (7.2 PPG, RPR 0.7)</p><p class="hero-line">Last 5: W L L L L &middot; Best win: IU Indianapolis Jaguars 79-75 (#278) &middot; Worst loss: Charleston Southern Buccaneers 86-88 (#237)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="western-kentucky-hilltoppers.html">Western Kentucky Hilltoppers</a></td><td>A</td><td>L</td><td>58-83</td></tr>
 <tr><td>11/07</td><td><a href="louisville-cardinals.html">Louisville Cardinals</a></td><td>A</td><td>L</td><td>57-107</td></tr>
@@ -187,19 +197,19 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Chase Dawson</td><td>G</td><td>9</td><td>11.4</td><td>91.4</td><td>21.5</td><td>72.2</td><td>-1.2</td></tr>
-<tr><td><a href="../players/clayton-parker-5314330-morehead-state-eagles.html">Clayton Parker</a></td><td>F</td><td>9</td><td>19.8</td><td>125.8</td><td>28.3</td><td>69.2</td><td>5.7</td></tr>
-<tr><td>Vince Dawson III</td><td>G</td><td>9</td><td>7.3</td><td>106.7</td><td>13.7</td><td>62.5</td><td>-0.1</td></tr>
-<tr><td>Dalman Alexander</td><td>F</td><td>9</td><td>7.2</td><td>95.2</td><td>17.2</td><td>55.0</td><td>1.0</td></tr>
-<tr><td>Kyrell Shaw</td><td>G</td><td>9</td><td>8.2</td><td>94.3</td><td>28.1</td><td>38.6</td><td>0.0</td></tr>
-<tr><td>Izaiah Day</td><td>G</td><td>8</td><td>5.9</td><td>106.6</td><td>15.9</td><td>38.3</td><td>0.1</td></tr>
-<tr><td>Justin Payne</td><td>G</td><td>9</td><td>2.6</td><td>70.5</td><td>12.5</td><td>36.1</td><td>-0.8</td></tr>
-<tr><td>Kenyata Carbon</td><td>G</td><td>7</td><td>5.6</td><td>90.9</td><td>19.4</td><td>30.6</td><td>1.0</td></tr>
-<tr><td>Tayvion Tangiora</td><td>F</td><td>7</td><td>4.3</td><td>84.5</td><td>16.4</td><td>30.0</td><td>-1.1</td></tr>
-<tr><td>Davion Cunningham</td><td>G</td><td>6</td><td>8.5</td><td>96.1</td><td>26.7</td><td>27.5</td><td>-0.2</td></tr>
-<tr><td>Jarvis Wright</td><td>G</td><td>6</td><td>2.0</td><td>63.2</td><td>16.0</td><td>16.4</td><td>-0.4</td></tr>
-<tr><td>Jaden Priester</td><td>F</td><td>8</td><td>1.9</td><td>83.9</td><td>15.3</td><td>16.1</td><td>-0.5</td></tr>
-<tr><td>Jace Winkleman</td><td>G</td><td>6</td><td>1.3</td><td>114.3</td><td>23.2</td><td>4.2</td><td>0.1</td></tr>
+<tr><td>Chase Dawson</td><td>G</td><td>9</td><td>11.4</td><td>91.4</td><td>21.5</td><td>72.2</td><td>-1.7</td></tr>
+<tr><td><a href="../players/clayton-parker-5314330-morehead-state-eagles.html">Clayton Parker</a></td><td>F</td><td>9</td><td>19.8</td><td>125.8</td><td>28.3</td><td>69.2</td><td>5.1</td></tr>
+<tr><td>Vince Dawson III</td><td>G</td><td>9</td><td>7.3</td><td>106.7</td><td>13.7</td><td>62.5</td><td>-0.4</td></tr>
+<tr><td>Dalman Alexander</td><td>F</td><td>9</td><td>7.2</td><td>95.2</td><td>17.2</td><td>55.0</td><td>0.7</td></tr>
+<tr><td>Kyrell Shaw</td><td>G</td><td>9</td><td>8.2</td><td>94.3</td><td>28.1</td><td>38.6</td><td>-0.3</td></tr>
+<tr><td>Izaiah Day</td><td>G</td><td>8</td><td>5.9</td><td>106.6</td><td>15.9</td><td>38.3</td><td>-0.2</td></tr>
+<tr><td>Justin Payne</td><td>G</td><td>9</td><td>2.6</td><td>70.5</td><td>12.5</td><td>36.1</td><td>-1.0</td></tr>
+<tr><td>Kenyata Carbon</td><td>G</td><td>7</td><td>5.6</td><td>90.9</td><td>19.4</td><td>30.6</td><td>0.8</td></tr>
+<tr><td>Tayvion Tangiora</td><td>F</td><td>7</td><td>4.3</td><td>84.5</td><td>16.4</td><td>30.0</td><td>-1.3</td></tr>
+<tr><td>Davion Cunningham</td><td>G</td><td>6</td><td>8.5</td><td>96.1</td><td>26.7</td><td>27.5</td><td>-0.5</td></tr>
+<tr><td>Jarvis Wright</td><td>G</td><td>6</td><td>2.0</td><td>63.2</td><td>16.0</td><td>16.4</td><td>-0.6</td></tr>
+<tr><td>Jaden Priester</td><td>F</td><td>8</td><td>1.9</td><td>83.9</td><td>15.3</td><td>16.1</td><td>-0.6</td></tr>
+<tr><td>Jace Winkleman</td><td>G</td><td>6</td><td>1.3</td><td>114.3</td><td>23.2</td><td>4.2</td><td>0.0</td></tr>
 <tr><td>Malik Gillespie</td><td>G</td><td>4</td><td>0.5</td><td>40.0</td><td>20.7</td><td>3.3</td><td>-0.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
@@ -303,7 +313,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.38, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
+<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
 <tr><td>Wed 06:45 PM</td><td><a href="bellarmine-knights.html">Bellarmine</a></td><td>H</td><td>Bellarmine -0.7</td><td>50.7%</td><td>+1.5</td><td>+0.8</td><td>0</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>

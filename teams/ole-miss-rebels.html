@@ -156,6 +156,15 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   nav.topnav { position: static; }
   table.ratings thead th { position: static; }
 }
+@media (max-width: 1020px) {
+  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
+     well before the 700px phone breakpoint, while the sticky
+     table header still assumes a one-line nav (top: 40px), so the
+     header would slide under the nav. Unstick both here too;
+     only viewports wide enough for a one-line nav keep sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
@@ -168,14 +177,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Ole Miss Rebels</h1>
 <p class="subtitle">SEC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 5:25 PM CT · 1,716 events, 1,354 D1 games used</p>
+<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 8:00 PM CT · 1,716 events, 1,354 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 2 games: 1,716 events, 1,354 D1 games used.</p>
 <p>Net rank #32 &middot; AdjO 114.6 (#87) &middot; AdjD 93.2 (#8) &middot; Net 21.4 &middot; AdjT 69.8 (#124) &middot; Luck -0.040 (#221) &middot; SOS 2.7 (#121) &middot; 7-1 (D1 games)</p>
 <div class="hero"><div class="hero-top"><span class="hero-rank">#32</span><span class="hero-net">Net 21.4</span><span class="hero-meta">7-1 (D1) &middot; KP #17 &middot; Data through Dec 2 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:76%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.6 <span class="sub-rank">#87</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">93.2 <span class="sub-rank">#8</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:66%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.8 <span class="sub-rank">#124</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer is better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, elite defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/santiago-trouet-5176444-ole-miss-rebels.html">Santiago Trouet</a> (11.0 PPG, RPR 4.5)<br><a href="../players/adam-clark-5177275-ole-miss-rebels.html">Adam Clark</a> (16.8 PPG, RPR 4.1)<br>Ben Henshall (10.2 PPG, RPR 2.3)</p><p class="hero-line">Last 5: W W W L W &middot; Best win: Central Arkansas Bears 92-60 (#159) &middot; Worst loss: Arizona Wildcats 73-84 (#6)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:66%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.8 <span class="sub-rank">#124</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, elite defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/santiago-trouet-5176444-ole-miss-rebels.html">Santiago Trouet</a> (11.0 PPG, RPR 4.2)<br><a href="../players/adam-clark-5177275-ole-miss-rebels.html">Adam Clark</a> (16.8 PPG, RPR 3.5)<br>Patton Pinkins (8.4 PPG, RPR 1.9)</p><p class="hero-line">Last 5: W W W L W &middot; Best win: Central Arkansas Bears 92-60 (#159) &middot; Worst loss: Arizona Wildcats 73-84 (#6)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="alcorn-state-braves.html">Alcorn State Braves</a></td><td>H</td><td>W</td><td>99-58</td></tr>
 <tr><td>11/06</td><td><a href="central-arkansas-bears.html">Central Arkansas Bears</a></td><td>H</td><td>W</td><td>92-60</td></tr>
@@ -188,20 +198,20 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td><a href="../players/adam-clark-5177275-ole-miss-rebels.html">Adam Clark</a></td><td>G</td><td>8</td><td>16.8</td><td>107.6</td><td>24.3</td><td>77.8</td><td>4.1</td></tr>
-<tr><td>Ilias Kamardine</td><td>G</td><td>8</td><td>7.6</td><td>87.3</td><td>15.0</td><td>70.6</td><td>1.1</td></tr>
-<tr><td>Patton Pinkins</td><td>G</td><td>8</td><td>8.4</td><td>125.2</td><td>12.4</td><td>65.3</td><td>2.2</td></tr>
-<tr><td>Corey Stephenson</td><td>G</td><td>8</td><td>13.1</td><td>89.4</td><td>28.5</td><td>62.5</td><td>0.1</td></tr>
-<tr><td>Ben Henshall</td><td>G</td><td>8</td><td>10.2</td><td>97.9</td><td>22.0</td><td>57.8</td><td>2.3</td></tr>
-<tr><td><a href="../players/santiago-trouet-5176444-ole-miss-rebels.html">Santiago Trouet</a></td><td>F</td><td>8</td><td>11.0</td><td>130.4</td><td>19.5</td><td>52.5</td><td>4.5</td></tr>
-<tr><td>Roman Siulepa</td><td>F</td><td>8</td><td>4.2</td><td>63.3</td><td>19.3</td><td>42.2</td><td>-0.7</td></tr>
-<tr><td>Christian Brown</td><td>F</td><td>8</td><td>4.6</td><td>137.9</td><td>19.8</td><td>20.6</td><td>1.2</td></tr>
+<tr><td><a href="../players/adam-clark-5177275-ole-miss-rebels.html">Adam Clark</a></td><td>G</td><td>8</td><td>16.8</td><td>107.6</td><td>24.3</td><td>77.8</td><td>3.5</td></tr>
+<tr><td>Ilias Kamardine</td><td>G</td><td>8</td><td>7.6</td><td>87.3</td><td>15.0</td><td>70.6</td><td>0.8</td></tr>
+<tr><td>Patton Pinkins</td><td>G</td><td>8</td><td>8.4</td><td>125.2</td><td>12.4</td><td>65.3</td><td>1.9</td></tr>
+<tr><td>Corey Stephenson</td><td>G</td><td>8</td><td>13.1</td><td>89.4</td><td>28.5</td><td>62.5</td><td>-0.4</td></tr>
+<tr><td>Ben Henshall</td><td>G</td><td>8</td><td>10.2</td><td>97.9</td><td>22.0</td><td>57.8</td><td>1.9</td></tr>
+<tr><td><a href="../players/santiago-trouet-5176444-ole-miss-rebels.html">Santiago Trouet</a></td><td>F</td><td>8</td><td>11.0</td><td>130.4</td><td>19.5</td><td>52.5</td><td>4.2</td></tr>
+<tr><td>Roman Siulepa</td><td>F</td><td>8</td><td>4.2</td><td>63.3</td><td>19.3</td><td>42.2</td><td>-1.0</td></tr>
+<tr><td>Christian Brown</td><td>F</td><td>8</td><td>4.6</td><td>137.9</td><td>19.8</td><td>20.6</td><td>1.1</td></tr>
 <tr><td>Dasear Haskins</td><td>F</td><td>7</td><td>1.4</td><td>101.2</td><td>11.4</td><td>13.1</td><td>-0.1</td></tr>
-<tr><td>Zach Day</td><td>G</td><td>6</td><td>0.5</td><td>27.3</td><td>13.0</td><td>12.8</td><td>-1.4</td></tr>
-<tr><td>Yohance Connor</td><td>G</td><td>7</td><td>2.3</td><td>148.7</td><td>16.3</td><td>10.0</td><td>1.3</td></tr>
-<tr><td>Jaron Saulsberry</td><td>G</td><td>5</td><td>2.2</td><td>72.9</td><td>33.3</td><td>6.9</td><td>-0.6</td></tr>
-<tr><td>Stefan Cicic</td><td>C</td><td>4</td><td>1.8</td><td>77.8</td><td>31.3</td><td>4.4</td><td>-0.7</td></tr>
-<tr><td>Daniel Patton</td><td>F</td><td>4</td><td>0.8</td><td>87.2</td><td>15.2</td><td>3.4</td><td>0.2</td></tr>
+<tr><td>Zach Day</td><td>G</td><td>6</td><td>0.5</td><td>27.3</td><td>13.0</td><td>12.8</td><td>-1.5</td></tr>
+<tr><td>Yohance Connor</td><td>G</td><td>7</td><td>2.3</td><td>148.7</td><td>16.3</td><td>10.0</td><td>1.2</td></tr>
+<tr><td>Jaron Saulsberry</td><td>G</td><td>5</td><td>2.2</td><td>72.9</td><td>33.3</td><td>6.9</td><td>-0.7</td></tr>
+<tr><td>Stefan Cicic</td><td>C</td><td>4</td><td>1.8</td><td>77.8</td><td>31.3</td><td>4.4</td><td>-0.8</td></tr>
+<tr><td>Daniel Patton</td><td>F</td><td>4</td><td>0.8</td><td>87.2</td><td>15.2</td><td>3.4</td><td>0.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
