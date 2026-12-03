@@ -798,44 +798,101 @@ def _bar_legend():
             "it is above average, a bar short of it is below.</p>")
 
 
-def _merged_bar_row(label, a_disp, a_rank, a_better,
-                    h_disp, h_rank, h_better, total=365):
+_METRIC_RANGES = None
+
+
+def _metric_ranges():
+    """League range (max - min) per metric, from the 2026-27
+    ratings CSV, cached for the build. The netted comparison
+    bar scales the raw gap between two teams against this
+    range, so a 14-point Net gap between two elite teams
+    still shows up: netting their percentiles would not,
+    both are near 100 (UConn #7 vs Illinois #1 is a 2-point
+    percentile gap but a 13.8-point Net gap)."""
+    global _METRIC_RANGES
+    if _METRIC_RANGES is None:
+        ranges = {}
+        try:
+            rows = read_csv(DATA / "ratings_2026_27.csv")
+            for key in ("net", "adj_o", "adj_d", "adj_t",
+                        "luck", "sos"):
+                vals = [float(r[key]) for r in rows
+                        if r.get(key) not in (None, "")]
+                ranges[key] = ((max(vals) - min(vals))
+                             if vals else 0)
+        except OSError:
+            ranges = {k: 0 for k in
+                      ("net", "adj_o", "adj_d", "adj_t",
+                       "luck", "sos")}
+        _METRIC_RANGES = ranges
+    return _METRIC_RANGES
+
+
+def _merged_bar_row(label, key, a_val, h_val,
+                    a_disp, a_rank, a_better,
+                    h_disp, h_rank, h_better):
     """One row of a merged two-team comparison chart: a single
-    track holding two thin bars, top = away (blue), bottom =
-    home (orange), with the league-average tick at 50% drawn
-    above both fills. Values and ranks for both teams sit on
-    the right, away first, the better number bolded. Tempo
-    and SOS never get a winner mark: tempo is not better or
-    worse, SOS is context."""
-    pa = _pct_from_rank(a_rank, total)
-    ph = _pct_from_rank(h_rank, total)
+    netted bar. Away value on the left, home value on the
+    right, the bar between them. It starts at the middle
+    (even) and leans toward the team ahead in that category:
+    left in away blue, right in home orange. Length is the
+    raw gap as a share of the full league range, so a bar
+    reaching the edge means the biggest gap in the league.
+    AdjD is lower-is-better, so its advantage is inverted.
+    AdjT and SOS lean toward the higher side (faster /
+    tougher schedule), not toward a better team, and never
+    get a winner mark: tempo is not better or worse, SOS is
+    context. The better number is bolded (Net/AdjO/Luck
+    higher, AdjD lower)."""
+    span = _metric_ranges().get(key, 0) or 0
+    adv = None
+    if a_val is not None and h_val is not None:
+        adv = (h_val - a_val) if key == "adj_d" else (a_val - h_val)
+    fill = ""
+    if span and adv:
+        width = min(50.0, abs(adv) / span * 50.0)
+        left = 50.0 - width if adv > 0 else 50.0
+        side = "away" if adv > 0 else "home"
+        fill = (f"<span class=\"cmp-net cmp-{side}\" "
+                f"style=\"left:{left:.1f}%;width:{width:.1f}%\">"
+                f"</span>")
 
     def val(disp, rank, better):
         v = (f"<strong>{disp}</strong>" if better else disp)
         return (f"{v} <span class=\"sub-rank\">#{rank}</span>"
                 if rank is not None else v)
     return (f"<div class=\"cmp-row\"><span class=\"cmp-label\">"
-            f"{label}</span><span class=\"cmp-track\">"
-            f"<span class=\"cmp-fill cmp-away\" "
-            f"style=\"width:{pa}%\"></span>"
-            f"<span class=\"cmp-fill cmp-home\" "
-            f"style=\"width:{ph}%\"></span>"
+            f"{label}</span>"
+            f"<span class=\"cmp-val cmp-val-away\">"
+            f"{val(a_disp, a_rank, a_better)}</span>"
+            f"<span class=\"cmp-track\">"
+            f"{fill}"
             f"<span class=\"cmp-avg\"></span>"
-            f"<span class=\"cmp-avg-label\">Avg</span></span>"
-            f"<span class=\"cmp-vals\">"
-            f"{val(a_disp, a_rank, a_better)} vs "
+            f"<span class=\"cmp-avg-label\">Even</span></span>"
+            f"<span class=\"cmp-val cmp-val-home\">"
             f"{val(h_disp, h_rank, h_better)}</span></div>")
+
+
+def _net_bar_legend():
+    return ("<p class=\"hbar-legend\">One bar per category, "
+            "netted out: it starts at the middle (even) and "
+            "leans toward the team ahead in that category, "
+            "blue left for the away team, orange right for "
+            "the home team. Length is the raw gap as a share "
+            "of the full league range, so a bar reaching the "
+            "edge means the biggest gap in the league. For "
+            "AdjT the lean means faster, not better; for SOS "
+            "it means a tougher schedule, not better.</p>")
 
 
 def _merged_compare_chart(away, home, ar, hr, aranks, hranks):
     """One merged chart for a matchup: one row per metric
-    (Net, AdjO, AdjD, AdjT, Luck, SOS), both teams in the
-    same track. Longer means a higher percentile, because
-    the bar length is the percentile of the rank, and AdjD
-    rank 1 is the best defense, so a better defense is a
-    longer bar. The better raw number is bolded (Net/AdjO/
-    Luck higher, AdjD lower); AdjT and SOS get no bold,
-    because tempo is not better or worse and SOS is context."""
+    (Net, AdjO, AdjD, AdjT, Luck, SOS), one netted bar per
+    row. Away on the left, home on the right, the bar
+    between them leaning toward the team ahead. The better
+    raw number is bolded (Net/AdjO/Luck higher, AdjD lower);
+    AdjT and SOS get no bold, because tempo is not better
+    or worse and SOS is context."""
     better = {}
     for key, col, lower in (("net", "net", False),
                             ("adj_o", "adj_o", False),
@@ -864,14 +921,15 @@ def _merged_compare_chart(away, home, ar, hr, aranks, hranks):
         hrank = (int(hr["rank"]) if key == "net"
                  else hranks.get(key))
         rows.append(_merged_bar_row(
-            label, adisp, arank, better.get(key) == away,
+            label, key, float(ar[key]), float(hr[key]),
+            adisp, arank, better.get(key) == away,
             hdisp, hrank, better.get(key) == home))
     legend = (f"<p class=\"cmp-legend\">"
               f"<span class=\"dot dot-away\"></span>"
-              f"{html.escape(away)} (away, top bar) &nbsp; "
+              f"{html.escape(away)} (away, left) &nbsp; "
               f"<span class=\"dot dot-home\"></span>"
-              f"{html.escape(home)} (home, bottom bar)</p>")
-    return legend + "\n".join(rows) + _bar_legend()
+              f"{html.escape(home)} (home, right)</p>")
+    return legend + "\n".join(rows) + _net_bar_legend()
 
 
 def _strength_line(ranks, total=365):
@@ -1522,10 +1580,10 @@ def _matchup_detail(r):
     if isinstance(a, dict) and isinstance(h, dict):
         ar, hr = a["row"], h["row"]
         aranks, hranks = a["ranks"], h["ranks"]
-        # One merged chart for both teams (top bar = away,
-        # bottom bar = home), instead of two separate bar
-        # blocks. The key players and recent form stay in
-        # two columns below the chart.
+        # One merged chart for both teams (one netted bar
+        # per metric, away left, home right), instead of
+        # two separate bar blocks. The key players and
+        # recent form stay in two columns below the chart.
         chart = _merged_compare_chart(
             away, home, ar, hr, aranks, hranks)
         cols = []
@@ -1917,7 +1975,288 @@ def _hero_html(team, season, d):
             + form_html + "</div>")
 
 
+
+def paper_portfolio_section():
+    """Paper betting portfolio, from data/prediction_scores.csv.
+
+    Paper only, no real money. One row per game, latest forecast
+    before tipoff, bet side is the model side of the market line,
+    odds -110 flat: a win pays stake times 10/11, a loss is the
+    full stake. Bankroll is $1,000 paper, 1 unit is $10 (1%).
+    Primary rule, pre-committed Dec 2, 2026: bet only when the
+    model disagrees with the market by at least 3 points, tiered
+    1u for 3 to 4.9 pts, 2u for 5 to 7.9 pts, 3u for 8+ pts, max
+    3u per game and max 10u ($100) exposure per night, strongest
+    edge first. The flat $10 views and the weighted benchmarks
+    are shown next to it, so no single threshold is cherry
+    picked. All numbers are recomputed from the scored log on
+    every build, no trades are invented.
+    """
+    if not SCORES_CSV.exists():
+        return ("<section><h2>Paper Portfolio</h2>"
+                "<p>No scored games yet, so there is no paper "
+                "portfolio to show. The portfolio starts once "
+                "score_predictions.py has scored finished games."
+                "</p></section>")
+    rows = read_csv(SCORES_CSV)
+    scored = [r for r in rows if r.get("market_spread") not in (None, "")
+              and r.get("edge_cover") != ""]
+    scored.sort(key=lambda r: (r["game_date"], r["home"], r["away"]))
+    if not scored:
+        return ("<section><h2>Paper Portfolio</h2>"
+                "<p>No scored games with a market line yet.</p>"
+                "</section>")
+
+    def flat_stats(sel, stake=10.0):
+        n = len(sel)
+        w = sum(int(r["edge_cover"]) for r in sel)
+        staked = n * stake
+        profit = w * stake * 10.0 / 11.0 - (n - w) * stake
+        return {"n": n, "w": w, "rate": (w / n if n else None),
+                "staked": staked, "profit": profit,
+                "roi": (profit / staked if staked else None)}
+
+    def tier_units(edge):
+        a = abs(edge)
+        return 3 if a >= 8 else 2 if a >= 5 else 1
+
+    def weighted_stats(sel, base=10.0):
+        n = len(sel)
+        w = sum(int(r["edge_cover"]) for r in sel)
+        staked = sum(tier_units(float(r["edge"])) * base for r in sel)
+        profit = sum((tier_units(float(r["edge"])) * base * 10.0 / 11.0
+                      if r["edge_cover"] == "1"
+                      else -tier_units(float(r["edge"])) * base)
+                     for r in sel)
+        return {"n": n, "w": w, "rate": (w / n if n else None),
+                "staked": staked, "profit": profit,
+                "roi": (profit / staked if staked else None)}
+
+    all_m = scored
+    e2 = [r for r in scored if abs(float(r["edge"])) >= 2]
+    e3 = [r for r in scored if abs(float(r["edge"])) >= 3]
+    e5 = [r for r in scored if abs(float(r["edge"])) >= 5]
+    s_all = flat_stats(all_m)
+    s2 = flat_stats(e2)
+    s3 = flat_stats(e3)
+    s5 = flat_stats(e5)
+    w2 = weighted_stats(e2)
+    w3 = weighted_stats(e3)
+
+    # Primary portfolio: edge 3+, tiered, $100 max per night,
+    # strongest edge first each night.
+    from collections import defaultdict
+    by_day = defaultdict(list)
+    for r in e3:
+        by_day[r["game_date"]].append(r)
+    bal = 1000.0
+    peak = 1000.0
+    max_dd = 0.0
+    bets = 0
+    wins = 0
+    skipped = 0
+    night_rows = []
+    for d in sorted(by_day):
+        day = sorted(by_day[d], key=lambda r: -abs(float(r["edge"])))
+        day_staked = 0.0
+        day_profit = 0.0
+        day_bets = 0
+        day_wins = 0
+        for r in day:
+            stake = tier_units(float(r["edge"])) * 10.0
+            if day_staked + stake > 100.0:
+                skipped += 1
+                continue
+            win = r["edge_cover"] == "1"
+            bets += 1
+            wins += win
+            day_bets += 1
+            day_wins += win
+            day_staked += stake
+            pnl = stake * 10.0 / 11.0 if win else -stake
+            day_profit += pnl
+            bal += pnl
+            peak = max(peak, bal)
+            max_dd = max(max_dd, (peak - bal) / peak if peak else 0.0)
+        night_rows.append((d, day_bets, day_wins, day_staked,
+                           day_profit, bal))
+    primary_profit = bal - 1000.0
+    primary_staked = sum(nr[3] for nr in night_rows)
+    sig3 = _edge_significance(s3["rate"], s3["n"]) if s3["rate"] is not None else None
+    sig2 = _edge_significance(s2["rate"], s2["n"]) if s2["rate"] is not None else None
+
+    def money(x):
+        return f"${x:,.2f}" if abs(x) >= 100 else f"${x:.2f}"
+
+    def pct(x):
+        return f"{x:.1%}" if x is not None else "-"
+
+    def stat_row(label, st, note=""):
+        return (f"<tr><td>{label}</td><td>{st['n']}</td>"
+                f"<td>{pct(st['rate'])}</td>"
+                f"<td>{money(st['staked'])}</td>"
+                f"<td>{money(st['profit'])}</td>"
+                f"<td>{pct(st['roi'])}</td><td>{note}</td></tr>")
+
+    dates = sorted({r["game_date"] for r in scored})
+    first = dates[0] if dates else ""
+    last = dates[-1] if dates else ""
+    nights = len({r["game_date"] for r in scored})
+
+    out = ["<section><h2>Paper Portfolio</h2>",
+           '<p class="warn"><strong>Paper only, no real money. '
+           "No proven betting edge yet.</strong> The full season "
+           "backtest (fit 2024-25, predict 2025-26) covers about "
+           "50% at every disagreement threshold, and none of the "
+           "live rates below is significant. This page is a log "
+           "being built, not a pick service.</p>",
+           "<p>Bankroll: $1,000 paper. 1 unit is $10 (1% of "
+           "bankroll). Odds are -110 flat, so a win pays $9.09 "
+           "on a $10 bet and a loss is the $10 stake. The bet "
+           "side is always the model side of the market line, "
+           "from the latest forecast before tipoff in "
+           "data/prediction_scores.csv. One bet per game, never "
+           "double counted.</p>",
+           "<h3>Wallet rules</h3>",
+           "<p><strong>Primary rule:</strong> bet only when the "
+           "model disagrees with the market by at least 3 "
+           "points. Tiered units by edge size: 1u for 3 to 4.9 "
+           "pts, 2u for 5 to 7.9 pts, 3u for 8+ pts. Max 3u "
+           "($30) on one game, max 10u ($100) at risk in one "
+           "night, strongest edge first. The model never goes "
+           "all in on one game, and a big slate cannot risk "
+           "the whole bankroll in one night.</p>",
+           "<p>Why the tiers are capped and not treated as "
+           "proof: in this live sample, cover does not rise "
+           "with edge size. The win probability is also not "
+           "used for sizing, it is the win probability, not "
+           "the cover probability, and it is overconfident "
+           "in the 60 to 90% buckets.</p>",
+           f'<p class="datestamp">Scored {len(scored)} games '
+           f"with a market line, {first} to {last}, "
+           f"{nights} betting nights.</p>",
+           "<h3>Simple metrics: $10 a bet</h3>",
+           "<p>Flat $10 on every bet in each set, plus the "
+           "weighted benchmark next to it (1u for a small "
+           "edge, 2u for 5+ pts, 3u for 8+ pts, same $10 "
+           "base unit).</p>",
+           '<div class="table-scroll"><table class="preds">'
+           "<thead><tr><th>Set</th><th>Bets</th><th>Cover</th>"
+           "<th>Staked</th><th>Profit</th><th>ROI</th>"
+           "<th>Note</th></tr></thead><tbody>",
+           stat_row("$10, every game with a line", s_all,
+                    "36 bets a night on average"),
+           stat_row("$10, edge 2+ pts", s2, ""),
+           stat_row("$10, edge 3+ pts (primary set)", s3,
+                    "Below breakeven so far"),
+           stat_row("$10, edge 5+ pts", s5, ""),
+           stat_row("Weighted, edge 2+ pts", w2, ""),
+           stat_row("Weighted, edge 3+ pts", w3, ""),
+           "</tbody></table></div>",
+           f'<p class="note">Primary portfolio (edge 3+, '
+           f"tiered, $100 max per night): {bets} bets, "
+           f"{wins} wins ({(wins / bets if bets else 0):.1%} cover), "
+           f"staked {money(primary_staked)}, profit "
+           f"{money(primary_profit)}, bankroll "
+           f"{money(bal)} from $1,000, worst drawdown "
+           f"{max_dd:.1%}. {skipped} bets skipped by the nightly "
+           f"cap. Edge 2+ pts is {pct(s2['rate'])} "
+           f"(p {sig2['p']:.3f} vs breakeven) and edge 3+ pts is "
+           f"{pct(s3['rate'])} "
+           f"(p {sig3['p']:.3f} vs breakeven) on these samples, "
+           f"neither is significant.</p>",
+           "<h3>Cover by edge size</h3>",
+           "<p>Bigger disagreement does not mean a higher cover "
+           "rate in this sample. That is why the tiers are a "
+           "risk rule, not a claim that big edges win more.</p>",
+           '<div class="table-scroll"><table class="preds">'
+           "<thead><tr><th>Edge</th><th>Bets</th><th>Cover</th>"
+           "</tr></thead><tbody>"]
+    for lo, hi in [(2, 3), (3, 4), (4, 5), (5, 6), (6, 8), (8, 99)]:
+        sel = [r for r in scored
+               if lo <= abs(float(r["edge"])) < hi]
+        if not sel:
+            continue
+        w = sum(int(r["edge_cover"]) for r in sel)
+        label = f"{lo} to {hi} pts" if hi < 99 else "8+ pts"
+        out.append(f"<tr><td>{label}</td><td>{len(sel)}</td>"
+                   f"<td>{w / len(sel):.1%} ({w}/{len(sel)})</td></tr>")
+    out.append("</tbody></table></div>")
+    out.append("<h3>Bankroll by night (primary rule)</h3>")
+    out.append('<div class="table-scroll"><table class="preds">'
+               "<thead><tr><th>Night</th><th>Bets</th><th>Wins</th>"
+               "<th>Staked</th><th>Profit</th>"
+               "<th>Bankroll</th></tr></thead><tbody>")
+    for d, nb, nw, st, pf, b in night_rows:
+        ds = f"{d[4:6]}/{d[6:8]}"
+        out.append(f"<tr><td>{ds}</td><td>{nb}</td><td>{nw}</td>"
+                   f"<td>{money(st)}</td><td>{money(pf)}</td>"
+                   f"<td>{money(b)}</td></tr>")
+    out.append("</tbody></table></div>")
+
+    # Open bets from the latest predictions file.
+    if PREDICTIONS_CSV is not None and PREDICTIONS_CSV.exists():
+        upcoming = [r for r in read_csv(PREDICTIONS_CSV)
+                    if _is_upcoming_prediction(r)
+                    and r.get("market_spread") not in (None, "")
+                    and r.get("edge") not in (None, "")
+                    and abs(float(r["edge"])) >= 3]
+        upcoming.sort(key=lambda r: (r["date"],
+                                     -abs(float(r["edge"]))))
+        if upcoming:
+            from collections import defaultdict as _dd
+            cap = _dd(float)
+            open_rows = []
+            for r in upcoming:
+                stake = tier_units(float(r["edge"])) * 10.0
+                if cap[r["date"]] + stake > 100.0:
+                    continue
+                cap[r["date"]] += stake
+                fav = r["home"] if float(r["margin"]) >= 0 else r["away"]
+                open_rows.append((r, stake, fav))
+            out.append("<h3>Open paper bets (latest slate, not yet settled)</h3>")
+            out.append("<p>From the latest predictions file, "
+                       "edge 3+ pts only, same tiers and same "
+                       "$100 nightly cap. These are paper bets "
+                       "placed before tipoff, they settle when "
+                       "score_predictions.py scores the game.</p>")
+            out.append('<div class="table-scroll"><table class="preds">'
+                       "<thead><tr><th>Game</th><th>Model</th>"
+                       "<th>Market</th><th>Edge</th><th>Stake</th>"
+                       "</tr></thead><tbody>")
+            for r, stake, fav in open_rows:
+                ds = f"{r['date'][4:6]}/{r['date'][6:8]}"
+                out.append(f"<tr><td>{ds}: "
+                           f"{html.escape(r['away_short'] or r['away'])} "
+                           f"at {html.escape(r['home_short'] or r['home'])}</td>"
+                           f"<td>{html.escape(r['spread'])}</td>"
+                           f"<td>{r['market_spread']}</td>"
+                           f"<td>{float(r['edge']):+.1f}</td>"
+                           f"<td>{money(stake)} on "
+                           f"{html.escape(fav)}</td></tr>")
+            out.append("</tbody></table></div>")
+            out.append(f'<p class="note">{len(open_rows)} open '
+                       f"paper bets, {money(sum(s for _, s, _ in open_rows))} "
+                       f"at risk. {len(upcoming) - len(open_rows)} "
+                       f"edge games were left out by the nightly cap.</p>")
+    out.append("<h3>What would change the verdict</h3>")
+    out.append("<p>Same bar as the sports betting case study: a "
+               "threshold that covers above 52.4% out of sample "
+               "on at least 500 games, with a mechanism behind "
+               "it, and a recalibrated win probability. Until "
+               "then, paper trade only.</p>")
+    out.append('<p class="note">Full log in '
+               '<a href="data/prediction_scores.csv">'
+               "prediction_scores.csv</a> and the written plan in "
+               '<a href="https://github.com/RD3-LIL/RonPom/blob/main/'
+               'comparisons/paper_portfolio_plan.md">'
+               "paper_portfolio_plan.md</a>.</p>")
+    out.append("</section>")
+    return "".join(out)
+
+
 def _nav_html(prefix=""):
+
     """The shared topnav, on every page the builder writes.
     prefix is "../" for pages under teams/ or players/.
     Ask was removed Dec 2, 2026 (parked, see build_chat_data.py);
@@ -1926,6 +2265,7 @@ def _nav_html(prefix=""):
              ("ratings.html", "Ratings"),
              ("players.html", "Players"),
              ("predictions.html", "Predictions"),
+             ("paper-portfolio.html", "Paper Portfolio"),
              ("distributions.html", "Distributions"),
              ("3season.html", "3-Season"),
              ("shot-profiles.html", "Shot Profiles"),
@@ -2251,8 +2591,17 @@ nav.topnav a:hover { background: #eaeef2; }
 section, div[id] { scroll-margin-top: 54px; }
 table.ratings { font-size: 13px; }
 table.ratings th, table.ratings td { padding: 3px 8px; }
-table.ratings thead th { position: sticky; top: 40px; cursor: pointer;
+table.ratings thead th { cursor: pointer;
   user-select: none; }
+/* Dec 2, 2026: the header is not sticky at any width. It was
+   sticky at top: 40px, assuming a one-line nav about 40px tall,
+   but the nav is actually about 46px tall, so the header slid
+   under the nav and covered the first row on desktop too:
+   Illinois rank 1 on Ratings, Krivas rank 1 on Top players
+   (worse there, a one-line row with nothing to peek out).
+   Phones and mid widths were already unstuck for the same
+   bug. A fixed top cannot work at every width because the
+   nav wraps, so the header now scrolls with the table. */
 table.ratings thead th:hover { background: #eaeef2; }
 table.ratings thead th.sorted-asc::after { content: " \\25B2"; }
 table.ratings thead th.sorted-desc::after { content: " \\25BC"; }
@@ -2309,24 +2658,26 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 .dot-away { background: #0969da; }
 .dot-home { background: #d97706; }
-.cmp-row { display: flex; flex-wrap: wrap; align-items: center;
-  gap: 4px 8px; margin: 6px 0; }
-.cmp-label { width: 44px; font-weight: 600; font-size: 13px;
+.cmp-row { display: flex; align-items: center;
+  gap: 4px 6px; margin: 6px 0; }
+.cmp-label { width: 40px; font-weight: 600; font-size: 13px;
   flex-shrink: 0; }
-.cmp-track { position: relative; flex: 1; min-width: 140px;
-  height: 30px; background: #eaeef2; border-radius: 7px;
+.cmp-val { width: 82px; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.cmp-val-away { text-align: right; }
+.cmp-val-home { text-align: left; }
+.cmp-track { position: relative; flex: 1; min-width: 110px;
+  height: 16px; background: #eaeef2; border-radius: 7px;
   margin-top: 14px; }
-.cmp-fill { position: absolute; left: 0; height: 11px;
+.cmp-net { position: absolute; top: 1px; bottom: 1px;
   border-radius: 6px; z-index: 1; }
-.cmp-away { top: 3px; background: #0969da; }
-.cmp-home { bottom: 3px; background: #d97706; }
+.cmp-net.cmp-away { background: #0969da; }
+.cmp-net.cmp-home { background: #d97706; }
 .cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
   width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
 .cmp-avg-label { position: absolute; left: 50%; top: -14px;
   transform: translateX(-50%); font-size: 10px; font-weight: 700;
   color: #1f2328; white-space: nowrap; z-index: 2; }
-.cmp-vals { width: 176px; text-align: right; font-size: 13px;
-  font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .pred-search { display: flex; flex-wrap: wrap; gap: 8px;
   align-items: center; margin: 12px 0 4px; }
 .pred-search input.filter { flex: 1; min-width: 200px; }
@@ -2373,24 +2724,21 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   .leaders { grid-template-columns: 1fr; }
   .matchup-cols { grid-template-columns: 1fr; }
   .hbar-val { width: 88px; }
-  .cmp-vals { width: 100%; text-align: left; padding-left: 52px; }
+  .cmp-label { width: 36px; }
+  .cmp-val { width: 72px; font-size: 12px; }
+  .cmp-track { min-width: 90px; }
   .hero { padding: 12px; }
   /* Phone: the sticky nav wraps to several lines tall (about 145px),
-     far more than the 40px the sticky table header assumes, so the
-     header sticks underneath the nav and covers the first row
-     (SHARP rank 1, Curry, was blanked out on NBA). Unstick both on
-     phones; nothing can overlap a row then. Desktop keeps sticky. */
+     so it is static here; nothing can overlap a row then. The
+     table header is static at every width since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 @media (max-width: 1020px) {
   /* Mid widths: the ten-link nav wraps to two lines (about 70px)
-     well before the 700px phone breakpoint, while the sticky
-     table header still assumes a one-line nav (top: 40px), so the
-     header would slide under the nav. Unstick both here too;
-     only viewports wide enough for a one-line nav keep sticky. */
+     well before the 700px phone breakpoint, so it is static
+     here too. The table header is static at every width
+     since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
@@ -3046,6 +3394,12 @@ def main():
                 nav_only + predictions,
                 logs_seasons=())
 
+    # Paper Portfolio: paper betting log, recomputed from
+    # data/prediction_scores.csv on every build.
+    _write_page("paper-portfolio.html", "Paper Portfolio",
+                nav_only + paper_portfolio_section(),
+                logs_seasons=())
+
     # History: past seasons, ratings plus leaders, as they
     # were on the old index.
     _write_page("history.html", "History",
@@ -3087,6 +3441,9 @@ def main():
         ("predictions.html", "Predictions",
          "Spreads for the next three days, trap games, and click "
          "any game for the full matchup."),
+        ("paper-portfolio.html", "Paper Portfolio",
+         "Paper betting log: $10 a bet, tiered units, max $30 a "
+         "game and $100 a night. Paper only, no proven edge yet."),
         ("distributions.html", "Distributions",
          "How every D1 player is spread across each stat."),
         ("3season.html", "3-Season",
