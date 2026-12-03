@@ -156,6 +156,15 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   nav.topnav { position: static; }
   table.ratings thead th { position: static; }
 }
+@media (max-width: 1020px) {
+  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
+     well before the 700px phone breakpoint, while the sticky
+     table header still assumes a one-line nav (top: 40px), so the
+     header would slide under the nav. Unstick both here too;
+     only viewports wide enough for a one-line nav keep sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
@@ -168,14 +177,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Howard Bison</h1>
 <p class="subtitle">MEAC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 5:25 PM CT · 1,716 events, 1,354 D1 games used</p>
+<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 8:00 PM CT · 1,716 events, 1,354 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 2 games: 1,716 events, 1,354 D1 games used.</p>
 <p>Net rank #191 &middot; AdjO 104.4 (#249) &middot; AdjD 107.7 (#151) &middot; Net -3.3 &middot; AdjT 69.4 (#148) &middot; Luck +0.016 (#168) &middot; SOS -4.1 (#279) &middot; 3-4 (D1 games)</p>
 <div class="hero"><div class="hero-top"><span class="hero-rank">#191</span><span class="hero-net">Net -3.3</span><span class="hero-meta">3-4 (D1) &middot; KP #172 &middot; Data through Dec 2 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:32%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.4 <span class="sub-rank">#249</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:59%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.7 <span class="sub-rank">#151</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.4 <span class="sub-rank">#148</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer is better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Drew Harris (11.1 PPG, RPR 3.2)<br>James Brown (12.2 PPG, RPR 2.3)<br>Isaiah Brown (5.9 PPG, RPR 1.4)</p><p class="hero-line">Last 5: L W W L L &middot; Best win: Stetson Hatters 75-62 (#321) &middot; Worst loss: Pennsylvania Quakers 65-78 (#157)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.4 <span class="sub-rank">#148</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Drew Harris (11.1 PPG, RPR 2.8)<br>James Brown (12.2 PPG, RPR 1.8)<br>Isaiah Brown (5.9 PPG, RPR 1.2)</p><p class="hero-line">Last 5: L W W L L &middot; Best win: Stetson Hatters 75-62 (#321) &middot; Worst loss: Pennsylvania Quakers 65-78 (#157)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="yale-bulldogs.html">Yale Bulldogs</a></td><td>A</td><td>L</td><td>62-72</td></tr>
 <tr><td>11/05</td><td><a href="alcorn-state-braves.html">Alcorn State Braves</a></td><td>A</td><td>W</td><td>94-83</td></tr>
@@ -187,19 +197,19 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Cam Gillus</td><td>G</td><td>7</td><td>10.3</td><td>83.4</td><td>17.6</td><td>75.0</td><td>-0.8</td></tr>
-<tr><td>Cedric Taylor III</td><td>G</td><td>7</td><td>17.4</td><td>88.5</td><td>28.5</td><td>74.1</td><td>0.1</td></tr>
-<tr><td>Alex Cotton</td><td>G</td><td>8</td><td>7.0</td><td>82.4</td><td>15.1</td><td>69.1</td><td>-1.4</td></tr>
-<tr><td>James Brown</td><td>C</td><td>8</td><td>12.2</td><td>98.8</td><td>22.2</td><td>68.4</td><td>2.3</td></tr>
-<tr><td>Drew Harris</td><td>F</td><td>8</td><td>11.1</td><td>114.8</td><td>18.2</td><td>65.3</td><td>3.2</td></tr>
-<tr><td>Josiah Lawson</td><td>F</td><td>8</td><td>7.9</td><td>98.1</td><td>22.0</td><td>44.7</td><td>-0.2</td></tr>
-<tr><td>Isaiah Brown</td><td>G</td><td>7</td><td>5.9</td><td>116.3</td><td>18.0</td><td>30.0</td><td>1.4</td></tr>
-<tr><td>Gasper Kocevar</td><td>C</td><td>5</td><td>2.6</td><td>58.6</td><td>14.1</td><td>24.1</td><td>-1.4</td></tr>
-<tr><td>Jeremiah Johnson</td><td>G</td><td>7</td><td>1.0</td><td>87.5</td><td>9.6</td><td>12.8</td><td>-0.2</td></tr>
-<tr><td>BJ Powell</td><td>G</td><td>5</td><td>3.0</td><td>87.2</td><td>27.2</td><td>9.7</td><td>-0.6</td></tr>
-<tr><td>Ose Okojie</td><td>G</td><td>2</td><td>6.5</td><td>87.6</td><td>24.2</td><td>9.4</td><td>-1.4</td></tr>
-<tr><td>Calvin Robins Jr.</td><td>F</td><td>6</td><td>1.3</td><td>125.0</td><td>11.6</td><td>8.4</td><td>0.9</td></tr>
-<tr><td>Julian Johnson</td><td>F</td><td>6</td><td>1.2</td><td>70.9</td><td>21.1</td><td>7.2</td><td>-0.6</td></tr>
+<tr><td>Cam Gillus</td><td>G</td><td>7</td><td>10.3</td><td>83.4</td><td>17.6</td><td>75.0</td><td>-1.3</td></tr>
+<tr><td>Cedric Taylor III</td><td>G</td><td>7</td><td>17.4</td><td>88.5</td><td>28.5</td><td>74.1</td><td>-0.6</td></tr>
+<tr><td>Alex Cotton</td><td>G</td><td>8</td><td>7.0</td><td>82.4</td><td>15.1</td><td>69.1</td><td>-1.8</td></tr>
+<tr><td>James Brown</td><td>C</td><td>8</td><td>12.2</td><td>98.8</td><td>22.2</td><td>68.4</td><td>1.8</td></tr>
+<tr><td>Drew Harris</td><td>F</td><td>8</td><td>11.1</td><td>114.8</td><td>18.2</td><td>65.3</td><td>2.8</td></tr>
+<tr><td>Josiah Lawson</td><td>F</td><td>8</td><td>7.9</td><td>98.1</td><td>22.0</td><td>44.7</td><td>-0.5</td></tr>
+<tr><td>Isaiah Brown</td><td>G</td><td>7</td><td>5.9</td><td>116.3</td><td>18.0</td><td>30.0</td><td>1.2</td></tr>
+<tr><td>Gasper Kocevar</td><td>C</td><td>5</td><td>2.6</td><td>58.6</td><td>14.1</td><td>24.1</td><td>-1.6</td></tr>
+<tr><td>Jeremiah Johnson</td><td>G</td><td>7</td><td>1.0</td><td>87.5</td><td>9.6</td><td>12.8</td><td>-0.3</td></tr>
+<tr><td>BJ Powell</td><td>G</td><td>5</td><td>3.0</td><td>87.2</td><td>27.2</td><td>9.7</td><td>-0.7</td></tr>
+<tr><td>Ose Okojie</td><td>G</td><td>2</td><td>6.5</td><td>87.6</td><td>24.2</td><td>9.4</td><td>-1.6</td></tr>
+<tr><td>Calvin Robins Jr.</td><td>F</td><td>6</td><td>1.3</td><td>125.0</td><td>11.6</td><td>8.4</td><td>0.8</td></tr>
+<tr><td>Julian Johnson</td><td>F</td><td>6</td><td>1.2</td><td>70.9</td><td>21.1</td><td>7.2</td><td>-0.7</td></tr>
 <tr><td>Shane Frazier</td><td>G</td><td>2</td><td>1.5</td><td>100.0</td><td>24.5</td><td>1.9</td><td>-0.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
@@ -299,7 +309,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.38, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
+<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
 <tr><td>Thu 07:00 PM</td><td><a href="grambling-tigers.html">Grambling</a></td><td>H</td><td>Howard -8.8</td><td>72.5%</td><td>-</td><td>-</td><td>0</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>

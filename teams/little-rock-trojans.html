@@ -156,6 +156,15 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   nav.topnav { position: static; }
   table.ratings thead th { position: static; }
 }
+@media (max-width: 1020px) {
+  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
+     well before the 700px phone breakpoint, while the sticky
+     table header still assumes a one-line nav (top: 40px), so the
+     header would slide under the nav. Unstick both here too;
+     only viewports wide enough for a one-line nav keep sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
@@ -168,14 +177,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Little Rock Trojans</h1>
 <p class="subtitle">UAC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 5:25 PM CT · 1,716 events, 1,354 D1 games used</p>
+<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 8:00 PM CT · 1,716 events, 1,354 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 2 games: 1,716 events, 1,354 D1 games used.</p>
 <p>Net rank #298 &middot; AdjO 105.6 (#220) &middot; AdjD 119.2 (#350) &middot; Net -13.6 &middot; AdjT 68.1 (#234) &middot; Luck +0.087 (#112) &middot; SOS -4.2 (#283) &middot; 2-5 (D1 games)</p>
 <div class="hero"><div class="hero-top"><span class="hero-rank">#298</span><span class="hero-net">Net -13.6</span><span class="hero-meta">2-5 (D1) &middot; KP #266 &middot; Data through Dec 2 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:40%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.6 <span class="sub-rank">#220</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:4%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">119.2 <span class="sub-rank">#350</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:36%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.1 <span class="sub-rank">#234</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer is better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Papa Amadou Kante (7.4 PPG, RPR 3.2)<br>Jamai Felt (6.0 PPG, RPR 2.2)<br>Jakari Smith (3.0 PPG, RPR 1.1)</p><p class="hero-line">Last 5: L W W L L &middot; Best win: Northwestern State Demons 84-83 (#296) &middot; Worst loss: VCU Rams 72-82 (#67)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:36%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.1 <span class="sub-rank">#234</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Papa Amadou Kante (7.4 PPG, RPR 2.9)<br>Jamai Felt (6.0 PPG, RPR 2.0)<br>Jakari Smith (3.0 PPG, RPR 1.1)</p><p class="hero-line">Last 5: L W W L L &middot; Best win: Northwestern State Demons 84-83 (#296) &middot; Worst loss: VCU Rams 72-82 (#67)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="vcu-rams.html">VCU Rams</a></td><td>A</td><td>L</td><td>72-82</td></tr>
 <tr><td>11/07</td><td><a href="se-louisiana-lions.html">SE Louisiana Lions</a></td><td>H</td><td>L</td><td>79-83</td></tr>
@@ -187,17 +197,17 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Aaron Clark</td><td>G</td><td>9</td><td>11.6</td><td>83.6</td><td>23.8</td><td>71.4</td><td>-2.8</td></tr>
-<tr><td>Jah&#x27;Likai King</td><td>G</td><td>7</td><td>17.1</td><td>99.2</td><td>27.2</td><td>60.6</td><td>-0.8</td></tr>
-<tr><td>Jalen Lyn</td><td>G</td><td>9</td><td>10.9</td><td>96.0</td><td>23.9</td><td>58.3</td><td>0.4</td></tr>
-<tr><td>Bradyn Hubbard</td><td>F</td><td>9</td><td>7.7</td><td>84.4</td><td>21.5</td><td>51.9</td><td>-0.8</td></tr>
-<tr><td>Tyrese Lacey</td><td>G</td><td>9</td><td>4.2</td><td>93.2</td><td>10.8</td><td>51.7</td><td>0.9</td></tr>
-<tr><td>Papa Amadou Kante</td><td>F</td><td>9</td><td>7.4</td><td>130.1</td><td>14.4</td><td>48.6</td><td>3.2</td></tr>
-<tr><td>Taj Walters</td><td>G</td><td>9</td><td>6.7</td><td>86.7</td><td>20.0</td><td>47.2</td><td>-1.0</td></tr>
-<tr><td>Cameron Brown</td><td>G</td><td>9</td><td>4.1</td><td>76.5</td><td>16.3</td><td>40.6</td><td>-0.8</td></tr>
-<tr><td>Jamai Felt</td><td>F</td><td>9</td><td>6.0</td><td>126.2</td><td>18.4</td><td>31.7</td><td>2.2</td></tr>
-<tr><td>Ayomide Bamisile</td><td>F</td><td>7</td><td>2.6</td><td>111.9</td><td>15.8</td><td>13.9</td><td>0.9</td></tr>
-<tr><td>Terrion Burgess</td><td>F</td><td>3</td><td>0.7</td><td>16.7</td><td>14.0</td><td>11.7</td><td>-1.9</td></tr>
+<tr><td>Aaron Clark</td><td>G</td><td>9</td><td>11.6</td><td>83.6</td><td>23.8</td><td>71.4</td><td>-3.4</td></tr>
+<tr><td>Jah&#x27;Likai King</td><td>G</td><td>7</td><td>17.1</td><td>99.2</td><td>27.2</td><td>60.6</td><td>-1.4</td></tr>
+<tr><td>Jalen Lyn</td><td>G</td><td>9</td><td>10.9</td><td>96.0</td><td>23.9</td><td>58.3</td><td>-0.1</td></tr>
+<tr><td>Bradyn Hubbard</td><td>F</td><td>9</td><td>7.7</td><td>84.4</td><td>21.5</td><td>51.9</td><td>-1.1</td></tr>
+<tr><td>Tyrese Lacey</td><td>G</td><td>9</td><td>4.2</td><td>93.2</td><td>10.8</td><td>51.7</td><td>0.7</td></tr>
+<tr><td>Papa Amadou Kante</td><td>F</td><td>9</td><td>7.4</td><td>130.1</td><td>14.4</td><td>48.6</td><td>2.9</td></tr>
+<tr><td>Taj Walters</td><td>G</td><td>9</td><td>6.7</td><td>86.7</td><td>20.0</td><td>47.2</td><td>-1.3</td></tr>
+<tr><td>Cameron Brown</td><td>G</td><td>9</td><td>4.1</td><td>76.5</td><td>16.3</td><td>40.6</td><td>-1.0</td></tr>
+<tr><td>Jamai Felt</td><td>F</td><td>9</td><td>6.0</td><td>126.2</td><td>18.4</td><td>31.7</td><td>2.0</td></tr>
+<tr><td>Ayomide Bamisile</td><td>F</td><td>7</td><td>2.6</td><td>111.9</td><td>15.8</td><td>13.9</td><td>0.8</td></tr>
+<tr><td>Terrion Burgess</td><td>F</td><td>3</td><td>0.7</td><td>16.7</td><td>14.0</td><td>11.7</td><td>-2.0</td></tr>
 <tr><td>AJ Economou</td><td>G</td><td>6</td><td>0.8</td><td>55.6</td><td>17.7</td><td>6.9</td><td>-0.8</td></tr>
 <tr><td>Roee Oselka</td><td>F</td><td>3</td><td>2.0</td><td>135.1</td><td>24.2</td><td>2.5</td><td>0.9</td></tr>
 <tr><td>Jakari Smith</td><td>G</td><td>2</td><td>3.0</td><td>120.0</td><td>40.9</td><td>1.7</td><td>1.1</td></tr>
