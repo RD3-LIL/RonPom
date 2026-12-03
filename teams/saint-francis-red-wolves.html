@@ -156,6 +156,15 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   nav.topnav { position: static; }
   table.ratings thead th { position: static; }
 }
+@media (max-width: 1020px) {
+  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
+     well before the 700px phone breakpoint, while the sticky
+     table header still assumes a one-line nav (top: 40px), so the
+     header would slide under the nav. Unstick both here too;
+     only viewports wide enough for a one-line nav keep sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
@@ -168,8 +177,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Saint Francis Red Wolves</h1>
 <p class="subtitle">NEC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 5:25 PM CT · 1,716 events, 1,354 D1 games used</p>
+<p class="datestamp">This team did not play Division I in 2026-27, so it has no current-season rating. The seasons below are its last Division I seasons; the current-season ratings do not include it.</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="warn">Note: Saint Francis left Division I after the 2025-26 season and now plays Division III, so it has no 2026-27 rating. The seasons below are its last Division I seasons.</p>
 <section><h2>2025-26</h2>
 <p class="datestamp">Data through Apr 6 games: 6,318 events, 5,752 D1 games used.</p>
 <p>Net rank #353 &middot; AdjO 100.2 (#327) &middot; AdjD 120.9 (#355) &middot; Net -20.7 &middot; AdjT 70.2 (#56) &middot; Luck +0.096 (#117) &middot; SOS -5.6 (#288) &middot; NCSOS 5.6 (#51) &middot; 5-24 (D1 games)</p>
