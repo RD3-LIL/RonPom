@@ -71,8 +71,33 @@ BASE_PRIOR_WEIGHT = 600.0  # adopted Nov 14, 2026, was 300.0
 
 
 def load_profiles(season):
+    """Player profiles for a season, with a clear error if the
+    file is missing or unparsable (Dec 2, 2026 fix: this used
+    to be a bare json.loads that died with a raw traceback).
+    data/players_2025_26.json is the cold-cache failure: it is
+    gitignored, so a fresh checkout (e.g. GitHub Actions) does
+    not have it until the bootstrap rebuilds it with
+    `python3 player_profiles.py --season 2025-26`, which reads
+    data/raw/summary + the games files the bootstrap fetched."""
     path = DATA / f"players_{season.replace('-', '_')}.json"
-    return json.loads(path.read_text())["players"]
+    if not path.exists():
+        raise SystemExit(
+            f"ERROR: {path} is missing.\n"
+            f"Rebuild it with: python3 player_profiles.py --season {season}\n"
+            f"(that reads data/raw/summary/ + data/games_{season.replace('-', '_')}.json, "
+            f"so run the fetch first on a cold cache.)")
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError) as e:
+        raise SystemExit(f"ERROR: {path} is unreadable ({e}); "
+                         f"rebuild it with: python3 player_profiles.py "
+                         f"--season {season}")
+    try:
+        return data["players"]
+    except (KeyError, TypeError):
+        raise SystemExit(f"ERROR: {path} has no top-level 'players' "
+                         f"key; rebuild it with: python3 player_profiles.py "
+                         f"--season {season}")
 
 
 def build_transfer_prior(last_ratings, profiles_last, profiles_this,

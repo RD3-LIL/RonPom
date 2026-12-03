@@ -438,6 +438,36 @@ def _comparison_report():
               f"-> v2 rank {r2[name]:>2d} (Net {v2[name]['net']:+.1f})")
 
 
+def test_empty_games_is_not_converged():
+    # No teams at all: there is nothing to converge on, so the
+    # gate must see converged=False, never True. Callers
+    # (write_ratings, predict) refuse to publish from a
+    # non-converged solve; a True here would let an empty
+    # ratings file through silently.
+    teams, lo, lt, info = solve([], return_info=True)
+    assert teams == {}
+    assert info["n_teams"] == 0
+    assert info["iterations"] == 0
+    assert info["converged"] is False
+
+
+def test_home_court_is_per_side():
+    # solver.py's h is per side: a home game swings the
+    # expected margin by 2h, so a 5.33-point total home court
+    # is h=2.665, not h=5.33. Guard the arithmetic the Nov 20
+    # experiment got wrong: two teams, one home game each way
+    # with the same scoreline, must come out equal at any h.
+    games = [_game("A", "B", 80, 70), _game("B", "A", 80, 70)]
+    _, _, _, info = solve(games, home_court=2.665,
+                          return_info=True)
+    assert info["converged"]
+    base, _, _ = solve(games, home_court=0.0)
+    with_hc, _, _ = solve(games, home_court=2.665)
+    # Symmetric schedule: home court cancels, nets unchanged.
+    for t in base:
+        assert abs(base[t]["net"] - with_hc[t]["net"]) < 1e-6
+
+
 if __name__ == "__main__":
     failed = 0
     for name, fn in sorted(list(globals().items())):

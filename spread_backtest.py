@@ -3,10 +3,22 @@
 For every 2025-26 D1-vs-D1 game with a market spread, compare
 three numbers, all in home-margin points:
   predicted margin (the model, the exact function predict.py
-  uses, home court 4.69 pts/100 poss, none on a neutral floor),
+  uses, home court HOME_COURT pts/100 poss from predict.py,
+  none on a neutral floor),
   implied market margin (-spread; the spread is the home team's
   line, negative means the home team is favored),
   actual margin (home_score - away_score).
+
+The market line is the pickcenter spread recorded in ESPN's
+post-game summary. That is all it is: ESPN does not label it
+as the closing line, and neither the odds provider's name nor
+the time the line was captured was carried into the games
+file (fetch_full.py keeps only spread and over/under; the
+provider name exists in the raw summary payload, mine_raw.py
+records it, but it is dropped before the games file). Do not
+call it the closing line, and do not present the edge cover
+as a bet on a line anyone could have taken: it is a
+post-game line of unknown capture time.
 
 Metrics:
   MAE model vs actual, MAE market vs actual (the benchmark),
@@ -43,7 +55,7 @@ HERE = Path(__file__).parent
 DATA = HERE / "data"
 sys.path.insert(0, str(HERE))
 from backtest import load_games, played_d1  # noqa: E402
-from predict import predict_margin  # noqa: E402
+from predict import HOME_COURT, predict_margin  # noqa: E402
 from solver import solve  # noqa: E402
 
 FIT_SEASON = "2024-25"
@@ -115,17 +127,22 @@ def fit_margin_scale_slope_only(pairs):
 
 
 def evaluate(fit_games, test_games, scale=None, prior_weight=300.0,
-             margin_cap=None):
+             margin_cap=None, solver_home_court=0.0):
     """Predict test-season spreads from fit-season ratings.
 
     Returns (rows, summary). Each row carries the predicted
     margin, the implied market margin, and the actual margin.
     When scale is (a, b), the predicted margin is a + b *
-    predicted, the calibrated margin.
+    predicted, the calibrated margin. solver_home_court is
+    the solver's per-side home court (default 0.0, the live
+    setting); it is an experiment knob only, for testing
+    whether neutral-site ratings help the spread, and it does
+    not change the prediction step, which adds HOME_COURT
+    back either way.
     """
     ratings, league_o, league_t, info = solve(
         fit_games, prior_weight=prior_weight, margin_cap=margin_cap,
-        return_info=True)
+        home_court=solver_home_court, return_info=True)
     rows = []
     for g in test_games:
         pred = predict_margin(ratings, league_o, league_t, g)
@@ -143,6 +160,7 @@ def evaluate(fit_games, test_games, scale=None, prior_weight=300.0,
     summary = summarize(rows)
     summary["prior_weight"] = prior_weight
     summary["margin_cap"] = margin_cap
+    summary["solver_home_court"] = solver_home_court
     summary["n_fit"] = info["n_games"]
     summary["n_teams"] = info["n_teams"]
     summary["league_o"] = league_o
@@ -249,8 +267,12 @@ def report(summary, variants=None):
                  f"league OffEff {s['league_o']:.1f}, tempo "
                  f"{s['league_t']:.1f}. Scored on {s['n']} "
                  f"{TEST_SEASON} games with a market spread. "
-                 f"Home court 4.69 pts/100 poss, none on a neutral "
-                 f"floor, same as predict.py.")
+                 f"Home court {HOME_COURT:.2f} pts/100 poss, none on "
+                 f"a neutral floor, read from predict.py. The "
+                 f"market line is the pickcenter spread from "
+                 f"ESPN's post-game summary, provider and capture "
+                 f"time not recorded, so it is not a verified "
+                 f"closing line.")
     lines.append("")
     lines.append("## Headline (points; lower MAE is better)")
     lines.append("")

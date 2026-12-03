@@ -15,7 +15,7 @@ KenPom's):
     stands on its own.
 
 Why 2026-27 is not in the headline table: the current season is
-only 5-9 games per team, early-season Nets are inflated by
+only 3-10 games per team (most teams 5-9), early-season Nets are inflated by
 blowouts, and Illinois at 42.9 after 8 games would falsely top
 Duke's 37.7 final from 2024-25. The page says that plainly.
 
@@ -103,8 +103,13 @@ def team_cell(team, team_pages):
     return escape(team)
 
 
-def build_table(rows, title, subtitle, team_pages, show_season=True):
-    lines = [f"<h3>{escape(title)}</h3>", f"<p>{subtitle}</p>",
+def build_table(rows, title, subtitle, team_pages, show_season=True,
+                title_html=None):
+    """title is plain text and escaped; title_html, when given, is a
+    trusted fragment (e.g. a title plus a Provisional pill span)
+    inserted unescaped. Never pass user or data text as title_html."""
+    title_cell = title_html if title_html is not None else escape(title)
+    lines = [f"<h3>{title_cell}</h3>", f"<p>{subtitle}</p>",
              '<div class="table-scroll"><table>',
              "<thead><tr><th>#</th>"]
     if show_season:
@@ -136,6 +141,7 @@ def main():
     current = by_season["2026_27"][:10]
 
     gps = sorted(s["gp"] for s in by_season["2026_27"])
+    gp_min, gp_max = gps[0], gps[-1]
 
     def _pct(sorted_vals, q):
         pos = (len(sorted_vals) - 1) * q
@@ -167,21 +173,25 @@ def main():
         team_pages)
     current_table = build_table(
         current,
-        "2026-27 so far <span class=\"prov-tag\">Provisional</span>",
-        f"Top 10 so far this season, ranked by Net. Only "
-        f"{gp_lo}-{gp_hi} games per team, so this will move a lot.",
-        team_pages)
+        "2026-27 so far",
+        f"Top 10 so far this season, ranked by Net. "
+        f"{gp_min}-{gp_max} games per team (most teams "
+        f"{gp_lo}-{gp_hi}), so this will move a lot.",
+        team_pages,
+        title_html="2026-27 so far "
+                   "<span class=\"prov-tag\">Provisional</span>")
     per_season = []
     for key, label, status in SEASONS:
         tag = (" <span class=\"prov-tag\">Provisional</span>"
                if status == "in progress" else "")
         per_season.append(build_table(
             by_season[key][:10],
-            f"{label} top 10{tag}",
+            f"{label} top 10",
             f"Top 10 of {label}"
             + (" (final)." if status == "final"
                else " so far (provisional)."),
-            team_pages, show_season=False))
+            team_pages, show_season=False,
+            title_html=f"{label} top 10{tag}" if tag else None))
 
     html = HTML_TEMPLATE.replace("__SITE_CSS__", css)
     html = html.replace("__DATESTAMP__", escape(datestamp))
@@ -191,6 +201,8 @@ def main():
     html = html.replace("__DUKE_NET__", f"{duke_final['net']:.1f}")
     html = html.replace("__GP_LO__", str(gp_lo))
     html = html.replace("__GP_HI__", str(gp_hi))
+    html = html.replace("__GP_MIN__", str(gp_min))
+    html = html.replace("__GP_MAX__", str(gp_max))
     html = html.replace("__HEADLINE__", headline_table)
     html = html.replace("__CURRENT__", current_table)
     html = html.replace("__PER_SEASON__", "\n".join(per_season))
@@ -218,7 +230,7 @@ __SITE_CSS__
 <a href="distributions.html">Distributions</a>
 <a href="3season.html">3-Season</a>
 <a href="shot-profiles.html">Shot Profiles</a>
-<a href="players/">Top-25 players</a>
+<a href="players/">Top players</a>
 <a href="history.html">History</a>
 <a href="how-to-read.html">How to read</a>
 </nav>
@@ -232,7 +244,8 @@ model, not KenPom's numbers. Click a team name for that team's own
 page.</p>
 
 <p class="warn"><strong>Why 2026-27 is not in the headline table.</strong>
-The current season is only __GP_LO__-__GP_HI__ games per team so far,
+The current season is only __GP_MIN__-__GP_MAX__ games per team so far
+(most teams __GP_LO__-__GP_HI__),
 and early-season Nets are inflated by blowouts. __ILL_TEAM__ sits at
 __ILL_NET__ after just __ILL_GP__ games, which would falsely top Duke's
 __DUKE_NET__ final from 2024-25. The current season gets its own

@@ -343,6 +343,106 @@ def test_ratings_on_real_aggregation():
         assert abs(sum(r["rpr_components"].values()) - r["rpr"]) < 1e-9, r
 
 
+def test_d1_only_centers():
+    """RPR v1.2 centers come from D1 players only.
+
+    Fixture: Alpha is the only D1 team (ratings CSV lists
+    Alpha alone); Beta is non-D1 and much worse. Alpha's two
+    players have identical lines, so with D1-only centers
+    each scores RPR 0 exactly and the qualified D1
+    minutes-weighted mean RPR is 0. If the non-D1 players
+    leaked into the centers, the league ORtg would drop from
+    the Alpha players' own ORtg toward Beta's ~13 and the
+    Alpha RPRs would inflate. This is the regression test
+    for the Dec 2 finding that all-player centers inflated
+    qualified D1 RPRs by about 0.4 (minutes-weighted mean
+    +0.65 instead of about 0)."""
+    import csv as _csv
+    with tempfile.TemporaryDirectory() as tmp:
+        games = [_game("100", "2026-27", "Alpha", "Beta"),
+                 _game("101", "2026-27", "Alpha", "Beta")]
+        line = ("30", "15", "6-12", "2-5", "1-2", "6", "3", "2",
+                "1", "1", "2", "4", "2")
+        bad = ("30", "2", "1-10", "0-5", "0-0", "1", "0", "5",
+               "0", "0", "0", "1", "3")
+        summaries = {
+            "100": _summary("100", "Alpha", "Beta",
+                            [_athlete("7", "Sam Star", *line, starter=True),
+                             _athlete("10", "Tom Twin", *line)],
+                            [_athlete("8", "Ben Bad", *bad)]),
+            "101": _summary("101", "Alpha", "Beta",
+                            [_athlete("7", "Sam Star", *line, starter=True),
+                             _athlete("10", "Tom Twin", *line)],
+                            [_athlete("8", "Ben Bad", *bad)]),
+        }
+        data = _setup(tmp, games, summaries)
+        with open(data / "ratings_2026_27.csv", "w", newline="") as h:
+            w = _csv.DictWriter(h, fieldnames=["team", "rank", "net"])
+            w.writeheader()
+            w.writerow({"team": "Alpha", "rank": 1, "net": 20.0})
+        profiles, _ = aggregate_players(data)
+        d1 = [p for p in profiles["2026-27"] if p["team"] == "Alpha"]
+        assert len(d1) == 2, d1
+        for p in d1:
+            # League ORtg is the D1 players' own ORtg, not dragged
+            # down by Beta's ~13.
+            assert abs(p["ratings"]["league_ortg"]
+                       - p["ratings"]["ortg"]) < 1e-9, p["ratings"]
+            assert abs(p["ratings"]["rpr"]) < 0.01, p["ratings"]
+            assert abs(sum(p["ratings"]["rpr_components"].values())
+                       - p["ratings"]["rpr"]) < 1e-9, p["ratings"]
+        qualified = [p for p in d1
+                     if p["totals"]["gp"] >= 2
+                     and (p["ratings"].get("min_pct") or 0) >= 40
+                     and p["ratings"].get("rpr") is not None]
+        assert len(qualified) == 2, qualified
+        mw_mean = (sum(p["ratings"]["rpr"] * p["totals"]["min"]
+                       for p in qualified)
+                   / sum(p["totals"]["min"] for p in qualified))
+        assert abs(mw_mean) < 0.05, mw_mean
+
+
+def test_zero_minutes_per40_none():
+    """GP > 0 but 0 minutes: per-40 is None, not 0.0, and no
+    300.0 ORtg is invented from the points scored.
+
+    A player credited with points in 0 recorded minutes used
+    to get ORtg 300.0 (3 points on 1 possession) and RPR
+    2.07. Now ORtg and RPR are both None, per-40 rates are
+    None, and aggregation does not crash."""
+    with tempfile.TemporaryDirectory() as tmp:
+        games = [_game("100", "2026-27", "Alpha", "Beta")]
+        summaries = {
+            "100": _summary("100", "Alpha", "Beta",
+                            [_athlete("7", "Zero Hero", 0, 3, "1-1",
+                                      "0-0", "1-1", 0, 0, 0, 0, 0, 0, 0,
+                                      0),
+                             _athlete("9", "Sam Star", 30, 15, "6-12",
+                                      "2-5", "1-2", 6, 3, 2, 1, 1, 2, 4,
+                                      2)],
+                            [_athlete("8", "Ben Bench", 20, 4, "2-5",
+                                      "0-1", "0-0", 2, 1, 1, 0, 0, 1, 1,
+                                      1)]),
+        }
+        data = _setup(tmp, games, summaries)
+        profiles, _ = aggregate_players(data)
+        zero = [p for p in profiles["2026-27"]
+                if p["name"] == "Zero Hero"][0]
+        assert zero["totals"]["gp"] == 1 and zero["totals"]["min"] == 0
+        assert zero["totals"]["pts"] == 3, zero["totals"]
+        assert all(v is None for v in zero["per_40"].values()), \
+            zero["per_40"]
+        assert zero["ratings"]["ortg"] is None, zero["ratings"]
+        assert zero["ratings"]["rpr"] is None, zero["ratings"]
+        assert zero["ratings"]["rpr_v1"] is None, zero["ratings"]
+        assert zero["ratings"]["rpr_components"] is None, zero["ratings"]
+        # The normal players still got ratings.
+        sam = [p for p in profiles["2026-27"]
+               if p["name"] == "Sam Star"][0]
+        assert sam["ratings"]["ortg"] is not None, sam["ratings"]
+        assert sam["ratings"]["rpr"] is not None, sam["ratings"]
+
+
 def test_top_minutes_floor():
     """A two-minute cameo cannot top the ORtg list by default,
     but does when the floor is turned off."""
@@ -427,5 +527,7 @@ if __name__ == "__main__":
     test_ratings_formulas()
     test_rpr_v12_centering()
     test_ratings_on_real_aggregation()
+    test_d1_only_centers()
+    test_zero_minutes_per40_none()
     test_top_minutes_floor()
     print("all player profile tests passed")

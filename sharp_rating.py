@@ -21,6 +21,17 @@ Formula (points per game added by shooting, above league average):
 Floor: GP >= 5 and MPG >= 20. Players below the floor get no
   SHARP value.
 
+The RPR copied onto each row is v1.2, read straight from the
+players file (ratings.rpr, centered on D1 league averages),
+never recomputed and never the old v1 value. Run this AFTER
+player_profiles.py: if the players file was rebuilt since
+the last SHARP run (for example the Dec 2 v1.2 re-centering),
+this file goes stale and every row carries the old RPR, as
+all 1,832 rows did after the v1.2 port. main() verifies the
+written file against the players file and fails loudly on
+any mismatch, and build_player_pages.py asserts the same
+thing before publishing profile pages.
+
 Stdlib only. Reads data/players_2026_27.json, writes
 data/sharp_2026_27.json and data/sharp_2026_27.csv.
 
@@ -105,7 +116,12 @@ def main():
             "fta_pg": round(fta_pg, 2),
             "ts_pct": sh.get("ts_pct"),
             "efg_pct": sh.get("efg_pct"),
+            # v1.2 RPR, copied from the players file (see module
+            # docstring). SHARP is display-only and never added
+            # to RPR; this column exists so a stale SHARP file
+            # can be caught by comparing it to the players file.
             "rpr": p["ratings"].get("rpr"),
+            "rpr_version": "v1.2",
         })
     out.sort(key=lambda x: x["sharp"], reverse=True)
     for i, row in enumerate(out, 1):
@@ -116,6 +132,10 @@ def main():
         "games_included": payload.get("games_included"),
         "player_count": len(out),
         "d1_only": True,
+        "rpr_version": "v1.2",
+        "rpr_source": ("ratings.rpr from players_2026_27.json, "
+                       "copied per row; re-run after any players "
+                       "rebuild, or the RPRs go stale"),
         "method": (
             "SHARP = (3P% shrunk m=100 - league 3P%) * 3 * 3PA/g "
             "+ (FT% shrunk m=50 - league FT%) * FTA/g, in points per "
@@ -142,6 +162,27 @@ def main():
         for row in out:
             w.writerow({k: ("" if row.get(k) is None else row.get(k))
                         for k in fields})
+    # Build-order verification: the written SHARP file's RPRs
+    # must match the players file exactly. They are copied
+    # from the same payload above, so a mismatch here means
+    # the file on disk was written from a different players
+    # run, or edited by hand.
+    _players_by_key = {(p["athlete_id"], p["team"]): p
+                       for p in players}
+    _written = json.loads((DATA / "sharp_2026_27.json").read_text())
+    _bad = []
+    for row in _written["players"]:
+        _rpr = _players_by_key[
+            (row["athlete_id"], row["team"])]["ratings"]["rpr"]
+        if ((row["rpr"] is None) != (_rpr is None)
+                or (row["rpr"] is not None
+                    and abs(row["rpr"] - _rpr) > 1e-9)):
+            _bad.append(row["name"])
+    if _bad:
+        raise SystemExit(
+            f"SHARP RPR mismatch vs players file for {len(_bad)} "
+            f"rows (e.g. {_bad[:3]}); the SHARP file is stale.")
+    print(f"Verified 0 SHARP RPR mismatches vs players file")
     print(f"Wrote data/sharp_2026_27.json + .csv: {len(out)} players")
     print(f"League TS {league_ts:.3f}, 3P {league_3p:.3f}, FT {league_ft:.3f}")
     print("Top 25 SHARP:")

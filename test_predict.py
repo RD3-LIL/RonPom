@@ -30,8 +30,8 @@ def test_predict_margin_home_favored():
     ratings, lo, lt = _ratings()
     m = predict_margin(ratings, lo, lt, _game())
     assert m > 0, f"home favorite should win by points, got {m}"
-    # Per 100: (120+110-107) - (100+95-107) + 4.69 = 39.69,
-    # times ~68 poss / 100 = ~27.0.
+    # Per 100: (120+110-107) - (100+95-107) + 5.33 = 40.33,
+    # times ~68 poss / 100 = ~27.4.
     assert 25.0 < m < 29.0, f"unexpected margin {m}"
 
 
@@ -49,7 +49,7 @@ def test_predict_margin_unknown_team_is_league_average():
     m = predict_margin(ratings, lo, lt,
                        _game(home="Unknown Utes", away="Beta Bears"))
     # Unknown home team is league average: per 100 =
-    # (107+110-107) - (100+107-107) + 4.69 = 14.69, ~68 poss.
+    # (107+110-107) - (100+107-107) + 5.33 = 15.33, ~68 poss.
     assert 8.0 < m < 12.0, f"unexpected margin {m}"
 
 
@@ -142,6 +142,29 @@ def test_predict_all_edge_is_model_minus_implied_market():
     assert r["edge"] == r["margin"] + r["market_spread"]
     assert r["edge"] == r["margin"] - 6.5
     assert r["spread"].startswith("Alpha -")
+
+
+def test_load_ratings_refuses_unconverged():
+    import predict
+    real_solve = predict.solve
+
+    def fake_solve(*args, **kwargs):
+        return {}, 0.0, 0.0, {"converged": False, "iterations": 500,
+                              "max_change": 0.5, "n_games": 0,
+                              "n_teams": 0}
+
+    predict.solve = fake_solve
+    try:
+        try:
+            predict.load_ratings()
+        except RuntimeError as e:
+            assert "did not converge" in str(e)
+        else:
+            raise AssertionError(
+                "load_ratings should have raised on "
+                "an unconverged solve")
+    finally:
+        predict.solve = real_solve
 
 
 def main():

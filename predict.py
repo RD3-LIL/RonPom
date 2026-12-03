@@ -191,6 +191,12 @@ def load_ratings():
     prior, prior_desc = load_prior(SEASON)
     teams, league_o, league_t, info = solve(
         games, prior=prior, return_info=True)
+    if not info["converged"]:
+        raise RuntimeError(
+            f"Ratings: {SEASON} solver did not converge "
+            f"({info['iterations']} iterations, max change "
+            f"{info['max_change']:.2g}); refusing to predict "
+            "from unconverged ratings")
     print(f"Ratings: {SEASON}, {info['n_games']} games, "
           f"{info['n_teams']} teams, league OffEff {league_o:.1f}, "
           f"tempo {league_t:.1f}, prior: {prior_desc}", flush=True)

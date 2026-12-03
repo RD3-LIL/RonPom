@@ -18,7 +18,10 @@ Writes: shot-profiles.html, and prints reconciliation counts.
 """
 
 import json
+import math
+import statistics
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 
 BASE = Path("/home/hatch/workspace/kenpom-clone")
@@ -253,7 +256,22 @@ def court_chart(shots, team_id, team_name, season_label):
             f"<p class=\"note\">{note}</p>{svg}{COURT_LEGEND}")
 
 
-def scatter_chart(rows, names):
+def scatter_axes(rows):
+    """Axis limits from the data, with a small pad, so no team
+    plots outside the SVG. The old hardcoded axes (x 0.97-1.12,
+    y 0.85-1.35) dropped the coldest teams: Saint Peter's
+    (xPPS 0.966, PPS 0.694) plotted outside the 460-tall SVG
+    and was invisible, and searching it highlighted nothing."""
+    xs = [s["off"]["xpps"] for _, s in rows]
+    ys = [s["off"]["pps"] for _, s in rows]
+    x0 = math.floor((min(xs) - 0.005) * 100) / 100
+    x1 = math.ceil((max(xs) + 0.005) * 100) / 100
+    y0 = math.floor((min(ys) - 0.01) * 20) / 20
+    y1 = math.ceil((max(ys) + 0.01) * 20) / 20
+    return (x0, x1, y0, y1)
+
+
+def scatter_chart(rows, names, axes=None):
     """Scatter plot: every D1 team, xPPS (selection) vs PPS (making).
     The dashed diagonal is PPS equals xPPS. Teams above it are shooting
     hot, teams below it are shooting cold. Inline SVG, no JS library.
@@ -262,12 +280,15 @@ def scatter_chart(rows, names):
     runs left from the dot), and Iowa and Notre Dame get opposite
     sides and different heights so they cannot overlap. The searched
     team is highlighted by JS using the empty highlight elements at
-    the end of this SVG."""
+    the end of this SVG. Axes come from scatter_axes() (the data
+    range), never hardcoded, so the coldest team is always inside
+    the plot."""
     w, h = 660, 460
     left, right, top, bottom = 55, 15, 20, 50
     pw, ph = w - left - right, h - top - bottom
-    x0, x1 = 0.97, 1.12
-    y0, y1 = 0.85, 1.35
+    if axes is None:
+        axes = scatter_axes(rows)
+    x0, x1, y0, y1 = axes
 
     def px(x):
         return left + (x - x0) / (x1 - x0) * pw
@@ -281,20 +302,35 @@ def scatter_chart(rows, names):
              f'aria-label="Scatter plot of shot selection versus actual points per shot">'
              f'<rect x="0" y="0" width="{w}" height="{h}" fill="#ffffff" '
              f'stroke="#d0d7de"/>']
-    for xv in (1.00, 1.05, 1.10):
+    # Gridlines every 0.05 on x and every 0.1 on y, inside the axes.
+    xticks = []
+    _xv = math.ceil(x0 / 0.05) * 0.05
+    while _xv <= x1 + 1e-9:
+        xticks.append(round(_xv, 2))
+        _xv += 0.05
+    for xv in xticks:
         parts.append(f'<line x1="{px(xv):.1f}" y1="{top}" x2="{px(xv):.1f}" '
                      f'y2="{top + ph}" stroke="#eaeef2"/>'
                      f'<text x="{px(xv):.1f}" y="{top + ph + 16}" font-size="11" '
                      f'fill="#656d76" text-anchor="middle">{xv:.2f}</text>')
-    for yv in (0.9, 1.0, 1.1, 1.2, 1.3):
+    yticks = []
+    _yv = math.ceil(y0 / 0.1) * 0.1
+    while _yv <= y1 + 1e-9:
+        yticks.append(round(_yv, 1))
+        _yv += 0.1
+    for yv in yticks:
         parts.append(f'<line x1="{left}" y1="{py(yv):.1f}" x2="{left + pw}" '
                      f'y2="{py(yv):.1f}" stroke="#eaeef2"/>'
                      f'<text x="{left - 6}" y="{py(yv) + 4:.1f}" font-size="11" '
                      f'fill="#656d76" text-anchor="end">{yv:.1f}</text>')
-    parts.append(f'<line x1="{px(0.97):.1f}" y1="{py(0.97):.1f}" '
-                 f'x2="{px(1.12):.1f}" y2="{py(1.12):.1f}" stroke="#1f2328" '
+    # Diagonal PPS == xPPS, clipped to the plot: from
+    # (max(x0, y0), same) to (min(x1, y1), same).
+    _d0, _d1 = max(x0, y0), min(x1, y1)
+    _dm = (_d0 + _d1) / 2
+    parts.append(f'<line x1="{px(_d0):.1f}" y1="{py(_d0):.1f}" '
+                 f'x2="{px(_d1):.1f}" y2="{py(_d1):.1f}" stroke="#1f2328" '
                  f'stroke-width="1.5" stroke-dasharray="5 4"/>'
-                 f'<text x="{px(1.045):.1f}" y="{py(1.075) - 8:.1f}" font-size="11" '
+                 f'<text x="{px(_dm):.1f}" y="{py(_dm) - 8:.1f}" font-size="11" '
                  f'fill="#1f2328" text-anchor="middle">Actual equals shot quality</text>')
     for tid, s in rows:
         parts.append(f'<circle id="scatter-dot-{tid}" data-tid="{tid}" '
@@ -396,7 +432,7 @@ def team_table(rows, names, gp, title, subtitle, table_id="off-table"):
              '<span class="swatch cold-swatch"></span> Blue: making less than the shots are worth (cold).</p>',
              f'<button type="button" class="toggle-cols" data-table="{table_id}">Show more columns</button>',
              '<div class="table-scroll"><table class="ratings" id="' + table_id + '">',
-             "<thead><tr><th>Rank</th><th>Team</th><th>GP</th>"
+             "<thead><tr><th>Rank</th><th>Team</th><th>GP*</th>"
              "<th>Shot quality</th><th>Actual pts/shot</th><th>3P share</th>"
              "<th class=\"extra\">FGA/G</th><th class=\"extra\">Rim share</th>"
              "<th class=\"extra\">Rim FG%</th><th class=\"extra\">3P FG%</th>"
@@ -420,6 +456,10 @@ def team_table(rows, names, gp, title, subtitle, table_id="off-table"):
             f"<td class=\"extra\">{d['xpps']:.3f}</td>"
             f"<td class=\"extra\">{d['pps']:.3f}</td></tr>")
     lines.append("</tbody></table></div>")
+    lines.append("<p class=\"footnote\">* GP counts every game in the "
+                 "games file, including games against non-D1 opponents; "
+                 "the ratings GP counts D1 games only. So a team can "
+                 "show 11 GP here and 8 in the ratings.</p>")
     return "\n".join(lines)
 
 
@@ -438,7 +478,7 @@ def def_team_table(rows, names, gp, title, subtitle, table_id="def-table"):
     lines.extend([f"<h2>{title}</h2><p class=\"note\">{subtitle}</p>",
              f'<button type="button" class="toggle-cols" data-table="{table_id}">Show more columns</button>',
              '<div class="table-scroll"><table class="ratings" id="' + table_id + '">',
-             "<thead><tr><th>Rank</th><th>Team</th><th>GP</th>"
+             "<thead><tr><th>Rank</th><th>Team</th><th>GP*</th>"
              "<th>Shot quality allowed</th><th>Actual pts allowed</th>"
              "<th>Rim share allowed</th>"
              "<th class=\"extra\">FGA/G allowed</th>"
@@ -463,6 +503,9 @@ def def_team_table(rows, names, gp, title, subtitle, table_id="def-table"):
             f"<td class=\"extra\">{z['corner3'][0]:.1%}</td>"
             f"<td class=\"extra\">{z['above3'][0]:.1%}</td></tr>")
     lines.append("</tbody></table></div>")
+    lines.append("<p class=\"footnote\">* GP counts every game in the "
+                 "games file, including games against non-D1 opponents; "
+                 "the ratings GP counts D1 games only.</p>")
     return "\n".join(lines)
 
 
@@ -557,7 +600,7 @@ function filterList(inputEl, listEl, onPick) {
   }
 }
 function scatterXY(t) {
-  return { x: 55 + (t.xpps - 0.97) / 0.15 * 590, y: 20 + 390 - (t.pps - 0.85) / 0.5 * 390 };
+  return { x: 55 + (t.xpps - __SC_X0__) / __SC_XR__ * 590, y: 20 + 390 - (t.pps - __SC_Y0__) / __SC_YR__ * 390 };
 }
 function highlightScatter(tid) {
   var t = TEAMS[tid];
@@ -656,8 +699,14 @@ function bindTableFilter(inputId, tableId) {
 """
 
 
-def build_search_js(teams_js, default_labels_js):
-    return JS_TEMPLATE.replace("__TEAMS__", json.dumps(teams_js, separators=(",", ":"))).replace("__LABELS__", json.dumps(default_labels_js, separators=(",", ":")))
+def build_search_js(teams_js, default_labels_js, axes=None):
+    js = JS_TEMPLATE.replace("__TEAMS__", json.dumps(teams_js, separators=(",", ":"))).replace("__LABELS__", json.dumps(default_labels_js, separators=(",", ":")))
+    if axes is None:
+        axes = (0.97, 1.12, 0.85, 1.35)
+    x0, x1, y0, y1 = axes
+    js = (js.replace("__SC_X0__", repr(x0)).replace("__SC_XR__", repr(round(x1 - x0, 3)))
+            .replace("__SC_Y0__", repr(y0)).replace("__SC_YR__", repr(round(y1 - y0, 3))))
+    return js
 
 
 def main():
@@ -783,11 +832,14 @@ def main():
     # Default scatter label boxes, in SVG units, for the JS overlap
     # check when a searched team gets a label. Same geometry as
     # scatter_chart: viewBox 660x460, left 55, right 15, top 20,
-    # bottom 50, x 0.97 to 1.12, y 0.85 to 1.35, font 11.
+    # bottom 50, font 11, axes from scatter_axes(rows26).
+    axes26 = scatter_axes(rows26)
+    print(f"scatter axes 2026-27: x {axes26[0]}-{axes26[1]}, "
+          f"y {axes26[2]}-{axes26[3]}", flush=True)
     def _spx(x):
-        return 55 + (x - 0.97) / 0.15 * 590
+        return 55 + (x - axes26[0]) / (axes26[1] - axes26[0]) * 590
     def _spy(y):
-        return 20 + 390 - (y - 0.85) / 0.5 * 390
+        return 20 + 390 - (y - axes26[2]) / (axes26[3] - axes26[2]) * 390
     default_labels_js = []
     for _name, _anchor, _dx, _dy in [
             ("Illinois Fighting Illini", "end", -10, -8),
@@ -853,14 +905,80 @@ def main():
             " details.more-section summary { cursor: pointer; font-size: 17px;\n"
             "   font-weight: 700; padding: 10px 0; }\n"
             " .footnote { font-size: 13px; color: #656d76; }\n")
+    def _fmt_ds(ds):
+        return datetime.strptime(ds, "%Y%m%d").strftime("%b %-d")
+    # Datestamp from the mined files themselves, never hardcoded:
+    # games mined and shots in each season, and the latest shot
+    # date. If the mined files lag the games file, say so plainly
+    # instead of leaving the page silently stale.
+    _shot_dates26 = sorted({s["date"] for s in shots26})
+    _through26 = _shot_dates26[-1] if _shot_dates26 else "20261127"
+    _mined_games26 = len({s["event_id"] for s in shots26})
+    _mined_games25 = len({s["event_id"] for s in shots25})
+    _games26 = json.load(open(BASE / "data/games_2026_27.json"))
+    _latest_game26 = max(g["date"] for g in _games26
+                         if g["home_score"] or g["away_score"])
+    _lag_games = sum(1 for g in _games26
+                     if g["date"] > _through26
+                     and (g["home_score"] or g["away_score"]))
+    _stale_warn = ""
+    if _lag_games:
+        _stale_warn = (
+            f'<p class="warn"><strong>Shot data is behind the ratings.</strong> '
+            f'This page is through {_fmt_ds(_through26)} games; the ratings '
+            f'are through {_fmt_ds(_latest_game26)} games, so {_lag_games} '
+            f'games played since are not in the shot tables or scatter yet.</p>')
+    # Shot coverage varies by team: some games have no play-by-play
+    # feed, so their shots never enter the mined file. Box FGA here
+    # is the players file total (all games, including non-D1
+    # opponents, so coverage reads a little low for teams that
+    # played non-D1 opponents). Median mined FGA per game and the
+    # teams under 40 a game are computed from the current data.
+    _box_fga = defaultdict(int)
+    for _p in players:
+        _box_fga[_p["team"]] += (_p.get("totals") or {}).get("fga", 0)
+    _fga_per_g = [(s["off"]["fga"] / max(1, gp26.get(tid, 1)),
+                   names26.get(tid, tid)) for tid, s in rows26]
+    _med_fga_g = statistics.median(v for v, _ in _fga_per_g)
+    _thin_teams = sorted(n for v, n in _fga_per_g if v < 40)
+    _cov_bits = []
+    _iowa_pct = None
+    for _name in ("Iowa Hawkeyes", "North Carolina A&T Aggies",
+                  "Illinois Fighting Illini"):
+        _tid = next((t for t, n in names26.items() if n == _name), None)
+        if _tid is None or _tid not in teams_js:
+            continue
+        _mined = teams_js[str(_tid)]["fga"]
+        _box = _box_fga.get(_name, 0)
+        if _box:
+            _cov_bits.append(
+                f"{short_name(_name)} {_mined} mined vs {_box} box "
+                f"({_mined / _box:.0%})")
+            if _name == "Iowa Hawkeyes":
+                _iowa_pct = _mined / _box
+    _coverage_note = (
+        f"<p class=\"note\"><strong>Shot coverage varies by team.</strong> "
+        f"Median mined field-goal attempts are {_med_fga_g:.1f} per game; "
+        f"a team well below that usually had a game or two with no "
+        f"play-by-play feed, so those shots are missing, not zero. "
+        + ("Coverage, mined vs box-score FGA: " + "; ".join(_cov_bits) + ". "
+           if _cov_bits else "")
+        + ("Thin coverage (under 40 mined FGA per game): "
+           + ", ".join(short_name(n) for n in _thin_teams) + ". " if _thin_teams else "")
+        + (f"Iowa is one of the five scatter-labelled hot teams on only about "
+           f"{_iowa_pct:.0%} of its shots, so read its hot shooting with that in mind.</p>"
+           if _iowa_pct is not None else "</p>"))
     html = []
     html.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
                 "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
                 "<title>Shot Profiles - College Ratings</title>\n<style>" + css + "</style>\n"
                 "</head>\n<body>\n<h1>Shot Profiles</h1>\n"
-                "<p class=\"datestamp\">2026-27 through Nov 28 games (1,496 games mined, "
-                "179,105 shots); 2025-26 full season for comparison (6,275 games, "
-                "738,247 shots)</p>\n"
+                f"<p class=\"datestamp\">2026-27 through {_fmt_ds(_through26)} games "
+                f"({_mined_games26:,} games mined, {len(shots26):,} shots); "
+                f"2025-26 full season for comparison ({_mined_games25:,} games, "
+                f"{len(shots25):,} shots)</p>\n"
+                + _stale_warn +
+                _coverage_note +
                 "<div class=\"summary-box\"><strong>In short:</strong><ul>"
                 f"<li>Shot quality means how good the shots are. Layups and open threes are good shots. Long twos are bad shots.</li>"
                 f"<li>Illinois takes good shots and is making far more than they are worth, so expect its scoring per shot to cool off.</li>"
@@ -875,7 +993,7 @@ def main():
                 "<a href=\"distributions.html\">Distributions</a>\n"
                 "<a href=\"3season.html\">3-Season</a>\n"
                 "<a href=\"shot-profiles.html\">Shot Profiles</a>\n"
-                "<a href=\"players/\">Top-25 players</a>\n"
+                "<a href=\"players/\">Top players</a>\n"
                 "<a href=\"history.html\">History</a>\n"
                 "<a href=\"how-to-read.html\">How to read</a>\n</nav>\n")
     # First screen, in this order: scatter plot, then the Illinois
@@ -896,7 +1014,7 @@ def main():
                 '<ul id="scatter-list" class="search-list" style="display:none"></ul></div>'
                 '<p class="note" id="scatter-readout">Search a team above to highlight it on the scatter and see its shot chart below. '
                 "Illinois, Iowa, Notre Dame, Saint Louis, and South Dakota are labelled already.</p>")
-    html.append(scatter_chart(rows26, names26))
+    html.append(scatter_chart(rows26, names26, axes26))
     html.append(SCATTER_LEGEND)
     html.append('<p class="takeaway"><strong>Takeaway:</strong> Illinois, Iowa, and Notre Dame sit well above the line. They are making far more than their shots are worth. South Dakota sits almost on the line: the best shots in the country, making about what they should.</p>')
     ill_svg = ""
@@ -943,11 +1061,14 @@ def main():
     html.append(DEF_BAR_LEGEND)
     html.append(f'<p class="takeaway"><strong>Takeaway:</strong> {names26.get(rows26_def[0][0], "")} forces the worst shots so far, {rows26_def[0][1]["def"]["xpps"]:.3f} shot quality allowed. The best defenses keep opponents away from the rim and push them into long twos.</p>')
     html.append('<details class="more-section"><summary>Full list, best to worst</summary>')
+    _gp26_vals = sorted(gp26.get(tid, 0) for tid, _ in rows26)
+    _gp26_lo, _gp26_hi = _gp26_vals[0], _gp26_vals[-1]
     html.append(team_table(
         rows26, names26, gp26, "2026-27 team shot profiles, best to worst",
-        "Best shots at the top, rank 1 to 365. Early season: "
-        "6 to 8 games per team, so these numbers will move. The 2025-26 table "
-        "further down is the stable one.", table_id="off-2026-27"))
+        f"Best shots at the top, rank 1 to 365. Early season: "
+        f"{_gp26_lo} to {_gp26_hi} games per team (GP counts non-D1 games "
+        f"too), so these numbers will move. The 2025-26 table "
+        f"further down is the stable one.", table_id="off-2026-27"))
     html.append("<h2>2026-27 defensive shot profiles</h2>"
                 "<p class=\"note\">Best shot defense at the top, ranked by shot quality allowed, "
                 "lowest is best. Shot quality allowed is how good the shots are that a team lets opponents take, "
@@ -958,8 +1079,9 @@ def main():
                                "Best shot defense, 2026-27 (lowest shot quality allowed)"))
     html.append(def_team_table(
         rows26_def, names26, gp26, "2026-27 defensive shot profiles",
-        "Sorted by shot quality allowed, best at the top, rank 1 to 365. Early season: "
-        "6 to 8 games per team, so these numbers will move.", table_id="def-2026-27"))
+        f"Sorted by shot quality allowed, best at the top, rank 1 to 365. Early season: "
+        f"{_gp26_lo} to {_gp26_hi} games per team (GP counts non-D1 games too), "
+        f"so these numbers will move.", table_id="def-2026-27"))
 
     html.append("<h2>2026-27 players: most shots</h2>"
                 "<p class=\"note\">Players with 40 or more field-goal "
@@ -1030,7 +1152,7 @@ def main():
                 "Linked from the site topnav. Rebuilt by daily_update.sh from "
                 "the mined shot files.</footer>\n"
                 "<p class=\"footnote\">Technical note: shot quality is xPPS, expected points per shot from shot location, using the 2025-26 league rate for each zone. Actual points per shot is PPS, what actually went in. Shot quality allowed is the same idea for opponents.</p>\n")
-    html.append(build_search_js(teams_js, default_labels_js))
+    html.append(build_search_js(teams_js, default_labels_js, axes26))
     html.append("</body>\n</html>\n")
     out = BASE / "shot-profiles.html"
     out.write_text("\n".join(html))

@@ -14,11 +14,32 @@ predict 2025-26) say how the model would have done. This
 log says how it is doing now, on the current season, with
 the current ratings. Same metrics as the backtests, so the
 live numbers can be judged against the same baseline:
-accuracy 66.9%, Brier 0.2105, log loss 0.6081 for win/loss,
-and the market beating the model on spread MAE. A small
-live sample is noisy, so every metric is reported with its
-game count, and no conclusion is drawn from a handful of
-games.
+accuracy 67.0%, Brier 0.2102, log loss 0.6074 for win/loss
+(the 5.33-era baseline, re-estimated Nov 20, 2026; the old
+4.69-era baseline was 66.9% / 0.2105 / 0.6081), and the
+market beating the model on spread MAE. A small live sample
+is noisy, so every metric is reported with its game count,
+and no conclusion is drawn from a handful of games.
+
+One row per game: a game is predicted in several dated
+files (up to three days out), so the log keeps only the
+latest forecast before tipoff, the one with the freshest
+market line. Earlier forecasts of the same game are
+replaced, never double-counted. Each scored row also
+carries the constants its forecast was made with
+(home_court, logistic_a, logistic_b), because those
+changed mid-season (home court 4.69 to 5.33 on Nov 23,
+2026; temperature T=1.5, logistic 0.150/0.148 to
+0.100/0.099, on Nov 29, 2026). Prediction files carry no
+version stamp, so the constants are inferred from the
+prediction date against those documented change dates
+(see _version_for_date). The market line's capture time is
+carried through as market_captured_at when the prediction
+file has it (Nov 29 and later); earlier files have none,
+so those rows cannot say when their line was captured.
+market_source names the line's origin (ESPN scoreboard
+odds, the live morning pull), so a live line cannot be
+confused with the backtest's post-game pickcenter line.
 
 Metrics per scored row:
   correct_pick: model win prob > 0.5 matches the home winner.
@@ -55,21 +76,32 @@ SCORE_FIELDS = [
     "prediction_file", "prediction_date", "game_date", "tipoff",
     "home", "away", "home_short", "away_short", "neutral_site",
     "margin", "spread", "home_win_prob", "market_spread", "edge",
+    "home_court", "logistic_a", "logistic_b",
+    "market_captured_at", "market_source",
     "trap", "trap_score", "trap_flags", "trap_favorite",
     "home_score", "away_score", "actual_home_margin", "home_won",
     "correct_pick", "brier", "logloss", "model_abs_err",
     "market_abs_err", "edge_cover", "trap_dog_covers",
     "trap_dog_wins",
 ]
-BASELINE = {"accuracy": 0.669, "brier": 0.2105, "logloss": 0.6081}
+# 5.33-era win/loss baseline, fit 2024-25 / predict 2025-26
+# (comparisons/home_court_2026-11-20.md). The 4.69-era
+# baseline was 0.669 / 0.2105 / 0.6081.
+BASELINE = {"accuracy": 0.670, "brier": 0.2102, "logloss": 0.6074}
 BREAKEVEN = 0.524
 # Full-season spread backtest, fit 2024-25 / predict 2025-26
-# (comparisons/spread_backtest_2025_26.md). Shown next to the
-# live edge cover so a small live sample is never read alone:
-# the full season says the model has no edge over the market.
-FULL_SEASON_EDGE = {2.0: {"n": 3651, "rate": 0.505},
-                    3.0: {"n": 3106, "rate": 0.504},
-                    5.0: {"n": 2096, "rate": 0.493}}
+# (comparisons/spread_backtest_2025_26.md, re-filed Dec 2,
+# 2026 with home court 5.33 from predict.py). Shown next to
+# the live edge cover so a small live sample is never read
+# alone: the full season says the model has no edge over the
+# market.
+FULL_SEASON_EDGE = {2.0: {"n": 3634, "rate": 0.5055},
+                    3.0: {"n": 3104, "rate": 0.5058},
+                    5.0: {"n": 2103, "rate": 0.4964}}
+# Trap headline suppression: below this many scored trap
+# games the cover rate is not quoted as a headline, only the
+# count and a confidence interval (see report_text).
+TRAP_MIN_N = 10
 
 
 def _edge_significance(rate, n):
@@ -109,6 +141,79 @@ def prediction_date_from_filename(path):
     if m:
         return "".join(m.groups())
     return Path(path).stem
+
+
+# Documented mid-season constant changes in predict.py, as
+# (cutover prediction_date, home_court, logistic_a,
+# logistic_b). Prediction files carry no version stamp, so a
+# scored row's constants are inferred from its prediction
+# date: home court 4.69 -> 5.33 on Nov 23, 2026
+# (comparisons/home_court_2026-11-20.md), and the Nov 29,
+# 2026 temperature change (comparisons/grok_fixes.md) divided
+# the locked logistic coefficients by T=1.5 (0.150/0.148 ->
+# 0.100/0.099). If the constants ever change again, add a
+# cutover here; the log then stays honest about which
+# forecast used which constants.
+VERSION_CUTOVERS = [
+    ("20261123", 5.33, 0.150, 0.148),
+    ("20261129", 5.33, 0.100, 0.099),
+]
+
+
+def _version_for_date(pred_date):
+    """(home_court, logistic_a, logistic_b) for a forecast
+    made on pred_date (YYYYMMDD)."""
+    hc, a, b = 4.69, 0.150, 0.148
+    for cut, cut_hc, cut_a, cut_b in VERSION_CUTOVERS:
+        if pred_date >= cut:
+            hc, a, b = cut_hc, cut_a, cut_b
+    return hc, a, b
+
+
+def _logistic_label(a, b):
+    """Short label for a logistic version, for calibration
+    splits: 'pre-T1.5 (a=0.150, b=0.148)' or
+    'T=1.5 (a=0.100, b=0.099)'."""
+    if abs(a - 0.100) < 1e-9 and abs(b - 0.099) < 1e-9:
+        return "T=1.5 (a=0.100, b=0.099)"
+    return f"pre-T1.5 (a={a:.3f}, b={b:.3f})"
+
+
+def calibration_table(rows):
+    """Live calibration, 10% buckets of predicted home-win
+    probability vs actual home win rate, split by logistic
+    version. Returns a list of dicts with keys version,
+    bucket_lo, bucket_hi, n, mean_pred, actual. Rows without
+    a logistic version fall back to _version_for_date on
+    their prediction_date. Empty buckets are omitted; the
+    0-10% bucket on a small live sample is one game and
+    means nothing on its own."""
+    by_version = {}
+    for r in rows:
+        p = _float(r, "home_win_prob")
+        if p is None or r.get("home_won") in (None, ""):
+            continue
+        a = _float(r, "logistic_a")
+        b = _float(r, "logistic_b")
+        if a is None or b is None:
+            _, a, b = _version_for_date(r.get("prediction_date", ""))
+        label = _logistic_label(a, b)
+        bucket = min(9, int(p * 10))
+        by_version.setdefault(label, {}).setdefault(
+            bucket, []).append((p, int(r["home_won"])))
+    out = []
+    for label in sorted(by_version):
+        for bucket in sorted(by_version[label]):
+            rs = by_version[label][bucket]
+            out.append({
+                "version": label,
+                "bucket_lo": bucket * 10,
+                "bucket_hi": bucket * 10 + 10,
+                "n": len(rs),
+                "mean_pred": sum(p for p, _ in rs) / len(rs),
+                "actual": sum(y for _, y in rs) / len(rs),
+            })
+    return out
 
 
 def load_games():
@@ -155,6 +260,7 @@ def score_row(pred, pred_file, pred_date, game):
         if market_fav is not None:
             trap_dog_covers = 1 if actual_fav < market_fav else 0
         trap_dog_wins = 1 if actual_fav < 0 else 0
+    hc, log_a, log_b = _version_for_date(pred_date)
     return {
         "prediction_file": pred_file,
         "prediction_date": pred_date,
@@ -170,6 +276,18 @@ def score_row(pred, pred_file, pred_date, game):
         "home_win_prob": pred.get("home_win_prob", ""),
         "market_spread": pred.get("market_spread", ""),
         "edge": pred.get("edge", ""),
+        "home_court": hc,
+        "logistic_a": log_a,
+        "logistic_b": log_b,
+        "market_captured_at": pred.get("market_captured_at") or "",
+        # Line source, so a live line is never mixed up with
+        # the backtest's post-game pickcenter line
+        # (comparisons/spread_backtest_2025_26.md): every line
+        # in this log is ESPN's scoreboard odds as captured by
+        # the morning predict.py run, provider unlabeled by
+        # ESPN. Empty when no line was captured for this game.
+        "market_source": ("ESPN scoreboard odds"
+                          if market is not None else ""),
         "trap": _bool_str(is_trap),
         "trap_score": pred.get("trap_score", ""),
         "trap_flags": pred.get("trap_flags", ""),
@@ -241,6 +359,11 @@ def summarize(rows):
     out["n_trap"] = len(traps)
     out["trap_dog_cover"], _ = _rate(traps, "trap_dog_covers")
     out["trap_dog_win"], _ = _rate(traps, "trap_dog_wins")
+    scored_traps = [r for r in traps
+                    if r.get("trap_dog_covers") != ""]
+    out["n_trap_scored"] = len(scored_traps)
+    out["trap_dog_cover_sig"] = _edge_significance(
+        out["trap_dog_cover"], len(scored_traps))
     return out
 
 
@@ -248,16 +371,17 @@ def _pct(x):
     return f"{x:.1%}" if x is not None else "-"
 
 
-def report_text(summary, n_new):
+def report_text(summary, n_new, rows=None):
     s = summary
     lines = []
     lines.append("# Live predictions scorecard")
     lines.append("")
-    lines.append(f"Scored {s['n']} live predictions so far. "
-                 f"Each row is one "
-                 f"forecast from a dated predictions file, matched "
-                 f"to its final score after the game. Predictions "
-                 f"are never overwritten, so this log only grows.")
+    lines.append(f"Scored {s['n']} live games so far. Each row is "
+                 f"one game, the latest forecast before tipoff, "
+                 f"matched to its final score after the game. A "
+                 f"game predicted in several dated files is scored "
+                 f"once, from its freshest forecast, so the log "
+                 f"counts games, not forecasts.")
     lines.append("")
     if not s["n"]:
         lines.append("No games have finished yet.")
@@ -311,19 +435,76 @@ def report_text(summary, n_new):
     lines.append("")
     lines.append(f"Breakeven at -110 is {BREAKEVEN:.1%}. None of "
                  "the live edge rates is significant at p < 0.05 "
-                 "on its sample size (for example 59.1% on 110 "
-                 "games is z~1.4, p~0.08), and the full-season "
-                 "backtest (fit 2024-25, predict 2025-26, "
-                 "thousands of games) is about 50% at every "
-                 "threshold: no edge. The live 59% is a small, "
-                 "home-heavy early-season sample, not a finding.")
+                 "on its sample size (see the z and p columns), "
+                 "and the full-season backtest (fit 2024-25, "
+                 "predict 2025-26, thousands of games) is about "
+                 "50% at every threshold: no edge. The live rates "
+                 "are a small, home-heavy early-season sample, not "
+                 "a finding.")
     lines.append("")
     lines.append("## Trap games")
     lines.append("")
-    lines.append(f"{s['n_trap']} trap games scored. Underdog cover "
-                 f"{_pct(s['trap_dog_cover'])}, underdog win "
-                 f"{_pct(s['trap_dog_win'])}.")
+    n_ts = s.get("n_trap_scored", 0)
+    if n_ts < TRAP_MIN_N:
+        # Trap stays a watch list: below 10 scored trap games
+        # the cover rate is not quoted as a headline, only the
+        # count and a confidence interval, so 6/8 never reads
+        # as "75%".
+        sig = s.get("trap_dog_cover_sig") or {}
+        ci = ""
+        if sig.get("ci_low") is not None:
+            lo = max(0.0, sig["ci_low"])
+            hi = min(1.0, sig["ci_high"])
+            ci = f" 95% CI {lo:.0%}-{hi:.0%}."
+        n_cover = (round(s["trap_dog_cover"] * n_ts)
+                   if s["trap_dog_cover"] is not None else 0)
+        n_win = (round(s["trap_dog_win"] * s["n_trap"])
+                 if s["trap_dog_win"] is not None else 0)
+        lines.append(f"{s['n_trap']} trap games scored "
+                     f"({n_ts} with a market line to judge "
+                     f"cover). Underdog covered {n_cover} of "
+                     f"{n_ts} and won {n_win} of {s['n_trap']} "
+                     f"outright. No cover rate is quoted as a "
+                     f"headline below {TRAP_MIN_N} scored trap "
+                     f"games: the sample is too small for a "
+                     f"percentage to mean anything.{ci} Trap "
+                     f"stays a watch list, not a pick.")
+    else:
+        lines.append(f"{s['n_trap']} trap games scored. Underdog "
+                     f"cover {_pct(s['trap_dog_cover'])}, "
+                     f"underdog win {_pct(s['trap_dog_win'])}.")
     lines.append("")
+    if rows is not None:
+        lines.append("## Live calibration (predicted vs actual "
+                     "home win rate)")
+        lines.append("")
+        calib = calibration_table(rows)
+        n_post = sum(c["n"] for c in calib
+                     if c["version"].startswith("T=1.5"))
+        lines.append(f"Predicted home-win probability buckets vs "
+                     f"the actual home win rate, split by the "
+                     f"logistic version the forecast was made "
+                     f"with. Only {n_post} scored games use the "
+                     f"current T=1.5 calibration (adopted Nov 29, "
+                     f"2026); until about 500 post-change games "
+                     f"exist, live calibration is unvalidated, "
+                     f"and the pooled table is dominated by "
+                     f"pre-change forecasts. The 60-90% "
+                     f"overconfidence in the pooled table is "
+                     f"mostly those pre-change forecasts; the "
+                     f"post-change rows are too few to judge the "
+                     f"current calibration yet.")
+        lines.append("")
+        lines.append("| Logistic version | Predicted home win | "
+                     "Games | Mean predicted | "
+                     "Actual home win rate |")
+        lines.append("| --- | --- | --- | --- | --- |")
+        for c in calib:
+            lines.append(f"| {c['version']} | "
+                         f"{c['bucket_lo']}-{c['bucket_hi']}% | "
+                         f"{c['n']} | {c['mean_pred']:.3f} | "
+                         f"{c['actual']:.3f} |")
+        lines.append("")
     lines.append("## Read")
     lines.append("")
     if s["n"] < 100:
@@ -354,17 +535,24 @@ def main():
     parser.add_argument("--report", default=str(REPORT_FILE))
     args = parser.parse_args()
     out_path = Path(args.out)
-    existing = []
-    seen = set()
+    # Games already in the log, so "new" still means a game
+    # scored for the first time. The log itself is rebuilt
+    # from the prediction files each run (see below), so an
+    # old row is never carried forward blind.
+    prev_keys = set()
     if out_path.exists():
         with open(out_path, newline="") as f:
-            existing = list(csv.DictReader(f))
-        for r in existing:
-            seen.add((r["prediction_file"], r["game_date"],
-                      r["home"], r["away"]))
+            for r in csv.DictReader(f):
+                prev_keys.add((r["game_date"], r["home"], r["away"]))
     games = load_games()
     print(f"Games in file: {len(games)} finished")
-    new_rows = []
+    # One row per game: a game is predicted in several dated
+    # files, and the log keeps only the latest forecast before
+    # tipoff, the one with the freshest market line. Files
+    # sort chronologically, so a later file's row replaces an
+    # earlier forecast of the same game; earlier forecasts
+    # are never double-counted.
+    by_game = {}
     for path in sorted(glob.glob(str(DATA / "predictions_*.csv"))):
         pred_file = Path(path).name
         pred_date = prediction_date_from_filename(path)
@@ -372,33 +560,34 @@ def main():
             preds = list(csv.DictReader(f))
         scored_here = 0
         for p in preds:
-            key = (pred_file, p.get("date", ""), p.get("home", ""),
-                   p.get("away", ""))
-            if key in seen:
-                continue
-            game = games.get((p.get("date", ""), p.get("home", ""),
+            game_date = p.get("date", "")
+            if pred_date > game_date:
+                continue  # forecast dated after the game played
+            game = games.get((game_date, p.get("home", ""),
                               p.get("away", "")))
             if game is None:
                 continue
             row = score_row(p, pred_file, pred_date, game)
             if row is None:
                 continue
-            new_rows.append(row)
-            seen.add(key)
+            by_game[(game_date, p.get("home", ""),
+                     p.get("away", ""))] = row
             scored_here += 1
         print(f"{pred_file}: {len(preds)} predictions, "
-              f"{scored_here} newly scored")
-    all_rows = existing + new_rows
-    all_rows.sort(key=lambda r: (r["prediction_date"], r["game_date"],
-                                 r["home"], r["away"]))
+              f"{scored_here} matched to finished games")
+    all_rows = sorted(by_game.values(),
+                      key=lambda r: (r["prediction_date"],
+                                     r["game_date"], r["home"],
+                                     r["away"]))
+    n_new = sum(1 for k in by_game if k not in prev_keys)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=SCORE_FIELDS)
         writer.writeheader()
         writer.writerows(all_rows)
     summary = summarize(all_rows)
-    print(f"Total scored: {summary['n']} "
-          f"({len(new_rows)} new)")
+    print(f"Total scored: {summary['n']} games "
+          f"({n_new} new)")
     if summary["n"]:
         print(f"Accuracy {_pct(summary['accuracy'])}, "
               f"Brier {summary['brier']:.4f}, "
@@ -410,8 +599,26 @@ def main():
     if args.report:
         report_path = Path(args.report)
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(report_text(summary, len(new_rows)))
+        report_path.write_text(
+            report_text(summary, n_new, all_rows))
         print(f"Wrote {report_path}")
+        # Machine-readable calibration, split by logistic
+        # version, for the site builder to embed. The site
+        # builder (build_page.py) reads this, it does not
+        # recompute calibration from the log.
+        calib_path = HERE / "comparisons" / "live_calibration.json"
+        calib_path.parent.mkdir(parents=True, exist_ok=True)
+        calib_path.write_text(json.dumps({
+            "generated_by": "score_predictions.py",
+            "note": ("Live calibration, one row per game "
+                     "(latest forecast before tipoff). Split by "
+                     "logistic version. Until about 500 "
+                     "post-change (T=1.5) rows exist, live "
+                     "calibration is unvalidated."),
+            "n_games": len(all_rows),
+            "buckets": calibration_table(all_rows),
+        }, indent=2))
+        print(f"Wrote {calib_path}")
     print(f"Wrote {out_path}")
     return 0
 

@@ -28,6 +28,7 @@ import csv
 import json
 import re
 import unicodedata
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -109,7 +110,30 @@ def _round(v):
         return None
 
 
+def data_through():
+    """(display date, n_events, n_d1_games).
+
+    Same definitions as build_page.DATASTAMP, so the page
+    agrees with the index: events is every event in the
+    games file, D1 games used is sum of GP / 2 from the
+    ratings CSV, the game set the ratings were solved on.
+    """
+    games = json.loads((DATA / "games_2026_27.json").read_text())
+    played = [g for g in games
+              if (g.get("home_score") or g.get("away_score"))
+              and not g.get("stats_missing")]
+    last = max(g["date"] for g in played) if played else None
+    disp = datetime.strptime(last, "%Y%m%d").strftime("%B %-d, %Y") \
+        if last else "unknown"
+    with open(DATA / "ratings_2026_27.csv", newline="") as f:
+        d1 = sum(int(r["gp"]) for r in csv.DictReader(f)) // 2
+    return disp, len(games), d1
+
+
 def main():
+    through, n_events, n_d1 = data_through()
+    print(f"Data through {through} ({n_events} events, "
+          f"{n_d1} D1 games used)")
     # D1 only, from the ratings CSV. The players JSON carries
     # 3,157 non-D1 players; without this filter the
     # distributions, top-5s and league context included NAIA
@@ -208,6 +232,8 @@ button.clear { margin-left: 8px; padding: 6px 12px; font-size: 14px; cursor: poi
     html = html.replace("__STATS_JSON__", stats_js)
     html = html.replace("__DATA_JSON__", data_js)
     html = html.replace("__PLAYER_COUNT__", str(len(rows)))
+    html = html.replace("__DATA_THROUGH__",
+                        f"{through} ({n_d1} D1 games used)")
     (HERE / "distributions.html").write_text(html)
     print(f"wrote distributions.html, {(HERE / 'distributions.html').stat().st_size} bytes")
 
@@ -239,6 +265,7 @@ __EXTRA_CSS__
 </nav>
 
 <h2>Distributions</h2>
+<p>Data through __DATA_THROUGH__.</p>
 <p>Pick a stat and see how all __PLAYER_COUNT__ players are spread across it.
 The bars are a histogram of the real players, and the dark line is a smooth
 curve that follows the shape of the data. The dashed grey line is the mean.</p>
@@ -247,7 +274,9 @@ the top-25 teams. Only players on top-25 teams, plus the top 150 by RPR,
 have a profile page, so a
 player without a profile shows as plain text in the bin lists. Per-40 stats
 use qualified players only (min 2 games, 40% of team minutes),
-so a one-minute cameo cannot top the chart.</p>
+so a one-minute cameo cannot top the chart. The top-5 list and the
+search rank for a player use qualified players only too, so a
+1-game cameo cannot top those either.</p>
 
 <div class="stat-buttons" id="stat-buttons"></div>
 <p id="stat-desc"></p>
@@ -288,7 +317,7 @@ function valuesFor(key) {
   var out = [];
   for (var r = 0; r < DATA.length; r++) {
     var v = DATA[r][i];
-    if (v !== null && (!qualifiedOnly || DATA[r][25])) out.push({name: DATA[r][0], team: DATA[r][1], slug: DATA[r][2], v: v});
+    if (v !== null && (!qualifiedOnly || DATA[r][25])) out.push({name: DATA[r][0], team: DATA[r][1], slug: DATA[r][2], v: v, q: !!DATA[r][25]});
   }
   return out;
 }
@@ -325,9 +354,19 @@ function render() {
   var vals = valuesFor(current);
   var nums = vals.map(function (d) { return d.v; }).sort(function (a, b) { return a - b; });
   var n = nums.length;
+  // Qualified values, for the top 5 and the search rank only.
+  // The histogram, summary counts, mean, and median below use
+  // all D1 players with a value; the top 5 and ranks use
+  // qualified players only (min 2 games, 40% of team minutes),
+  // so a 1-game cameo cannot top them: the RPR top 5 used to
+  // include Robert Wright III (4 games) and Donovan Hand
+  // (1 game), and the ORtg top 5 was five players tied at 300.0.
+  var qnums = vals.filter(function (d) { return d.q; }).map(function (d) { return d.v; }).sort(function (a, b) { return a - b; });
   // Chart range is capped at the 1st and 99th percentiles so a handful of
   // tiny-sample outliers (ORtg 300, TS% 150) do not squash the bulk of
-  // players into a spike. Summary, top 5, and ranks still use all players.
+  // players into a spike. The histogram, summary counts, mean, and median
+  // still use all D1 players with a value; only the top 5 and the search
+  // rank are qualified-only (see qnums above).
   var pLo = quantile(nums, 0.01), pHi = quantile(nums, 0.99);
   var aboveHi = nums.filter(function (v) { return v > pHi; }).length;
   var belowLo = nums.filter(function (v) { return v < pLo; }).length;
@@ -425,14 +464,23 @@ function render() {
     if (mv === null) {
       markerInfo.innerHTML = "<p><strong>" + esc(marker.name) + "</strong> has no value for " + stat.label + " (for example, SHARP needs 5 games and 20 minutes per game, and per-40 stats need min 2 games and 40% of team minutes).</p><button class='clear' id='clear-marker'>Clear</button>";
     } else {
-      var rank = 1 + nums.filter(function (v) { return v > mv; }).length;
+      // Rank among qualified players only; an unqualified
+      // searched player has a value but no qualified rank.
+      var markerQ = !!DATA[marker.rowIndex][25];
+      var rankText;
+      if (!markerQ) {
+        rankText = "not ranked (below the qualified bar: min 2 games, 40% of team minutes)";
+      } else {
+        var rank = 1 + qnums.filter(function (v) { return v > mv; }).length;
+        rankText = "#" + rank + " of " + qnums.length + " qualified players";
+      }
       var kx = Math.min(Math.max(X(mv), ML), ML + PW), ky = Y(kdeAt(mv, nums, h) * n * bw);
       svg.appendChild(svgEl("line", {x1: kx, y1: MT, x2: kx, y2: MT + PH, "class": "marker-line"}));
       svg.appendChild(svgEl("circle", {cx: kx, cy: ky, r: 6, fill: "#f59e0b", stroke: "#fff", "stroke-width": 2}));
       var label = svgEl("text", {x: (kx > ML + PW - 220 ? kx - 8 : kx + 8), y: Math.max(ky - 10, MT + 12), "class": "axis-label", fill: "#b45309", "text-anchor": (kx > ML + PW - 220 ? "end" : "start")});
-      label.textContent = marker.name + " " + fmt(mv, stat) + " (#" + rank + " of " + n + ")";
+      label.textContent = marker.name + " " + fmt(mv, stat) + " (" + rankText + ")";
       svg.appendChild(label);
-      markerInfo.innerHTML = "<p><strong>" + esc(marker.name) + "</strong> (" + esc(marker.team) + "): " + stat.label + " " + fmt(mv, stat) + ", rank #" + rank + " of " + n + ".</p><button class='clear' id='clear-marker'>Clear</button>";
+      markerInfo.innerHTML = "<p><strong>" + esc(marker.name) + "</strong> (" + esc(marker.team) + "): " + stat.label + " " + fmt(mv, stat) + ", rank " + rankText + ".</p><button class='clear' id='clear-marker'>Clear</button>";
     }
     var cb = document.getElementById("clear-marker");
     if (cb) cb.addEventListener("click", function () { marker = null; markerInfo.innerHTML = ""; document.getElementById("search").value = ""; render(); });
@@ -440,8 +488,9 @@ function render() {
     markerInfo.innerHTML = "";
   }
 
-  // Summary.
-  var top5 = vals.slice().sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
+  // Summary. The top 5 use qualified players only (min 2 games,
+  // 40% of team minutes); per-40 stats are already qualified-only.
+  var top5 = vals.filter(function (d) { return d.q; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
   var topHtml = top5.map(function (d, i) {
     var nm = d.slug ? '<a href="players/' + d.slug + '.html">' + esc(d.name) + '</a>' : esc(d.name);
     return "<li>" + (i + 1) + ". " + nm + " (" + esc(d.team) + ") " + fmt(d.v, stat) + "</li>";
@@ -452,6 +501,7 @@ function render() {
     " &middot; max " + fmt(nums[n - 1], stat) + "</p>" +
     "<p>" + esc(stat.desc) + "</p>" +
     ((aboveHi || belowLo) ? "<p>Chart shows the 1st to 99th percentile (" + fmt(pLo, stat) + " to " + fmt(pHi, stat) + "); " + (belowLo + aboveHi) + " players outside that range are grouped in the end bins.</p>" : "") +
+    "<p>Top 5 (qualified players: min 2 games, 40% of team minutes):</p>" +
     "<ol>" + topHtml + "</ol>";
 
   document.getElementById("stat-desc").textContent = stat.label + ": " + stat.desc;

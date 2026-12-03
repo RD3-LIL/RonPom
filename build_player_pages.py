@@ -44,12 +44,17 @@ version (same site shape, college data):
   has not run yet, so those fields do not exist in the data
   and are not invented. The page says so.
 - At a glance: RPR, PPG, RPG, APG, ORtg (approx), TS%, SPG, BPG,
-  SHARP, each with its rank among D1 players with a value for
-  that stat (denominator shown). Ranks are competition ranks
+  SHARP, each with its rank. RPR, ORtg, and TS% ranks are among
+  qualified D1 players (min 2 games, 40% of team minutes); the
+  other ranks are among D1 players with a value for that stat
+  (denominator shown). Ranks are competition ranks
   (1, 2, 2, 4). A small-sample note appears when a player is
   under 40% of team minutes or has played 2 or fewer games:
-  those ranks are among every player who appeared, so a hot
-  few games can rank high. (College teams have only about
+  the qualified ranks exclude such players, so a hot few
+  games cannot rank high there, but the other ranks are among
+  every player who appeared, so a hot few games can rank high.
+  ORtg is blank for players with fewer than 2 games: a 1-game
+  ORtg is a cameo, not a rate. (College teams have only about
   5 games so far, so the GP bar is 2, not 5 as in the NBA.)
 - Season line: totals, per game, and per 40 (college games
   are 40 minutes, not 48, so per 40 is the college standard;
@@ -60,7 +65,7 @@ version (same site shape, college data):
   (2s / 3s / FTs).
 - RPR: v1.2, centered on league averages like the NBA
   site, so an average player scores about 0 and a star
-  about +3 to +7, on the same scale idea as the NBA. Four
+  about +3 to +8, on the same scale idea as the NBA. Four
   components (scoring, playmaking, defense, rebounding)
   sum exactly to RPR, shown as diverging bars right after
   At a glance. Scoring is (ORtg - league ORtg) * possessions
@@ -80,9 +85,11 @@ version (same site shape, college data):
   PPG vs season PPG), all from the game log.
 - Game log: every game in the data, most recent first, with
   opponent, venue, result, minutes, and the counting line.
-- Teammates: the rest of the player's team, by minutes, each
-  linking to their own profile (every teammate is profiled,
-  since the whole team is in the top 25).
+- Teammates: the rest of the player's team (all D1 players on
+  the team, by minutes), each linking to their own profile
+  where one exists. Only players on top-25 teams, in the top
+  150 by RPR, or in the qualified top 25 by RPR have a profile
+  page, so a teammate without a page shows as plain text.
 
 The builder does NOT import build_page.py: that module
 rebuilds the whole index and all 366 team pages on import.
@@ -190,6 +197,12 @@ def _pct(v):
     if v is None:
         return "-"
     return f"{100 * float(v):.1f}%"
+
+
+def _games(n):
+    """'1 game' / 'N games': the consistency and small-sample
+    lines used to read '1 games'."""
+    return f"{n} game" if n == 1 else f"{n} games"
 
 
 def _rank_map(players, getter):
@@ -366,7 +379,7 @@ table.gamelog { font-size: 13px; }
 
 
 TIPS = {
-    "RPR": "Our single-number rating for how much a player helps his team, centered so an average player scores about 0 and a star about +3 to +7.",
+    "RPR": "Our single-number rating for how much a player helps his team, centered so an average player scores about 0 and a star about +3 to +8.",
     "PPG": "Points scored per game.",
     "RPG": "Rebounds grabbed per game.",
     "APG": "Assists per game.",
@@ -383,16 +396,26 @@ TIPS = {
 
 
 def rank_rows(p, ranks):
-    """(label, value, rank, denominator, decimals) for at-a-glance."""
+    """(label, value, rank, denominator, decimals) for at-a-glance.
+
+    ORtg is blank for players with fewer than 2 games: a
+    1-game ORtg (for example 227.3 on 6 minutes) is a cameo,
+    not a rate. The RPR, ORtg, and TS% rank maps passed in are
+    built from qualified players only (GP >= 2, 40% of team
+    minutes), so an unqualified player has no rank there and
+    shows as Unranked; the other rank maps are among all D1
+    players with a value.
+    """
     key = (p["athlete_id"], p["team"])
     r = p.get("ratings") or {}
     s = p["shooting"]
+    gp = p["totals"]["gp"]
     defs = [
         ("RPR", r.get("rpr"), "rpr", 2),
         ("PPG", p["per_game"]["pts"], "pts_pg", 1),
         ("RPG", p["per_game"]["reb"], "reb_pg", 1),
         ("APG", p["per_game"]["ast"], "ast_pg", 1),
-        ("ORtg", r.get("ortg"), "ortg", 1),
+        ("ORtg", r.get("ortg") if gp >= 2 else None, "ortg", 1),
         ("TS%", s.get("ts_pct"), "ts_pct", 1),
         ("SPG", p["per_game"]["stl"], "stl_pg", 1),
         ("BPG", p["per_game"]["blk"], "blk_pg", 1),
@@ -405,9 +428,33 @@ def rank_rows(p, ranks):
     return out
 
 
+
+# Shared topnav, same links as build_page._nav_html with the
+# "../" prefix (profile pages and the index live under players/).
+NAV = ('<nav class="topnav">'
+       '<a href="../index.html">Home</a>'
+       '<a href="../ratings.html">Ratings</a>'
+       '<a href="../players.html">Players</a>'
+       '<a href="../predictions.html">Predictions</a>'
+       '<a href="../distributions.html">Distributions</a>'
+       '<a href="../3season.html">3-Season</a>'
+       '<a href="../shot-profiles.html">Shot Profiles</a>'
+       '<a href="../players/">Top players</a>'
+       '<a href="../history.html">History</a>'
+       '<a href="../how-to-read.html">How to read</a></nav>')
+
+
 def profile_html(p, ranks, league, league_def, logs, teammates,
-                 team_net_rank, through, n_events, n_d1, last_date, css):
-    """One player's full profile page, as an HTML string."""
+                 team_net_rank, through, n_events, n_d1, last_date, css,
+                 profiled_keys=None):
+    """One player's full profile page, as an HTML string.
+
+    teammates is every D1 player on the team, not just the
+    profiled ones; profiled_keys is the set of (athlete_id,
+    team) with a profile page. A teammate without a page
+    shows as plain text, never as a dead link. When
+    profiled_keys is None, every teammate is linked (the old
+    behaviour, kept for direct callers)."""
     t = p["totals"]
     pg = p["per_game"]
     p40 = p["per_40"]
@@ -428,9 +475,10 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 
     cards = []
     for label, value, rank, denom, nd in rank_rows(p, ranks):
+        display_label = "ORtg (approx)" if label == "ORtg" else label
         tip = html.escape(TIPS.get(label, ""), quote=True)
-        label_html = (f'<span class="tip" tabindex="0" data-tip="{tip}">{label}</span>'
-                      if tip else label)
+        label_html = (f'<span class="tip" tabindex="0" data-tip="{tip}">{display_label}</span>'
+                      if tip else display_label)
         if value is None:
             cards.append(
                 f'<div class="stat-card"><div class="label">{label_html}</div>'
@@ -490,7 +538,9 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 
     # Consistency and trending, from the game log.
     pts_list = [g["pts"] for g in logs]
-    pts_std = (statistics.stdev(pts_list) if len(pts_list) > 1 else 0.0)
+    # No std dev on fewer than 2 games: a single game has no
+    # spread, so it shows as a dash, not 0.0.
+    pts_std = (statistics.stdev(pts_list) if len(pts_list) > 1 else None)
     games_20 = sum(1 for x in pts_list if x >= 20)
     games_30 = sum(1 for x in pts_list if x >= 30)
     window_start = None
@@ -503,6 +553,15 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
         if last7:
             last7_ppg = sum(g["pts"] for g in last7) / len(last7)
             trend = last7_ppg - pg["pts"]
+    # The last-7-days trend is suppressed under 2 games in the
+    # window: "20.0 PPG in 1 games" is a single game, not a trend.
+    if last7_gp >= 2:
+        trend_s = (f"Last 7 days: {_fmt(last7_ppg)} PPG in "
+                   f"{last7_gp} games, trend {_fmt(trend, 1)} PPG vs "
+                   f"season ({_fmt(pg['pts'])} PPG).")
+    else:
+        trend_s = ("Last 7 days: - (fewer than 2 games in the "
+                   "last 7 days).")
 
     log_rows = []
     for g in logs:
@@ -523,22 +582,43 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
                 "</tbody></table></div>")
 
     team_rows = []
+    unlinked = 0
     for mate in teammates:
-        mslug = player_slug(mate["name"], mate["athlete_id"], mate["team"])
-        team_rows.append(
-            f'<li><a href="{mslug}.html">{html.escape(mate["name"])}</a> '
-            f'({html.escape(mate["position"] or "-")}, '
-            f'{_fmt(mate["per_game"]["pts"], 1)} PPG, '
-            f'RPR {_fmt(mate.get("ratings", {}).get("rpr"), 2)})</li>')
+        mate_key = (mate["athlete_id"], mate["team"])
+        mate_line = (f'{html.escape(mate["name"])} '
+                     f'({html.escape(mate["position"] or "-")}, '
+                     f'{_fmt(mate["per_game"]["pts"], 1)} PPG, '
+                     f'RPR {_fmt(mate.get("ratings", {}).get("rpr"), 2)})')
+        if profiled_keys is None or mate_key in profiled_keys:
+            mslug = player_slug(mate["name"], mate["athlete_id"],
+                                mate["team"])
+            team_rows.append(
+                f'<li><a href="{mslug}.html">{mate_line}</a></li>')
+        else:
+            unlinked += 1
+            team_rows.append(f'<li>{mate_line}</li>')
+    if team_rows:
+        teammates_html = f"<ul>{''.join(team_rows)}</ul>"
+        if unlinked:
+            teammates_html += (
+                '<p class="note">Teammates without a link have no '
+                'profile page: profiles exist for players on top-25 '
+                'teams, in the top 150 by RPR, and in the qualified '
+                'top 25 by RPR.</p>')
+    else:
+        teammates_html = "<p>No other D1 teammates in this data.</p>"
 
     small = ""
     if small_sample:
-        small = (f'<p class="warn">Small sample: {gp} games, '
-                 f'{_fmt(min_pct, 1)}% of team minutes. Ranks on this '
-                 f'page are among every player who appeared this '
-                 f'season, so a hot few games can rank high. The '
-                 f'leaderboards on the main page use a 40% minutes '
-                 f'floor for exactly this reason.</p>')
+        small = (f'<p class="warn">Small sample: {_games(gp)}, '
+                 f'{_fmt(min_pct, 1)}% of team minutes. RPR, ORtg, '
+                 f'and TS% ranks on this page are among qualified '
+                 f'players only (min 2 games, 40% of team minutes), '
+                 f'so a hot few games cannot rank high there; the '
+                 f'other ranks are among every D1 player who '
+                 f'appeared this season, so a hot few games can rank '
+                 f'high. The leaderboards on the main page use a 40% '
+                 f'minutes floor for exactly this reason.</p>')
 
     rpr = r.get("rpr")
     poss_pg = (t["fga"] + 0.44 * t["fta"] + t["to"]) / gp if gp else 0.0
@@ -581,11 +661,18 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
             "small sample would move the number too much.</p>")
 
     # RPR breakdown, v1.2: four centered components that sum
-    # exactly to RPR. Diverging bars, scale +/-5 (college
-    # scoring runs wider than the NBA +/-4: p99 4.44, max 7.67
-    # among qualified D1 players, so 5 keeps 99% of bars
-    # unclipped; anything wider pins at the edge).
+    # exactly to RPR. Diverging bars. The Scoring row is on a
+    # +/-8 scale and the other rows on +/-5: among qualified
+    # D1 players the per-component 99th percentiles are
+    # scoring 4.45, playmaking 1.88, defense 1.86, rebounding
+    # 1.13, and scoring runs to a max of 7.03, so 8 keeps the
+    # widest component unclipped while 5 is plenty for the
+    # rest. (The old comment justified +/-5 with a pooled
+    # p99 across all four components; that mixes four
+    # different scales and understates scoring.)
     comp = r.get("rpr_components") or {}
+    comp_scales = {"scoring": 8.0, "playmaking": 5.0,
+                   "defense": 5.0, "rebounding": 5.0}
     comp_rows = []
     for _label, _key_c in [("Scoring", "scoring"),
                           ("Playmaking", "playmaking"),
@@ -598,7 +685,7 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
                 f'<span class="comp-track"><span class="comp-center"></span></span>'
                 f'<span class="comp-value">-</span></div>')
             continue
-        _w = min(50.0, abs(float(_v)) / 5.0 * 50.0)
+        _w = min(50.0, abs(float(_v)) / comp_scales[_key_c] * 50.0)
         _cls = "pos" if _v >= 0 else "neg"
         comp_rows.append(
             f'<div class="comp-row"><span>{_label}</span>'
@@ -606,10 +693,13 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
             f'<span class="comp-fill {_cls}" style="width:{_w:.1f}%"></span></span>'
             f'<span class="comp-value">{float(_v):+.2f}</span></div>')
     _no_poss = (r.get("ortg") is None and rpr is not None)
+    # ORtg is blank for GP < 2 (a 1-game ORtg is a cameo, not a
+    # rate), here as in the At-a-glance card.
+    _ortg_disp = r.get("ortg") if gp >= 2 else None
     rpr_breakdown = f"""<h2>RPR breakdown</h2>
 <div class="comp-chart">{''.join(comp_rows)}</div>
-<p>RPR v1.2 <strong>{_fmt(rpr, 2)}</strong> = scoring {_fmt(comp.get("scoring"), 2)} + playmaking {_fmt(comp.get("playmaking"), 2)} + defense {_fmt(comp.get("defense"), 2)} + rebounding {_fmt(comp.get("rebounding"), 2)}. Centered on league averages, so an average player scores about 0 and a star about +3 to +7, the same scale idea as the NBA site. Scoring is (ORtg - league ORtg) &times; possessions used per game / 100; each counting term is a per-40 rate minus the league per-40 rate, scaled by minutes played, with weights 0.5 playmaking, 1 defense, 0.25 rebounding. That is {_fmt(r.get("ortg"))} ORtg against a league {_fmt(r.get("league_ortg"))}, {poss_pg:.1f} possessions used per game, {_fmt(pg["ast"])} AST, {_fmt(pg["to"])} TO, {_fmt(pg["stl"] + pg["blk"])} STL+BLK, {_fmt(pg["reb"])} REB per game. Usage {_fmt(r.get("poss_pct"))}% of team possessions.</p>
-<p class="note">Bars are centered at 0, league average, on a scale of plus or minus 5. Positive goes right, negative goes left.{" No possessions used, so no ORtg was observed; RPR here is the counting terms only, with scoring 0." if _no_poss else ""}</p>
+<p>RPR v1.2 <strong>{_fmt(rpr, 2)}</strong> = scoring {_fmt(comp.get("scoring"), 2)} + playmaking {_fmt(comp.get("playmaking"), 2)} + defense {_fmt(comp.get("defense"), 2)} + rebounding {_fmt(comp.get("rebounding"), 2)}. Centered on league averages, so an average player scores about 0 and a star about +3 to +8, the same scale idea as the NBA site. Scoring is (ORtg - league ORtg) &times; possessions used per game / 100; each counting term is a per-40 rate minus the league per-40 rate, scaled by minutes played, with weights 0.5 playmaking, 1 defense, 0.25 rebounding. That is {_fmt(_ortg_disp)} ORtg against a league {_fmt(r.get("league_ortg"))}, {poss_pg:.1f} possessions used per game, {_fmt(pg["ast"])} AST, {_fmt(pg["to"])} TO, {_fmt(pg["stl"] + pg["blk"])} STL+BLK, {_fmt(pg["reb"])} REB per game. Usage {_fmt(r.get("poss_pct"))}% of team possessions.</p>
+<p class="note">Bars are centered at 0, league average. Scoring is on a scale of plus or minus 8, playmaking, defense, and rebounding on a scale of plus or minus 5. Positive goes right, negative goes left.{" No possessions used, so no ORtg was observed; RPR here is the counting terms only, with scoring 0." if _no_poss else ""}</p>
 """
 
     # Defense section: totals / per game / per 40, NCAA ranks
@@ -624,14 +714,16 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
         return f"#{rank} of {denom}" if rank else "Unranked"
     _stl_blk_tot = t["stl"] + t["blk"]
     _stl_blk_pg = pg["stl"] + pg["blk"]
-    _stl_blk_p40 = p40["stl"] + p40["blk"]
+    # per-40 is None for a 0-minute player; the totals are 0
+    # there too, so the per-40 sum is 0.0, not a crash.
+    _stl_blk_p40 = (p40["stl"] or 0) + (p40["blk"] or 0)
     _def_bars = []
     for _label, _val, _lg, _scale in [
             ("STL /40", p40["stl"], league_def["stl_per40"], 3.0),
             ("BLK /40", p40["blk"], league_def["blk_per40"], 3.0),
             ("DREB /40", p40["dreb"], league_def["dreb_per40"], 12.0)]:
-        _w = max(0.0, min(100.0, 100 * float(_val) / _scale))
-        _lx = max(0.0, min(100.0, 100 * float(_lg) / _scale))
+        _w = max(0.0, min(100.0, 100 * float(_val or 0) / _scale))
+        _lx = max(0.0, min(100.0, 100 * float(_lg or 0) / _scale))
         _def_bars.append(
             f'<div class="shoot-row"><span>{_label}</span>'
             f'<span class="shoot-track"><span class="shoot-fill" '
@@ -648,20 +740,16 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 <p class="note">Bars are the player's per-40 rate; the grey tick is the league per-40 average. In the v1.2 RPR this defense is worth {f'{comp.get("defense"):+.2f}' if comp.get("defense") is not None else '-'} points (STL+BLK above the league per-40 rate, scaled by minutes played) and rebounding adds {f'{comp.get("rebounding"):+.2f}' if comp.get("rebounding") is not None else '-'}.</p>
 <p class="note">Box-score defense only. Steals, blocks, defensive boards and fouls are what the ESPN box scores carry; there is no DRtg, opponent shooting or tracking in this data, so none is shown or invented.</p>"""
     body = f"""<h1>{html.escape(p["name"])}</h1>
+{NAV}
 <p class="subtitle"><a href="../teams/{tslug}.html">{html.escape(p["team"])}</a>
-&middot; Data through {through} ({n_events} events, {n_d1} D1 games used)
-&middot; <a href="../index.html">&larr; College Ratings</a>
-&middot; <a href="index.html">Top-25 players</a>
-&middot; <a href="../ratings.html">Ratings</a>
-&middot; <a href="../predictions.html">Predictions</a>
-&middot; <a href="../distributions.html">Distributions</a></p>
+&middot; Data through {through} ({n_events} events, {n_d1} D1 games used)</p>
 <div class="profile-head">{headshot}<div><div class="bio">{bio}</div>
 <p>Team Net rank #{team_net_rank} &middot; {_fmt(pg["min"], 1)} MPG, {_fmt(min_pct, 1)}% of team minutes</p>
 <p class="note">Height, weight, and class year are not in this data yet (the roster pull has not run), so they are not shown here.</p></div></div>
 {small}
 <h2>At a glance</h2>
 <div class="stat-grid">{''.join(cards)}</div>
-<p class="note">RPR is our own single-number rating, v1.2 centered so an average player scores about 0 and a star about +3 to +7, not KenPom's proprietary kPOY. ORtg is the simplified approximation (points per 100 possessions used, no assist credit), so it underrates playmakers; read it with %Poss. Ranks are among D1 players with a value for that stat; the bar shows the percentile (100% is best in the country).</p>
+<p class="note">RPR is our own single-number rating, v1.2 centered so an average player scores about 0 and a star about +3 to +8, not KenPom's proprietary kPOY. ORtg (approx) is the simplified approximation (points per 100 possessions used, no assist credit), so it underrates playmakers; read it with %Poss. RPR, ORtg, and TS% ranks are among qualified D1 players (min 2 games, 40% of team minutes); other ranks are among all D1 players with a value for that stat; the bar shows the percentile (100% is best in the country).</p>
 
 {rpr_breakdown}
 <h2>Season line</h2>
@@ -670,7 +758,7 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 <tr><td>Per game</td><td>{_fmt(pg["pts"])}</td><td>{_fmt(pg["reb"])}</td><td>{_fmt(pg["ast"])}</td><td>{_fmt(pg["stl"])}</td><td>{_fmt(pg["blk"])}</td><td>{_fmt(pg["to"])}</td><td>{_fmt(pg["pf"])}</td></tr>
 <tr><td>Per 40</td><td>{_fmt(p40["pts"])}</td><td>{_fmt(p40["reb"])}</td><td>{_fmt(p40["ast"])}</td><td>{_fmt(p40["stl"])}</td><td>{_fmt(p40["blk"])}</td><td>{_fmt(p40["to"])}</td><td>{_fmt(p40["pf"])}</td></tr>
 </tbody></table>
-<p class="note">{t["fgm"]}-{t["fga"]} FG, {t["fg3m"]}-{t["fg3a"]} 3P, {t["ftm"]}-{t["fta"]} FT. {t["min"]} minutes in {gp} games. College games are 40 minutes, so per 40 is the standard rate here, not per 36.</p>
+<p class="note">{t["fgm"]}-{t["fga"]} FG, {t["fg3m"]}-{t["fg3a"]} 3P, {t["ftm"]}-{t["fta"]} FT. {t["min"]} minutes in {_games(gp)}. College games are 40 minutes, so per 40 is the standard rate here, not per 36.</p>
 
 <h2>Shooting</h2>
 {''.join(shoot_rows)}
@@ -690,14 +778,14 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 <p>AST/TO ratio {_fmt(pg["ast"] / pg["to"], 2) if pg["to"] else "-"} &middot; REB per 40 {_fmt(p40["reb"])} (OREB {_fmt(p40["oreb"])}, DREB {_fmt(p40["dreb"])}). Full defensive line is in the Defense section above.</p>
 
 <h2>Consistency and trending</h2>
-<p>Points per game std dev {_fmt(pts_std)} (CV {_fmt(pts_std / pg["pts"], 2) if pg["pts"] else "-"}) &middot; {games_20} games with 20+ points, {games_30} with 30+ &middot; Last 7 days: {_fmt(last7_ppg)} PPG in {last7_gp} games, trend {_fmt(trend, 1)} PPG vs season ({_fmt(pg["pts"])} PPG).</p>
+<p>Points per game std dev {_fmt(pts_std)} (CV {_fmt(pts_std / pg["pts"], 2) if (pts_std is not None and pg["pts"]) else "-"}) &middot; {_games(games_20)} with 20+ points, {games_30} with 30+ &middot; {trend_s}</p>
 
 <h2>Game log</h2>
 {log_html}
 <p class="note">Most recent first. FG is made-attempted.</p>
 
 <h2>Teammates on the {html.escape(p["team"])}</h2>
-<ul>{''.join(team_rows)}</ul>
+{teammates_html}
 """
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -741,12 +829,13 @@ def players_index_html(players, top_list, through, n_events, n_d1, css):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Top-25 players | College Ratings</title>
+<title>Top players | College Ratings</title>
 <style>{css}{EXTRA_CSS}</style>
 </head>
 <body>
-<h1>Top-25 players</h1>
-<p class="subtitle">Data through {through} ({n_events} events, {n_d1} D1 games used) &middot; <a href="../index.html">&larr; College Ratings</a> &middot; <a href="../ratings.html">Ratings</a> &middot; <a href="../predictions.html">Predictions</a> &middot; <a href="../distributions.html">Distributions</a></p>
+<h1>Top players</h1>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="subtitle">Data through {through} ({n_events} events, {n_d1} D1 games used)</p>
 <p>{len(players)} profiles, one per player on a top-25 team plus the top 150 by RPR plus every qualified top-25 player by RPR (min 5 games, 40% of team minutes), sorted by RPR. Type to filter by player or team name. Click a player for their full profile: season line, shooting, RPR, game log, and NCAA ranks.</p>
 <p class="note">Top 25 teams by Net: {html.escape(top_names)}. Those teams plus the top 150 players by RPR plus the qualified top 25 by RPR have profile pages; other players are in the CSVs, not as pages.</p>
 <input class="filter" type="search" placeholder="Filter players..." id="q" style="width: 280px;">
@@ -816,6 +905,30 @@ def main():
         sharp_data = json.loads(sharp_path.read_text())
         sharp_map = {(str(row["athlete_id"]), row["team"]): row["sharp"]
                      for row in sharp_data["players"]}
+        # Build-order assertion: SHARP is display-only, but its
+        # rows carry the player's RPR, copied from the players
+        # file when sharp_rating.py ran. If the players file was
+        # rebuilt since (for example the v1.2 re-centering), the
+        # SHARP file is stale and every row mismatches, as it
+        # did after the Dec 2 v1.2 port (all 1,832 rows carried
+        # v1 RPR). Fail loudly here instead of publishing
+        # stale RPRs on profile pages: re-run sharp_rating.py
+        # after any players rebuild.
+        _players_by_key = {(p["athlete_id"], p["team"]): p
+                           for p in all_players}
+        _sharp_bad = []
+        for row in sharp_data["players"]:
+            _p = _players_by_key.get((row["athlete_id"], row["team"]))
+            _rpr = (_p.get("ratings") or {}).get("rpr") if _p else None
+            if _rpr is None or row.get("rpr") is None or abs(
+                    row["rpr"] - _rpr) > 1e-9:
+                _sharp_bad.append(row["name"])
+        if _sharp_bad:
+            raise SystemExit(
+                f"SHARP file is stale: {len(_sharp_bad)} rows carry "
+                f"an RPR that does not match players_2026_27.json "
+                f"(e.g. {_sharp_bad[:3]}). Re-run sharp_rating.py "
+                f"after the players rebuild.")
     for p in all_players:
         p["sharp"] = sharp_map.get((str(p["athlete_id"]), p["team"]))
     players = [p for p in all_players
@@ -866,15 +979,29 @@ def main():
                          if _tot_min else None),
     }
 
-    # NCAA (D1) ranks, among D1 players with a value for that stat,
-    # plus the defensive ranks used in the Defense section.
+    # NCAA (D1) ranks, plus the defensive ranks used in the
+    # Defense section. RPR, ORtg, and TS% ranks are among
+    # qualified D1 players only (GP >= 2, 40% of team minutes):
+    # the all-D1 maps let unqualified players sit ahead of
+    # qualified ones (Dior Johnson showed RPR #7 while his
+    # qualified rank was #4, with Robert Wright III on 4 games
+    # and Donovan Hand on 1 game ahead of him), and the ORtg
+    # map was topped by five players tied at 300.0. The other
+    # ranks stay among all D1 players with a value for the stat.
+    qualified_d1 = [p for p in d1_players
+                    if p["totals"]["gp"] >= 2
+                    and (p.get("ratings") or {}).get("min_pct") is not None
+                    and (p.get("ratings") or {}).get("min_pct") >= 40]
     ranks = {
-        "rpr": _rank_map(d1_players, lambda p: (p.get("ratings") or {}).get("rpr")),
+        "rpr": _rank_map(qualified_d1,
+                         lambda p: (p.get("ratings") or {}).get("rpr")),
         "pts_pg": _rank_map(d1_players, lambda p: p["per_game"]["pts"]),
         "reb_pg": _rank_map(d1_players, lambda p: p["per_game"]["reb"]),
         "ast_pg": _rank_map(d1_players, lambda p: p["per_game"]["ast"]),
-        "ortg": _rank_map(d1_players, lambda p: (p.get("ratings") or {}).get("ortg")),
-        "ts_pct": _rank_map(d1_players, lambda p: p["shooting"].get("ts_pct")),
+        "ortg": _rank_map(qualified_d1,
+                          lambda p: (p.get("ratings") or {}).get("ortg")),
+        "ts_pct": _rank_map(qualified_d1,
+                            lambda p: p["shooting"].get("ts_pct")),
         "sharp": _rank_map(d1_players, lambda p: p.get("sharp")),
         "stl_pg": _rank_map(d1_players, lambda p: p["per_game"]["stl"]),
         "blk_pg": _rank_map(d1_players, lambda p: p["per_game"]["blk"]),
@@ -884,11 +1011,19 @@ def main():
     }
 
     logs = load_game_logs()
+    # Teammates from every D1 player on the team, not just the
+    # profiled ones: by_team used to be built from the profiled
+    # players only, so 80 of 472 profile pages had an empty
+    # teammates section (Dior Johnson's page showed an empty
+    # <ul>: UCF is outside the top 25, so he was the only
+    # profiled player on his team). profile_html links only
+    # where a profile exists.
     by_team = defaultdict(list)
-    for p in players:
+    for p in d1_players:
         by_team[p["team"]].append(p)
     for team in by_team:
         by_team[team].sort(key=lambda p: p["totals"]["min"], reverse=True)
+    profiled_keys = {(p["athlete_id"], p["team"]) for p in players}
 
     out_dir = HERE / "players"
     out_dir.mkdir(exist_ok=True)
@@ -901,7 +1036,8 @@ def main():
             p, ranks, league, league_def,
             logs.get((p["athlete_id"], p["team_id"]), []),
             mates, full_team_rank.get(p["team"], team_net_rank.get(p["team"], 0)),
-            through, n_events, n_d1, last_date, css)
+            through, n_events, n_d1, last_date, css,
+            profiled_keys=profiled_keys)
         path = out_dir / f"{slug}.html"
         path.write_text(text)
         written.add(path.name)

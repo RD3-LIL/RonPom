@@ -14,13 +14,27 @@
 # the newest predictions file and the live scorecard, so
 # generating them after the build left the index showing
 # yesterday's predictions labelled stale (Nov 21, 2026).
+# Predictions run on EVERY morning run, even when no new
+# games finished (Dec 2, 2026 fix, Ron's ask): predict.py
+# pulls the ESPN scoreboard live for the next 3 days and
+# reads the market line from each event's odds, and lines
+# usually appear only close to tipoff, so the 6 AM pull is
+# what gets today's lines. The no-new-games branch of the
+# hash gate below refreshes the predictions file first and
+# only exits early if it is unchanged too; a fresh line
+# still rebuilds and pushes. No separate manual odds step,
+# no intraday pull: morning-only coverage.
 # The sync record lists exactly the paths in the manifest, so
 # it never lies about what a push contained.
 #
 # Rebuild trigger: the sha256 of data/games_2026_27.json
 # before and after the fetch, not the game count, so a
 # corrected game (same count, different content) still
-# triggers a rebuild.
+# triggers a rebuild. The KenPom hand-recorded file and the
+# players CSV are hashed the same way, so a KenPom refresh
+# with no new games still rebuilds and pushes (the players
+# CSV itself is rebuilt after this gate, so its hash can only
+# change if a future step moves that rebuild earlier).
 #
 # Why the last 3 days, not just yesterday: a date fetched in
 # the morning is marked done, but games played that evening
@@ -49,9 +63,16 @@
 # workflow file is .github/workflows/daily-update.yml; it must
 # be added by hand in the GitHub web UI (the Muse connector
 # returns 403 for anything under .github/). The Muse batch path
-# stays the default for manual runs. The Muse 6 AM cron stays
-# enabled until the first Actions run succeeds, then it should
-# be disabled to avoid double runs.
+# stays the default for manual runs.
+# CRON ORDER (Dec 2, 2026 fix): disable the Muse 6 AM cron
+# BEFORE the first Actions run, never after it succeeds: the
+# two runners must never both be live. The schedules are
+# staggered on purpose and must stay staggered: Muse fires at
+# 6:00 AM Chicago (12:00 UTC in winter, 11:00 UTC in summer),
+# Actions fires at 12:30 UTC (6:30 AM CST, 7:30 AM CDT), so
+# they are 30 minutes apart in either season and never fire at
+# the same instant. Do NOT disable the Muse cron while Actions
+# is still not loaded: disabling now would stop daily updates.
 #
 # Usage:
 #   daily_update.sh [--no-push]
@@ -69,8 +90,21 @@
 #                                  record. For GitHub Actions.)
 #   DAILY_UPDATE_PUSH=0 daily_update.sh
 #   DAILY_UPDATE_PUSH=git daily_update.sh
-set -u
-cd /home/hatch/workspace/kenpom-clone || exit 1
+# No `set -e` here on purpose: the validation gate below
+# checks `$?` after its python heredoc, and several steps use
+# intentional `||` fallbacks, so `set -e` would exit before
+# those checks run. `pipefail` is safe and is on.
+set -uo pipefail
+# Repo-relative paths (Dec 2, 2026 fix: was a hard-coded
+# `cd /home/hatch/workspace/kenpom-clone`). The script works
+# from any checkout of the repo. SYNC_RECORD / BATCH_STATE
+# live in the workspace directory that contains the repo
+# checkout, not inside the repo, so they stay out of git.
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_DIR="$SCRIPT_DIR"
+WORKSPACE_DIR="$(dirname "$REPO_DIR")"
+export REPO_DIR
+cd "$REPO_DIR" || exit 1
 
 NO_PUSH=0
 PUSH_ONLY=0
@@ -90,8 +124,9 @@ fi
 if [ "${DAILY_UPDATE_PUSH:-}" = "git" ]; then
   PUSH_GIT=1
 fi
-SYNC_RECORD=/home/hatch/workspace/kenpom-clone.muse-github-snapshot-sync.json
-BATCH_STATE=/home/hatch/workspace/ronpom-push-batches.json
+SYNC_RECORD="$WORKSPACE_DIR/kenpom-clone.muse-github-snapshot-sync.json"
+BATCH_STATE="$WORKSPACE_DIR/ronpom-push-batches.json"
+export SYNC_RECORD BATCH_STATE
 
 export TZ=America/Chicago
 TODAY=$(date +%Y%m%d)
@@ -100,9 +135,17 @@ echo "$(date -Iseconds) daily update: window $START..$TODAY"
 
 GAMES_BEFORE=0
 HASH_BEFORE=""
+KENPOM_HASH_BEFORE=""
+PLAYERS_HASH_BEFORE=""
 if [ -f data/games_2026_27.json ]; then
   GAMES_BEFORE=$(python3 -c "import json; print(len(json.load(open('data/games_2026_27.json'))))")
   HASH_BEFORE=$(sha256sum data/games_2026_27.json | cut -d' ' -f1)
+fi
+if [ -f data/kenpom_2026_27.json ]; then
+  KENPOM_HASH_BEFORE=$(sha256sum data/kenpom_2026_27.json | cut -d' ' -f1)
+fi
+if [ -f data/players_2026_27.csv ]; then
+  PLAYERS_HASH_BEFORE=$(sha256sum data/players_2026_27.csv | cut -d' ' -f1)
 fi
 
 # --- Batched push (Nov 23, 2026) -------------------------------------
@@ -133,7 +176,7 @@ _plan_batches() {
 import json, os, sys
 from pathlib import Path
 outdir, pred_file = Path(sys.argv[1]), sys.argv[2]
-repo = Path("/home/hatch/workspace/kenpom-clone")
+repo = Path(os.environ["REPO_DIR"])
 ordered = ["index.html", "ratings.html", "players.html",
            "predictions.html", "history.html", "how-to-read.html",
            "distributions.html", "3season.html",
@@ -142,6 +185,7 @@ ordered = ["index.html", "ratings.html", "players.html",
            "data/kenpom_2026_27.json",
            "data/players_2026_27.csv", "data/ratings_2026_27.csv",
            "data/prior_2026_27.json", "data/cap20_2026_27.json",
+           "data/skipped_games.json",
            pred_file, "data/prediction_scores.csv"]
 ordered += sorted(str(p) for p in (repo / "teams").glob("*.html"))
 ordered += sorted(str(p) for p in (repo / "players").glob("*.html"))
@@ -222,7 +266,7 @@ PYEOF
     local push_out new_sha
     push_out=$(/opt/hatch/bin/github push-files --owner RD3-LIL --repo RonPom --branch main \
       --message "$msg_prefix (batch $i/$n_batches)" \
-      --source-dir /home/hatch/workspace/kenpom-clone \
+      --source-dir "$REPO_DIR" \
       --paths-file "$manifest" 2>&1) || {
       echo "batch $i push failed or was not approved; files are rebuilt locally"
       echo "$push_out"
@@ -239,19 +283,19 @@ PYEOF
 import json, os, sys, uuid
 from pathlib import Path
 new_sha, batch_n, manifest = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-rec_path = '/home/hatch/workspace/kenpom-clone.muse-github-snapshot-sync.json'
+rec_path = os.environ['SYNC_RECORD']
 records = json.load(open(rec_path))
 paths = [p for p in Path(manifest).read_bytes().decode('utf-8').split('\0') if p]
 records.append({
     'owner': 'RD3-LIL', 'repo': 'RonPom', 'branch': 'main',
-    'source_dir': '/home/hatch/workspace/kenpom-clone',
+    'source_dir': os.environ['REPO_DIR'],
     'commit_sha': new_sha, 'paths': paths,
 })
 tmp = rec_path + '.tmp-' + uuid.uuid4().hex[:8]
 with open(tmp, 'w') as f:
     json.dump(records, f, indent=2)
 os.replace(tmp, rec_path)
-state_path = '/home/hatch/workspace/ronpom-push-batches.json'
+state_path = os.environ['BATCH_STATE']
 state = json.loads(open(state_path).read())
 state['batches'][batch_n - 1]['sha'] = new_sha
 tmp2 = state_path + '.tmp-' + uuid.uuid4().hex[:8]
@@ -262,6 +306,67 @@ print(f'batch {batch_n} pushed, head {new_sha[:8]}, sync record + batch state up
 PYEOF
   done
   echo "all batches pushed"
+}
+
+# _predictions_canon_hash <file>: sha256 of a predictions CSV
+# with market_captured_at stripped. predict.py stamps a fresh
+# capture time on every run, so a raw file hash differs on
+# every run even when no game or market line changed; the
+# no-change gate must compare substance (games + lines), not
+# timestamps, or it would rebuild and push every morning
+# regardless. Prints "missing" when the file does not exist.
+_predictions_canon_hash() {
+  python3 - "$1" <<'PYEOF'
+import csv, hashlib, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+if not p.exists():
+    print('missing')
+    sys.exit(0)
+rows = list(csv.DictReader(open(p)))
+for r in rows:
+    r.pop('market_captured_at', None)
+canon = '\n'.join(','.join(str(r.get(k, '')) for k in sorted(r))
+                  for r in rows)
+print(hashlib.sha256(canon.encode()).hexdigest())
+PYEOF
+}
+
+# _check_predictions <file> <yyyymmdd>: predict.py always
+# exits 0, even when every scoreboard fetch failed (it writes
+# a header-only file), so verify the file actually has
+# predictions before anything is built or pushed from it.
+# Fails on an empty file (a total ESPN outage, or a broken
+# parse); warns only if today has no rows (a genuinely
+# game-less day, e.g. Christmas Day) or no market lines yet
+# (lines often are not out at 6 AM), since neither of those
+# is an error.
+_check_predictions() {
+  local file="$1" today="$2"
+  if [ ! -s "$file" ]; then
+    echo "PREDICTIONS CHECK FAILED: $file is missing or empty; refusing to build or push from it"
+    return 1
+  fi
+  python3 - "$file" "$today" <<'PYEOF'
+import csv, sys
+path, today = sys.argv[1], sys.argv[2]
+rows = list(csv.DictReader(open(path)))
+n_today = sum(1 for r in rows if r.get('date') == today)
+n_market = sum(1 for r in rows if r.get('market_spread'))
+print(f'predictions check: {len(rows)} rows, {n_today} for today '
+      f'({today}), {n_market} with a market line')
+if not rows:
+    print('PREDICTIONS CHECK FAILED: no upcoming games at all in '
+          'the next 3 days; the ESPN scoreboard pull probably '
+          'failed for every date', file=sys.stderr)
+    sys.exit(1)
+if n_today == 0:
+    print('WARNING: no predictions for today; likely a genuinely '
+          'game-less day, continuing with the next days\' games')
+if n_market == 0:
+    print('WARNING: no market lines in this file yet (coverage 0); '
+          'lines usually appear close to tipoff')
+PYEOF
 }
 
 # _push_git <pred_file> <games> <today>: plain-git push for
@@ -287,7 +392,7 @@ _push_git() {
     data/sharp_2026_27.json data/sharp_2026_27.csv \
     data/players_2026_27.json data/prior_2026_27.json \
     data/cap20_2026_27.json data/kenpom_2026_27.json \
-    data/shot_charts_2026_27.json \
+    data/shot_charts_2026_27.json data/skipped_games.json \
     "$pred_file" data/prediction_scores.csv \
     FETCH_STATUS.md teams/*.html players/*.html
   echo "staged for commit:"
@@ -323,7 +428,7 @@ fi
 # Clear the window's cached scoreboards and done_dates so the
 # fetch re-pulls those dates fresh. Summaries stay cached.
 python3 - "$START" "$TODAY" <<'PYEOF'
-import json, sys
+import json, os, sys
 from datetime import date, timedelta
 from pathlib import Path
 start = date(int(sys.argv[1][:4]), int(sys.argv[1][4:6]), int(sys.argv[1][6:8]))
@@ -339,13 +444,29 @@ for ds in days:
         p.unlink()
         print(f'  cleared cached scoreboard {ds}')
 state_path = Path('data/fetch_state.json')
-state = json.loads(state_path.read_text())
+# Guarded read + atomic write (Dec 2, 2026 fix): a missing
+# file starts empty (cold cache), a corrupt file fails loudly
+# instead of dying mid-run on a bare json.loads traceback,
+# and the write goes through a temp file + os.replace so a
+# crash can never leave a half-written fetch_state.json.
+if not state_path.exists():
+    print('  data/fetch_state.json missing, starting with empty state')
+    state = {}
+else:
+    try:
+        state = json.loads(state_path.read_text())
+    except (OSError, ValueError) as e:
+        print(f'ERROR: data/fetch_state.json is unreadable: {e}', file=sys.stderr)
+        print('Fix or delete it before re-running; refusing to guess.', file=sys.stderr)
+        sys.exit(1)
 sstate = state.get('season_2026-27', {})
 done = set(sstate.get('done_dates', []))
 removed = sorted(set(days) & done)
 sstate['done_dates'] = sorted(done - set(days))
 state['season_2026-27'] = sstate
-state_path.write_text(json.dumps(state, indent=2))
+tmp_path = state_path.with_suffix('.json.tmp')
+tmp_path.write_text(json.dumps(state, indent=2))
+os.replace(tmp_path, state_path)
 print(f'  removed {len(removed)} dates from done_dates: {removed}')
 PYEOF
 
@@ -355,23 +476,140 @@ python3 fetch_full.py --season 2026-27 --start "$START" --end "$TODAY" || {
 }
 
 # Validation gate: validate_full.py prints the per-season
-# summary, then the gate below fails the run (without pushing)
-# if any D1-vs-D1 game has a bad stat row. A bad row is a
+# summary and now exits non-zero itself on a gate-bad row
+# (Dec 2, 2026 fix: it used to print "bad stat rows: 12"
+# and exit 0, so its `|| exit 1` never fired). The inline
+# gate below is the second check, same rules, and is the one
+# that knows the skipped-games allowlist. A bad row is a
 # D1 game that is not flagged stats_missing but has bad
 # fga/fta/orb/tov, or a played D1 game (not 0-0) that is
 # flagged stats_missing, which is the Nov 10, 2026 bug
 # recurring. Postponed 0-0 D1 games are expected to have no
 # stats, so they do not fail the gate.
 python3 validate_full.py 2026-27 || exit 1
+
+# Skipped-games re-check (Dec 2, 2026 fix): a skipped game
+# is NOT picked back up automatically. The daily fetch only
+# re-fetches the last 3 days, so a Nov 30 skip leaves the
+# window on Dec 4 and is never re-fetched after that. Once
+# a skip has gone 7 days without a re-check, this block
+# re-fetches its ESPN summary directly: if the box score is
+# now published the run FAILS loudly (remove the entry from
+# data/skipped_games.json and re-run so the game enters the
+# ratings); if it is still empty, last_checked is refreshed
+# to today and the run continues. If the re-check itself
+# cannot reach ESPN, the run fails rather than silently
+# letting a stale skip ride: verify it by hand and update
+# last_checked in data/skipped_games.json.
+python3 - "$TODAY" <<'PYEOF'
+import json, os, sys
+from datetime import date
+from pathlib import Path
+sys.path.insert(0, '.')
+import fetch_full  # noqa: E402
+
+def _parse(ds):
+    return date(int(ds[:4]), int(ds[4:6]), int(ds[6:8]))
+
+today = _parse(sys.argv[1])
+path = Path('data/skipped_games.json')
+try:
+    skipped = json.loads(path.read_text())
+    if not isinstance(skipped, list):
+        raise ValueError('top level is not a list')
+    for s in skipped:
+        str(s['event_id'])
+        _parse(s['date'])
+except (OSError, ValueError, KeyError, TypeError) as e:
+    print(f'SKIPPED-GAMES RE-CHECK FAILED: data/skipped_games.json '
+          f'cannot be parsed ({e}); refusing to run with an '
+          f'unknown allowlist', file=sys.stderr)
+    sys.exit(1)
+changed = False
+for s in skipped:
+    last = s.get('last_checked') or s['date']
+    age = (today - _parse(last)).days
+    if age <= 7:
+        continue
+    eid = str(s['event_id'])
+    print(f'SKIPPED-GAMES RE-CHECK: event {eid} last checked '
+          f'{last} ({age} days ago), re-fetching ESPN summary ...')
+    try:
+        summary = fetch_full.get_json(f'{fetch_full.SUM_BASE}?event={eid}')
+    except Exception as e:
+        print(f'SKIPPED-GAMES RE-CHECK FAILED: event {eid} could '
+              f'not be re-checked ({e}); failing the run rather '
+              f'than letting a stale skip ride. Verify it by hand '
+              f'and update last_checked in data/skipped_games.json.',
+              file=sys.stderr)
+        sys.exit(1)
+    if fetch_full.is_usable_summary(summary):
+        print(f'SKIPPED-GAMES RE-CHECK: event {eid} NOW HAS A BOX '
+              f'SCORE on ESPN. Remove it from '
+              f'data/skipped_games.json and re-run so the game '
+              f'enters the ratings.', file=sys.stderr)
+        sys.exit(1)
+    s['last_checked'] = today.strftime('%Y%m%d')
+    changed = True
+    print(f'SKIPPED-GAMES RE-CHECK: event {eid} still has no box '
+          f'score, last_checked refreshed to {s["last_checked"]}')
+if changed:
+    tmp_path = path.with_suffix('.json.tmp')
+    tmp_path.write_text(json.dumps(skipped, indent=2))
+    os.replace(tmp_path, path)
+PYEOF
+if [ "$?" -ne 0 ]; then
+  echo "skipped-games re-check failed, stopping without pushing"
+  exit 1
+fi
+
 python3 - <<'PYEOF'
 import json, sys
+from datetime import date
 games = json.load(open('data/games_2026_27.json'))
-skipped = set()
+# Hardened skipped-games gate (Dec 2, 2026 fix): the old code
+# caught every parse error and carried on with an empty set,
+# so a corrupt or missing allowlist silently un-skipped the
+# game and failed the run for the wrong reason, or a stale
+# allowlist rode forever. Now a missing/unparsable file, more
+# than 2 skipped games, or a skip not re-checked in 7 days
+# all fail loudly. There is no automatic pickup: see the
+# re-check block above.
 try:
-    skipped = {str(s['event_id']) for s in
-               json.load(open('data/skipped_games.json'))}
-except (OSError, ValueError, KeyError):
-    skipped = set()
+    skipped_list = json.load(open('data/skipped_games.json'))
+    if not isinstance(skipped_list, list):
+        raise ValueError('top level is not a list')
+    skipped = {str(s['event_id']): s for s in skipped_list}
+except (OSError, ValueError, KeyError, TypeError) as e:
+    print(f'SKIPPED-GAMES GATE FAILED: data/skipped_games.json '
+          f'cannot be parsed ({e}); refusing to run with an '
+          f'unknown allowlist', file=sys.stderr)
+    sys.exit(1)
+if len(skipped) > 2:
+    print(f'SKIPPED-GAMES GATE FAILED: {len(skipped)} skipped '
+          f'games, cap is 2; each one needs a human decision, '
+          f'not a growing allowlist', file=sys.stderr)
+    sys.exit(1)
+today = date.today()
+stale = []
+for eid, s in skipped.items():
+    last = s.get('last_checked') or s.get('date')
+    try:
+        age = (today - date(int(last[:4]), int(last[4:6]),
+                            int(last[6:8]))).days
+    except (ValueError, TypeError):
+        print(f'SKIPPED-GAMES GATE FAILED: event {eid} has an '
+              f'unparsable last_checked/date ({last!r})',
+              file=sys.stderr)
+        sys.exit(1)
+    if age > 7:
+        stale.append((eid, last, age))
+if stale:
+    print(f'SKIPPED-GAMES GATE FAILED: skipped game(s) not '
+          f're-checked in >7 days: {stale}; re-check them (the '
+          f're-check block above does this when due) or remove '
+          f'them from data/skipped_games.json', file=sys.stderr)
+    sys.exit(1)
 bad = []
 n_missing = 0
 n_skipped = 0
@@ -410,14 +648,58 @@ fi
 
 GAMES_AFTER=$(python3 -c "import json; print(len(json.load(open('data/games_2026_27.json'))))")
 HASH_AFTER=$(sha256sum data/games_2026_27.json | cut -d' ' -f1)
+KENPOM_HASH_AFTER=""
+PLAYERS_HASH_AFTER=""
+if [ -f data/kenpom_2026_27.json ]; then
+  KENPOM_HASH_AFTER=$(sha256sum data/kenpom_2026_27.json | cut -d' ' -f1)
+fi
+if [ -f data/players_2026_27.csv ]; then
+  PLAYERS_HASH_AFTER=$(sha256sum data/players_2026_27.csv | cut -d' ' -f1)
+fi
+D1_AFTER=$(python3 -c "import json; print(sum(1 for g in json.load(open('data/games_2026_27.json')) if g.get('home_conf_id') and g.get('away_conf_id')))")
 STATS_MISSING=$(python3 -c "import json; print(sum(1 for g in json.load(open('data/games_2026_27.json')) if g.get('stats_missing')))")
-echo "games: $GAMES_BEFORE -> $GAMES_AFTER (stats_missing: $STATS_MISSING) hash ${HASH_BEFORE:0:8} -> ${HASH_AFTER:0:8}"
+echo "games: $GAMES_BEFORE -> $GAMES_AFTER (D1: $D1_AFTER, stats_missing: $STATS_MISSING) hash ${HASH_BEFORE:0:8} -> ${HASH_AFTER:0:8} kenpom ${KENPOM_HASH_BEFORE:0:8} -> ${KENPOM_HASH_AFTER:0:8}"
+# Games-count sanity check (Dec 2, 2026 fix): a fetch that
+# silently returns a near-empty games file (bad season
+# window, broken scoreboard parse, lost parsed files) must
+# fail the run, not rebuild the site from a stub. Through
+# Dec 2 the file holds about 1,716 events / 1,360 D1 games;
+# the thresholds below are deliberately far under that, so
+# they only catch a broken fetch, never a slow day.
+if [ "$GAMES_AFTER" -lt 1500 ] || [ "$D1_AFTER" -lt 1200 ]; then
+  echo "games-count sanity check FAILED: $GAMES_AFTER events / $D1_AFTER D1 games, expected at least 1500 / 1200; stopping without pushing"
+  exit 1
+fi
 # Hash gate, not length only: a corrected game (same count,
 # different content, e.g. a re-fetched boxscore) must still
 # trigger a rebuild, so compare the file hash, not the count.
-if [ "$GAMES_AFTER" -eq "$GAMES_BEFORE" ] && [ "$HASH_AFTER" = "$HASH_BEFORE" ]; then
-  echo "no changes to games file, nothing to rebuild or push"
-  exit 0
+# A KenPom refresh (or players CSV change) with no new games
+# also triggers a rebuild, via the kenpom/players hashes.
+# BUT the gate does not skip the predictions pull (Dec 2,
+# 2026 fix, Ron's ask): predict.py fetches the ESPN
+# scoreboard live and reads each market line from the event's
+# odds, and lines usually appear only close to tipoff, so a
+# morning with no newly finished games can still have fresh
+# lines for today's games. The branch below refreshes the
+# predictions file first and only exits early if it is
+# unchanged too; if it changed, the run falls through to the
+# full rebuild (which re-runs predict.py once more with the
+# fresh prior, so the shipped file is from one code path).
+PRED_FILE="data/predictions_$(date +%Y_%m_%d).csv"
+if [ "$GAMES_AFTER" -eq "$GAMES_BEFORE" ] && [ "$HASH_AFTER" = "$HASH_BEFORE" ] && [ "$KENPOM_HASH_AFTER" = "$KENPOM_HASH_BEFORE" ] && [ "$PLAYERS_HASH_AFTER" = "$PLAYERS_HASH_BEFORE" ]; then
+  echo "no changes to games file, KenPom file, or players CSV; still refreshing today's predictions (fresh market lines can appear even with no new finished games)"
+  PRED_HASH_BEFORE=$(_predictions_canon_hash "$PRED_FILE")
+  python3 predict.py --days 3 --date "$TODAY" --out "$PRED_FILE" || exit 1
+  _check_predictions "$PRED_FILE" "$TODAY" || exit 1
+  python3 score_predictions.py || {
+    echo "prediction scoring failed, stopping without pushing"
+    exit 1
+  }
+  if [ "$(_predictions_canon_hash "$PRED_FILE")" = "$PRED_HASH_BEFORE" ]; then
+    echo "today's predictions unchanged too (same games and lines, only the capture timestamp moved), nothing to rebuild or push"
+    exit 0
+  fi
+  echo "today's predictions changed (fresh market lines), rebuilding the site to ship them"
 fi
 
 python3 player_profiles.py --season 2026-27 || exit 1
@@ -433,8 +715,12 @@ python3 write_ratings.py 2026-27 || exit 1
 # pushing, so a stale or broken predictions file never goes
 # live. The predictions file is dated by run date, matching
 # the existing data/predictions_YYYY_MM_DD.csv names.
-PRED_FILE="data/predictions_$(date +%Y_%m_%d).csv"
+# PRED_FILE is defined above the hash gate (the no-change
+# branch uses it too); this block re-runs predict.py with
+# the fresh prior when falling through from that branch, so
+# the shipped file always comes from this one code path.
 python3 predict.py --days 3 --date "$TODAY" --out "$PRED_FILE" || exit 1
+_check_predictions "$PRED_FILE" "$TODAY" || exit 1
 python3 score_predictions.py || {
   echo "prediction scoring failed, stopping without pushing"
   exit 1
@@ -496,10 +782,10 @@ fi
 # before the next batch. See _plan_batches / _push_batches
 # above. The old single push-files call is gone: it failed
 # with HTTP 413 on Nov 20 and Nov 22-23 at ~730 files / 15 MB.
-_plan_batches /home/hatch/workspace "$PRED_FILE" || {
+_plan_batches "$WORKSPACE_DIR" "$PRED_FILE" || {
   echo "batch planning failed, stopping without pushing"
   exit 1
 }
-cp /home/hatch/workspace/ronpom-push-batches.json "$BATCH_STATE"
+cp "$WORKSPACE_DIR/ronpom-push-batches.json" "$BATCH_STATE"
 _push_batches "Daily update: $GAMES_AFTER games through $TODAY"
 echo "pushed daily update ($GAMES_AFTER games through $TODAY)"

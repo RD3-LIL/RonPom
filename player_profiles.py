@@ -69,7 +69,7 @@ Ratings (added Nov 10, 2026, KenPom-style, from the same box scores):
       Components sum exactly to RPR and are stored as
       ratings.rpr_components; the old v1 value is kept in
       parallel as ratings.rpr_v1, and ratings.rpr IS v1.2.
-      Rough scale in v1.2: a star is about +3 to +7, an average
+      Rough scale in v1.2: a star is about +3 to +8, an average
       player about 0, below average negative. A player who used
       zero possessions gets scoring 0 and the centered counting
       terms alone, with ORtg left as None. No v1.3 (defense
@@ -226,9 +226,14 @@ def compute_rpr_v12(ortg, league_ortg, poss_used_per_game,
     or (None, None) when ORtg is None and possessions were used.
     A player who used zero possessions gets scoring 0 and the
     centered counting terms alone, with ORtg left as None.
+    per_40 entries may be None (a player with 0 minutes has no
+    per-40 rate); they are treated as 0 here, since the MPG/40
+    scale is 0 for such a player anyway.
     """
     if ortg is None and poss_used_per_game:
         return None, None
+    per_40 = {k: (v if v is not None else 0.0)
+              for k, v in (per_40 or {}).items()}
     scale = mpg / 40.0 if mpg else 0.0
     components = {
         "scoring": (((ortg - league_ortg) * poss_used_per_game / 100.0)
@@ -241,6 +246,20 @@ def compute_rpr_v12(ortg, league_ortg, poss_used_per_game,
                        - centers["rebounding_per40"]) * scale,
     }
     return sum(components.values()), components
+
+
+def _d1_teams_for_season(data_dir, season):
+    """Rated (D1) team names for a season, from its ratings CSV.
+
+    Returns None when the ratings CSV does not exist (for
+    example a synthetic fixture in the tests), in which case
+    the caller falls back to all profiles for the centers.
+    """
+    path = Path(data_dir) / f"ratings_{season.replace('-', '_')}.csv"
+    if not path.exists():
+        return None
+    with open(path, newline="") as handle:
+        return {row["team"] for row in csv.DictReader(handle)}
 
 
 def load_game_map(data_dir=DATA):
@@ -411,7 +430,7 @@ def aggregate_players(data_dir=DATA, season_filter=None):
                           "to", "stl", "blk", "pf")
         }
         profile["per_40"] = {
-            field: (totals[field] / minutes * 40 if minutes else 0.0)
+            field: (totals[field] / minutes * 40 if minutes else None)
             for field in ("pts", "reb", "oreb", "dreb", "ast",
                           "to", "stl", "blk", "pf")
         }
@@ -463,17 +482,29 @@ def aggregate_players(data_dir=DATA, season_filter=None):
     # RPR v1.2 league centers per season: minutes-weighted league
     # per-40 rates, plus the season league ORtg on the player
     # scale (100 * total points / total possessions used), all
-    # from the profiles themselves. A center is the per-40 rate
-    # of a league-average minute played, so a player at league
-    # rates contributes 0 from that term at any minutes load.
+    # from the D1 profiles only. The players file carries
+    # thousands of non-D1 players, and their weaker rates used
+    # to drag the centers down, inflating every D1 RPR by about
+    # 0.4 (qualified minutes-weighted mean RPR was +0.65).
+    # The D1 set is the season's ratings CSV; when there is no
+    # ratings CSV (synthetic fixtures), all profiles are used.
     league_v12 = {}
     for season, profiles in profiles_by_season.items():
-        tot_min = sum(p["totals"]["min"] for p in profiles)
-        tot_pts = sum(p["totals"]["pts"] for p in profiles)
-        tot_pu = sum(possessions_used(p["totals"]) for p in profiles)
+        d1_teams = _d1_teams_for_season(data_dir, season)
+        if d1_teams is None:
+            center_profiles = profiles
+        else:
+            center_profiles = [p for p in profiles
+                               if p["team"] in d1_teams]
+        tot_min = sum(p["totals"]["min"] for p in center_profiles)
+        tot_pts = sum(p["totals"]["pts"] for p in center_profiles)
+        tot_pu = sum(possessions_used(p["totals"])
+                     for p in center_profiles)
 
-        def _mw(field, _profiles=profiles, _tot_min=tot_min):
-            return (sum(p["per_40"][field] * p["totals"]["min"]
+        def _mw(field, _profiles=center_profiles, _tot_min=tot_min):
+            # per_40 is None for a 0-minute player; that player
+            # has 0 minutes of weight, so the value is irrelevant.
+            return (sum((p["per_40"][field] or 0) * p["totals"]["min"]
                         for p in _profiles) / _tot_min) if _tot_min else 0.0
 
         league_v12[season] = {
@@ -490,7 +521,13 @@ def aggregate_players(data_dir=DATA, season_filter=None):
             team = team_totals.get((season, profile["team"]),
                                    {"fga": 0, "fta": 0, "to": 0, "min": 0,
                                     "games": 0})
-            ortg = compute_ortg(totals)
+            # No minutes played, no ORtg: a player can score
+            # points in 0 recorded minutes (a cameo the box score
+            # credits without minutes), and 3 points on 1
+            # possession would otherwise read as ORtg 300.0.
+            # ORtg None also gives RPR None (via compute_rpr_v12),
+            # since a 0-minute rating is not a rate at all.
+            ortg = compute_ortg(totals) if totals["min"] > 0 else None
             poss_used_pg = (possessions_used(totals) / totals["gp"]
                             if totals["gp"] else 0.0)
             team_games = team["games"]
@@ -635,7 +672,7 @@ def player_field(profile, field):
     if field.endswith("_per_game"):
         return profile["per_game"].get(field[:-len("_per_game")], 0)
     if field.endswith("_per40"):
-        return profile["per_40"].get(field[:-len("_per40")], 0)
+        return profile["per_40"].get(field[:-len("_per40")], 0) or 0
     if field in profile["shooting"]:
         return profile["shooting"][field] or 0
     if field in profile.get("ratings", {}):

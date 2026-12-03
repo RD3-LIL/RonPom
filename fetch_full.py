@@ -6,7 +6,10 @@ Pulls, from free ESPN public endpoints only, no KenPom data, no paywall:
   - teams list (id, name, abbreviation, slug)
 
 Seasons (default order: smallest first, so the pipeline validates fast):
-  2026-27  2026-11-02 .. 2026-11-09  (to date)
+  2026-27  2026-11-02 .. today (end is date.today() at import, so
+           a bare --season 2026-27 always fetches through the
+           current date; the bootstrap also passes --end
+           explicitly, see .github/workflows/daily-update.yml)
   2025-26  2025-11-03 .. 2026-04-06  (full)
   2024-25  2024-11-04 .. 2025-04-07  (full, for prior + backtest)
   2023-24  2023-11-06 .. 2024-04-08  (full, added Nov 28, 2026)
@@ -37,8 +40,13 @@ deleted and re-fetched, never reused forever. A freshly fetched
 summary that is still empty is kept on disk and flagged
 stats_missing in the parsed game, so the game is never silently
 dropped; it is re-checked on the next run. Failures are
-logged to data/fetch_failures.jsonl and retried on the next run.
-State is in data/fetch_state.json, updated after every date.
+logged to data/fetch_failures.jsonl AND recorded as event ids in
+data/fetch_state.json under failed_events. The retry path is the
+state, not the log: a date with any failed summary is NOT marked
+done, so the next run re-processes that date and retries exactly
+the failed events (good summaries are reused from cache). Nothing
+reads fetch_failures.jsonl as a queue; it is a human-readable log
+only. State is in data/fetch_state.json, updated after every date.
 
 Rate limit: 0.9s between summary calls, 0.3s between scoreboard
 calls. HTTP 429 / 5xx / timeout: retry up to 4 times with
@@ -85,7 +93,11 @@ SUM_BASE = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-colleg
 TEAMS_URL = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams?limit=1000'
 
 SEASONS = {
-    '2026-27': (date(2026, 11, 2), date(2026, 11, 9)),
+    # 2026-27 end is today at import: the season is in progress,
+    # and a frozen end date (it was 2026-11-09) silently stopped
+    # a cold-cache bootstrap a month short. The workflow bootstrap
+    # also passes --end explicitly; this is the backstop.
+    '2026-27': (date(2026, 11, 2), date.today()),
     '2025-26': (date(2025, 11, 3), date(2026, 4, 6)),
     '2024-25': (date(2024, 11, 4), date(2025, 4, 7)),
     '2023-24': (date(2023, 11, 6), date(2024, 4, 8)),
@@ -261,6 +273,7 @@ def fetch_season(season, start, end):
         events = payload.get('events', [])
         games = []
         fetched = reused = skipped = failed = 0
+        failed_eids = []
         for ev in events:
             comp = ev.get('competitions', [{}])[0]
             status = comp.get('status', {})
@@ -319,6 +332,7 @@ def fetch_season(season, start, end):
                 except Exception as e:
                     log_failure(eid, season, ds, e)
                     failed += 1
+                    failed_eids.append(eid)
                     print(f'  {ds} {eid} SUMMARY FAILED: {e}', flush=True)
                     continue
                 time.sleep(SUMMARY_SLEEP)
@@ -329,6 +343,7 @@ def fetch_season(season, start, end):
             if len(box_teams) != 2:
                 log_failure(eid, season, ds, f'boxscore teams={len(box_teams)}')
                 failed += 1
+                failed_eids.append(eid)
                 continue
             by_id = {}
             for bt in box_teams:
@@ -378,6 +393,32 @@ def fetch_season(season, start, end):
         sstate['reused'] += reused
         sstate['skipped_unplayed'] += skipped
         sstate['failed'] += failed
+        if failed:
+            # Do NOT mark the date done (Dec 2, 2026 fix: it was
+            # marked done unconditionally, so a failed summary
+            # was never retried and its game silently stayed out
+            # of the games file). The parsed file above still
+            # keeps the date's good games, and the failed event
+            # ids are recorded in the state, so the next run
+            # re-processes this date, reuses the good summaries
+            # from cache, and retries exactly these events. A
+            # stats_missing game (empty boxscore, flagged) is
+            # NOT a failure and does not block the date.
+            prev = set(sstate.get('failed_events', []))
+            prev.update(failed_eids)
+            sstate['failed_events'] = sorted(prev)
+            save_state(state)
+            print(f'{season} {ds}: {len(events)} events, {len(games)} games parsed '
+                  f'(fetched {fetched}, reused {reused}, skipped {skipped}, failed {failed}, '
+                  f'stats_missing {sum(1 for g in games if g.get("stats_missing"))}) '
+                  f'- DATE NOT MARKED DONE, will retry failed events {failed_eids}', flush=True)
+            continue
+        # This date succeeded: clear any of its events that were
+        # recorded as failed on an earlier run.
+        if sstate.get('failed_events'):
+            done_eids = {g['event_id'] for g in games}
+            sstate['failed_events'] = [e for e in sstate['failed_events']
+                                       if e not in done_eids]
         done.add(ds)
         sstate['done_dates'] = sorted(done)
         save_state(state)
@@ -394,6 +435,12 @@ def fetch_season(season, start, end):
     teams = {g['home'] for g in all_games} | {g['away'] for g in all_games}
     print(f'{season} DONE: {len(all_games)} games, {len(teams)} teams '
           f'-> data/games_{season.replace("-", "_")}.json', flush=True)
+    pending = load_state().get(f'season_{season}', {}).get('failed_events', [])
+    if pending:
+        print(f'{season} PENDING RETRY: {len(pending)} failed event(s) '
+              f'still recorded in data/fetch_state.json, their dates '
+              f'were left out of done_dates and will be retried on '
+              f'the next run: {pending}', flush=True)
     return all_games
 
 

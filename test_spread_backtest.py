@@ -91,6 +91,40 @@ def test_bucket_boundaries():
     assert _bucket(-14.1) == "away by 14+"
 
 
+def test_report_reads_home_court_from_predict():
+    # report() must read HOME_COURT from predict.py, not hardcode
+    # the old 4.69, and must not present the pickcenter line as
+    # a verified closing line.
+    from predict import HOME_COURT
+    from spread_backtest import report
+    rows = [_row(10.0, 7.0, 8.0), _row(5.0, 3.0, 4.0, neutral=True)]
+    s = summarize(rows)
+    s.update({"prior_weight": 300.0, "margin_cap": None,
+              "n_fit": 10, "n_teams": 2, "league_o": 107.0,
+              "league_t": 68.0})
+    text = report(s)
+    assert f"Home court {HOME_COURT:.2f}" in text
+    assert "4.69" not in text
+    assert "not a verified closing line" in text
+
+
+def test_evaluate_solver_home_court_is_plumbed():
+    # evaluate() accepts solver_home_court and records it, so
+    # the solver-HC experiment can run through the spread
+    # backtest too. Synthetic two-team season, just plumbing.
+    from spread_backtest import evaluate
+    stats = {"fga": 60, "orb": 10, "tov": 10, "fta": 20}
+    fit = [{"date": "20241001", "event_id": 1, "home": "A",
+            "away": "B", "home_score": 80, "away_score": 70,
+            "home_stats": dict(stats), "away_stats": dict(stats),
+            "home_conf_id": 1, "away_conf_id": 2}]
+    test = [dict(fit[0], date="20251001", event_id=2,
+                 spread=-5.0)]
+    _, s = evaluate(fit, test, solver_home_court=2.665)
+    assert s["solver_home_court"] == 2.665
+    assert s["n"] == 1
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

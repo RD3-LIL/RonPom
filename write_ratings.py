@@ -63,12 +63,18 @@ def run_season(season):
     path = DATA / f"games_{season.replace('-', '_')}.json"
     games = json.loads(path.read_text())
     prior, prior_desc = load_prior(season)
+    out_path = DATA / f"ratings_{season.replace('-', '_')}.csv"
     teams, league_o, league_t, info = solve(
         games, prior=prior, return_info=True)
+    if not info["converged"]:
+        raise RuntimeError(
+            f"{season}: solver did not converge "
+            f"({info['iterations']} iterations, max change "
+            f"{info['max_change']:.2g}); refusing to write "
+            f"{out_path.name} from unconverged ratings")
     extra = compute_extra(teams, games)
     ranked = sorted(teams.items(), key=lambda kv: kv[1]["net"],
                     reverse=True)
-    out_path = DATA / f"ratings_{season.replace('-', '_')}.csv"
     with open(out_path, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["rank", "team", "gp", "adj_o", "adj_d", "net",
@@ -91,15 +97,20 @@ def run_season(season):
     # wins only spread MAE (10.34 vs 10.38) and loses Brier
     # and log loss, so the uncapped table stays live. The
     # sensitivity exists so a reader can see how much of the
-    # top of the table is blowout-driven: on Nov 23 Illinois
-    # falls from #1 (39.9) to #4 (25.6) under cap-20 and
-    # Houston becomes #1 (28.2).
+    # top of the table is blowout-driven: on Dec 2 Illinois
+    # falls from #1 (42.9) to #3 (25.9) under cap-20 and
+    # Houston becomes #1 (28.4).
     if season == "2026-27":
         cap_teams, cap_lo, cap_lt, cap_info = solve(
             games, prior=prior, margin_cap=20, return_info=True)
+        if not cap_info["converged"]:
+            raise RuntimeError(
+                f"{season}: cap-20 solver did not converge "
+                f"({cap_info['iterations']} iterations); refusing "
+                "to write the cap-20 sensitivity")
         cap_ranked = sorted(cap_teams.items(),
                             key=lambda kv: kv[1]["net"], reverse=True)
-        cap_top = [{"rank": i + 1, "team": name,
+        cap_top = [{"rank": i, "team": name,
                     "net": round(t["net"], 1)}
                    for i, (name, t) in enumerate(cap_ranked[:10], 1)]
         cap_path = DATA / "cap20_2026_27.json"
@@ -109,7 +120,7 @@ def run_season(season):
             "note": ("Sensitivity only, cap NOT adopted live. "
                      "Backtest: cap-20 wins spread MAE only "
                      "(10.34 vs 10.38) and loses Brier/log loss."),
-            "live_top10": [{"rank": i + 1, "team": name,
+            "live_top10": [{"rank": i, "team": name,
                             "net": round(t["net"], 1)}
                            for i, (name, t) in enumerate(ranked[:10], 1)],
             "cap20_top10": cap_top,

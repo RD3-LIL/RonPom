@@ -149,26 +149,49 @@ D1_TEAMS = _d1_teams()
 # sync. The qualified top 25 is currently a subset of the top
 # 150, but it is named separately so a future top-25 player
 # keeps both a page and a link even if the top-150 cut moves.
+def _top150_json():
+    """Qualified top-150 / top-25 players by RPR from the JSON
+    (full-precision RPR), the same source and rule as
+    build_player_pages.py. The CSV rounds RPR to 2 decimals,
+    so sorting the CSV flips the boundary: Halaifonua 3.2887
+    and Zorgvol 3.2932 both round to 3.29, and the CSV sort
+    kept the wrong one. Returns (top150_keys, top25_keys,
+    rpr_map) with keys (athlete_id str, team)."""
+    import json as _json
+    try:
+        players = _json.loads(
+            (DATA / "players_2026_27.json").read_text())["players"]
+    except (OSError, ValueError, KeyError):
+        return set(), set(), {}
+    d1 = [p for p in players if p["team"] in D1_TEAMS]
+    qualified = [p for p in d1
+                 if (p.get("ratings") or {}).get("rpr") is not None
+                 and p["totals"]["gp"] >= 2
+                 and (p.get("ratings") or {}).get("min_pct") is not None
+                 and (p.get("ratings") or {}).get("min_pct") >= 40]
+    ordered = sorted(qualified,
+                     key=lambda x: (x.get("ratings") or {}).get("rpr"),
+                     reverse=True)
+    top150 = ordered[:150]
+    q25 = [p for p in qualified
+           if p["totals"]["gp"] >= 5]
+    top25 = sorted(q25, key=lambda x: (x.get("ratings") or {}).get("rpr"),
+                   reverse=True)[:25]
+    rpr_map = {(str(p["athlete_id"]), p["team"]):
+               (p.get("ratings") or {}).get("rpr") for p in qualified}
+    return ({(str(p["athlete_id"]), p["team"]) for p in top150},
+            {(str(p["athlete_id"]), p["team"]) for p in top25},
+            rpr_map)
+
+
 TOP150_PROFILE_PLAYERS = set()
 
 
 def _top150_profile_players():
-    players = read_csv(DATA / "players_2026_27.csv")
-    qualified = [p for p in players
-                 if p["team"] in D1_TEAMS and int(p["gp"]) >= 2
-                 and p["rpr"] and p["min_pct"]
-                 and float(p["min_pct"]) >= 40]
-    top = sorted(qualified, key=lambda p: float(p["rpr"]),
-                 reverse=True)[:150]
-    out = {(p["athlete_id"], p["team"]) for p in top}
-    qualified25 = [p for p in players
-                   if p["team"] in D1_TEAMS and int(p["gp"]) >= 5
-                   and p["rpr"] and p["min_pct"]
-                   and float(p["min_pct"]) >= 40]
-    top25 = sorted(qualified25, key=lambda p: float(p["rpr"]),
-                   reverse=True)[:25]
-    out |= {(p["athlete_id"], p["team"]) for p in top25}
-    return out
+    # Full-precision JSON ordering (see _top150_json): the CSV
+    # rounds RPR to 2 decimals and flips the boundary.
+    top150, top25, _ = _top150_json()
+    return top150 | top25
 
 
 TOP150_PROFILE_PLAYERS = _top150_profile_players()
@@ -613,13 +636,25 @@ def top_players_section():
     that team's row in the 2026-27 ratings table.
     """
     players = read_csv(DATA / "players_2026_27.csv")
-    # D1 only: the CSV carries 3,157 non-D1 players.
-    qualified = [p for p in players
-                 if p["team"] in D1_TEAMS
-                 and int(p["gp"]) >= 2 and p["rpr"]
-                 and p["min_pct"] and float(p["min_pct"]) >= 40]
-    top = sorted(qualified, key=lambda p: float(p["rpr"]),
-                 reverse=True)[:150]
+    # Order by the full-precision JSON ranking (see
+    # _top150_json): the CSV rounds RPR to 2 decimals and
+    # flips the boundary. Display columns still come from
+    # the CSV.
+    top150_keys, _, _rpr = _top150_json()
+    by_key = {(p["athlete_id"], p["team"]): p for p in players}
+    top = [by_key[k] for k in
+           sorted(top150_keys,
+                  key=lambda k: _rpr.get(k, -99),
+                  reverse=True)
+           if k in by_key]
+    # Fall back to the CSV sort if the JSON is unavailable.
+    if len(top) < 150:
+        qualified = [p for p in players
+                     if p["team"] in D1_TEAMS
+                     and int(p["gp"]) >= 2 and p["rpr"]
+                     and p["min_pct"] and float(p["min_pct"]) >= 40]
+        top = sorted(qualified, key=lambda p: float(p["rpr"]),
+                     reverse=True)[:150]
 
     def num(v, disp):
         return (f"<td data-v=\"{v}\">{_clean_zero_disp(disp)}</td>"
@@ -727,9 +762,10 @@ def _metric_cell(data_v, disp, rank):
 
 def _pct_from_rank(rank, total=365):
     """Percentile 0-100 from a competition rank (rank 1 -> 100,
-    rank 365 -> 0). Longer bar is better for every metric,
-    because the rank already encodes direction (AdjD rank 1
-    is the best defense)."""
+    rank 365 -> 0). Longer bar means a higher percentile, because
+    the rank already encodes direction (AdjD rank 1 is the best
+    defense). For AdjT a higher percentile just means faster,
+    not better: tempo has no better or worse."""
     if rank is None or total <= 1:
         return 0
     rank = int(rank)
@@ -756,7 +792,8 @@ def _bar_html(label, value_disp, rank, total=365, better=False):
 
 def _bar_legend():
     return ("<p class=\"hbar-legend\">Bar length is the percentile "
-            "vs all 365 teams (longer is better). The dark line "
+            "vs all 365 teams (longer = higher percentile; for AdjT, "
+            "higher = faster, not better). The dark line "
             "is the league average (50th percentile): a bar past "
             "it is above average, a bar short of it is below.</p>")
 
@@ -793,11 +830,12 @@ def _merged_bar_row(label, a_disp, a_rank, a_better,
 def _merged_compare_chart(away, home, ar, hr, aranks, hranks):
     """One merged chart for a matchup: one row per metric
     (Net, AdjO, AdjD, AdjT, Luck, SOS), both teams in the
-    same track. Longer is better for every metric because
+    same track. Longer means a higher percentile, because
     the bar length is the percentile of the rank, and AdjD
     rank 1 is the best defense, so a better defense is a
     longer bar. The better raw number is bolded (Net/AdjO/
-    Luck higher, AdjD lower); AdjT and SOS get no bold."""
+    Luck higher, AdjD lower); AdjT and SOS get no bold,
+    because tempo is not better or worse and SOS is context."""
     better = {}
     for key, col, lower in (("net", "net", False),
                             ("adj_o", "adj_o", False),
@@ -1184,7 +1222,7 @@ def season_section(season, conf_by_id):
                 "points gives the table below. The cap is a "
                 "sensitivity check only, it is NOT the live "
                 "rating: the Nov 20 backtest says cap-20 wins "
-                "only spread MAE (10.34 vs 10.38) and loses "
+                "only spread MAE (10.34 vs 10.39) and loses "
                 "Brier and log loss, so the uncapped table "
                 "stays live. Read the cap table as how much of "
                 "the top 10 is blowout-driven.</p>"
@@ -1312,13 +1350,31 @@ def _scorecard_html():
                      f"{edge_sig['ci_high']:.1%} "
                      f"({'not significant' if edge_sig['p'] >= 0.05 else 'significant'})")
     # Full-season spread backtest edge cover, for context:
-    # 50.4% on 3,106 games at 3+ pts (see
+    # 50.6% on 3,104 games at 3+ pts (see
     # comparisons/spread_backtest_2025_26.md). The live rate
     # is a small early-season sample, not a finding on its own.
-    edge_txt += " Full-season backtest at 3+ pts: 50.4% (n=3,106)."
-    trap_txt = (f"{len(traps)} scored, underdog cover "
-                f"{trap_cover:.1%}" if trap_cover is not None
-                else f"{len(traps)} scored")
+    edge_txt += " Full-season backtest at 3+ pts: 50.6% (n=3,104)."
+    n_trap_scored = (len([r for r in traps
+                          if r.get("trap_dog_covers") != ""])
+                     if traps else 0)
+    if traps and n_trap_scored >= 10:
+        trap_txt = (f"{len(traps)} scored, underdog cover "
+                    f"{trap_cover:.1%}" if trap_cover is not None
+                    else f"{len(traps)} scored")
+    elif traps:
+        # Watch list only: no headline rate below 10 scored
+        # trap games; show the count and the CI instead.
+        trap_sig = _edge_significance(trap_cover, n_trap_scored) \
+            if trap_cover is not None else None
+        ci = (f", 95% CI "
+              f"{max(0.0, trap_sig['ci_low']):.0%}-"
+              f"{min(1.0, trap_sig['ci_high']):.0%}" if trap_sig else "")
+        trap_txt = (f"{n_trap_scored} scored, underdog covered "
+                    f"{sum(1 for r in traps if r.get('trap_dog_covers') == '1')} "
+                    f"of {n_trap_scored}{ci} "
+                    f"(watch list, no headline rate below 10 scored trap games)")
+    else:
+        trap_txt = "0 scored"
     warn = ""
     if n < 100:
         warn = (f" Only {n} games scored so far, so do not draw a "
@@ -1332,9 +1388,6 @@ def _scorecard_html():
     if edge_rows and len(edge_rows) < 100:
         small.append(
             f"edge cover is only {len(edge_rows)} games")
-    n_trap_scored = (len([r for r in traps
-                          if r.get("trap_dog_covers") != ""])
-                     if traps else 0)
     if traps and n_trap_scored < 10:
         small.append(
             f"trap cover is only {n_trap_scored} scored game"
@@ -1347,7 +1400,7 @@ def _scorecard_html():
             "matches each dated prediction to its final score and "
             "appends it to data/prediction_scores.csv. Backtest "
             "baseline (fit 2024-25, predict 2025-26): accuracy "
-            "66.9%, Brier 0.2105, log loss 0.6081.</p>"
+            "67.0%, Brier 0.2102, log loss 0.6074.</p>"
             "<div class=\"table-scroll\"><table class=\"preds\"><thead><tr><th>Metric</th>"
             "<th>What it means</th><th>Live</th></tr></thead><tbody>"
             f"<tr><td>Accuracy</td><td>How often we picked the winner right.</td><td>{acc:.1%} (n={n})</td></tr>"
@@ -1376,7 +1429,7 @@ def _live_edge_text():
     scorecard does (|edge| >= 3 games)."""
     if not SCORES_CSV.exists():
         return ("Win/loss picks and spread magnitudes are both "
-                "backtested (2025-26: model MAE 10.38, market 8.86), "
+                "backtested (2025-26: model MAE 10.39, market 8.86), "
                 "and there is no proven betting edge yet "
                 "(no scored games).")
     rows = read_csv(SCORES_CSV)
@@ -1385,7 +1438,7 @@ def _live_edge_text():
                  and r.get("edge_cover") != ""]
     if not edge_rows:
         return ("Win/loss picks and spread magnitudes are both "
-                "backtested (2025-26: model MAE 10.38, market 8.86), "
+                "backtested (2025-26: model MAE 10.39, market 8.86), "
                 "and there is no proven betting edge yet "
                 "(no scored edge games).")
     rate = (sum(int(r["edge_cover"]) for r in edge_rows)
@@ -1396,7 +1449,7 @@ def _live_edge_text():
         sig_txt = ("not significant" if sig["p"] >= 0.05
                    else "significant")
     return (f"Win/loss picks and spread magnitudes are both "
-            f"backtested (2025-26: model MAE 10.38, market 8.86), "
+            f"backtested (2025-26: model MAE 10.39, market 8.86), "
             f"and there is no proven betting edge: live "
             f"edge cover is {rate:.1%} (n={len(edge_rows)}) vs the "
             f"52.4% breakeven"
@@ -1546,20 +1599,19 @@ def _matchup_detail(r):
 def _spread_backtest_html():
     """Spread magnitude backtest, fit 2024-25, predict 2025-26.
 
-    Static numbers from the filed Nov 11 run
+    Static numbers from the filed run
     (comparisons/spread_backtest_2025_26.md, n=4,766 games
     with a market spread), published here so the page and
-    the report agree. A Dec 2 re-run of the same script
-    gives MAE 10.39 and bias +0.38 instead of 10.38 and
-    -0.00 (solver/predict changed Nov 20/29, after the Nov 11
-    run); the pattern and the conclusion are the same, and
-    the filed Nov 11 numbers stand until the backtest is
-    re-filed. No live 2026-27 data is used here, that would
+    the report agree. Re-filed Dec 2, 2026 with home court
+    5.33. No live 2026-27 data is used here, that would
     be in-sample; the live check is the scorecard above.
+    The backtest market line is the pickcenter spread from
+    ESPN's post-game summary, provider and capture time
+    not recorded, so it is not a verified closing line.
     """
     return ("<h3>Spread magnitude backtest</h3>"
             "<p>Fit 2024-25, predict 2025-26, 4,766 games with a "
-            "market spread. Home court 4.69 pts/100 poss, none on "
+            "market spread. Home court 5.33 pts/100 poss, none on "
             "a neutral floor. Full report: "
             "<a href=\"https://github.com/RD3-LIL/RonPom/blob/main/"
             "comparisons/spread_backtest_2025_26.md\">"
@@ -1567,22 +1619,23 @@ def _spread_backtest_html():
             "<div class=\"table-scroll\"><table class=\"preds\">"
             "<thead><tr><th></th><th>MAE vs actual</th>"
             "<th>Bias vs actual</th><th>What it means</th></tr></thead><tbody>"
-            "<tr><td>Model</td><td>10.38</td><td>-0.00</td>"
-            "<td>On average, our predicted margin was off by 10.38 points.</td></tr>"
+            "<tr><td>Model</td><td>10.39</td><td>+0.38</td>"
+            "<td>On average, our predicted margin was off by 10.39 points.</td></tr>"
             "<tr><td>Market</td><td>8.86</td><td>+0.19</td>"
             "<td>On average, the Vegas line was off by 8.86 points. Lower is better, and the market beats us by about 1.5 points.</td></tr>"
             "</tbody></table></div>"
             "<p class=\"note\">MAE is the average points off, lower is better. "
-            "Bias is the average signed miss: near zero overall, "
-            "so the model is not tilted one way on average.</p>"
+            "Bias is the average signed miss: +0.38 overall, "
+            "so on average we call the home team by about a third "
+            "of a point too much.</p>"
             "<div class=\"table-scroll\"><table class=\"preds\">"
             "<thead><tr><th>Min disagreement</th><th>Games</th>"
             "<th>Model cover rate</th><th>What it means</th></tr></thead><tbody>"
-            "<tr><td>2 pts</td><td>3,651</td><td>50.5%</td>"
+            "<tr><td>2 pts</td><td>3,634</td><td>50.6%</td>"
             "<td>When we disagreed with Vegas by 2 or more points, our side covered about half the time.</td></tr>"
-            "<tr><td>3 pts</td><td>3,106</td><td>50.4%</td>"
+            "<tr><td>3 pts</td><td>3,104</td><td>50.6%</td>"
             "<td>Same at 3 or more points: about half.</td></tr>"
-            "<tr><td>5 pts</td><td>2,096</td><td>49.3%</td>"
+            "<tr><td>5 pts</td><td>2,103</td><td>49.6%</td>"
             "<td>Same at 5 or more points: under half.</td></tr>"
             "</tbody></table></div>"
             "<p class=\"note\">You need 52.4% to break even at -110 odds, "
@@ -1592,18 +1645,18 @@ def _spread_backtest_html():
             "<thead><tr><th>Market line</th><th>Games</th>"
             "<th>Model MAE</th><th>Market MAE</th>"
             "<th>Model bias</th></tr></thead><tbody>"
-            "<tr><td>Away by 14+</td><td>55</td><td>11.38</td><td>7.66</td><td>+7.33</td></tr>"
-            "<tr><td>Away by 7-14</td><td>342</td><td>10.72</td><td>8.75</td><td>+5.38</td></tr>"
-            "<tr><td>Away by 0-7</td><td>1,110</td><td>10.26</td><td>8.88</td><td>+2.71</td></tr>"
-            "<tr><td>Home by 0-7</td><td>1,669</td><td>10.17</td><td>8.82</td><td>+0.09</td></tr>"
-            "<tr><td>Home by 7-14</td><td>1,035</td><td>10.04</td><td>8.68</td><td>-2.15</td></tr>"
-            "<tr><td>Home by 14-21</td><td>346</td><td>10.94</td><td>9.21</td><td>-4.69</td></tr>"
-            "<tr><td>Home by 21+</td><td>209</td><td>12.54</td><td>9.98</td><td>-7.46</td></tr>"
+            "<tr><td>Away by 14+</td><td>55</td><td>11.63</td><td>7.66</td><td>+7.75</td></tr>"
+            "<tr><td>Away by 7-14</td><td>342</td><td>10.85</td><td>8.75</td><td>+5.78</td></tr>"
+            "<tr><td>Away by 0-7</td><td>1,110</td><td>10.33</td><td>8.88</td><td>+3.10</td></tr>"
+            "<tr><td>Home by 0-7</td><td>1,669</td><td>10.18</td><td>8.82</td><td>+0.45</td></tr>"
+            "<tr><td>Home by 7-14</td><td>1,035</td><td>10.02</td><td>8.68</td><td>-1.75</td></tr>"
+            "<tr><td>Home by 14-21</td><td>346</td><td>10.83</td><td>9.21</td><td>-4.29</td></tr>"
+            "<tr><td>Home by 21+</td><td>209</td><td>12.36</td><td>9.98</td><td>-7.05</td></tr>"
             "</tbody></table></div>"
             "<p class=\"note\">Bias is the model average miss in each "
             "bucket, in home-margin points. For big away favorites "
-            "we were +7.33 (called the favorite by too little); "
-            "for big home favorites -7.46 (the same, the other "
+            "we were +7.75 (called the favorite by too little); "
+            "for big home favorites -7.05 (the same, the other "
             "way). The model shrinks big spreads toward zero.</p>"
             "<p><strong>Takeaway:</strong> the model is compressed, "
             "it undercalls big favorites in both directions. "
@@ -1681,11 +1734,15 @@ def predictions_section():
            + gen +
            "model-consistent margin plus 5.33 home court (none on "
            "neutral floors), win probability from the cross-fitted "
-           "logistic. The market line is ESPN's when one is out yet; "
-           "lines move, and some of these games may already have "
-           "tipped. The win/loss picks and the spread magnitudes "
+           "logistic. The market line is ESPN's scoreboard odds, "
+           "captured by the 6 AM run; lines only appear close to "
+           "tipoff, so two-day-out predictions almost never have "
+           "one (0% so far), one-day-out about 22%, and same-day "
+           "morning predictions about 87%. The Edge column is "
+           "blank until a line is out. Some of these games may "
+           "already have tipped. The win/loss picks and the spread magnitudes "
            "behind these spreads are both backtested (2025-26 "
-           "backtest: model MAE 10.38, market 8.86, edge cover "
+           "backtest: model MAE 10.39, market 8.86, edge cover "
            "below the 52.4% breakeven, so no betting edge).</p>",
            _scorecard_html(),
            "<div class=\"pred-search\">"
@@ -1719,7 +1776,7 @@ def predictions_section():
                                      r["away_short"],
                                      r["home_short"])), quote=True)
     if traps:
-        out.append("<table class=\"preds\" id=\"pred-traps\"><thead><tr><th>Tip-off</th>"
+        out.append("<div class=\"table-scroll\"><table class=\"preds\" id=\"pred-traps\"><thead><tr><th>Tip-off</th>"
                    "<th>Matchup</th><th>Predicted spread</th>"
                    "<th>Market</th><th>Why it is a trap</th>"
                    "</tr></thead><tbody>")
@@ -1740,7 +1797,7 @@ def predictions_section():
             out.append("<tr class=\"pred-detail\" "
                        "style=\"display:none\"><td colspan=\"5\">"
                        f"{_matchup_detail(r)}</td></tr>")
-        out.append("</tbody></table>")
+        out.append("</tbody></table></div>")
     else:
         out.append("<p>No trap games in this window. That usually "
                    "means few market lines are out yet, since a "
@@ -1749,7 +1806,7 @@ def predictions_section():
     out.append("<p class=\"note\">Click a row to see the full "
                "matchup: the pick in plain English, both teams "
                "side by side, key players, and recent form.</p>")
-    out.append("<table class=\"preds\" id=\"pred-all\"><thead><tr><th>Tip-off</th>"
+    out.append("<div class=\"table-scroll\"><table class=\"preds\" id=\"pred-all\"><thead><tr><th>Tip-off</th>"
                "<th>Matchup</th><th>Predicted spread</th>"
                "<th>Home win%</th><th>Market</th><th>Edge</th>"
                "<th>Trap flags</th>"
@@ -1774,7 +1831,7 @@ def predictions_section():
         out.append("<tr class=\"pred-detail\" "
                    "style=\"display:none\"><td colspan=\"7\">"
                    f"{_matchup_detail(r)}</td></tr>")
-    out.append("</tbody></table>")
+    out.append("</tbody></table></div>")
     out.append(f"<p class=\"note\">{len(rows)} games"
                + (f", {date_range}" if date_range else "")
                + f", {len(traps)} trap. "
@@ -1880,6 +1937,49 @@ def _nav_html(prefix=""):
         for href, label in links) + '</nav>')
 
 
+def _team_page_notes(team, seasons_data):
+    """Per-team flags shown at the top of a team page, as warn
+    paragraphs. All three are presentation notes about data the
+    page already carries; none of them changes a number.
+    - Missouri State: its Nov 30 loss to Lindenwood is excluded
+      from GP, W-L, and Net (ESPN published a final score but no
+      box score), while KP includes it, which is part of the
+      #179 vs #288 gap.
+    - West Florida: a Division I newcomer with no last-season
+      rating, so its prior is just the league average.
+    - Saint Francis: left Division I after 2025-26 (now
+      Division III), so it has no 2026-27 rating at all."""
+    notes = []
+    cur = seasons_data.get("2026-27")
+    ours = int(cur["row"]["rank"]) if cur else None
+    kp = KP_MAP.get(team)
+    if team == "Missouri State Bears":
+        notes.append(
+            "Note: this team's Nov 30 loss to Lindenwood (84-61) is "
+            "excluded from the GP, W-L, and Net on this page. ESPN "
+            "published a final score but no box score, so there are "
+            "no stats to rate from, and the game is listed under "
+            "Skipped on the home page. KenPom includes the game, "
+            "which is part of why KP has Missouri State "
+            + (f"#{kp} while we have it #{ours}."
+               if kp is not None and ours is not None else "."))
+    if team == "West Florida Argonauts":
+        notes.append(
+            "Note: West Florida is a Division I newcomer with no "
+            "last-season rating, so its prior is just the league "
+            "average. That is part of why its early-season rank "
+            "sits far from KP"
+            + (f" (ours #{ours}, KP #{kp})."
+               if kp is not None and ours is not None else "."))
+    if team == "Saint Francis Red Wolves":
+        notes.append(
+            "Note: Saint Francis left Division I after the 2025-26 "
+            "season and now plays Division III, so it has no "
+            "2026-27 rating. The seasons below are its last "
+            "Division I seasons.")
+    return notes
+
+
 def team_page_html(team, slug_by_team, upcoming):
     """One team's full page, as an HTML string.
 
@@ -1895,13 +1995,28 @@ def team_page_html(team, slug_by_team, upcoming):
         if s in seasons_data and seasons_data[s]["conf"]:
             conf = seasons_data[s]["conf"]
             break
+    # History-only teams (no 2026-27 season) must not carry the
+    # site-wide current-season header as if it applied to them:
+    # the Dec 2 ratings do not include them at all.
+    if "2026-27" in seasons_data:
+        stamp = f"<p class=\"datestamp\">{DATASTAMP}</p>"
+    else:
+        stamp = ("<p class=\"datestamp\">This team did not play "
+                 "Division I in 2026-27, so it has no current-season "
+                 "rating. The seasons below are its last Division I "
+                 "seasons; the current-season ratings do not include "
+                 "it.</p>")
+    notes = "".join(
+        f"<p class=\"warn\">{html.escape(n)}</p>"
+        for n in _team_page_notes(team, seasons_data))
     parts = [f"<h1>{html.escape(team)}</h1>",
              f"<p class=\"subtitle\">"
              f"{html.escape(conf) if conf else 'College basketball'}"
              f" &middot; <a href=\"../index.html\">&larr; College "
              f"Ratings</a></p>",
-             f"<p class=\"datestamp\">{DATASTAMP}</p>",
-             _nav_html("../")]
+             stamp,
+             _nav_html("../"),
+             notes]
     for season in DISPLAY_SEASONS:
         if season not in seasons_data:
             continue
@@ -2002,7 +2117,7 @@ def team_page_html(team, slug_by_team, upcoming):
                      "some of these games may already have tipped. "
                      "The win/loss picks and the spread magnitudes "
                      "behind these spreads are both backtested "
-                     "(2025-26: model MAE 10.38, market 8.86, no "
+                     "(2025-26: model MAE 10.39, market 8.86, no "
                      "betting edge). "
                      "Trap flags is the count of trap flags for the "
                      "favorite; a bold score means the game is "
@@ -2265,6 +2380,15 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
      header sticks underneath the nav and covers the first row
      (SHARP rank 1, Curry, was blanked out on NBA). Unstick both on
      phones; nothing can overlap a row then. Desktop keeps sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
+@media (max-width: 1020px) {
+  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
+     well before the 700px phone breakpoint, while the sticky
+     table header still assumes a one-line nav (top: 40px), so the
+     header would slide under the nav. Unstick both here too;
+     only viewports wide enough for a one-line nav keep sticky. */
   nav.topnav { position: static; }
   table.ratings thead th { position: static; }
 }
@@ -2685,28 +2809,67 @@ except (OSError, ValueError):
     pass
 
 
+def _kp_gap_lines(n=7):
+    """Largest ours-vs-KP rank gaps, as (team, our rank, KP rank,
+    our rank minus KP rank) sorted by absolute gap. Negative means
+    we rank the team higher (better) than KP does. Computed from
+    the ratings CSV and KP_MAP every run, so the list follows the
+    data instead of a hardcoded snapshot."""
+    if not KP_MAP:
+        return []
+    ours = {r["team"]: int(r["rank"]) for r in
+            read_csv(DATA / "ratings_2026_27.csv")}
+    gaps = [(t, ours[t], kp, ours[t] - kp)
+            for t, kp in KP_MAP.items() if t in ours]
+    gaps.sort(key=lambda g: -abs(g[3]))
+    return gaps[:n]
+
+
 def _kp_footnote():
     """One-line KP footnote for the 2026-27 table and team
-    pages, from the KP file's own metadata."""
+    pages, from the KP file's own metadata, plus why KP and
+    we disagree most: with only a few games played, our table
+    is still mostly each team's prior (its own last-season
+    rating, regressed 0.85 toward the league average, prior
+    weight scaled by returning minutes), so teams with heavy
+    roster turnover, and newcomers with no prior at all (league
+    average), sit far from a rating built from this season alone."""
     if not KP_MAP:
         return ""
-    return ("KP is KenPom's rank from his public front page, "
+    base = ("KP is KenPom's rank from his public front page, "
             f"checked {KP_META.get('kenpom_checked_at') or KP_META.get('kenpom_date')}; "
             "our ratings are through "
             f"{_fmt_date((KP_META.get('our_data_date') or '20261202').replace('-', ''))} games. "
             "KP is a comparison column only, it does not feed our "
             "ratings. A dash means no KP rank was recorded for "
             "that team.")
+    gaps = _kp_gap_lines()
+    if not gaps:
+        return base
+    gap_txt = "; ".join(
+        f"{t} ours #{o} vs KP #{k}" for t, o, k, _ in gaps)
+    return (base + " Why KP and we disagree: with only a few games "
+            "played, our ratings are still mostly each team's prior "
+            "(its own last-season rating, regressed toward the league "
+            "average, with the prior weight scaled by returning "
+            "minutes), so teams with heavy roster turnover, and "
+            "newcomers with no prior at all, sit far from KP. "
+            f"Largest gaps: {gap_txt}.")
 
 def _how_to_read_html(gp_min, gp_med, gp_max):
     """The How to read this section, as its own page.
     No Ask mention: Ask was removed Dec 2, 2026 (parked)."""
+    _gaps = _kp_gap_lines()
+    _gap_txt = ("Largest gaps right now: "
+                + "; ".join(f"{t} ours #{o} vs KP #{k}"
+                            for t, o, k, _ in _gaps) + "."
+                if _gaps else "")
     return f"""<section id="how-to-read"><h2>How to read this</h2>
     <p><strong>Getting around</strong>: the bar at the top links to
     Ratings (the 2026-27 table), Players (player leaders and the
     Top 150), Predictions (spreads and matchup detail), History
     (past seasons), and How to read, plus Distributions, 3-Season,
-    Shot Profiles, and the Top-25 players index. Conference tabs
+    Shot Profiles, and the Top players index. Conference tabs
     above the ratings table filter to one conference; the filter box
     searches team names. Click a team name anywhere to open that
     team's own page, with its ratings, game log, roster, and
@@ -2728,6 +2891,18 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     are built from, so W+L equals GP; non-D1 games are excluded.
     <strong>Home</strong> is the share of a team's games played at
     home so far, with home heavy teams marked in that column.</p>
+    <p><strong>Why KP and we disagree</strong>: both columns rank the
+    same games, but ours start from each team's prior, its own
+    last-season rating regressed 0.85 toward the league average, with
+    the prior weight (not the value) scaled by returning minutes. With
+    only a few games played, the table is still mostly prior plus a few
+    blowouts, so teams whose roster turned over sit far from KP, and
+    newcomers with no last-season rating at all start from the league
+    average alone. {_gap_txt} One game can also explain a gap on its
+    own: Missouri State's Nov 30 loss to Lindenwood is excluded from
+    our GP, W-L, and Net because ESPN published a final score but no
+    box score, while KP includes it, which is part of why KP has
+    Missouri State #288 and we have it #179.</p>
     <p><strong>Luck</strong>: actual winning percentage minus the
     Pythagorean expected winning percentage from AdjO and AdjD
     (exponent 11.5). Positive Luck means the record is better than
@@ -2745,7 +2920,7 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     underrates playmakers. Read it with %Poss. <strong>RPR</strong> is
     our own single-number player rating v1.2, not KenPom's proprietary
     kPOY: the counting terms are centered on league averages, so an
-    average player scores about 0 and a star about +3 to +7, and the
+    average player scores about 0 and a star about +3 to +8, and the
     four components (scoring, playmaking, defense, rebounding) sum to
     the total, shown on each profile page. Leaderboards only include D1 players with at least 40% of their
     team's minutes, so a two-minute cameo cannot top the list.

@@ -18,6 +18,18 @@ data/recruits_*.json
 # Local SQLite database from the prototype pipeline.
 kenpom.db
 
+# Pipeline working state: local-only, never in the repo.
+# data/mined/ (shot charts) and data/parsed/ (per-date parsed
+# games) are large rebuildable intermediates; the fetch state
+# and failure logs are per-machine run state. The small
+# derived files (ratings/players CSVs, prior JSON,
+# skipped_games.json, kenpom JSON) ARE in the repo.
+data/mined/
+data/parsed/
+data/fetch_state.json
+data/fetch_failures.jsonl
+data/roster_failures.jsonl
+
 # Python bytecode caches.
 __pycache__/
 *.pyc

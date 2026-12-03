@@ -68,7 +68,12 @@ home_court is a documented parameter, default 0.0 (off). It is
 not estimated from the data here. If you enable it, a value
 around 1.0 to 2.0 points per 100 possessions per side is the
 usual range in the literature, meaning a home team is expected
-to score about h more and allow about h less, per 100. The
+to score about h more and allow about h less, per 100. h is
+per side, so a home game swings the expected margin by 2h:
+a 5.33-point total home court is h=2.665 in the solver, not
+h=5.33 (the Nov 20 solver-HC experiment ran h=5.33, a 10.66
+total swing, and was re-run at h=2.665; see the comment at
+DEFAULT_HOME_COURT). The
 default is 0.0 because the prototype data cannot identify it
 (1-2 games per team, almost every team at home in its first
 games) and a hidden nonzero value would silently tilt every
@@ -136,7 +141,15 @@ DEFAULT_DAMPING = 0.5
 # 0.0 baseline on the 2024-25 fit / 2025-26 test backtest and
 # lost on Brier and log loss (0.2124 / 0.6132 vs 0.2102 /
 # 0.6074), the same verdict as the Nov 10 test at every value
-# tried. Consequence, stated plainly: published ratings are
+# tried. Correction, Dec 2, 2026: that Nov 20 run passed
+# h=5.33 to the solver, but h is per side (a home game swings
+# the margin by 2h), so it tested a 10.66-point total swing,
+# not 5.33. Re-run at h=2.665 (5.33 total) still loses on all
+# three win/loss metrics (0.669 / 0.2111 / 0.6099 vs 0.670 /
+# 0.2102 / 0.6074) and on spread MAE (10.44 vs 10.39, edge
+# cover 50.5% vs 50.6% at 3+ pts), so the HC-off decision
+# stands, now tested at the right dose. Consequence, stated
+# plainly: published ratings are
 # home-schedule-biased early in the season, because teams play
 # most of their first games at home and no home-court effect
 # is removed from the ratings. Home court lives only in the
@@ -382,7 +395,7 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
             tempo_obs.setdefault(opp_name, []).append((name, poss))
 
     if not teams:
-        info = {"iterations": 0, "converged": True, "max_change": 0.0,
+        info = {"iterations": 0, "converged": False, "max_change": 0.0,
                 "prior_weight": prior_weight, "home_court": home_court,
                 "damping": damping, "n_games": 0, "n_teams": 0,
                 "n_skipped_zero_poss": skipped_zero_poss,
