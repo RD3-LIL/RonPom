@@ -156,6 +156,15 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   nav.topnav { position: static; }
   table.ratings thead th { position: static; }
 }
+@media (max-width: 1020px) {
+  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
+     well before the 700px phone breakpoint, while the sticky
+     table header still assumes a one-line nav (top: 40px), so the
+     header would slide under the nav. Unstick both here too;
+     only viewports wide enough for a one-line nav keep sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
@@ -168,14 +177,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Arkansas Razorbacks</h1>
 <p class="subtitle">SEC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 5:25 PM CT · 1,716 events, 1,354 D1 games used</p>
+<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 8:00 PM CT · 1,716 events, 1,354 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 2 games: 1,716 events, 1,354 D1 games used.</p>
 <p>Net rank #36 &middot; AdjO 121.8 (#21) &middot; AdjD 101.2 (#59) &middot; Net 20.6 &middot; AdjT 68.7 (#185) &middot; Luck -0.269 (#349) &middot; SOS 3.4 (#102) &middot; 5-3 (D1 games)</p>
 <div class="hero"><div class="hero-top"><span class="hero-rank">#36</span><span class="hero-net">Net 20.6</span><span class="hero-meta">5-3 (D1) &middot; KP #34 &middot; Data through Dec 2 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:95%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">121.8 <span class="sub-rank">#21</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:84%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">101.2 <span class="sub-rank">#59</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:49%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.7 <span class="sub-rank">#185</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer is better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Strong offense, average defense, unlucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/billy-richmond-iii-5060732-arkansas-razorbacks.html">Billy Richmond III</a> (15.8 PPG, RPR 5.0)<br>Cooper Bowser (7.4 PPG, RPR 3.1)<br>Davion Thompson (11.8 PPG, RPR 2.8)</p><p class="hero-line">Last 5: W L W L W &middot; Best win: Central Arkansas Bears 79-66 (#159) &middot; Worst loss: Indiana Hoosiers 76-81 (#27)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:49%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.7 <span class="sub-rank">#185</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Strong offense, average defense, unlucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/billy-richmond-iii-5060732-arkansas-razorbacks.html">Billy Richmond III</a> (15.8 PPG, RPR 4.4)<br>Cooper Bowser (7.4 PPG, RPR 2.8)<br>Davion Thompson (11.8 PPG, RPR 2.4)</p><p class="hero-line">Last 5: W L W L W &middot; Best win: Central Arkansas Bears 79-66 (#159) &middot; Worst loss: Indiana Hoosiers 76-81 (#27)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/03</td><td><a href="arkansas-pine-bluff-golden-lions.html">Arkansas-Pine Bluff Golden Lions</a></td><td>H</td><td>W</td><td>106-61</td></tr>
 <tr><td>11/08</td><td><a href="virginia-cavaliers.html">Virginia Cavaliers</a></td><td>N</td><td>L</td><td>72-91</td></tr>
@@ -188,16 +198,16 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td><a href="../players/billy-richmond-iii-5060732-arkansas-razorbacks.html">Billy Richmond III</a></td><td>G</td><td>8</td><td>15.8</td><td>114.5</td><td>21.7</td><td>78.8</td><td>5.0</td></tr>
-<tr><td>Davion Thompson</td><td>G</td><td>8</td><td>11.8</td><td>111.1</td><td>19.4</td><td>67.8</td><td>2.8</td></tr>
-<tr><td>Jordan Smith Jr.</td><td>G</td><td>7</td><td>15.3</td><td>96.8</td><td>25.8</td><td>66.6</td><td>2.6</td></tr>
-<tr><td>Cooper Bowser</td><td>F</td><td>8</td><td>7.4</td><td>131.0</td><td>10.6</td><td>66.2</td><td>3.1</td></tr>
-<tr><td>Jeremiah Wilkinson</td><td>G</td><td>8</td><td>11.8</td><td>98.5</td><td>27.9</td><td>53.1</td><td>1.1</td></tr>
-<tr><td>JJ Andrews</td><td>F</td><td>8</td><td>4.9</td><td>86.7</td><td>14.7</td><td>47.5</td><td>-0.3</td></tr>
-<tr><td>Miikka Muurinen</td><td>F</td><td>8</td><td>8.0</td><td>79.9</td><td>27.1</td><td>45.9</td><td>-1.3</td></tr>
-<tr><td>Abdou Toure</td><td>F</td><td>8</td><td>5.5</td><td>98.1</td><td>24.0</td><td>29.1</td><td>0.0</td></tr>
-<tr><td>Maper Maker</td><td>F</td><td>8</td><td>1.2</td><td>63.9</td><td>8.8</td><td>27.8</td><td>-0.1</td></tr>
-<tr><td>Caleb Ourigou</td><td>F</td><td>6</td><td>1.5</td><td>133.1</td><td>7.7</td><td>13.8</td><td>1.1</td></tr>
+<tr><td><a href="../players/billy-richmond-iii-5060732-arkansas-razorbacks.html">Billy Richmond III</a></td><td>G</td><td>8</td><td>15.8</td><td>114.5</td><td>21.7</td><td>78.8</td><td>4.4</td></tr>
+<tr><td>Davion Thompson</td><td>G</td><td>8</td><td>11.8</td><td>111.1</td><td>19.4</td><td>67.8</td><td>2.4</td></tr>
+<tr><td>Jordan Smith Jr.</td><td>G</td><td>7</td><td>15.3</td><td>96.8</td><td>25.8</td><td>66.6</td><td>2.0</td></tr>
+<tr><td>Cooper Bowser</td><td>F</td><td>8</td><td>7.4</td><td>131.0</td><td>10.6</td><td>66.2</td><td>2.8</td></tr>
+<tr><td>Jeremiah Wilkinson</td><td>G</td><td>8</td><td>11.8</td><td>98.5</td><td>27.9</td><td>53.1</td><td>0.6</td></tr>
+<tr><td>JJ Andrews</td><td>F</td><td>8</td><td>4.9</td><td>86.7</td><td>14.7</td><td>47.5</td><td>-0.6</td></tr>
+<tr><td>Miikka Muurinen</td><td>F</td><td>8</td><td>8.0</td><td>79.9</td><td>27.1</td><td>45.9</td><td>-1.6</td></tr>
+<tr><td>Abdou Toure</td><td>F</td><td>8</td><td>5.5</td><td>98.1</td><td>24.0</td><td>29.1</td><td>-0.2</td></tr>
+<tr><td>Maper Maker</td><td>F</td><td>8</td><td>1.2</td><td>63.9</td><td>8.8</td><td>27.8</td><td>-0.2</td></tr>
+<tr><td>Caleb Ourigou</td><td>F</td><td>6</td><td>1.5</td><td>133.1</td><td>7.7</td><td>13.8</td><td>1.0</td></tr>
 <tr><td>Ilia Frolov</td><td>F</td><td>3</td><td>1.0</td><td>150.0</td><td>14.2</td><td>2.2</td><td>0.3</td></tr>
 <tr><td>Ayden Kelley</td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>10.0</td><td>1.6</td><td>-0.4</td></tr>
 <tr><td>Amere Brown</td><td>G</td><td>2</td><td>1.0</td><td>69.4</td><td>71.7</td><td>0.6</td><td>-0.2</td></tr>
