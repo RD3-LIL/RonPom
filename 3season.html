@@ -157,6 +157,15 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   nav.topnav { position: static; }
   table.ratings thead th { position: static; }
 }
+@media (max-width: 1020px) {
+  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
+     well before the 700px phone breakpoint, while the sticky
+     table header still assumes a one-line nav (top: 40px), so the
+     header would slide under the nav. Unstick both here too;
+     only viewports wide enough for a one-line nav keep sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
@@ -177,7 +186,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <a href="distributions.html">Distributions</a>
 <a href="3season.html">3-Season</a>
 <a href="shot-profiles.html">Shot Profiles</a>
-<a href="players/">Top-25 players</a>
+<a href="players/">Top players</a>
 <a href="history.html">History</a>
 <a href="how-to-read.html">How to read</a>
 </nav>
@@ -191,7 +200,8 @@ model, not KenPom's numbers. Click a team name for that team's own
 page.</p>
 
 <p class="warn"><strong>Why 2026-27 is not in the headline table.</strong>
-The current season is only 5-9 games per team so far,
+The current season is only 3-10 games per team so far
+(most teams 5-9),
 and early-season Nets are inflated by blowouts. Illinois Fighting Illini sits at
 42.9 after just 8 games, which would falsely top Duke's
 37.7 final from 2024-25. The current season gets its own
@@ -230,8 +240,8 @@ provisional table below instead.</p>
 <tr><td>25</td><td>2025-26</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>24.9</strong></td><td>#14</td><td>125.3</td><td>100.5</td></tr>
 </tbody></table></div>
 
-<h3>2026-27 so far &lt;span class=&quot;prov-tag&quot;&gt;Provisional&lt;/span&gt;</h3>
-<p>Top 10 so far this season, ranked by Net. Only 5-9 games per team, so this will move a lot.</p>
+<h3>2026-27 so far <span class="prov-tag">Provisional</span></h3>
+<p>Top 10 so far this season, ranked by Net. 3-10 games per team (most teams 5-9), so this will move a lot.</p>
 <div class="table-scroll"><table>
 <thead><tr><th>#</th>
 <th>Season</th>
@@ -280,7 +290,7 @@ provisional table below instead.</p>
 <tr><td>9</td><td><a href="teams/gonzaga-bulldogs.html">Gonzaga Bulldogs</a></td><td><strong>28.2</strong></td><td>#9</td><td>121.3</td><td>93.1</td></tr>
 <tr><td>10</td><td><a href="teams/uconn-huskies.html">UConn Huskies</a></td><td><strong>27.1</strong></td><td>#10</td><td>121.7</td><td>94.7</td></tr>
 </tbody></table></div>
-<h3>2026-27 top 10 &lt;span class=&quot;prov-tag&quot;&gt;Provisional&lt;/span&gt;</h3>
+<h3>2026-27 top 10 <span class="prov-tag">Provisional</span></h3>
 <p>Top 10 of 2026-27 so far (provisional).</p>
 <div class="table-scroll"><table>
 <thead><tr><th>#</th>
