@@ -156,6 +156,15 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   nav.topnav { position: static; }
   table.ratings thead th { position: static; }
 }
+@media (max-width: 1020px) {
+  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
+     well before the 700px phone breakpoint, while the sticky
+     table header still assumes a one-line nav (top: 40px), so the
+     header would slide under the nav. Unstick both here too;
+     only viewports wide enough for a one-line nav keep sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
@@ -167,7 +176,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 5:25 PM CT · 1,716 events, 1,354 D1 games used</p>
+<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 8:00 PM CT · 1,716 events, 1,354 D1 games used</p>
 <nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="players/">Top players</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="season-2025_26"><h2>2025-26</h2><p>365 teams rated, 10027 players. Click a column header to sort (or focus it and press Enter). Click a team name for that team's own page, or a team row to see its game log and roster here.</p><h3>Team ratings</h3><div class="conftabs" data-table="teams-2025_26"><button class="conf-tab active" data-conf="">All</button>
 <button class="conf-tab" data-conf="a-10">A-10</button>
 <button class="conf-tab" data-conf="acc">ACC</button>

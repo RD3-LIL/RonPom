@@ -156,6 +156,15 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   nav.topnav { position: static; }
   table.ratings thead th { position: static; }
 }
+@media (max-width: 1020px) {
+  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
+     well before the 700px phone breakpoint, while the sticky
+     table header still assumes a one-line nav (top: 40px), so the
+     header would slide under the nav. Unstick both here too;
+     only viewports wide enough for a one-line nav keep sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
@@ -167,13 +176,13 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 5:25 PM CT · 1,716 events, 1,354 D1 games used</p>
+<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 8:00 PM CT · 1,716 events, 1,354 D1 games used</p>
 <nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="players/">Top players</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="how-to-read"><h2>How to read this</h2>
     <p><strong>Getting around</strong>: the bar at the top links to
     Ratings (the 2026-27 table), Players (player leaders and the
     Top 150), Predictions (spreads and matchup detail), History
     (past seasons), and How to read, plus Distributions, 3-Season,
-    Shot Profiles, and the Top-25 players index. Conference tabs
+    Shot Profiles, and the Top players index. Conference tabs
     above the ratings table filter to one conference; the filter box
     searches team names. Click a team name anywhere to open that
     team's own page, with its ratings, game log, roster, and
@@ -195,6 +204,18 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
     are built from, so W+L equals GP; non-D1 games are excluded.
     <strong>Home</strong> is the share of a team's games played at
     home so far, with home heavy teams marked in that column.</p>
+    <p><strong>Why KP and we disagree</strong>: both columns rank the
+    same games, but ours start from each team's prior, its own
+    last-season rating regressed 0.85 toward the league average, with
+    the prior weight (not the value) scaled by returning minutes. With
+    only a few games played, the table is still mostly prior plus a few
+    blowouts, so teams whose roster turned over sit far from KP, and
+    newcomers with no last-season rating at all start from the league
+    average alone. Largest gaps right now: Missouri State Bears ours #179 vs KP #288; Eastern Washington Eagles ours #268 vs KP #192; West Florida Argonauts ours #264 vs KP #329; Marist Red Foxes ours #246 vs KP #308; Northern Illinois Huskies ours #238 vs KP #177; Dartmouth Big Green ours #265 vs KP #315; Northern Arizona Lumberjacks ours #279 vs KP #229. One game can also explain a gap on its
+    own: Missouri State's Nov 30 loss to Lindenwood is excluded from
+    our GP, W-L, and Net because ESPN published a final score but no
+    box score, while KP includes it, which is part of why KP has
+    Missouri State #288 and we have it #179.</p>
     <p><strong>Luck</strong>: actual winning percentage minus the
     Pythagorean expected winning percentage from AdjO and AdjD
     (exponent 11.5). Positive Luck means the record is better than
@@ -212,7 +233,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
     underrates playmakers. Read it with %Poss. <strong>RPR</strong> is
     our own single-number player rating v1.2, not KenPom's proprietary
     kPOY: the counting terms are centered on league averages, so an
-    average player scores about 0 and a star about +3 to +7, and the
+    average player scores about 0 and a star about +3 to +8, and the
     four components (scoring, playmaking, defense, rebounding) sum to
     the total, shown on each profile page. Leaderboards only include D1 players with at least 40% of their
     team's minutes, so a two-minute cameo cannot top the list.
