@@ -1,0 +1,153 @@
+# Daily update for College Ratings (RonPom).
+#
+# Added by hand in the GitHub web UI (the Muse GitHub connector
+# cannot push anything under .github/, it returns 403). See the
+# repo README / daily_update.sh header for the hand-add steps.
+#
+# What it does: fetch the last 3 days of 2026-27 games from ESPN,
+# validate (one missing box score is flagged, not fatal), rebuild
+# the ratings, players, predictions and the site, and push the
+# generated files to main with plain git. No Muse push-files calls.
+#
+# STATE (read this before debugging a failed run): the pipeline
+# is incremental and needs local state that is NOT in the repo:
+#   data/parsed/            per-date parsed games (49 MB) - the
+#                           file fetch_season rebuilds games JSON
+#                           from. Without it a 3-day fetch would
+#                           build a games file with 3 days in it.
+#   data/raw/summary/       full ESPN summaries (2025-26 + 2026-27,
+#                           ~3.2 GB) - player_profiles.py reads ALL
+#                           of them every run to build players JSON.
+#   data/players_*.json, data/games_2026_27.json, data/teams.json,
+#   data/fetch_state.json (small, rebuilt from the above).
+# That state lives in an actions/cache entry (key ronpom-state-v1,
+# suffixed with the run id so each run saves a fresh copy; the
+# 10 GB repo cap evicts old ones). On a COLD cache (first run)
+# the workflow bootstraps by fetching both full seasons from
+# ESPN: 2025-26 is ~5,752 summaries at ~1.2 s each, so the first
+# run takes 2-3 hours. The 2026-27 bootstrap fetches from
+# 2026-11-02 through TODAY (explicit --end; fetch_full.py's
+# SEASONS end for 2026-27 is also today at import, as a
+# backstop). After the 2025-26 fetch the bootstrap rebuilds
+# data/players_2025_26.json with player_profiles.py --season
+# 2025-26, which reads the just-fetched raw summaries; that
+# file is gitignored (12 MB) and build_prior_2026.py fails
+# loudly without it, so the bootstrap step is required, not
+# optional. The alternative once considered, committing the
+# frozen data/players_2025_26.json to the repo, was NOT
+# chosen: regenerating it from the bootstrap's own fetch is
+# exact, and keeps a 12 MB frozen file out of the repo.
+# Later runs restore the cache and take ~15-30 minutes.
+#
+# data/mined/ (772 MB, shot charts) is NOT cached: when the mined
+# files are absent, daily_update.sh skips build_shot_profiles.py
+# and keeps the existing shot-profiles.html + shot_charts JSON from
+# the repo. Nothing else is skipped. (The page itself can still
+# change without mining, e.g. a legend fix in the builder; that
+# change ships through the repo copy, which the skipped step
+# then keeps.)
+#
+# If a step fails, the job fails visibly and nothing is pushed:
+# the git push step only runs after every build step succeeded,
+# and daily_update.sh exits without pushing on a failed
+# validation gate, a failed scoring run, or no new games.
+name: Daily update
+
+on:
+  # 12:30 UTC. That is 6:30 AM CST in winter and 7:30 AM CDT in
+  # summer (Chicago is UTC-6 in standard time, UTC-5 in daylight
+  # time); the cron itself does not shift, the local time does.
+  # STAGGERED ON PURPOSE (Dec 2, 2026 fix): the Muse cron fires
+  # at 6:00 AM Chicago (12:00 UTC winter, 11:00 UTC summer), so
+  # 12:30 UTC keeps the two runners 30 minutes apart in either
+  # season and they never fire at the same instant. Disable the
+  # Muse 6 AM cron BEFORE the first Actions run, never after it
+  # succeeds: the two runners must never both be live. Do NOT
+  # disable the Muse cron while this workflow is still not
+  # loaded: disabling now would stop daily updates.
+  schedule:
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ronpom-daily
+  cancel-in-progress: false
+
+jobs:
+  daily-update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore pipeline state
+        id: state-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/parsed
+            data/fetch_state.json
+            data/games_2026_27.json
+            data/players_2025_26.json
+            data/players_2026_27.json
+            data/teams.json
+            data/raw/summary
+          # Run id makes each save unique (a cache entry is
+          # immutable, so a static key would never update).
+          # restore-keys falls back to the newest older entry.
+          key: ronpom-state-v1-${{ github.run_id }}
+          restore-keys: |
+            ronpom-state-v1-
+
+      - name: Bootstrap full-season fetch (cold cache only)
+        # cache-hit is only true on an EXACT key match, and the
+        # key carries the run id, so it is never true here.
+        # cache-matched-key is set whenever ANY entry was
+        # restored (exact or via restore-keys), so an empty
+        # matched key is the real cold-cache signal.
+        if: steps.state-cache.outputs.cache-matched-key == ''
+        run: |
+          echo "Cold cache: fetching both full seasons from ESPN."
+          echo "2025-26 is ~5,752 summaries, expect 2+ hours."
+          python3 fetch_full.py --season 2025-26
+          # 2026-27 from the season opener through TODAY: the
+          # explicit --end is what makes the bootstrap fetch the
+          # full season to date instead of stopping at the
+          # 2026-11-09 end the old SEASONS table carried.
+          python3 fetch_full.py --season 2026-27 --start 20261102 --end "$(date +%Y%m%d)"
+          # Rebuild the 2025-26 player profiles from the
+          # just-fetched raw summaries. build_prior_2026.py
+          # needs data/players_2025_26.json and it is gitignored,
+          # so without this step the daily run below fails.
+          python3 player_profiles.py --season 2025-26
+
+      - name: Daily fetch, rebuild and push
+        run: ./daily_update.sh --push-git
+
+      - name: Save pipeline state
+        # Only on success: a failed run must not save a
+        # half-updated state (e.g. a bootstrap that died
+        # halfway), or the next run would restore it, skip
+        # the bootstrap, and rebuild from partial data.
+        # A failed run costs the next run a cheap 3-day
+        # re-fetch instead.
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/parsed
+            data/fetch_state.json
+            data/games_2026_27.json
+            data/players_2025_26.json
+            data/players_2026_27.json
+            data/teams.json
+            data/raw/summary
+          key: ronpom-state-v1-${{ github.run_id }}
