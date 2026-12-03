@@ -156,6 +156,15 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   nav.topnav { position: static; }
   table.ratings thead th { position: static; }
 }
+@media (max-width: 1020px) {
+  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
+     well before the 700px phone breakpoint, while the sticky
+     table header still assumes a one-line nav (top: 40px), so the
+     header would slide under the nav. Unstick both here too;
+     only viewports wide enough for a one-line nav keep sticky. */
+  nav.topnav { position: static; }
+  table.ratings thead th { position: static; }
+}
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
@@ -168,14 +177,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Virginia Cavaliers</h1>
 <p class="subtitle">ACC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 5:25 PM CT · 1,716 events, 1,354 D1 games used</p>
+<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 8:00 PM CT · 1,716 events, 1,354 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 2 games: 1,716 events, 1,354 D1 games used.</p>
 <p>Net rank #13 &middot; AdjO 124.0 (#11) &middot; AdjD 97.2 (#26) &middot; Net 26.8 &middot; AdjT 69.3 (#157) &middot; Luck +0.057 (#136) &middot; SOS 1.4 (#147) &middot; 9-0 (D1 games)</p>
 <div class="hero"><div class="hero-top"><span class="hero-rank">#13</span><span class="hero-net">Net 26.8</span><span class="hero-meta">9-0 (D1) &middot; KP #9 &middot; Data through Dec 2 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:97%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">124.0 <span class="sub-rank">#11</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:93%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">97.2 <span class="sub-rank">#26</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:57%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.3 <span class="sub-rank">#157</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer is better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Strong offense, strong defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/thijs-de-ridder-5311846-virginia-cavaliers.html">Thijs De Ridder</a> (17.0 PPG, RPR 5.0)<br><a href="../players/elijah-gertrude-5080790-virginia-cavaliers.html">Elijah Gertrude</a> (8.9 PPG, RPR 3.1)<br><a href="../players/johann-grunloh-5311844-virginia-cavaliers.html">Johann Grunloh</a> (11.4 PPG, RPR 2.8)</p><p class="hero-line">Last 5: W W W W W &middot; Best win: Maryland Terrapins 87-83 (#103)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:57%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.3 <span class="sub-rank">#157</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Strong offense, strong defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/thijs-de-ridder-5311846-virginia-cavaliers.html">Thijs De Ridder</a> (17.0 PPG, RPR 4.5)<br><a href="../players/elijah-gertrude-5080790-virginia-cavaliers.html">Elijah Gertrude</a> (8.9 PPG, RPR 2.8)<br><a href="../players/johann-grunloh-5311844-virginia-cavaliers.html">Johann Grunloh</a> (11.4 PPG, RPR 2.3)</p><p class="hero-line">Last 5: W W W W W &middot; Best win: Maryland Terrapins 87-83 (#103)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/03</td><td><a href="drexel-dragons.html">Drexel Dragons</a></td><td>H</td><td>W</td><td>89-60</td></tr>
 <tr><td>11/06</td><td><a href="northeastern-huskies.html">Northeastern Huskies</a></td><td>H</td><td>W</td><td>97-72</td></tr>
@@ -189,21 +199,21 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td><a href="../players/johann-grunloh-5311844-virginia-cavaliers.html">Johann Grunloh</a></td><td>C</td><td>9</td><td>11.4</td><td>97.7</td><td>19.0</td><td>72.8</td><td>2.8</td></tr>
-<tr><td><a href="../players/sam-lewis-5176232-virginia-cavaliers.html">Sam Lewis</a></td><td>G</td><td>9</td><td>16.9</td><td>105.2</td><td>26.5</td><td>71.4</td><td>1.7</td></tr>
-<tr><td><a href="../players/chance-mallory-5150404-virginia-cavaliers.html">Chance Mallory</a></td><td>G</td><td>9</td><td>12.4</td><td>97.2</td><td>21.2</td><td>71.4</td><td>2.3</td></tr>
-<tr><td><a href="../players/thijs-de-ridder-5311846-virginia-cavaliers.html">Thijs De Ridder</a></td><td>F</td><td>9</td><td>17.0</td><td>115.2</td><td>25.3</td><td>68.9</td><td>5.0</td></tr>
-<tr><td><a href="../players/nolan-adekunle-5457336-virginia-cavaliers.html">Nolan Adekunle</a></td><td>F</td><td>9</td><td>6.8</td><td>121.8</td><td>11.9</td><td>55.3</td><td>1.8</td></tr>
-<tr><td><a href="../players/elijah-gertrude-5080790-virginia-cavaliers.html">Elijah Gertrude</a></td><td>G</td><td>9</td><td>8.9</td><td>119.9</td><td>20.2</td><td>43.3</td><td>3.1</td></tr>
-<tr><td><a href="../players/kalu-anya-5106205-virginia-cavaliers.html">Kalu Anya</a></td><td>F</td><td>9</td><td>2.6</td><td>89.4</td><td>11.0</td><td>30.6</td><td>0.3</td></tr>
-<tr><td><a href="../players/martin-carrere-5239714-virginia-cavaliers.html">Martin Carrere</a></td><td>G</td><td>9</td><td>3.1</td><td>97.0</td><td>15.9</td><td>23.9</td><td>0.8</td></tr>
-<tr><td><a href="../players/jan-vide-5174984-virginia-cavaliers.html">Jan Vide</a></td><td>G</td><td>9</td><td>3.6</td><td>104.8</td><td>17.4</td><td>23.1</td><td>1.7</td></tr>
-<tr><td><a href="../players/jurian-dixon-4711267-virginia-cavaliers.html">Jurian Dixon</a></td><td>G</td><td>8</td><td>3.0</td><td>107.0</td><td>18.9</td><td>15.6</td><td>0.6</td></tr>
-<tr><td><a href="../players/favour-ibe-5222140-virginia-cavaliers.html">Favour Ibe</a></td><td>C</td><td>6</td><td>1.5</td><td>101.4</td><td>16.1</td><td>7.2</td><td>0.4</td></tr>
-<tr><td><a href="../players/christian-harmon-5312387-virginia-cavaliers.html">Christian Harmon</a></td><td>G</td><td>6</td><td>0.8</td><td>42.1</td><td>25.5</td><td>6.1</td><td>-0.6</td></tr>
-<tr><td><a href="../players/silas-barksdale-5144157-virginia-cavaliers.html">Silas Barksdale</a></td><td>F</td><td>6</td><td>0.0</td><td>0.0</td><td>7.5</td><td>5.3</td><td>-0.5</td></tr>
-<tr><td><a href="../players/carter-lang-4894460-virginia-cavaliers.html">Carter Lang</a></td><td>F</td><td>3</td><td>2.0</td><td>150.0</td><td>23.6</td><td>2.2</td><td>0.8</td></tr>
-<tr><td><a href="../players/owen-odom-5311845-virginia-cavaliers.html">Owen Odom</a></td><td>G</td><td>2</td><td>1.0</td><td>51.5</td><td>45.8</td><td>1.1</td><td>-1.1</td></tr>
+<tr><td><a href="../players/johann-grunloh-5311844-virginia-cavaliers.html">Johann Grunloh</a></td><td>C</td><td>9</td><td>11.4</td><td>97.7</td><td>19.0</td><td>72.8</td><td>2.3</td></tr>
+<tr><td><a href="../players/sam-lewis-5176232-virginia-cavaliers.html">Sam Lewis</a></td><td>G</td><td>9</td><td>16.9</td><td>105.2</td><td>26.5</td><td>71.4</td><td>1.1</td></tr>
+<tr><td><a href="../players/chance-mallory-5150404-virginia-cavaliers.html">Chance Mallory</a></td><td>G</td><td>9</td><td>12.4</td><td>97.2</td><td>21.2</td><td>71.4</td><td>1.8</td></tr>
+<tr><td><a href="../players/thijs-de-ridder-5311846-virginia-cavaliers.html">Thijs De Ridder</a></td><td>F</td><td>9</td><td>17.0</td><td>115.2</td><td>25.3</td><td>68.9</td><td>4.5</td></tr>
+<tr><td><a href="../players/nolan-adekunle-5457336-virginia-cavaliers.html">Nolan Adekunle</a></td><td>F</td><td>9</td><td>6.8</td><td>121.8</td><td>11.9</td><td>55.3</td><td>1.6</td></tr>
+<tr><td><a href="../players/elijah-gertrude-5080790-virginia-cavaliers.html">Elijah Gertrude</a></td><td>G</td><td>9</td><td>8.9</td><td>119.9</td><td>20.2</td><td>43.3</td><td>2.8</td></tr>
+<tr><td><a href="../players/kalu-anya-5106205-virginia-cavaliers.html">Kalu Anya</a></td><td>F</td><td>9</td><td>2.6</td><td>89.4</td><td>11.0</td><td>30.6</td><td>0.1</td></tr>
+<tr><td><a href="../players/martin-carrere-5239714-virginia-cavaliers.html">Martin Carrere</a></td><td>G</td><td>9</td><td>3.1</td><td>97.0</td><td>15.9</td><td>23.9</td><td>0.6</td></tr>
+<tr><td><a href="../players/jan-vide-5174984-virginia-cavaliers.html">Jan Vide</a></td><td>G</td><td>9</td><td>3.6</td><td>104.8</td><td>17.4</td><td>23.1</td><td>1.5</td></tr>
+<tr><td><a href="../players/jurian-dixon-4711267-virginia-cavaliers.html">Jurian Dixon</a></td><td>G</td><td>8</td><td>3.0</td><td>107.0</td><td>18.9</td><td>15.6</td><td>0.5</td></tr>
+<tr><td><a href="../players/favour-ibe-5222140-virginia-cavaliers.html">Favour Ibe</a></td><td>C</td><td>6</td><td>1.5</td><td>101.4</td><td>16.1</td><td>7.2</td><td>0.3</td></tr>
+<tr><td><a href="../players/christian-harmon-5312387-virginia-cavaliers.html">Christian Harmon</a></td><td>G</td><td>6</td><td>0.8</td><td>42.1</td><td>25.5</td><td>6.1</td><td>-0.7</td></tr>
+<tr><td><a href="../players/silas-barksdale-5144157-virginia-cavaliers.html">Silas Barksdale</a></td><td>F</td><td>6</td><td>0.0</td><td>0.0</td><td>7.5</td><td>5.3</td><td>-0.6</td></tr>
+<tr><td><a href="../players/carter-lang-4894460-virginia-cavaliers.html">Carter Lang</a></td><td>F</td><td>3</td><td>2.0</td><td>150.0</td><td>23.6</td><td>2.2</td><td>0.7</td></tr>
+<tr><td><a href="../players/owen-odom-5311845-virginia-cavaliers.html">Owen Odom</a></td><td>G</td><td>2</td><td>1.0</td><td>51.5</td><td>45.8</td><td>1.1</td><td>-1.2</td></tr>
 <tr><td><a href="../players/quincy-watson-5457334-virginia-cavaliers.html">Quincy Watson</a></td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>11.8</td><td>1.1</td><td>-0.3</td></tr>
 <tr><td><a href="../players/nick-rotter-5457333-virginia-cavaliers.html">Nick Rotter</a></td><td>G</td><td>3</td><td>0.0</td><td>—</td><td>—</td><td>1.1</td><td>0.0</td></tr>
 </tbody></table></div>
@@ -314,7 +324,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.38, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
+<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
 <tr><td>Wed 06:15 PM</td><td><a href="kentucky-wildcats.html">Kentucky</a></td><td>H</td><td>Virginia -12.2</td><td>78.7%</td><td>-13.5</td><td>-1.3</td><td>1</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
