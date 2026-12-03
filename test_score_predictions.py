@@ -78,13 +78,15 @@ def test_summarize_counts():
 
 def test_version_for_date_cutovers():
     # Home court 4.69 -> 5.33 on Nov 23, 2026; temperature
-    # T=1.5 (0.150/0.148 -> 0.100/0.099) on Nov 29, 2026.
-    assert _version_for_date("20261111") == (4.69, 0.150, 0.148)
-    assert _version_for_date("20261122") == (4.69, 0.150, 0.148)
-    assert _version_for_date("20261123") == (5.33, 0.150, 0.148)
-    assert _version_for_date("20261128") == (5.33, 0.150, 0.148)
-    assert _version_for_date("20261129") == (5.33, 0.100, 0.099)
-    assert _version_for_date("20261202") == (5.33, 0.100, 0.099)
+    # T=1.5 (0.1526/0.1500 divided by 1.5) on Nov 29, 2026.
+    assert _version_for_date("20261111") == (4.69, 0.1526, 0.1500)
+    assert _version_for_date("20261122") == (4.69, 0.1526, 0.1500)
+    assert _version_for_date("20261123") == (5.33, 0.1526, 0.1500)
+    assert _version_for_date("20261128") == (5.33, 0.1526, 0.1500)
+    assert _version_for_date("20261129") == (5.33, 0.1526 / 1.5,
+                                             0.1500 / 1.5)
+    assert _version_for_date("20261202") == (5.33, 0.1526 / 1.5,
+                                             0.1500 / 1.5)
 
 
 def test_score_row_carries_version_and_capture_time():
@@ -93,16 +95,16 @@ def test_score_row_carries_version_and_capture_time():
     r = score_row(p, "predictions_2026_11_29.csv",
                   "20261129", _game(80, 70))
     assert r["home_court"] == 5.33
-    assert r["logistic_a"] == 0.100
-    assert r["logistic_b"] == 0.099
+    assert r["logistic_a"] == 0.1526 / 1.5
+    assert r["logistic_b"] == 0.1500 / 1.5
     assert r["market_captured_at"] == "2026-11-29T12:02:00+00:00"
     assert r["market_source"] == "ESPN scoreboard odds"
     # A pre-change forecast carries the old constants.
     r2 = score_row(_pred(), "predictions_2026_11_11.csv",
                    "20261111", _game(80, 70))
     assert r2["home_court"] == 4.69
-    assert r2["logistic_a"] == 0.150
-    assert r2["logistic_b"] == 0.148
+    assert r2["logistic_a"] == 0.1526
+    assert r2["logistic_b"] == 0.1500
     assert r2["market_captured_at"] == ""
     assert r2["market_source"] == "ESPN scoreboard odds"
     # No line at all: no source, no capture time.
@@ -122,8 +124,8 @@ def test_calibration_table_splits_by_version():
                      "logistic_a": "", "logistic_b": ""})
     table = calibration_table(rows)
     versions = {c["version"] for c in table}
-    assert versions == {"pre-T1.5 (a=0.150, b=0.148)",
-                        "T=1.5 (a=0.100, b=0.099)"}
+    assert versions == {"pre-T1.5 (a=0.153, b=0.150)",
+                        "T=1.5 (a=0.102, b=0.100)"}
     pre = [c for c in table
            if c["version"].startswith("pre-T1.5")
            and c["bucket_lo"] == 70][0]

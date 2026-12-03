@@ -120,6 +120,7 @@ Usage:
 """
 
 import json, sys
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -296,6 +297,8 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
           home_court=DEFAULT_HOME_COURT, damping=DEFAULT_DAMPING,
           max_iter=DEFAULT_MAX_ITER, tol=DEFAULT_TOL,
           margin_cap=None, margin_cap_per_poss=None,
+          decay_half_life=None, as_of=None,
+          defense_prior_weight_mult=1.0,
           return_info=False):
     """Solve AdjO/AdjD/AdjT by damped Gauss-Seidel with a prior.
 
@@ -318,6 +321,22 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
         cap_game_margins_per_poss). None (default) means no
         per-possession cap. If both caps are given, the point
         cap applies first, then the per-possession cap.
+    decay_half_life: when set (days), with as_of as a
+        "YYYYMMDD" date, each game's observations are weighted
+        by 0.5 ** (age_days / decay_half_life), so recent games
+        count more. Games after as_of get weight 1.0. None
+        (default) means no decay: every game counts at full
+        weight, exactly the published behavior. Added Dec 2026
+        for the within-season recency test (deep review,
+        recommendation 1); no shipped code passes it.
+    as_of: "YYYYMMDD" cutoff date for decay_half_life.
+        Ignored unless decay_half_life is set.
+    defense_prior_weight_mult: multiplier on the prior weight
+        in the defense update only (default 1.0, symmetric
+        with offense). Values above 1.0 shrink AdjD toward
+        its prior more strongly than AdjO. Added Dec 2026
+        for the defense-specific prior test (deep review,
+        recommendation 2); no shipped code passes it.
     home_court: points per 100 possessions, default 0.0 (off).
     damping: relaxation factor, 0 < damping <= 1. 0.5 is the
         default; 1.0 is plain Gauss-Seidel and can oscillate
@@ -369,6 +388,17 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
             # efficiency information. Skip it, never crash on it.
             skipped_zero_poss += 1
             continue
+        # Recency weight for this game (1.0 unless decay is on).
+        w_game = 1.0
+        if decay_half_life is not None and as_of is not None:
+            try:
+                g_date = datetime.strptime(str(g.get("date")), "%Y%m%d").date()
+                as_of_date = datetime.strptime(str(as_of), "%Y%m%d").date()
+            except (ValueError, TypeError):
+                g_date = as_of_date = None
+            if g_date is not None:
+                age = max(0, (as_of_date - g_date).days)
+                w_game = 0.5 ** (age / decay_half_life)
         # Neutral-site games have no home floor: the home-court
         # term is zero for them, same as predict.py does. This
         # only matters when home_court is nonzero (default 0.0).
@@ -381,18 +411,21 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
             opp_pts = g[f"{opp_side}_score"]
             eff = 100 * pts / poss
             t = teams.setdefault(name, {
-                "games": 0, "poss": 0.0, "pts": 0, "opp_pts": 0,
-                "opponents": [],
+                "games": 0, "games_w": 0.0, "poss": 0.0, "pts": 0,
+                "opp_pts": 0, "opponents": [],
             })
             t["games"] += 1
-            t["poss"] += poss
-            t["pts"] += pts
-            t["opp_pts"] += opp_pts
+            t["games_w"] += w_game
+            t["poss"] += poss * w_game
+            t["pts"] += pts * w_game
+            t["opp_pts"] += opp_pts * w_game
             t["opponents"].append(opp_name)
-            off_obs.setdefault(name, []).append((opp_name, eff, poss, s_eff))
-            def_obs.setdefault(opp_name, []).append((name, eff, poss, s_eff))
-            tempo_obs.setdefault(name, []).append((opp_name, poss))
-            tempo_obs.setdefault(opp_name, []).append((name, poss))
+            off_obs.setdefault(name, []).append(
+                (opp_name, eff, poss * w_game, s_eff))
+            def_obs.setdefault(opp_name, []).append(
+                (name, eff, poss * w_game, s_eff))
+            tempo_obs.setdefault(name, []).append((opp_name, poss, w_game))
+            tempo_obs.setdefault(opp_name, []).append((name, poss, w_game))
 
     if not teams:
         info = {"iterations": 0, "converged": False, "max_change": 0.0,
@@ -408,7 +441,10 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
     for t in teams.values():
         t["raw_o"] = 100 * t["pts"] / t["poss"]
         t["raw_d"] = 100 * t["opp_pts"] / t["poss"]
-        t["raw_t"] = t["poss"] / t["games"]
+        # games_w is the decay-weighted game count, so raw_t is
+        # the decay-weighted possessions per game; with no decay
+        # games_w equals games, exactly the old behavior.
+        t["raw_t"] = t["poss"] / t["games_w"]
     league_o = sum(t["raw_o"] for t in teams.values()) / len(teams)
     league_t = sum(t["raw_t"] for t in teams.values()) / len(teams)
 
@@ -447,8 +483,12 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
             max_change = max(max_change, abs(new - adj_o[name]))
             adj_o[name] = new
             # Defense: implied AdjD from opponents' scoring vs us.
-            num = w * prior_d[name]
-            den = w
+            # defense_prior_weight_mult scales the prior weight
+            # here only, so AdjD can be shrunk toward its prior
+            # more strongly than AdjO (default 1.0, symmetric).
+            w_def = w * defense_prior_weight_mult
+            num = w_def * prior_d[name]
+            den = w_def
             for opp, eff, poss, s in def_obs.get(name, []):
                 num += poss * (eff - adj_o[opp] + league_o - home_court * s)
                 den += poss
@@ -460,9 +500,9 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
             w_games = w / league_t if league_t else 0.0
             num = w_games * prior_t[name]
             den = w_games
-            for opp, p in tempo_obs.get(name, []):
-                num += 1.0 * (p - adj_t[opp] + league_t)
-                den += 1.0
+            for opp, p, gw in tempo_obs.get(name, []):
+                num += gw * (p - adj_t[opp] + league_t)
+                den += gw
             target = num / den
             new = (1 - damping) * adj_t[name] + damping * target
             max_change = max(max_change, abs(new - adj_t[name]))
@@ -491,6 +531,8 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
 
     info = {"iterations": iterations, "converged": converged,
             "max_change": max_change, "prior_weight": prior_weight,
+            "decay_half_life": decay_half_life, "as_of": as_of,
+            "defense_prior_weight_mult": defense_prior_weight_mult,
             "home_court": home_court, "damping": damping,
             "league_o": league_o, "league_t": league_t,
             "n_games": len(games) - skipped_zero_poss - skipped_non_d1

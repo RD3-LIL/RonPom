@@ -67,6 +67,7 @@ def _latest_predictions_csv():
 
 PREDICTIONS_CSV = _latest_predictions_csv()
 SCORES_CSV = DATA / "prediction_scores.csv"
+CALIB_JSON = HERE / "comparisons" / "live_calibration.json"
 REPO = "https://github.com/RD3-LIL/RonPom"
 
 # Fallback for the prototype games file, copied from solver.py.
@@ -1354,6 +1355,52 @@ def _trap_cell(r):
     return f"<td>{score}</td>"
 
 
+def _live_calibration_html():
+    """Live calibration table, split by logistic version.
+
+    Reads comparisons/live_calibration.json (written by
+    score_predictions.py): one row per game, bucketed by
+    predicted home-win probability, actual home win rate
+    beside the mean forecast. Empty string when the file
+    is missing or empty, so a build without a scored log
+    still works.
+    """
+    if not CALIB_JSON.exists():
+        return ""
+    try:
+        calib = json.loads(CALIB_JSON.read_text())
+    except (json.JSONDecodeError, OSError):
+        return ""
+    buckets = calib.get("buckets") or []
+    if not buckets:
+        return ""
+    t15_n = sum(b["n"] for b in buckets
+                if b["version"].startswith("T=1.5"))
+    rows_html = []
+    for b in buckets:
+        rows_html.append(
+            f"<tr><td>{html.escape(b['version'])}</td>"
+            f"<td>{b['bucket_lo']}-{b['bucket_hi']}%</td>"
+            f"<td>{b['n']}</td>"
+            f"<td>{b['mean_pred'] * 100:.1f}%</td>"
+            f"<td>{b['actual'] * 100:.1f}%</td></tr>")
+    return ("<h3>Live calibration</h3>"
+            "<p>Predicted home-win probability buckets vs the "
+            "actual home win rate, split by the logistic version "
+            "the forecast was made with. Only "
+            f"{t15_n} scored games use the current T=1.5 "
+            "calibration (adopted Nov 29, 2026); until 500 "
+            "post-change games exist, live calibration is "
+            "unvalidated, and the pooled table is dominated by "
+            "pre-change forecasts.</p>"
+            "<div class=\"table-scroll\"><table class=\"preds\">"
+            "<thead><tr><th>Logistic version</th><th>Predicted "
+            "bucket</th><th>Games</th><th>Mean predicted</th>"
+            "<th>Actual home win rate</th></tr></thead><tbody>"
+            + "".join(rows_html) +
+            "</tbody></table></div>")
+
+
 def _scorecard_html():
     """Live scorecard from data/prediction_scores.csv, if any.
 
@@ -1398,6 +1445,20 @@ def _scorecard_html():
     model_subset_txt = (f"{model_mae_subset:.2f} "
                         f"(n={len(market_rows)})"
                         if model_mae_subset is not None else "-")
+    # Date range and market coverage for the intro line:
+    # scored games run Nov 11 to Dec 2, 2026, with a market
+    # line on 428 of 726 (59.0%). Computed, not hard-coded,
+    # so the line stays right as the log grows.
+    dates = sorted(r["game_date"] for r in rows
+                   if r.get("game_date"))
+    date_range_txt = ""
+    if dates:
+        date_range_txt = (f" Scored games run "
+                          f"{_fmt_date(dates[0])} to "
+                          f"{_fmt_date(dates[-1])}, 2026.")
+    coverage_txt = (f" A market line was on {len(market_rows)} "
+                    f"of {n} scored games "
+                    f"({len(market_rows) / n:.1%}).")
     edge_sig = _edge_significance(edge_rate, len(edge_rows))
     edge_txt = (f"{edge_rate:.1%} (n={len(edge_rows)})"
                 if edge_rate is not None else "-")
@@ -1456,13 +1517,14 @@ def _scorecard_html():
     return ("<h3>How we are doing so far</h3>"
             "<p>Live scorecard from score_predictions.py, which "
             "matches each dated prediction to its final score and "
-            "appends it to data/prediction_scores.csv. Backtest "
+            "appends it to data/prediction_scores.csv."
+            f"{date_range_txt}{coverage_txt} Backtest "
             "baseline (fit 2024-25, predict 2025-26): accuracy "
             "67.0%, Brier 0.2102, log loss 0.6074.</p>"
             "<div class=\"table-scroll\"><table class=\"preds\"><thead><tr><th>Metric</th>"
             "<th>What it means</th><th>Live</th></tr></thead><tbody>"
             f"<tr><td>Accuracy</td><td>How often we picked the winner right.</td><td>{acc:.1%} (n={n})</td></tr>"
-            f"<tr><td>Brier</td><td>How good our win probabilities were. Lower is better, 0 is perfect, 0.25 is just guessing.</td><td>{brier:.4f}</td></tr>"
+            f"<tr><td>Brier</td><td>How good our win probabilities were. Lower is better. 0 is perfect; always guessing the home win rate scores about 0.23.</td><td>{brier:.4f}</td></tr>"
             f"<tr><td>Log loss</td><td>Same idea as Brier, but it punishes confident wrong picks more. Lower is better.</td><td>{logloss:.4f}</td></tr>"
             f"<tr><td>Spread MAE, model (all scored)</td><td>On average, how many points our predicted margin was off by.</td><td>{model_mae:.2f} (n={n})</td></tr>"
             f"<tr><td>Spread MAE, model (games with a line only)</td><td>Same, but only for games where Vegas had a line, so we can compare fairly.</td><td>{model_subset_txt}</td></tr>"
@@ -1472,12 +1534,15 @@ def _scorecard_html():
             f"<td>{edge_txt}</td></tr>"
             f"<tr><td>Trap games</td><td>How often the underdog covered in trap games. Tiny sample, do not read it as an edge.</td><td>{trap_txt}</td></tr>"
             "</tbody></table></div>"
-            f"<p class=\"note\">Full log in "
+            + _live_calibration_html()
+            + f"<p class=\"note\">Full log in "
             "<a href=\"data/prediction_scores.csv\">"
             "prediction_scores.csv</a> and the written report in "
             "<a href=\"https://github.com/RD3-LIL/RonPom/blob/main/"
             "comparisons/live_predictions_scorecard.md\">"
-            "live_predictions_scorecard.md</a>."
+            "live_predictions_scorecard.md</a>. The betting log "
+            "lives here, paper only: "
+            "<a href=\"paper-portfolio.html\">paper portfolio</a>."
             f"{warn}</p>")
 
 
@@ -1630,6 +1695,12 @@ def _matchup_detail(r):
                      f"{html.escape(e_team)}.")
     else:
         pick += " No market line yet, so no edge to compare."
+    # Typical error, on the pick line itself: a 3-point edge
+    # is well inside the model's usual miss, and the reader
+    # should see that next to the pick, not only in the
+    # backtest section.
+    pick += (" Typical model margin error is about 10 points, "
+             "so an edge smaller than that is within the noise.")
     tip = fmt_tipoff(r["tipoff"], r["date"])
     neutral = (" &middot; neutral site"
                if r.get("neutral_site") == "True" else "")
@@ -1796,12 +1867,16 @@ def predictions_section():
            "captured by the 6 AM run; lines only appear close to "
            "tipoff, so two-day-out predictions almost never have "
            "one (0% so far), one-day-out about 22%, and same-day "
-           "morning predictions about 87%. The Edge column is "
-           "blank until a line is out. Some of these games may "
-           "already have tipped. The win/loss picks and the spread magnitudes "
+           "morning predictions about 87%. The Model vs market "
+           "column is blank until a line is out. Games are "
+           "listed until a final score is in the data; a game "
+           "that tipped today but has no final score yet may "
+           "still appear. The win/loss picks and the spread magnitudes "
            "behind these spreads are both backtested (2025-26 "
            "backtest: model MAE 10.39, market 8.86, edge cover "
-           "below the 52.4% breakeven, so no betting edge).</p>",
+           "below the 52.4% breakeven, so no betting edge). The "
+           "model spread is kept pure, not blended toward the "
+           "market, so the gap between the two stays visible.</p>",
            _scorecard_html(),
            "<div class=\"pred-search\">"
            "<input id=\"pred-search\" class=\"filter\" type=\"search\" "
@@ -1811,20 +1886,7 @@ def predictions_section():
            "<span id=\"pred-count\" class=\"note\"></span></div>"
            "<p id=\"pred-nomatch\" class=\"note\" style=\"display:none\">"
            "No games match that search.</p>",
-           _spread_backtest_html(),
-           "<h3>Trap games</h3>",
-           "<p>A trap is a favorite the market likes even more "
-           "than the model does (market gap of 4+ points), plus at "
-           "least two letdown flags: top-25 favorite, big win last "
-           "game, 3+ games in 7 days, short rest vs the underdog, "
-           "or a road favorite. Full rules in trap.py. "
-           "Backtest (fit 2024-25, test 2025-26, "
-           "<a href=\"https://github.com/RD3-LIL/RonPom/blob/main/"
-           "comparisons/trap_backtest_2025_26.md\">trap backtest</a>): "
-           "trap underdogs covered 47.4% (76 games), below the "
-           "52.4% breakeven, and trap games were mostly blowout "
-           "favorites (median market line 16.5). This is a watch "
-           "list, what is weird, not a pick.</p>"]
+           _spread_backtest_html()]
     # Full names plus short names on every row, so the search
     # box matches "UConn Huskies", "Illini", "Central Arkansas",
     # and the short "UConn" alike: the row text itself only
@@ -1833,6 +1895,66 @@ def predictions_section():
         return html.escape(" ".join((r["away"], r["home"],
                                      r["away_short"],
                                      r["home_short"])), quote=True)
+    out.append("<h3>All predictions</h3>")
+    out.append("<p class=\"note\">Typical model margin error is "
+               "about 10 points; most edges below are smaller "
+               "than that. Click a row to see the full matchup: "
+               "the pick in plain English, both teams side by "
+               "side, key players, and recent form.</p>")
+    out.append("<div class=\"table-scroll\"><table class=\"preds\" id=\"pred-all\"><thead><tr><th>Tip-off</th>"
+               "<th>Matchup</th><th>Predicted spread</th>"
+               "<th>Home win%</th><th>Market</th>"
+               "<th>Model vs market<br><span style=\"font-weight:normal;font-size:85%\">difference, not a pick; backtest cover 50.6%</span></th>"
+               "<th>Trap flags</th>"
+               "</tr></thead><tbody>")
+    for r in rows:
+        tip = fmt_tipoff(r["tipoff"], r["date"])
+        matchup = f"{r['away_short']} @ {r['home_short']}"
+        if r["neutral_site"] == "True":
+            matchup += " (N)"
+        market = (f"{float(r['market_spread']):+.1f}"
+                  if r["market_spread"] else "-")
+        edge = (f"{float(r['edge']):+.1f}" if r["edge"] else "-")
+        cls = (" class=\"trap-row pred-row\""
+               if r.get("trap") in ("True", True)
+               else " class=\"pred-row\"")
+        out.append(f"<tr{cls} data-search=\"{_search_attr(r)}\"><td>{tip}</td>"
+                   f"<td>{html.escape(matchup)}</td>"
+                   f"<td>{html.escape(r['spread'])}</td>"
+                   f"<td>{float(r['home_win_prob']) * 100:.1f}%</td>"
+                   f"<td>{market}</td><td>{edge}</td>"
+                   f"{_trap_cell(r)}</tr>")
+        out.append("<tr class=\"pred-detail\" "
+                   "style=\"display:none\"><td colspan=\"7\">"
+                   f"{_matchup_detail(r)}</td></tr>")
+    out.append("</tbody></table></div>")
+    out.append(f"<p class=\"note\">{len(rows)} games"
+               + (f", {date_range}" if date_range else "")
+               + f", {len(traps)} trap. "
+               "Model vs market is the model home margin minus "
+               "the market's implied home margin: positive means "
+               "the model likes the home team more than the market "
+               "does. It is a difference, not a pick: in the "
+               "full-season backtest our side covered 50.6% at "
+               "3+ points, below the 52.4% breakeven. Trap flags "
+               "is the count of trap flags for the favorite; a bold "
+               "score means the game is flagged as a trap, a plain "
+               "score does not.</p>")
+    # Trap section, demoted below All predictions: it is a
+    # watch list, not a pick, so it no longer leads the page.
+    out.append("<h3>Trap games</h3>")
+    out.append("<p>A trap is a favorite the market likes even more "
+               "than the model does (market gap of 4+ points), plus at "
+               "least two letdown flags: top-25 favorite, big win last "
+               "game, 3+ games in 7 days, short rest vs the underdog, "
+               "or a road favorite. Full rules in trap.py. "
+               "Backtest (fit 2024-25, test 2025-26, "
+               "<a href=\"https://github.com/RD3-LIL/RonPom/blob/main/"
+               "comparisons/trap_backtest_2025_26.md\">trap backtest</a>): "
+               "trap underdogs covered 47.4% (76 games), below the "
+               "52.4% breakeven, and trap games were mostly blowout "
+               "favorites (median market line 16.5). This is a watch "
+               "list, what is weird, not a pick.</p>")
     if traps:
         out.append("<div class=\"table-scroll\"><table class=\"preds\" id=\"pred-traps\"><thead><tr><th>Tip-off</th>"
                    "<th>Matchup</th><th>Predicted spread</th>"
@@ -1860,46 +1982,7 @@ def predictions_section():
         out.append("<p>No trap games in this window. That usually "
                    "means few market lines are out yet, since a "
                    "market gap is required for a trap.</p>")
-    out.append("<h3>All predictions</h3>")
-    out.append("<p class=\"note\">Click a row to see the full "
-               "matchup: the pick in plain English, both teams "
-               "side by side, key players, and recent form.</p>")
-    out.append("<div class=\"table-scroll\"><table class=\"preds\" id=\"pred-all\"><thead><tr><th>Tip-off</th>"
-               "<th>Matchup</th><th>Predicted spread</th>"
-               "<th>Home win%</th><th>Market</th><th>Edge</th>"
-               "<th>Trap flags</th>"
-               "</tr></thead><tbody>")
-    for r in rows:
-        tip = fmt_tipoff(r["tipoff"], r["date"])
-        matchup = f"{r['away_short']} @ {r['home_short']}"
-        if r["neutral_site"] == "True":
-            matchup += " (N)"
-        market = (f"{float(r['market_spread']):+.1f}"
-                  if r["market_spread"] else "-")
-        edge = (f"{float(r['edge']):+.1f}" if r["edge"] else "-")
-        cls = (" class=\"trap-row pred-row\""
-               if r.get("trap") in ("True", True)
-               else " class=\"pred-row\"")
-        out.append(f"<tr{cls} data-search=\"{_search_attr(r)}\"><td>{tip}</td>"
-                   f"<td>{html.escape(matchup)}</td>"
-                   f"<td>{html.escape(r['spread'])}</td>"
-                   f"<td>{float(r['home_win_prob']) * 100:.1f}%</td>"
-                   f"<td>{market}</td><td>{edge}</td>"
-                   f"{_trap_cell(r)}</tr>")
-        out.append("<tr class=\"pred-detail\" "
-                   "style=\"display:none\"><td colspan=\"7\">"
-                   f"{_matchup_detail(r)}</td></tr>")
-    out.append("</tbody></table></div>")
-    out.append(f"<p class=\"note\">{len(rows)} games"
-               + (f", {date_range}" if date_range else "")
-               + f", {len(traps)} trap. "
-               "Edge is the model home margin minus the market's "
-               "implied home margin: positive means the model likes "
-               "the home team more than the market does. Trap flags "
-               "is the count of trap flags for the favorite; a bold "
-               "score means the game is flagged as a trap, a plain "
-               "score does not.</p>"
-               "</section>")
+    out.append("</section>")
     return "\n".join(out)
 
 

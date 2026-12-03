@@ -20,7 +20,7 @@ with home court re-estimated Nov 20, 2026
 (comparisons/home_court_2026-11-20.md): home court 5.33
 pts/100 poss (non-neutral, non-OT games only; the old 4.69
 included neutral-site and OT games and dragged the estimate
-down), cross-fitted logistic a=0.150, b=0.148. The re-estimate
+down), cross-fitted logistic a=0.1526, b=0.1500. The re-estimate
 moved the backtest slightly in the right direction
 (accuracy 0.669 to 0.670, Brier 0.2105 to 0.2102, log loss
 0.6081 to 0.6074 on 5,752 test games). Live validation of
@@ -81,8 +81,10 @@ HOME_COURT = 5.33
 # Temperature calibration, adopted Nov 29, 2026 (comparisons/
 # grok_fixes.md): win probabilities are shrunk toward 0.5 by
 # temperature T=1.5, which is the same as dividing the locked
-# logistic coefficients by 1.5 (0.150/1.5 = 0.100, 0.148/1.5 =
-# 0.099). On the 2025-26 test season this moved Brier 0.2102
+# logistic coefficients by 1.5 (0.1526/1.5 = 0.102, 0.1500/1.5 =
+# 0.100). The numerators are the exact crossfit refit
+# (a=0.1526, b=0.1500, comparisons/phase2_logistic_results.md),
+# corrected Dec 2, 2026 from the rounded 0.150/0.148. On the 2025-26 test season this moved Brier 0.2102
 # to 0.2047 and log loss 0.6074 to 0.5913, and closed the
 # 60-90% calibration gap from +0.087 to +0.013, with spread
 # MAE unchanged by construction (temperature is monotonic).
@@ -93,8 +95,8 @@ HOME_COURT = 5.33
 # conservative fallback if live validation disappoints.
 # Platt recalibration was tested and rejected: it is a no-op
 # on the same logistic family (alpha 0, beta 1).
-LOGISTIC_A = 0.100
-LOGISTIC_B = 0.099
+LOGISTIC_A = 0.1526 / 1.5
+LOGISTIC_B = 0.1500 / 1.5
 SB_BASE = ("https://site.api.espn.com/apis/site/v2/sports/basketball/"
            "mens-college-basketball/scoreboard")
 HEADERS = {

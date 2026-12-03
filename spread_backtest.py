@@ -407,8 +407,13 @@ def report(summary, variants=None):
                          "where most games are, more than it helps "
                          "at the extremes. The fix has to come "
                          "from the ratings themselves, not a "
-                         "post-hoc scale, e.g. a lower prior "
-                         "weight so the ratings spread out more.")
+                         "post-hoc scale. Note the direction is "
+                         "the opposite of the old suggestion "
+                         "here: the prior-weight grid shows "
+                         "weight 600 beats 300 by 0.07 points "
+                         "on spread MAE, while weight 150 loses "
+                         "by 0.08, so a lower prior weight is "
+                         "not the fix.")
     lines.append("")
     return "\n".join(lines) + "\n"
 

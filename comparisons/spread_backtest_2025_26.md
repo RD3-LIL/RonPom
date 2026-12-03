@@ -94,5 +94,5 @@ Bias by market-spread size, slope only:
 
 The market beats the model on spread error (8.86 vs 10.39 points), as expected: the market prices injuries, rest, and motivation the ratings cannot see. The gap is the room the refinement has to close.
 
-Neither scale improves the test season: both raise MAE and move the model further from the market, so neither was adopted. The compression pattern in the bucket biases is real, but a global stretch amplifies noise in the middle, where most games are, more than it helps at the extremes. The fix has to come from the ratings themselves, not a post-hoc scale, e.g. a lower prior weight so the ratings spread out more.
+Neither scale improves the test season: both raise MAE and move the model further from the market, so neither was adopted. The compression pattern in the bucket biases is real, but a global stretch amplifies noise in the middle, where most games are, more than it helps at the extremes. The fix has to come from the ratings themselves, not a post-hoc scale. Note the direction is the opposite of the old suggestion here: the prior-weight grid shows weight 600 beats 300 by 0.07 points on spread MAE, while weight 150 loses by 0.08, so a lower prior weight is not the fix.
 

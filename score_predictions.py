@@ -29,8 +29,8 @@ replaced, never double-counted. Each scored row also
 carries the constants its forecast was made with
 (home_court, logistic_a, logistic_b), because those
 changed mid-season (home court 4.69 to 5.33 on Nov 23,
-2026; temperature T=1.5, logistic 0.150/0.148 to
-0.100/0.099, on Nov 29, 2026). Prediction files carry no
+2026; temperature T=1.5, logistic 0.1526/0.1500 divided by
+1.5, on Nov 29, 2026). Prediction files carry no
 version stamp, so the constants are inferred from the
 prediction date against those documented change dates
 (see _version_for_date). The market line's capture time is
@@ -64,6 +64,7 @@ import glob
 import json
 import math
 import re
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -103,6 +104,18 @@ FULL_SEASON_EDGE = {2.0: {"n": 3634, "rate": 0.5055},
 # count and a confidence interval (see report_text).
 TRAP_MIN_N = 10
 
+# 500-game gates (deep review, Dec 2, 2026, section 11).
+# These bars are deliberately high and must not be lowered
+# silently: a betting claim needs a threshold covering above
+# the 52.4% breakeven out of sample on at least this many
+# games, with a mechanism behind it and a recalibrated win
+# probability, before the page may call it an edge. The
+# T=1.5 temperature needs this many post-change scored games
+# before it can be judged, with T=1.25 as the named fallback
+# if Brier is worse or the 60-90% gap reappears above +0.05.
+BETTING_CLAIM_MIN_N = 500
+TEMP_VALIDATION_MIN_N = 500
+
 
 def _edge_significance(rate, n):
     """Normal-approx z / one-sided p vs the 52.4% breakeven,
@@ -135,6 +148,30 @@ def _bool_str(v):
     return "True" if v else "False"
 
 
+def _captured_after_tipoff(row):
+    """True when the market line was captured after tipoff.
+
+    The capture stamp comes from the scoreboard fetch that
+    produced the line, and the listed tipoff is rounded to
+    the hour in ESPN data, so a stamp minutes after tipoff
+    is a rounding artifact in one or two rows, not a
+    systematic leak. Either way the line was not knowable
+    before tipoff, so the row is excluded from scoring
+    rather than scored. Returns False when either stamp is
+    missing or unparsable.
+    """
+    cap = row.get("market_captured_at") or ""
+    tip = row.get("tipoff") or ""
+    if not cap or not tip:
+        return False
+    try:
+        cap_dt = datetime.fromisoformat(cap.replace("Z", "+00:00"))
+        tip_dt = datetime.fromisoformat(tip.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return cap_dt > tip_dt
+
+
 def prediction_date_from_filename(path):
     """YYYYMMDD from predictions_YYYY_MM_DD.csv, or the stem."""
     m = re.search(r"(\d{4})_(\d{2})_(\d{2})", Path(path).name)
@@ -150,20 +187,23 @@ def prediction_date_from_filename(path):
 # date: home court 4.69 -> 5.33 on Nov 23, 2026
 # (comparisons/home_court_2026-11-20.md), and the Nov 29,
 # 2026 temperature change (comparisons/grok_fixes.md) divided
-# the locked logistic coefficients by T=1.5 (0.150/0.148 ->
-# 0.100/0.099). If the constants ever change again, add a
-# cutover here; the log then stays honest about which
-# forecast used which constants.
+# the locked logistic coefficients by T=1.5 (0.1526/0.1500 ->
+# 0.1526/1.5, 0.1500/1.5). The coefficients were corrected
+# Dec 2, 2026 from the rounded 0.150/0.148 to the exact
+# crossfit refit a=0.1526, b=0.1500
+# (comparisons/phase2_logistic_results.md). If the constants
+# ever change again, add a cutover here; the log then stays
+# honest about which forecast used which constants.
 VERSION_CUTOVERS = [
-    ("20261123", 5.33, 0.150, 0.148),
-    ("20261129", 5.33, 0.100, 0.099),
+    ("20261123", 5.33, 0.1526, 0.1500),
+    ("20261129", 5.33, 0.1526 / 1.5, 0.1500 / 1.5),
 ]
 
 
 def _version_for_date(pred_date):
     """(home_court, logistic_a, logistic_b) for a forecast
     made on pred_date (YYYYMMDD)."""
-    hc, a, b = 4.69, 0.150, 0.148
+    hc, a, b = 4.69, 0.1526, 0.1500
     for cut, cut_hc, cut_a, cut_b in VERSION_CUTOVERS:
         if pred_date >= cut:
             hc, a, b = cut_hc, cut_a, cut_b
@@ -172,10 +212,11 @@ def _version_for_date(pred_date):
 
 def _logistic_label(a, b):
     """Short label for a logistic version, for calibration
-    splits: 'pre-T1.5 (a=0.150, b=0.148)' or
-    'T=1.5 (a=0.100, b=0.099)'."""
-    if abs(a - 0.100) < 1e-9 and abs(b - 0.099) < 1e-9:
-        return "T=1.5 (a=0.100, b=0.099)"
+    splits: 'pre-T1.5 (a=0.153, b=0.150)' or
+    'T=1.5 (a=0.102, b=0.100)'."""
+    if (abs(a - 0.1526 / 1.5) < 1e-9
+            and abs(b - 0.1500 / 1.5) < 1e-9):
+        return "T=1.5 (a=0.102, b=0.100)"
     return f"pre-T1.5 (a={a:.3f}, b={b:.3f})"
 
 
@@ -371,7 +412,7 @@ def _pct(x):
     return f"{x:.1%}" if x is not None else "-"
 
 
-def report_text(summary, n_new, rows=None):
+def report_text(summary, n_new, rows=None, excluded=None):
     s = summary
     lines = []
     lines.append("# Live predictions scorecard")
@@ -382,6 +423,15 @@ def report_text(summary, n_new, rows=None):
                  f"game predicted in several dated files is scored "
                  f"once, from its freshest forecast, so the log "
                  f"counts games, not forecasts.")
+    if excluded:
+        names = "; ".join(
+            f"{away} at {home} ({date}, line captured "
+            f"{cap}, tipoff {tip})"
+            for date, home, away, cap, tip in excluded)
+        lines.append(f"Excluded {len(excluded)} row(s) whose "
+                     f"market line was captured after tipoff, so "
+                     f"the line was not knowable before the game: "
+                     f"{names}.")
     lines.append("")
     if not s["n"]:
         lines.append("No games have finished yet.")
@@ -440,7 +490,11 @@ def report_text(summary, n_new, rows=None):
                  "predict 2025-26, thousands of games) is about "
                  "50% at every threshold: no edge. The live rates "
                  "are a small, home-heavy early-season sample, not "
-                 "a finding.")
+                 "a finding. The bar for calling anything an edge "
+                 f"is a threshold covering above breakeven out of "
+                 f"sample on at least {BETTING_CLAIM_MIN_N} games, "
+                 "with a mechanism behind it and a recalibrated "
+                 "win probability.")
     lines.append("")
     lines.append("## Trap games")
     lines.append("")
@@ -486,12 +540,12 @@ def report_text(summary, n_new, rows=None):
                      f"logistic version the forecast was made "
                      f"with. Only {n_post} scored games use the "
                      f"current T=1.5 calibration (adopted Nov 29, "
-                     f"2026); until about 500 post-change games "
-                     f"exist, live calibration is unvalidated, "
-                     f"and the pooled table is dominated by "
-                     f"pre-change forecasts. The 60-90% "
-                     f"overconfidence in the pooled table is "
-                     f"mostly those pre-change forecasts; the "
+                     f"2026); until {TEMP_VALIDATION_MIN_N} "
+                     f"post-change games exist, live calibration "
+                     f"is unvalidated, and the pooled table is "
+                     f"dominated by pre-change forecasts. The "
+                     f"60-90% overconfidence in the pooled table "
+                     f"is mostly those pre-change forecasts; the "
                      f"post-change rows are too few to judge the "
                      f"current calibration yet.")
         lines.append("")
@@ -553,6 +607,7 @@ def main():
     # earlier forecast of the same game; earlier forecasts
     # are never double-counted.
     by_game = {}
+    excluded = []
     for path in sorted(glob.glob(str(DATA / "predictions_*.csv"))):
         pred_file = Path(path).name
         pred_date = prediction_date_from_filename(path)
@@ -570,11 +625,26 @@ def main():
             row = score_row(p, pred_file, pred_date, game)
             if row is None:
                 continue
+            if _captured_after_tipoff(row):
+                # Line captured after tipoff: not knowable
+                # before the game, so excluded from scoring,
+                # not scored. Logged in the report and here.
+                excluded.append((game_date, p.get("home", ""),
+                                 p.get("away", ""),
+                                 row["market_captured_at"],
+                                 row["tipoff"]))
+                continue
             by_game[(game_date, p.get("home", ""),
                      p.get("away", ""))] = row
             scored_here += 1
         print(f"{pred_file}: {len(preds)} predictions, "
               f"{scored_here} matched to finished games")
+    if excluded:
+        print(f"Excluded {len(excluded)} row(s) whose market "
+              f"line was captured after tipoff:")
+        for date, home, away, cap, tip in excluded:
+            print(f"  {date}: {away} at {home}, line captured "
+                  f"{cap}, tipoff {tip}")
     all_rows = sorted(by_game.values(),
                       key=lambda r: (r["prediction_date"],
                                      r["game_date"], r["home"],
@@ -600,7 +670,7 @@ def main():
         report_path = Path(args.report)
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(
-            report_text(summary, n_new, all_rows))
+            report_text(summary, n_new, all_rows, excluded))
         print(f"Wrote {report_path}")
         # Machine-readable calibration, split by logistic
         # version, for the site builder to embed. The site
@@ -612,9 +682,10 @@ def main():
             "generated_by": "score_predictions.py",
             "note": ("Live calibration, one row per game "
                      "(latest forecast before tipoff). Split by "
-                     "logistic version. Until about 500 "
-                     "post-change (T=1.5) rows exist, live "
-                     "calibration is unvalidated."),
+                     "logistic version. Until "
+                     f"{TEMP_VALIDATION_MIN_N} post-change "
+                     "(T=1.5) rows exist, live calibration is "
+                     "unvalidated."),
             "n_games": len(all_rows),
             "buckets": calibration_table(all_rows),
         }, indent=2))
