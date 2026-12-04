@@ -24,8 +24,17 @@ nav.topnav a:hover { background: #eaeef2; }
 section, div[id] { scroll-margin-top: 54px; }
 table.ratings { font-size: 13px; }
 table.ratings th, table.ratings td { padding: 3px 8px; }
-table.ratings thead th { position: sticky; top: 40px; cursor: pointer;
+table.ratings thead th { cursor: pointer;
   user-select: none; }
+/* Dec 2, 2026: the header is not sticky at any width. It was
+   sticky at top: 40px, assuming a one-line nav about 40px tall,
+   but the nav is actually about 46px tall, so the header slid
+   under the nav and covered the first row on desktop too:
+   Illinois rank 1 on Ratings, Krivas rank 1 on Top players
+   (worse there, a one-line row with nothing to peek out).
+   Phones and mid widths were already unstuck for the same
+   bug. A fixed top cannot work at every width because the
+   nav wraps, so the header now scrolls with the table. */
 table.ratings thead th:hover { background: #eaeef2; }
 table.ratings thead th.sorted-asc::after { content: " \25B2"; }
 table.ratings thead th.sorted-desc::after { content: " \25BC"; }
@@ -82,24 +91,26 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 .dot-away { background: #0969da; }
 .dot-home { background: #d97706; }
-.cmp-row { display: flex; flex-wrap: wrap; align-items: center;
-  gap: 4px 8px; margin: 6px 0; }
-.cmp-label { width: 44px; font-weight: 600; font-size: 13px;
+.cmp-row { display: flex; align-items: center;
+  gap: 4px 6px; margin: 6px 0; }
+.cmp-label { width: 40px; font-weight: 600; font-size: 13px;
   flex-shrink: 0; }
-.cmp-track { position: relative; flex: 1; min-width: 140px;
-  height: 30px; background: #eaeef2; border-radius: 7px;
+.cmp-val { width: 82px; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.cmp-val-away { text-align: right; }
+.cmp-val-home { text-align: left; }
+.cmp-track { position: relative; flex: 1; min-width: 110px;
+  height: 16px; background: #eaeef2; border-radius: 7px;
   margin-top: 14px; }
-.cmp-fill { position: absolute; left: 0; height: 11px;
+.cmp-net { position: absolute; top: 1px; bottom: 1px;
   border-radius: 6px; z-index: 1; }
-.cmp-away { top: 3px; background: #0969da; }
-.cmp-home { bottom: 3px; background: #d97706; }
+.cmp-net.cmp-away { background: #0969da; }
+.cmp-net.cmp-home { background: #d97706; }
 .cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
   width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
 .cmp-avg-label { position: absolute; left: 50%; top: -14px;
   transform: translateX(-50%); font-size: 10px; font-weight: 700;
   color: #1f2328; white-space: nowrap; z-index: 2; }
-.cmp-vals { width: 176px; text-align: right; font-size: 13px;
-  font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .pred-search { display: flex; flex-wrap: wrap; gap: 8px;
   align-items: center; margin: 12px 0 4px; }
 .pred-search input.filter { flex: 1; min-width: 200px; }
@@ -146,24 +157,21 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   .leaders { grid-template-columns: 1fr; }
   .matchup-cols { grid-template-columns: 1fr; }
   .hbar-val { width: 88px; }
-  .cmp-vals { width: 100%; text-align: left; padding-left: 52px; }
+  .cmp-label { width: 36px; }
+  .cmp-val { width: 72px; font-size: 12px; }
+  .cmp-track { min-width: 90px; }
   .hero { padding: 12px; }
   /* Phone: the sticky nav wraps to several lines tall (about 145px),
-     far more than the 40px the sticky table header assumes, so the
-     header sticks underneath the nav and covers the first row
-     (SHARP rank 1, Curry, was blanked out on NBA). Unstick both on
-     phones; nothing can overlap a row then. Desktop keeps sticky. */
+     so it is static here; nothing can overlap a row then. The
+     table header is static at every width since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 @media (max-width: 1020px) {
   /* Mid widths: the ten-link nav wraps to two lines (about 70px)
-     well before the 700px phone breakpoint, while the sticky
-     table header still assumes a one-line nav (top: 40px), so the
-     header would slide under the nav. Unstick both here too;
-     only viewports wide enough for a one-line nav keep sticky. */
+     well before the 700px phone breakpoint, so it is static
+     here too. The table header is static at every width
+     since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
@@ -177,15 +185,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Wofford Terriers</h1>
 <p class="subtitle">SoCon &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 8:00 PM CT · 1,716 events, 1,354 D1 games used</p>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 11:36 AM CT · 1,813 events, 1,439 D1 games used</p>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 2 games: 1,716 events, 1,354 D1 games used.</p>
-<p>Net rank #269 &middot; AdjO 109.7 (#148) &middot; AdjD 119.5 (#351) &middot; Net -9.8 &middot; AdjT 70.2 (#103) &middot; Luck +0.103 (#101) &middot; SOS -0.3 (#194) &middot; 3-5 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#269</span><span class="hero-net">Net -9.8</span><span class="hero-meta">3-5 (D1) &middot; KP #270 &middot; Data through Dec 2 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.7 <span class="sub-rank">#148</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:4%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">119.5 <span class="sub-rank">#351</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:72%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.2 <span class="sub-rank">#103</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Evan Ramsey (8.0 PPG, RPR 2.6)<br>Brian Sumpter (13.0 PPG, RPR 2.0)<br>Jhett Carter (7.0 PPG, RPR 1.5)</p><p class="hero-line">Last 5: W W W L L &middot; Best win: Charleston Southern Buccaneers 79-77 (#237) &middot; Worst loss: North Carolina Tar Heels 70-109 (#37)</p></div>
+<p class="datestamp">Data through Dec 3 games: 1,813 events, 1,439 D1 games used.</p>
+<p>Net rank #271 &middot; AdjO 110.0 (#144) &middot; AdjD 119.7 (#354) &middot; Net -9.7 &middot; AdjT 70.2 (#101) &middot; Luck +0.100 (#100) &middot; SOS -0.1 (#188) &middot; 3-5 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#271</span><span class="hero-net">Net -9.7</span><span class="hero-meta">3-5 (D1) &middot; KP #270 &middot; Data through Dec 3 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:61%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">110.0 <span class="sub-rank">#144</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:3%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">119.7 <span class="sub-rank">#354</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:73%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.2 <span class="sub-rank">#101</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Evan Ramsey (8.0 PPG, RPR 2.6)<br>Brian Sumpter (13.0 PPG, RPR 2.0)<br>Jhett Carter (7.0 PPG, RPR 1.5)</p><p class="hero-line">Last 5: W W W L L &middot; Best win: Queens University Royals 86-77 (#225) &middot; Worst loss: North Carolina Tar Heels 70-109 (#36)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/03</td><td><a href="tennessee-volunteers.html">Tennessee Volunteers</a></td><td>A</td><td>L</td><td>59-90</td></tr>
 <tr><td>11/06</td><td><a href="north-carolina-tar-heels.html">North Carolina Tar Heels</a></td><td>A</td><td>L</td><td>70-109</td></tr>
@@ -315,9 +323,12 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
+<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
+<tr><td>Sat 03:00 PM</td><td><a href="mercer-bears.html">Mercer</a></td><td>A</td><td>Mercer -7.1</td><td>30.7%</td><td>-</td><td>-</td><td>0</td></tr>
+</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 2, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>
