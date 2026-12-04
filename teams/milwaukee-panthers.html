@@ -71,6 +71,18 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
 .matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+/* Dec 4, 2026: the matchup detail lives in a table row, so
+   without a cap it lays out at the table's width and runs off
+   a phone screen (the table is wider than the viewport). Cap
+   the panel at the viewport so its text wraps on screen, and
+   stack the two team columns on narrow screens. */
+.pred-detail .matchup-detail { max-width: calc(100vw - 40px); }
+@media (max-width: 600px) {
+  .matchup-cols { grid-template-columns: 1fr; gap: 4px; }
+  .cmp-val { width: 64px; }
+  .cmp-track { min-width: 80px; }
+  .hbar-val { width: 84px; }
+}
 .matchup-team { font-weight: 700; margin: 0 0 2px; }
 .matchup-detail p { margin: 8px 0; }
 .hero { border: 1px solid #d0d7de; border-radius: 8px;
@@ -242,8 +254,8 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Milwaukee Panthers</h1>
 <p class="subtitle">Horizon &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 4:39 PM CT · 1,813 events, 1,439 D1 games used</p>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 5:22 PM CT · 1,813 events, 1,439 D1 games used</p>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 3 games: 1,813 events, 1,439 D1 games used.</p>
