@@ -24,8 +24,17 @@ nav.topnav a:hover { background: #eaeef2; }
 section, div[id] { scroll-margin-top: 54px; }
 table.ratings { font-size: 13px; }
 table.ratings th, table.ratings td { padding: 3px 8px; }
-table.ratings thead th { position: sticky; top: 40px; cursor: pointer;
+table.ratings thead th { cursor: pointer;
   user-select: none; }
+/* Dec 2, 2026: the header is not sticky at any width. It was
+   sticky at top: 40px, assuming a one-line nav about 40px tall,
+   but the nav is actually about 46px tall, so the header slid
+   under the nav and covered the first row on desktop too:
+   Illinois rank 1 on Ratings, Krivas rank 1 on Top players
+   (worse there, a one-line row with nothing to peek out).
+   Phones and mid widths were already unstuck for the same
+   bug. A fixed top cannot work at every width because the
+   nav wraps, so the header now scrolls with the table. */
 table.ratings thead th:hover { background: #eaeef2; }
 table.ratings thead th.sorted-asc::after { content: " \25B2"; }
 table.ratings thead th.sorted-desc::after { content: " \25BC"; }
@@ -82,24 +91,26 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 .dot-away { background: #0969da; }
 .dot-home { background: #d97706; }
-.cmp-row { display: flex; flex-wrap: wrap; align-items: center;
-  gap: 4px 8px; margin: 6px 0; }
-.cmp-label { width: 44px; font-weight: 600; font-size: 13px;
+.cmp-row { display: flex; align-items: center;
+  gap: 4px 6px; margin: 6px 0; }
+.cmp-label { width: 40px; font-weight: 600; font-size: 13px;
   flex-shrink: 0; }
-.cmp-track { position: relative; flex: 1; min-width: 140px;
-  height: 30px; background: #eaeef2; border-radius: 7px;
+.cmp-val { width: 82px; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.cmp-val-away { text-align: right; }
+.cmp-val-home { text-align: left; }
+.cmp-track { position: relative; flex: 1; min-width: 110px;
+  height: 16px; background: #eaeef2; border-radius: 7px;
   margin-top: 14px; }
-.cmp-fill { position: absolute; left: 0; height: 11px;
+.cmp-net { position: absolute; top: 1px; bottom: 1px;
   border-radius: 6px; z-index: 1; }
-.cmp-away { top: 3px; background: #0969da; }
-.cmp-home { bottom: 3px; background: #d97706; }
+.cmp-net.cmp-away { background: #0969da; }
+.cmp-net.cmp-home { background: #d97706; }
 .cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
   width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
 .cmp-avg-label { position: absolute; left: 50%; top: -14px;
   transform: translateX(-50%); font-size: 10px; font-weight: 700;
   color: #1f2328; white-space: nowrap; z-index: 2; }
-.cmp-vals { width: 176px; text-align: right; font-size: 13px;
-  font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .pred-search { display: flex; flex-wrap: wrap; gap: 8px;
   align-items: center; margin: 12px 0 4px; }
 .pred-search input.filter { flex: 1; min-width: 200px; }
@@ -146,24 +157,21 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   .leaders { grid-template-columns: 1fr; }
   .matchup-cols { grid-template-columns: 1fr; }
   .hbar-val { width: 88px; }
-  .cmp-vals { width: 100%; text-align: left; padding-left: 52px; }
+  .cmp-label { width: 36px; }
+  .cmp-val { width: 72px; font-size: 12px; }
+  .cmp-track { min-width: 90px; }
   .hero { padding: 12px; }
   /* Phone: the sticky nav wraps to several lines tall (about 145px),
-     far more than the 40px the sticky table header assumes, so the
-     header sticks underneath the nav and covers the first row
-     (SHARP rank 1, Curry, was blanked out on NBA). Unstick both on
-     phones; nothing can overlap a row then. Desktop keeps sticky. */
+     so it is static here; nothing can overlap a row then. The
+     table header is static at every width since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 @media (max-width: 1020px) {
   /* Mid widths: the ten-link nav wraps to two lines (about 70px)
-     well before the 700px phone breakpoint, while the sticky
-     table header still assumes a one-line nav (top: 40px), so the
-     header would slide under the nav. Unstick both here too;
-     only viewports wide enough for a one-line nav keep sticky. */
+     well before the 700px phone breakpoint, so it is static
+     here too. The table header is static at every width
+     since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
@@ -177,15 +185,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>New Hampshire Wildcats</h1>
 <p class="subtitle">Am. East &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 8:00 PM CT · 1,716 events, 1,354 D1 games used</p>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 11:36 AM CT · 1,813 events, 1,439 D1 games used</p>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 2 games: 1,716 events, 1,354 D1 games used.</p>
-<p>Net rank #314 &middot; AdjO 91.6 (#360) &middot; AdjD 106.7 (#132) &middot; Net -15.1 &middot; AdjT 70.3 (#101) &middot; Luck +0.352 (#5) &middot; SOS -10.5 (#358) &middot; 4-4 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#314</span><span class="hero-net">Net -15.1</span><span class="hero-meta">4-4 (D1) &middot; KP #311 &middot; Data through Dec 2 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:1%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">91.6 <span class="sub-rank">#360</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:64%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">106.7 <span class="sub-rank">#132</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:73%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.3 <span class="sub-rank">#101</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, average defense, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Nicholas Sangermano II (5.5 PPG, RPR 2.3)<br>Adam Squire (5.3 PPG, RPR 1.9)<br>John Squire (6.2 PPG, RPR 0.3)</p><p class="hero-line">Last 5: L W L L W &middot; Best win: Brown Bears 59-55 (#294) &middot; Worst loss: Seton Hall Pirates 27-73 (#53)</p></div>
+<p class="datestamp">Data through Dec 3 games: 1,813 events, 1,439 D1 games used.</p>
+<p>Net rank #305 &middot; AdjO 91.3 (#360) &middot; AdjD 105.4 (#108) &middot; Net -14.1 &middot; AdjT 69.8 (#123) &middot; Luck +0.395 (#4) &middot; SOS -10.2 (#359) &middot; 5-4 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#305</span><span class="hero-net">Net -14.1</span><span class="hero-meta">5-4 (D1) &middot; KP #311 &middot; Data through Dec 3 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:1%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">91.3 <span class="sub-rank">#360</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:71%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.4 <span class="sub-rank">#108</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:66%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.8 <span class="sub-rank">#123</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, average defense, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Nicholas Sangermano II (5.5 PPG, RPR 2.3)<br>Adam Squire (4.0 PPG, RPR 1.3)<br>Giannos Xanthopoulos (3.4 PPG, RPR 0.0)</p><p class="hero-line">Last 5: W L L W W &middot; Best win: Harvard Crimson 55-48 (#222) &middot; Worst loss: Seton Hall Pirates 27-73 (#53)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="brown-bears.html">Brown Bears</a></td><td>A</td><td>W</td><td>59-55</td></tr>
 <tr><td>11/05</td><td><a href="rider-broncs.html">Rider Broncs</a></td><td>A</td><td>W</td><td>66-55</td></tr>
@@ -195,23 +203,24 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/21</td><td><a href="new-haven-chargers.html">New Haven Chargers</a></td><td>A</td><td>L</td><td>47-50</td></tr>
 <tr><td>11/24</td><td><a href="seton-hall-pirates.html">Seton Hall Pirates</a></td><td>A</td><td>L</td><td>27-73</td></tr>
 <tr><td>11/29</td><td><a href="holy-cross-crusaders.html">Holy Cross Crusaders</a></td><td>A</td><td>W</td><td>70-64</td></tr>
+<tr><td>12/02</td><td><a href="harvard-crimson.html">Harvard Crimson</a></td><td>H</td><td>W</td><td>55-48</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Ryan Zan</td><td>F</td><td>9</td><td>13.0</td><td>97.7</td><td>24.0</td><td>70.8</td><td>-0.4</td></tr>
-<tr><td>Tyler Bike</td><td>G</td><td>8</td><td>9.5</td><td>77.6</td><td>20.3</td><td>68.6</td><td>-2.7</td></tr>
-<tr><td>John Squire</td><td>F</td><td>9</td><td>6.2</td><td>97.8</td><td>13.4</td><td>60.6</td><td>0.3</td></tr>
-<tr><td>Josiah Coleman</td><td>G</td><td>9</td><td>6.7</td><td>88.2</td><td>16.1</td><td>60.0</td><td>-1.4</td></tr>
-<tr><td>Myles Blackley</td><td>G</td><td>9</td><td>7.0</td><td>89.1</td><td>17.2</td><td>58.3</td><td>-0.2</td></tr>
-<tr><td>Erik Oliver-Bush</td><td>G</td><td>9</td><td>7.4</td><td>97.6</td><td>18.1</td><td>53.9</td><td>-0.6</td></tr>
-<tr><td>Drew McKenna</td><td>F</td><td>9</td><td>8.4</td><td>72.7</td><td>28.0</td><td>53.1</td><td>-2.4</td></tr>
-<tr><td>Giannos Xanthopoulos</td><td>C</td><td>9</td><td>3.6</td><td>82.1</td><td>20.7</td><td>26.7</td><td>0.0</td></tr>
-<tr><td>Davide Poser</td><td>F</td><td>6</td><td>0.2</td><td>5.9</td><td>13.9</td><td>17.2</td><td>-2.9</td></tr>
-<tr><td>Kaleb Myers</td><td>F</td><td>9</td><td>1.2</td><td>55.1</td><td>16.7</td><td>16.9</td><td>-0.8</td></tr>
-<tr><td>Jeremiah Faumuina</td><td>G</td><td>5</td><td>2.8</td><td>79.9</td><td>32.0</td><td>7.8</td><td>-0.9</td></tr>
-<tr><td>Adam Squire</td><td>G</td><td>3</td><td>5.3</td><td>153.3</td><td>20.5</td><td>7.2</td><td>1.9</td></tr>
-<tr><td>Parth Miglani</td><td>G</td><td>2</td><td>2.0</td><td>51.5</td><td>33.0</td><td>3.3</td><td>-1.5</td></tr>
-<tr><td>Nicholas Sangermano II</td><td>G</td><td>2</td><td>5.5</td><td>139.6</td><td>44.7</td><td>2.5</td><td>2.3</td></tr>
+<tr><td>Ryan Zan</td><td>F</td><td>10</td><td>12.9</td><td>97.0</td><td>24.1</td><td>71.2</td><td>-0.5</td></tr>
+<tr><td>Tyler Bike</td><td>G</td><td>9</td><td>9.3</td><td>76.4</td><td>20.2</td><td>70.2</td><td>-2.9</td></tr>
+<tr><td>Josiah Coleman</td><td>G</td><td>10</td><td>6.8</td><td>90.1</td><td>15.8</td><td>61.8</td><td>-1.3</td></tr>
+<tr><td>John Squire</td><td>F</td><td>10</td><td>6.3</td><td>94.5</td><td>14.1</td><td>61.0</td><td>-0.2</td></tr>
+<tr><td>Erik Oliver-Bush</td><td>G</td><td>10</td><td>7.3</td><td>95.2</td><td>17.8</td><td>55.5</td><td>-0.6</td></tr>
+<tr><td>Drew McKenna</td><td>F</td><td>10</td><td>8.2</td><td>71.0</td><td>28.3</td><td>52.8</td><td>-2.7</td></tr>
+<tr><td>Myles Blackley</td><td>G</td><td>9</td><td>7.0</td><td>89.1</td><td>17.4</td><td>52.5</td><td>-0.2</td></tr>
+<tr><td>Giannos Xanthopoulos</td><td>C</td><td>10</td><td>3.4</td><td>83.0</td><td>21.4</td><td>24.8</td><td>0.0</td></tr>
+<tr><td>Davide Poser</td><td>F</td><td>7</td><td>0.4</td><td>15.9</td><td>12.7</td><td>19.2</td><td>-2.3</td></tr>
+<tr><td>Kaleb Myers</td><td>F</td><td>10</td><td>1.5</td><td>62.6</td><td>17.2</td><td>18.0</td><td>-0.9</td></tr>
+<tr><td>Adam Squire</td><td>G</td><td>4</td><td>4.0</td><td>153.3</td><td>19.3</td><td>7.0</td><td>1.3</td></tr>
+<tr><td>Jeremiah Faumuina</td><td>G</td><td>5</td><td>2.8</td><td>79.9</td><td>32.3</td><td>7.0</td><td>-0.9</td></tr>
+<tr><td>Parth Miglani</td><td>G</td><td>2</td><td>2.0</td><td>51.5</td><td>33.4</td><td>3.0</td><td>-1.5</td></tr>
+<tr><td>Nicholas Sangermano II</td><td>G</td><td>2</td><td>5.5</td><td>139.6</td><td>45.2</td><td>2.2</td><td>2.3</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -311,11 +320,11 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
 <section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Wed 05:00 PM</td><td><a href="harvard-crimson.html">Harvard</a></td><td>H</td><td>Harvard -3.3</td><td>44.3%</td><td>+5.5</td><td>+2.2</td><td>1</td></tr>
+<tr><td>Sat 03:30 PM</td><td><a href="boston-university-terriers.html">Boston U</a></td><td>A</td><td>Boston U -10.8</td><td>23.5%</td><td>-</td><td>-</td><td>0</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 2, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>
