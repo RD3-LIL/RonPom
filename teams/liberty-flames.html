@@ -158,6 +158,34 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   align-items: baseline; justify-content: space-between; }
 .top5-head a { font-size: 14px; font-weight: 600;
   text-decoration: none; }
+/* Dec 4, 2026, content-first pass: every page opens with one
+   plain line a stranger can understand, then the main content.
+   The long explanations live in a Notes section at the bottom.
+   .lede is that one line. .stat-cards is the row of big numbers
+   on the Paper Portfolio page, with the bankroll chart under it. */
+.lede { font-size: 15px; color: #1f2328; margin: 6px 0 12px; }
+.lede-note { font-size: 14px; color: #7a4a00; margin: -6px 0 12px; }
+.stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; }
+@media (min-width: 700px) {
+  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+}
+.stat-card { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; }
+.stat-card .stat-label { font-size: 12px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: #656d76; }
+.stat-card .stat-value { font-size: 26px; font-weight: 700;
+  line-height: 1.2; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.stat-card .stat-sub { font-size: 13px; color: #656d76; }
+.stat-card .stat-value.down { color: #b42318; }
+.stat-card .stat-value.up { color: #1a7f37; }
+.bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
+  color: #656d76; margin: 0 0 4px; }
+.bankroll-chart svg { display: block; width: 100%; height: auto; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -214,7 +242,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Liberty Flames</h1>
 <p class="subtitle">CUSA &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 2:59 PM CT · 1,813 events, 1,439 D1 games used</p>
+<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 4:39 PM CT · 1,813 events, 1,439 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
