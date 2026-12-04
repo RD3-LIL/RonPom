@@ -71,6 +71,18 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
 .matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+/* Dec 4, 2026: the matchup detail lives in a table row, so
+   without a cap it lays out at the table's width and runs off
+   a phone screen (the table is wider than the viewport). Cap
+   the panel at the viewport so its text wraps on screen, and
+   stack the two team columns on narrow screens. */
+.pred-detail .matchup-detail { max-width: calc(100vw - 40px); }
+@media (max-width: 600px) {
+  .matchup-cols { grid-template-columns: 1fr; gap: 4px; }
+  .cmp-val { width: 64px; }
+  .cmp-track { min-width: 80px; }
+  .hbar-val { width: 84px; }
+}
 .matchup-team { font-weight: 700; margin: 0 0 2px; }
 .matchup-detail p { margin: 8px 0; }
 .hero { border: 1px solid #d0d7de; border-radius: 8px;
@@ -280,7 +292,7 @@ table.gamelog { font-size: 13px; }
 </head>
 <body>
 <h1>Dra Gibbs-Lawhorn</h1>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 <p class="subtitle"><a href="../teams/texas-tech-red-raiders.html">Texas Tech Red Raiders</a>
 &middot; Data through December 3, 2026 (1813 events, 1439 D1 games used)</p>
 <div class="profile-head"><img src="https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4711259.png" alt="Dra Gibbs-Lawhorn headshot"><div><div class="bio">G &middot; #4 &middot; 8 GP, 8 GS</div>
