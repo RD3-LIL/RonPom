@@ -6,22 +6,22 @@
     {
       "rank": 1,
       "team": "Illinois Fighting Illini",
-      "net": 42.9
+      "net": 42.8
     },
     {
       "rank": 2,
       "team": "Houston Cougars",
-      "net": 35.1
+      "net": 36.6
     },
     {
       "rank": 3,
       "team": "Duke Blue Devils",
-      "net": 34.0
+      "net": 33.7
     },
     {
       "rank": 4,
       "team": "Vanderbilt Commodores",
-      "net": 31.2
+      "net": 31.6
     },
     {
       "rank": 5,
@@ -31,49 +31,49 @@
     {
       "rank": 6,
       "team": "Arizona Wildcats",
-      "net": 29.9
+      "net": 29.7
     },
     {
       "rank": 7,
       "team": "UConn Huskies",
-      "net": 29.1
+      "net": 29.2
     },
     {
       "rank": 8,
       "team": "Kansas Jayhawks",
-      "net": 28.5
+      "net": 28.7
     },
     {
       "rank": 9,
       "team": "Florida Gators",
-      "net": 27.9
+      "net": 28.0
     },
     {
       "rank": 10,
-      "team": "Gonzaga Bulldogs",
-      "net": 27.6
+      "team": "Miami Hurricanes",
+      "net": 27.9
     }
   ],
   "cap20_top10": [
     {
       "rank": 1,
       "team": "Houston Cougars",
-      "net": 28.4
+      "net": 28.7
     },
     {
       "rank": 2,
       "team": "Arizona Wildcats",
-      "net": 26.4
+      "net": 26.3
     },
     {
       "rank": 3,
       "team": "Illinois Fighting Illini",
-      "net": 25.9
+      "net": 25.7
     },
     {
       "rank": 4,
       "team": "Duke Blue Devils",
-      "net": 24.6
+      "net": 24.4
     },
     {
       "rank": 5,
@@ -83,27 +83,27 @@
     {
       "rank": 6,
       "team": "Kansas Jayhawks",
-      "net": 23.9
+      "net": 24.1
     },
     {
       "rank": 7,
+      "team": "Vanderbilt Commodores",
+      "net": 23.9
+    },
+    {
+      "rank": 8,
       "team": "St. John's Red Storm",
       "net": 23.2
     },
     {
-      "rank": 8,
-      "team": "Vanderbilt Commodores",
-      "net": 23.2
-    },
-    {
       "rank": 9,
-      "team": "Gonzaga Bulldogs",
-      "net": 22.3
+      "team": "Michigan State Spartans",
+      "net": 22.6
     },
     {
       "rank": 10,
-      "team": "Michigan State Spartans",
-      "net": 21.8
+      "team": "Gonzaga Bulldogs",
+      "net": 22.3
     }
   ]
 }
