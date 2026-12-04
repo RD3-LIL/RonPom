@@ -24,8 +24,17 @@ nav.topnav a:hover { background: #eaeef2; }
 section, div[id] { scroll-margin-top: 54px; }
 table.ratings { font-size: 13px; }
 table.ratings th, table.ratings td { padding: 3px 8px; }
-table.ratings thead th { position: sticky; top: 40px; cursor: pointer;
+table.ratings thead th { cursor: pointer;
   user-select: none; }
+/* Dec 2, 2026: the header is not sticky at any width. It was
+   sticky at top: 40px, assuming a one-line nav about 40px tall,
+   but the nav is actually about 46px tall, so the header slid
+   under the nav and covered the first row on desktop too:
+   Illinois rank 1 on Ratings, Krivas rank 1 on Top players
+   (worse there, a one-line row with nothing to peek out).
+   Phones and mid widths were already unstuck for the same
+   bug. A fixed top cannot work at every width because the
+   nav wraps, so the header now scrolls with the table. */
 table.ratings thead th:hover { background: #eaeef2; }
 table.ratings thead th.sorted-asc::after { content: " \25B2"; }
 table.ratings thead th.sorted-desc::after { content: " \25BC"; }
@@ -82,24 +91,26 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 .dot-away { background: #0969da; }
 .dot-home { background: #d97706; }
-.cmp-row { display: flex; flex-wrap: wrap; align-items: center;
-  gap: 4px 8px; margin: 6px 0; }
-.cmp-label { width: 44px; font-weight: 600; font-size: 13px;
+.cmp-row { display: flex; align-items: center;
+  gap: 4px 6px; margin: 6px 0; }
+.cmp-label { width: 40px; font-weight: 600; font-size: 13px;
   flex-shrink: 0; }
-.cmp-track { position: relative; flex: 1; min-width: 140px;
-  height: 30px; background: #eaeef2; border-radius: 7px;
+.cmp-val { width: 82px; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.cmp-val-away { text-align: right; }
+.cmp-val-home { text-align: left; }
+.cmp-track { position: relative; flex: 1; min-width: 110px;
+  height: 16px; background: #eaeef2; border-radius: 7px;
   margin-top: 14px; }
-.cmp-fill { position: absolute; left: 0; height: 11px;
+.cmp-net { position: absolute; top: 1px; bottom: 1px;
   border-radius: 6px; z-index: 1; }
-.cmp-away { top: 3px; background: #0969da; }
-.cmp-home { bottom: 3px; background: #d97706; }
+.cmp-net.cmp-away { background: #0969da; }
+.cmp-net.cmp-home { background: #d97706; }
 .cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
   width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
 .cmp-avg-label { position: absolute; left: 50%; top: -14px;
   transform: translateX(-50%); font-size: 10px; font-weight: 700;
   color: #1f2328; white-space: nowrap; z-index: 2; }
-.cmp-vals { width: 176px; text-align: right; font-size: 13px;
-  font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .pred-search { display: flex; flex-wrap: wrap; gap: 8px;
   align-items: center; margin: 12px 0 4px; }
 .pred-search input.filter { flex: 1; min-width: 200px; }
@@ -146,24 +157,21 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   .leaders { grid-template-columns: 1fr; }
   .matchup-cols { grid-template-columns: 1fr; }
   .hbar-val { width: 88px; }
-  .cmp-vals { width: 100%; text-align: left; padding-left: 52px; }
+  .cmp-label { width: 36px; }
+  .cmp-val { width: 72px; font-size: 12px; }
+  .cmp-track { min-width: 90px; }
   .hero { padding: 12px; }
   /* Phone: the sticky nav wraps to several lines tall (about 145px),
-     far more than the 40px the sticky table header assumes, so the
-     header sticks underneath the nav and covers the first row
-     (SHARP rank 1, Curry, was blanked out on NBA). Unstick both on
-     phones; nothing can overlap a row then. Desktop keeps sticky. */
+     so it is static here; nothing can overlap a row then. The
+     table header is static at every width since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 @media (max-width: 1020px) {
   /* Mid widths: the ten-link nav wraps to two lines (about 70px)
-     well before the 700px phone breakpoint, while the sticky
-     table header still assumes a one-line nav (top: 40px), so the
-     header would slide under the nav. Unstick both here too;
-     only viewports wide enough for a one-line nav keep sticky. */
+     well before the 700px phone breakpoint, so it is static
+     here too. The table header is static at every width
+     since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
@@ -177,15 +185,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Utah Tech Trailblazers</h1>
 <p class="subtitle">Big Sky &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 2 games, built December 2, 2026, 8:00 PM CT · 1,716 events, 1,354 D1 games used</p>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 11:36 AM CT · 1,813 events, 1,439 D1 games used</p>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 2 games: 1,716 events, 1,354 D1 games used.</p>
-<p>Net rank #270 &middot; AdjO 105.3 (#229) &middot; AdjD 115.1 (#301) &middot; Net -9.9 &middot; AdjT 69.3 (#157) &middot; Luck -0.263 (#345) &middot; SOS 12.1 (#12) &middot; 0-6 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#270</span><span class="hero-net">Net -9.9</span><span class="hero-meta">0-6 (D1) &middot; KP #251 &middot; Data through Dec 2 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:37%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.3 <span class="sub-rank">#229</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:18%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">115.1 <span class="sub-rank">#301</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:57%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.3 <span class="sub-rank">#157</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, unlucky so far, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/ethan-potter-5105471-utah-tech-trailblazers.html">Ethan Potter</a> (14.9 PPG, RPR 3.5)<br>Jax Clark (3.5 PPG, RPR 2.6)<br>Owen Mackay (11.6 PPG, RPR 1.6)</p><p class="hero-line">Last 5: L L L L L &middot; Worst loss: Washington Huskies 69-82 (#97)</p></div>
+<p class="datestamp">Data through Dec 3 games: 1,813 events, 1,439 D1 games used.</p>
+<p>Net rank #268 &middot; AdjO 104.4 (#245) &middot; AdjD 114.0 (#281) &middot; Net -9.5 &middot; AdjT 69.8 (#123) &middot; Luck -0.125 (#289) &middot; SOS 8.6 (#28) &middot; 1-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#268</span><span class="hero-net">Net -9.5</span><span class="hero-meta">1-6 (D1) &middot; KP #251 &middot; Data through Dec 3 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:33%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.4 <span class="sub-rank">#245</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:23%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.0 <span class="sub-rank">#281</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:66%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.8 <span class="sub-rank">#123</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Ethan Potter (13.9 PPG, RPR 2.9)<br>Jax Clark (3.5 PPG, RPR 2.6)<br>Dallin Grant (2.8 PPG, RPR 1.6)</p><p class="hero-line">Last 5: L L L L W &middot; Best win: Weber State Wildcats 82-77 (#308) &middot; Worst loss: Washington Huskies 69-82 (#94)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="new-mexico-lobos.html">New Mexico Lobos</a></td><td>A</td><td>L</td><td>60-100</td></tr>
 <tr><td>11/10</td><td><a href="utah-state-aggies.html">Utah State Aggies</a></td><td>A</td><td>L</td><td>86-118</td></tr>
@@ -193,23 +201,24 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/19</td><td><a href="washington-huskies.html">Washington Huskies</a></td><td>A</td><td>L</td><td>69-82</td></tr>
 <tr><td>11/22</td><td><a href="south-dakota-coyotes.html">South Dakota Coyotes</a></td><td>N</td><td>L</td><td>73-74</td></tr>
 <tr><td>11/28</td><td><a href="santa-clara-broncos.html">Santa Clara Broncos</a></td><td>A</td><td>L</td><td>52-79</td></tr>
+<tr><td>12/03</td><td><a href="weber-state-wildcats.html">Weber State Wildcats</a></td><td>H</td><td>W</td><td>82-77</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Owen Mackay</td><td>G</td><td>8</td><td>11.6</td><td>115.4</td><td>16.6</td><td>72.2</td><td>1.6</td></tr>
-<tr><td>Christian Gibson</td><td>G</td><td>8</td><td>17.0</td><td>100.4</td><td>28.1</td><td>71.6</td><td>-1.1</td></tr>
-<tr><td><a href="../players/ethan-potter-5105471-utah-tech-trailblazers.html">Ethan Potter</a></td><td>F</td><td>8</td><td>14.9</td><td>112.1</td><td>22.1</td><td>71.2</td><td>3.5</td></tr>
-<tr><td>Mark Brown Jr.</td><td>G</td><td>8</td><td>9.8</td><td>86.5</td><td>20.2</td><td>66.2</td><td>0.0</td></tr>
-<tr><td>Aris Rodriguez</td><td>G</td><td>8</td><td>8.6</td><td>70.0</td><td>27.3</td><td>53.8</td><td>-3.8</td></tr>
-<tr><td>Preston Vandermyde</td><td>G</td><td>8</td><td>3.6</td><td>69.8</td><td>13.1</td><td>47.2</td><td>-2.2</td></tr>
-<tr><td>Aaron Bliss</td><td>&mdash;</td><td>8</td><td>3.0</td><td>84.5</td><td>11.5</td><td>36.6</td><td>0.2</td></tr>
-<tr><td>Boston Harker</td><td>G</td><td>7</td><td>3.9</td><td>84.0</td><td>16.4</td><td>29.1</td><td>-0.3</td></tr>
-<tr><td>Samuel Ariyibi</td><td>F</td><td>5</td><td>2.0</td><td>85.0</td><td>12.4</td><td>14.1</td><td>-0.2</td></tr>
-<tr><td>Dallin Grant</td><td>F</td><td>6</td><td>2.8</td><td>130.8</td><td>16.3</td><td>11.9</td><td>1.6</td></tr>
-<tr><td>Alex Dupre</td><td>G</td><td>2</td><td>7.0</td><td>109.7</td><td>25.3</td><td>7.5</td><td>-0.1</td></tr>
-<tr><td>Jax Clark</td><td>F</td><td>4</td><td>3.5</td><td>143.4</td><td>20.2</td><td>7.2</td><td>2.6</td></tr>
-<tr><td>Kyle Lemke</td><td>C</td><td>4</td><td>2.5</td><td>115.7</td><td>21.6</td><td>5.9</td><td>0.8</td></tr>
-<tr><td>Petros Ragkos</td><td>G</td><td>4</td><td>0.0</td><td>0.0</td><td>7.9</td><td>5.6</td><td>-0.7</td></tr>
+<tr><td>Owen Mackay</td><td>G</td><td>9</td><td>12.1</td><td>110.8</td><td>17.3</td><td>73.9</td><td>1.4</td></tr>
+<tr><td>Christian Gibson</td><td>G</td><td>9</td><td>17.4</td><td>98.3</td><td>28.5</td><td>73.1</td><td>-1.1</td></tr>
+<tr><td>Ethan Potter</td><td>F</td><td>9</td><td>13.9</td><td>109.6</td><td>21.2</td><td>70.0</td><td>2.9</td></tr>
+<tr><td>Mark Brown Jr.</td><td>G</td><td>9</td><td>11.0</td><td>90.3</td><td>21.1</td><td>67.8</td><td>0.4</td></tr>
+<tr><td>Aris Rodriguez</td><td>G</td><td>9</td><td>8.7</td><td>72.7</td><td>26.4</td><td>53.1</td><td>-3.3</td></tr>
+<tr><td>Preston Vandermyde</td><td>G</td><td>9</td><td>3.3</td><td>68.4</td><td>12.8</td><td>44.7</td><td>-2.1</td></tr>
+<tr><td>Aaron Bliss</td><td>&mdash;</td><td>9</td><td>3.0</td><td>80.4</td><td>12.1</td><td>36.1</td><td>0.3</td></tr>
+<tr><td>Boston Harker</td><td>G</td><td>8</td><td>3.4</td><td>79.0</td><td>16.4</td><td>27.2</td><td>-0.6</td></tr>
+<tr><td>Alex Dupre</td><td>G</td><td>3</td><td>6.3</td><td>96.7</td><td>18.4</td><td>13.9</td><td>-0.6</td></tr>
+<tr><td>Samuel Ariyibi</td><td>F</td><td>5</td><td>2.0</td><td>85.0</td><td>12.3</td><td>12.5</td><td>-0.2</td></tr>
+<tr><td>Dallin Grant</td><td>F</td><td>6</td><td>2.8</td><td>130.8</td><td>16.0</td><td>10.6</td><td>1.6</td></tr>
+<tr><td>Jax Clark</td><td>F</td><td>4</td><td>3.5</td><td>143.4</td><td>19.9</td><td>6.4</td><td>2.6</td></tr>
+<tr><td>Kyle Lemke</td><td>C</td><td>5</td><td>2.0</td><td>115.7</td><td>19.3</td><td>5.8</td><td>0.6</td></tr>
+<tr><td>Petros Ragkos</td><td>G</td><td>4</td><td>0.0</td><td>0.0</td><td>7.8</td><td>5.0</td><td>-0.7</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -311,11 +320,11 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
 <section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Thu 08:00 PM</td><td><a href="weber-state-wildcats.html">Weber St</a></td><td>H</td><td>Utah Tech -6.8</td><td>68.4%</td><td>-</td><td>-</td><td>0</td></tr>
+<tr><td>Sat 08:00 PM</td><td><a href="idaho-state-bengals.html">Idaho St</a></td><td>H</td><td>Utah Tech -2.8</td><td>59.5%</td><td>-</td><td>-</td><td>0</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 2, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>
