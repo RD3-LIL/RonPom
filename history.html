@@ -158,6 +158,34 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   align-items: baseline; justify-content: space-between; }
 .top5-head a { font-size: 14px; font-weight: 600;
   text-decoration: none; }
+/* Dec 4, 2026, content-first pass: every page opens with one
+   plain line a stranger can understand, then the main content.
+   The long explanations live in a Notes section at the bottom.
+   .lede is that one line. .stat-cards is the row of big numbers
+   on the Paper Portfolio page, with the bankroll chart under it. */
+.lede { font-size: 15px; color: #1f2328; margin: 6px 0 12px; }
+.lede-note { font-size: 14px; color: #7a4a00; margin: -6px 0 12px; }
+.stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; }
+@media (min-width: 700px) {
+  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+}
+.stat-card { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; }
+.stat-card .stat-label { font-size: 12px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: #656d76; }
+.stat-card .stat-value { font-size: 26px; font-weight: 700;
+  line-height: 1.2; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.stat-card .stat-sub { font-size: 13px; color: #656d76; }
+.stat-card .stat-value.down { color: #b42318; }
+.stat-card .stat-value.up { color: #1a7f37; }
+.bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
+  color: #656d76; margin: 0 0 4px; }
+.bankroll-chart svg { display: block; width: 100%; height: auto; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -213,8 +241,8 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 2:59 PM CT · 1,813 events, 1,439 D1 games used</p>
-<nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="paper-portfolio.html">Paper Portfolio</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="players/">Top players</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="season-2025_26"><h2>2025-26</h2><p>365 teams rated, 10027 players. Click a column header to sort (or focus it and press Enter). Click a team name for that team's own page, or a team row to see its game log and roster here.</p><h3>Team ratings</h3><div class="conftabs" data-table="teams-2025_26"><button class="conf-tab active" data-conf="">All</button>
+<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 4:39 PM CT · 1,813 events, 1,439 D1 games used</p>
+<nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="paper-portfolio.html">Paper Portfolio</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="players/">Top players</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="season-2025_26"><h2>2025-26</h2><p class="lede">365 teams, best to worst. Higher Net is better. Tap a column to sort, tap a team for its own page.</p><h3>Team ratings</h3><div class="conftabs" data-table="teams-2025_26"><button class="conf-tab active" data-conf="">All</button>
 <button class="conf-tab" data-conf="a-10">A-10</button>
 <button class="conf-tab" data-conf="acc">ACC</button>
 <button class="conf-tab" data-conf="am. east">Am. East</button>
@@ -616,7 +644,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr class="team" data-conf="swac" data-season="2025-26" data-tidx="176"><td data-v="365">365</td><td class="kp" data-v="">&mdash;</td><td data-v="mississippi valley state delta devils"><a class="team-page-link" href="teams/mississippi-valley-state-delta-devils.html">Mississippi Valley State Delta Devils</a></td><td data-v="swac">SWAC</td><td data-v="170">2-30</td><td data-v="0.312" title="10 of 32 games at home, 19 away">31%</td><td data-v="90.0" data-r="364">90.0<span class="sub-rank">364</span></td><td data-v="123.2" data-r="362">123.2<span class="sub-rank">362</span></td><td class="net" data-v="-33.2">-33.2</td><td data-v="68.0" data-r="195">68.0<span class="sub-rank">195</span></td><td data-v="0.036" data-r="173">+0.036<span class="sub-rank">173</span></td><td data-v="-8.5" data-r="342">-8.5<span class="sub-rank">342</span></td><td data-v="1.6" data-r="159">1.6<span class="sub-rank">159</span></td></tr>
 </tbody></table></div>
 <p class="note">Full table above (365 teams). Download the CSV: <a href="data/ratings_2025_26.csv">ratings_2025_26.csv</a>. W-L is the record in the D1 games these ratings are built from; non-D1 games are excluded, same as the ratings. Home is the share of a team's games played at home so far (neutral site games count in the total, not as home games). Home heavy so far means at least 75% of games at home, or no away game yet with at least half the games at home.</p>
-<p class="note">KP is only shown for the 2026-27 season.</p><h3>Player leaders</h3><div class="leaders">
+<p class="note">KP is only shown for the 2026-27 season.</p><div class="site-notes"><details><summary>Notes and method</summary><p>365 teams rated, 10027 players. Click a column header to sort (or focus it and press Enter). Click a team name for that team's own page, or a team row to see its game log and roster here.</p></details></div><h3>Player leaders</h3><div class="leaders">
 <div><h3>Top players by RPR</h3><table><thead><tr><th>Player</th><th>Team</th><th>RPR</th><th>ORtg</th><th>PPG</th></tr></thead><tbody>
 <tr><td>Cameron Boozer</td><td>Duke Blue Devils</td><td>6.08</td><td>115.4</td><td>22.5</td></tr>
 <tr><td>Caleb Wilson</td><td>North Carolina Tar Heels</td><td>5.72</td><td>113.2</td><td>19.83</td></tr>
@@ -631,7 +659,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>Ven-Allen Lubin</td><td>NC State Wolfpack</td><td>130.2</td><td>19.0</td><td>13.65</td></tr>
 <tr><td>JJ Harper</td><td>Liberty Flames</td><td>129.7</td><td>17.7</td><td>10.76</td></tr>
 </tbody></table></div></div>
-<p class="note">Min 20 games and 40% of team minutes. Full profiles in <a href="data/players_2025_26.csv">players_2025_26.csv</a>.</p></section><section id="season-2024_25"><h2>2024-25</h2><p>364 teams rated, 9812 players. Click a column header to sort (or focus it and press Enter). Click a team name for that team's own page, or a team row to see its game log and roster here.</p><h3>Team ratings</h3><div class="conftabs" data-table="teams-2024_25"><button class="conf-tab active" data-conf="">All</button>
+<p class="note">Min 20 games and 40% of team minutes. Full profiles in <a href="data/players_2025_26.csv">players_2025_26.csv</a>.</p></section><section id="season-2024_25"><h2>2024-25</h2><p class="lede">364 teams, best to worst. Higher Net is better. Tap a column to sort, tap a team for its own page.</p><h3>Team ratings</h3><div class="conftabs" data-table="teams-2024_25"><button class="conf-tab active" data-conf="">All</button>
 <button class="conf-tab" data-conf="a-10">A-10</button>
 <button class="conf-tab" data-conf="acc">ACC</button>
 <button class="conf-tab" data-conf="am. east">Am. East</button>
@@ -1032,7 +1060,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr class="team" data-conf="swac" data-season="2024-25" data-tidx="176"><td data-v="364">364</td><td class="kp" data-v="">&mdash;</td><td data-v="mississippi valley state delta devils"><a class="team-page-link" href="teams/mississippi-valley-state-delta-devils.html">Mississippi Valley State Delta Devils</a></td><td data-v="swac">SWAC</td><td data-v="72">1-28</td><td data-v="0.310" title="9 of 29 games at home, 20 away">31%</td><td data-v="82.3" data-r="364">82.3<span class="sub-rank">364</span></td><td data-v="125.9" data-r="364">125.9<span class="sub-rank">364</span></td><td class="net" data-v="-43.6">-43.6</td><td data-v="65.1" data-r="329">65.1<span class="sub-rank">329</span></td><td data-v="0.027" data-r="182">+0.027<span class="sub-rank">182</span></td><td data-v="-4.9" data-r="292">-4.9<span class="sub-rank">292</span></td><td data-v="11.9" data-r="10">11.9<span class="sub-rank">10</span></td></tr>
 </tbody></table></div>
 <p class="note">Full table above (364 teams). Download the CSV: <a href="data/ratings_2024_25.csv">ratings_2024_25.csv</a>. W-L is the record in the D1 games these ratings are built from; non-D1 games are excluded, same as the ratings. Home is the share of a team's games played at home so far (neutral site games count in the total, not as home games). Home heavy so far means at least 75% of games at home, or no away game yet with at least half the games at home.</p>
-<p class="note">KP is only shown for the 2026-27 season.</p><h3>Player leaders</h3><div class="leaders">
+<p class="note">KP is only shown for the 2026-27 season.</p><div class="site-notes"><details><summary>Notes and method</summary><p>364 teams rated, 9812 players. Click a column header to sort (or focus it and press Enter). Click a team name for that team's own page, or a team row to see its game log and roster here.</p></details></div><h3>Player leaders</h3><div class="leaders">
 <div><h3>Top players by RPR</h3><table><thead><tr><th>Player</th><th>Team</th><th>RPR</th><th>ORtg</th><th>PPG</th></tr></thead><tbody>
 <tr><td>Ryan Kalkbrenner</td><td>Creighton Bluejays</td><td>7.01</td><td>125.3</td><td>19.2</td></tr>
 <tr><td>Max Brooks</td><td>UMass Lowell River Hawks</td><td>6.42</td><td>123.3</td><td>15.91</td></tr>
