@@ -2665,13 +2665,23 @@ h3 { margin-top: 28px; }
 table { border-collapse: collapse; width: 100%; margin: 12px 0; }
 th, td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: left; }
 th { background: #f6f8fa; }
+/* Dec 4, 2026 homepage makeover: the nav is one sticky row at
+   every width, horizontally scrollable on phones instead of
+   wrapping to 3-4 lines and pushing the content down. It stays
+   sticky because it is now a fixed single height (about 44px),
+   so it can no longer cover a table header the way the old
+   wrapping nav did. */
 nav.topnav { position: sticky; top: 0; z-index: 20; background: #fff;
-  border-bottom: 1px solid #d0d7de; padding: 8px 0; display: flex;
-  gap: 4px; flex-wrap: wrap; }
-nav.topnav a { padding: 4px 10px; border-radius: 6px; color: #0969da;
-  text-decoration: none; font-weight: 600; font-size: 14px; }
+  border-bottom: 1px solid #d0d7de; padding: 6px 0; display: flex;
+  gap: 6px; flex-wrap: nowrap; overflow-x: auto;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+nav.topnav::-webkit-scrollbar { display: none; }
+nav.topnav a { padding: 7px 12px; border-radius: 999px; color: #0969da;
+  text-decoration: none; font-weight: 600; font-size: 14px;
+  white-space: nowrap; flex-shrink: 0; border: 1px solid transparent; }
 nav.topnav a:hover { background: #eaeef2; }
-section, div[id] { scroll-margin-top: 54px; }
+nav.topnav a:active { background: #dbeafe; border-color: #0969da; }
+section, div[id] { scroll-margin-top: 60px; }
 table.ratings { font-size: 13px; }
 table.ratings th, table.ratings td { padding: 3px 8px; }
 table.ratings thead th { cursor: pointer;
@@ -2768,16 +2778,41 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+/* Dec 4, 2026 homepage makeover: the hub cards are the first
+   thing on the home page, two across on phones (the old
+   minmax(240px) forced one narrow column on a phone) and three
+   across on desktop. Bigger tap targets, a short description,
+   and an arrow so each card reads as a place to go. */
+.hub-intro { font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: #656d76; margin: 16px 0 8px; }
 .hub-cards { display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px; margin: 16px 0; }
-a.hub-card { display: block; border: 1px solid #d0d7de;
-  border-radius: 8px; padding: 12px 14px; text-decoration: none;
-  color: #1f2328; background: #f6f8fa; }
-a.hub-card:hover { background: #eef4ff; }
-a.hub-card strong { display: block; font-size: 16px;
-  color: #0969da; margin-bottom: 2px; }
-a.hub-card span { font-size: 14px; color: #656d76; }
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 0 0 8px; }
+a.hub-card { display: flex; flex-direction: column; min-height: 96px;
+  border: 1px solid #d0d7de; border-radius: 12px; padding: 14px;
+  text-decoration: none; color: #1f2328; background: #fff;
+  box-shadow: 0 1px 2px rgba(31, 35, 40, .06); }
+a.hub-card:hover { background: #eef4ff; border-color: #0969da; }
+a.hub-card:active { background: #dbeafe; }
+a.hub-card strong { display: block; font-size: 17px; line-height: 1.25;
+  color: #0969da; margin-bottom: 4px; }
+a.hub-card span.hub-desc { font-size: 13px; line-height: 1.4;
+  color: #656d76; }
+a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
+  font-size: 13px; font-weight: 700; color: #0969da; }
+@media (min-width: 700px) {
+  .hub-cards { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  a.hub-card { min-height: 110px; }
+}
+.top5-head { display: flex; flex-wrap: wrap; gap: 4px 12px;
+  align-items: baseline; justify-content: space-between; }
+.top5-head a { font-size: 14px; font-weight: 600;
+  text-decoration: none; }
+.site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
+  padding-top: 4px; }
+.site-notes summary { cursor: pointer; font-weight: 700;
+  font-size: 15px; padding: 10px 0 4px; color: #1f2328; }
+.site-notes .subtitle { margin-top: 8px; }
 tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
 .detail-box { margin-bottom: 8px; }
 table.gamelog { font-size: 13px; width: auto; margin: 0; }
@@ -2811,17 +2846,11 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   .cmp-val { width: 72px; font-size: 12px; }
   .cmp-track { min-width: 90px; }
   .hero { padding: 12px; }
-  /* Phone: the sticky nav wraps to several lines tall (about 145px),
-     so it is static here; nothing can overlap a row then. The
+  /* Dec 4, 2026: the nav no longer wraps, it scrolls sideways
+     in one sticky row, so it stays sticky on phones too. The
      table header is static at every width since Dec 2, 2026. */
-  nav.topnav { position: static; }
-}
-@media (max-width: 1020px) {
-  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
-     well before the 700px phone breakpoint, so it is static
-     here too. The table header is static at every width
-     since Dec 2, 2026. */
-  nav.topnav { position: static; }
+  body { padding-top: 16px; }
+  h1 { font-size: 1.7em; }
 }
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
@@ -3496,9 +3525,14 @@ def main():
                 nav_only + how_to_read,
                 logs_seasons=())
 
-    # Home hub: short, fast, no full table and no game-log
-    # JSON. Title, subtitle, data date, provisional tag,
-    # top 5, and cards to every page.
+    # Home hub (Dec 4, 2026 makeover): short, fast, no full
+    # table and no game-log JSON. Order is the point: title and
+    # data date, sticky nav, then the cards to every part of
+    # the site FIRST, then Top 5. The long method write-up, the
+    # provisional note, and the skipped-game note all move to
+    # a notes section at the bottom, nothing is deleted, it
+    # just stops leading the page. The other pages keep `head`
+    # with its subtitle, this hub uses its own compact header.
     ratings26 = read_csv(DATA / "ratings_2026_27.csv")
     top5 = sorted(ratings26, key=lambda r: int(r["rank"]))[:5]
     top5_rows = "".join(
@@ -3517,47 +3551,54 @@ def main():
                 "full note.</p>")
     cards = [
         ("ratings.html", "Ratings",
-         "2026-27 team ratings, all 365 teams, with the KenPom "
-         "column, sorting, conference tabs, and a filter."),
+         "All 365 teams, 2026-27. Sort, filter, conference tabs."),
         ("players.html", "Players",
-         "2026-27 player leaders and the Top 150 players by RPR."),
+         "Player leaders and the Top 150 by RPR."),
         ("predictions.html", "Predictions",
-         "Spreads for the next three days, trap games, and click "
-         "any game for the full matchup."),
+         "Spreads for the next 3 days, trap games, full matchups."),
         ("paper-portfolio.html", "Paper Portfolio",
-         "Paper betting log: $10 a bet, tiered units, max $30 a "
-         "game and $100 a night. Paper only, no proven edge yet."),
+         "Paper betting log. Paper only, no proven edge yet."),
         ("distributions.html", "Distributions",
          "How every D1 player is spread across each stat."),
         ("3season.html", "3-Season",
-         "Best single-season teams of the past three years, ranked by Net."),
+         "Best single-season teams of the past 3 years, by Net."),
         ("shot-profiles.html", "Shot Profiles",
          "Shot quality and shot selection, best to worst."),
         ("players/", "Top players",
-         "Full profiles for players on top-25 teams and the top "
-         "150 by RPR."),
+         "Full profiles: top-25 teams and the top 150 by RPR."),
         ("history.html", "History",
          "2025-26 and 2024-25 team ratings and player leaders."),
         ("how-to-read.html", "How to read",
-         "What Net, AdjO, AdjD, Luck, SOS, RPR, SHARP, and KP "
-         "mean, and the honest limits."),
+         "What Net, AdjO, AdjD, Luck, SOS, RPR, SHARP, and KP mean."),
     ]
-    cards_html = ("<div class=\"hub-cards\">" + "".join(
+    cards_html = ("<p class=\"hub-intro\">Explore the site</p>"
+                  "<div class=\"hub-cards\">" + "".join(
         f"<a class=\"hub-card\" href=\"{href}\"><strong>{title}</strong>"
-        f"<span>{desc}</span></a>"
+        f"<span class=\"hub-desc\">{desc}</span>"
+        f"<span class=\"hub-go\">Open &rarr;</span></a>"
         for href, title, desc in cards) + "</div>")
-    hub = (head + prov
-           + "<p class=\"note\">The site is now split into pages: the "
-             "2026-27 table lives on Ratings, predictions on "
-             "Predictions, and past seasons on History. Old "
-             "bookmarks to a section of the home page still work, "
-             "they jump to the right page.</p>"
-           + "<h2>Top 5</h2>"
+    hub_head = (f"<h1>College Ratings</h1>\n"
+                f"<p class=\"datestamp\">{DATASTAMP}</p>\n"
+                f"{_nav_html()}")
+    hub = (hub_head
+           + cards_html
+           + "<div class=\"top5-head\"><h2>Top 5</h2>"
+             "<a href=\"ratings.html\">See full ratings &rarr;</a></div>"
            + "<div class=\"table-scroll\"><table class=\"preds\">"
              "<thead><tr><th>Rk</th><th>Team</th><th>Net</th>"
              "<th>KP</th></tr></thead><tbody>"
            + top5_rows + "</tbody></table></div>"
-           + cards_html
+           + "<div class=\"site-notes\">"
+           + prov + SKIPPED_NOTE
+           + "<details><summary>About this site</summary>"
+           + f"<p class=\"subtitle\">{subtitle}</p>"
+           + "<p class=\"note\">The site is split into pages: the "
+             "2026-27 table lives on Ratings, predictions on "
+             "Predictions, and past seasons on History. Old "
+             "bookmarks to a section of the home page still work, "
+             "they jump to the right page. Full method and limits: "
+             "<a href=\"how-to-read.html\">How to read</a>.</p>"
+           + "</details></div>"
            + "<script>(function () {"
              "var map = {\"#season-2026_27\": "
              "\"ratings.html#season-2026_27\", "

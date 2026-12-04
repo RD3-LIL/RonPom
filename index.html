@@ -15,13 +15,23 @@ h3 { margin-top: 28px; }
 table { border-collapse: collapse; width: 100%; margin: 12px 0; }
 th, td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: left; }
 th { background: #f6f8fa; }
+/* Dec 4, 2026 homepage makeover: the nav is one sticky row at
+   every width, horizontally scrollable on phones instead of
+   wrapping to 3-4 lines and pushing the content down. It stays
+   sticky because it is now a fixed single height (about 44px),
+   so it can no longer cover a table header the way the old
+   wrapping nav did. */
 nav.topnav { position: sticky; top: 0; z-index: 20; background: #fff;
-  border-bottom: 1px solid #d0d7de; padding: 8px 0; display: flex;
-  gap: 4px; flex-wrap: wrap; }
-nav.topnav a { padding: 4px 10px; border-radius: 6px; color: #0969da;
-  text-decoration: none; font-weight: 600; font-size: 14px; }
+  border-bottom: 1px solid #d0d7de; padding: 6px 0; display: flex;
+  gap: 6px; flex-wrap: nowrap; overflow-x: auto;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+nav.topnav::-webkit-scrollbar { display: none; }
+nav.topnav a { padding: 7px 12px; border-radius: 999px; color: #0969da;
+  text-decoration: none; font-weight: 600; font-size: 14px;
+  white-space: nowrap; flex-shrink: 0; border: 1px solid transparent; }
 nav.topnav a:hover { background: #eaeef2; }
-section, div[id] { scroll-margin-top: 54px; }
+nav.topnav a:active { background: #dbeafe; border-color: #0969da; }
+section, div[id] { scroll-margin-top: 60px; }
 table.ratings { font-size: 13px; }
 table.ratings th, table.ratings td { padding: 3px 8px; }
 table.ratings thead th { cursor: pointer;
@@ -118,16 +128,41 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+/* Dec 4, 2026 homepage makeover: the hub cards are the first
+   thing on the home page, two across on phones (the old
+   minmax(240px) forced one narrow column on a phone) and three
+   across on desktop. Bigger tap targets, a short description,
+   and an arrow so each card reads as a place to go. */
+.hub-intro { font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: #656d76; margin: 16px 0 8px; }
 .hub-cards { display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px; margin: 16px 0; }
-a.hub-card { display: block; border: 1px solid #d0d7de;
-  border-radius: 8px; padding: 12px 14px; text-decoration: none;
-  color: #1f2328; background: #f6f8fa; }
-a.hub-card:hover { background: #eef4ff; }
-a.hub-card strong { display: block; font-size: 16px;
-  color: #0969da; margin-bottom: 2px; }
-a.hub-card span { font-size: 14px; color: #656d76; }
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 0 0 8px; }
+a.hub-card { display: flex; flex-direction: column; min-height: 96px;
+  border: 1px solid #d0d7de; border-radius: 12px; padding: 14px;
+  text-decoration: none; color: #1f2328; background: #fff;
+  box-shadow: 0 1px 2px rgba(31, 35, 40, .06); }
+a.hub-card:hover { background: #eef4ff; border-color: #0969da; }
+a.hub-card:active { background: #dbeafe; }
+a.hub-card strong { display: block; font-size: 17px; line-height: 1.25;
+  color: #0969da; margin-bottom: 4px; }
+a.hub-card span.hub-desc { font-size: 13px; line-height: 1.4;
+  color: #656d76; }
+a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
+  font-size: 13px; font-weight: 700; color: #0969da; }
+@media (min-width: 700px) {
+  .hub-cards { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  a.hub-card { min-height: 110px; }
+}
+.top5-head { display: flex; flex-wrap: wrap; gap: 4px 12px;
+  align-items: baseline; justify-content: space-between; }
+.top5-head a { font-size: 14px; font-weight: 600;
+  text-decoration: none; }
+.site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
+  padding-top: 4px; }
+.site-notes summary { cursor: pointer; font-weight: 700;
+  font-size: 15px; padding: 10px 0 4px; color: #1f2328; }
+.site-notes .subtitle { margin-top: 8px; }
 tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
 .detail-box { margin-bottom: 8px; }
 table.gamelog { font-size: 13px; width: auto; margin: 0; }
@@ -161,17 +196,11 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   .cmp-val { width: 72px; font-size: 12px; }
   .cmp-track { min-width: 90px; }
   .hero { padding: 12px; }
-  /* Phone: the sticky nav wraps to several lines tall (about 145px),
-     so it is static here; nothing can overlap a row then. The
+  /* Dec 4, 2026: the nav no longer wraps, it scrolls sideways
+     in one sticky row, so it stays sticky on phones too. The
      table header is static at every width since Dec 2, 2026. */
-  nav.topnav { position: static; }
-}
-@media (max-width: 1020px) {
-  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
-     well before the 700px phone breakpoint, so it is static
-     here too. The table header is static at every width
-     since Dec 2, 2026. */
-  nav.topnav { position: static; }
+  body { padding-top: 16px; }
+  h1 { font-size: 1.7em; }
 }
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
@@ -184,10 +213,8 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 11:36 AM CT · 1,813 events, 1,439 D1 games used</p>
-<p class="warn">Skipped from the ratings: Lindenwood Lions 84, Missouri State Bears 61 (Nov 30) &mdash; ESPN published a final score but no box score, so there are no stats to rate from.</p>
-<p class="subtitle">College basketball ratings in the style of KenPom, built from free ESPN data. Adjusted offense and defense per 100 possessions, solved properly (damped Gauss-Seidel), starting from each team's own last-season rating, regressed 0.85 toward the league average, with the prior weight (not the value) scaled by returning minutes.</p>
-<nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="paper-portfolio.html">Paper Portfolio</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="players/">Top players</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><p class="warn"><strong>Provisional table.</strong> Most teams have only about 8 games so far, so the top 25 is a rough sketch until teams have about 12 to 15 games. See the Ratings page for the full note.</p><p class="note">The site is now split into pages: the 2026-27 table lives on Ratings, predictions on Predictions, and past seasons on History. Old bookmarks to a section of the home page still work, they jump to the right page.</p><h2>Top 5</h2><div class="table-scroll"><table class="preds"><thead><tr><th>Rk</th><th>Team</th><th>Net</th><th>KP</th></tr></thead><tbody><tr><td>1</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td>42.8</td><td>2</td></tr><tr><td>2</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td>36.6</td><td>1</td></tr><tr><td>3</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td>33.7</td><td>3</td></tr><tr><td>4</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td>31.6</td><td>5</td></tr><tr><td>5</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td>30.1</td><td>10</td></tr></tbody></table></div><div class="hub-cards"><a class="hub-card" href="ratings.html"><strong>Ratings</strong><span>2026-27 team ratings, all 365 teams, with the KenPom column, sorting, conference tabs, and a filter.</span></a><a class="hub-card" href="players.html"><strong>Players</strong><span>2026-27 player leaders and the Top 150 players by RPR.</span></a><a class="hub-card" href="predictions.html"><strong>Predictions</strong><span>Spreads for the next three days, trap games, and click any game for the full matchup.</span></a><a class="hub-card" href="paper-portfolio.html"><strong>Paper Portfolio</strong><span>Paper betting log: $10 a bet, tiered units, max $30 a game and $100 a night. Paper only, no proven edge yet.</span></a><a class="hub-card" href="distributions.html"><strong>Distributions</strong><span>How every D1 player is spread across each stat.</span></a><a class="hub-card" href="3season.html"><strong>3-Season</strong><span>Best single-season teams of the past three years, ranked by Net.</span></a><a class="hub-card" href="shot-profiles.html"><strong>Shot Profiles</strong><span>Shot quality and shot selection, best to worst.</span></a><a class="hub-card" href="players/"><strong>Top players</strong><span>Full profiles for players on top-25 teams and the top 150 by RPR.</span></a><a class="hub-card" href="history.html"><strong>History</strong><span>2025-26 and 2024-25 team ratings and player leaders.</span></a><a class="hub-card" href="how-to-read.html"><strong>How to read</strong><span>What Net, AdjO, AdjD, Luck, SOS, RPR, SHARP, and KP mean, and the honest limits.</span></a></div><script>(function () {var map = {"#season-2026_27": "ratings.html#season-2026_27", "#season-2025_26": "history.html#season-2025_26", "#season-2024_25": "history.html#season-2024_25", "#players": "players.html#players", "#top-players": "players.html#top-players", "#predictions": "predictions.html", "#how-to-read": "how-to-read.html"};var dest = map[location.hash];if (dest) location.replace(dest);})();</script>
+<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 2:59 PM CT · 1,813 events, 1,439 D1 games used</p>
+<nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="paper-portfolio.html">Paper Portfolio</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="players/">Top players</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><p class="hub-intro">Explore the site</p><div class="hub-cards"><a class="hub-card" href="ratings.html"><strong>Ratings</strong><span class="hub-desc">All 365 teams, 2026-27. Sort, filter, conference tabs.</span><span class="hub-go">Open &rarr;</span></a><a class="hub-card" href="players.html"><strong>Players</strong><span class="hub-desc">Player leaders and the Top 150 by RPR.</span><span class="hub-go">Open &rarr;</span></a><a class="hub-card" href="predictions.html"><strong>Predictions</strong><span class="hub-desc">Spreads for the next 3 days, trap games, full matchups.</span><span class="hub-go">Open &rarr;</span></a><a class="hub-card" href="paper-portfolio.html"><strong>Paper Portfolio</strong><span class="hub-desc">Paper betting log. Paper only, no proven edge yet.</span><span class="hub-go">Open &rarr;</span></a><a class="hub-card" href="distributions.html"><strong>Distributions</strong><span class="hub-desc">How every D1 player is spread across each stat.</span><span class="hub-go">Open &rarr;</span></a><a class="hub-card" href="3season.html"><strong>3-Season</strong><span class="hub-desc">Best single-season teams of the past 3 years, by Net.</span><span class="hub-go">Open &rarr;</span></a><a class="hub-card" href="shot-profiles.html"><strong>Shot Profiles</strong><span class="hub-desc">Shot quality and shot selection, best to worst.</span><span class="hub-go">Open &rarr;</span></a><a class="hub-card" href="players/"><strong>Top players</strong><span class="hub-desc">Full profiles: top-25 teams and the top 150 by RPR.</span><span class="hub-go">Open &rarr;</span></a><a class="hub-card" href="history.html"><strong>History</strong><span class="hub-desc">2025-26 and 2024-25 team ratings and player leaders.</span><span class="hub-go">Open &rarr;</span></a><a class="hub-card" href="how-to-read.html"><strong>How to read</strong><span class="hub-desc">What Net, AdjO, AdjD, Luck, SOS, RPR, SHARP, and KP mean.</span><span class="hub-go">Open &rarr;</span></a></div><div class="top5-head"><h2>Top 5</h2><a href="ratings.html">See full ratings &rarr;</a></div><div class="table-scroll"><table class="preds"><thead><tr><th>Rk</th><th>Team</th><th>Net</th><th>KP</th></tr></thead><tbody><tr><td>1</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td>42.8</td><td>2</td></tr><tr><td>2</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td>36.6</td><td>1</td></tr><tr><td>3</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td>33.7</td><td>3</td></tr><tr><td>4</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td>31.6</td><td>5</td></tr><tr><td>5</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td>30.1</td><td>10</td></tr></tbody></table></div><div class="site-notes"><p class="warn"><strong>Provisional table.</strong> Most teams have only about 8 games so far, so the top 25 is a rough sketch until teams have about 12 to 15 games. See the Ratings page for the full note.</p><p class="warn">Skipped from the ratings: Lindenwood Lions 84, Missouri State Bears 61 (Nov 30) &mdash; ESPN published a final score but no box score, so there are no stats to rate from.</p><details><summary>About this site</summary><p class="subtitle">College basketball ratings in the style of KenPom, built from free ESPN data. Adjusted offense and defense per 100 possessions, solved properly (damped Gauss-Seidel), starting from each team's own last-season rating, regressed 0.85 toward the league average, with the prior weight (not the value) scaled by returning minutes.</p><p class="note">The site is split into pages: the 2026-27 table lives on Ratings, predictions on Predictions, and past seasons on History. Old bookmarks to a section of the home page still work, they jump to the right page. Full method and limits: <a href="how-to-read.html">How to read</a>.</p></details></div><script>(function () {var map = {"#season-2026_27": "ratings.html#season-2026_27", "#season-2025_26": "history.html#season-2025_26", "#season-2024_25": "history.html#season-2024_25", "#players": "players.html#players", "#top-players": "players.html#top-players", "#predictions": "predictions.html", "#how-to-read": "how-to-read.html"};var dest = map[location.hash];if (dest) location.replace(dest);})();</script>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
 <a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.
