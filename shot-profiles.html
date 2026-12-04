@@ -15,13 +15,23 @@ h3 { margin-top: 28px; }
 table { border-collapse: collapse; width: 100%; margin: 12px 0; }
 th, td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: left; }
 th { background: #f6f8fa; }
+/* Dec 4, 2026 homepage makeover: the nav is one sticky row at
+   every width, horizontally scrollable on phones instead of
+   wrapping to 3-4 lines and pushing the content down. It stays
+   sticky because it is now a fixed single height (about 44px),
+   so it can no longer cover a table header the way the old
+   wrapping nav did. */
 nav.topnav { position: sticky; top: 0; z-index: 20; background: #fff;
-  border-bottom: 1px solid #d0d7de; padding: 8px 0; display: flex;
-  gap: 4px; flex-wrap: wrap; }
-nav.topnav a { padding: 4px 10px; border-radius: 6px; color: #0969da;
-  text-decoration: none; font-weight: 600; font-size: 14px; }
+  border-bottom: 1px solid #d0d7de; padding: 6px 0; display: flex;
+  gap: 6px; flex-wrap: nowrap; overflow-x: auto;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+nav.topnav::-webkit-scrollbar { display: none; }
+nav.topnav a { padding: 7px 12px; border-radius: 999px; color: #0969da;
+  text-decoration: none; font-weight: 600; font-size: 14px;
+  white-space: nowrap; flex-shrink: 0; border: 1px solid transparent; }
 nav.topnav a:hover { background: #eaeef2; }
-section, div[id] { scroll-margin-top: 54px; }
+nav.topnav a:active { background: #dbeafe; border-color: #0969da; }
+section, div[id] { scroll-margin-top: 60px; }
 table.ratings { font-size: 13px; }
 table.ratings th, table.ratings td { padding: 3px 8px; }
 table.ratings thead th { cursor: pointer;
@@ -118,16 +128,69 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+/* Dec 4, 2026 homepage makeover: the hub cards are the first
+   thing on the home page, two across on phones (the old
+   minmax(240px) forced one narrow column on a phone) and three
+   across on desktop. Bigger tap targets, a short description,
+   and an arrow so each card reads as a place to go. */
+.hub-intro { font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: #656d76; margin: 16px 0 8px; }
 .hub-cards { display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px; margin: 16px 0; }
-a.hub-card { display: block; border: 1px solid #d0d7de;
-  border-radius: 8px; padding: 12px 14px; text-decoration: none;
-  color: #1f2328; background: #f6f8fa; }
-a.hub-card:hover { background: #eef4ff; }
-a.hub-card strong { display: block; font-size: 16px;
-  color: #0969da; margin-bottom: 2px; }
-a.hub-card span { font-size: 14px; color: #656d76; }
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 0 0 8px; }
+a.hub-card { display: flex; flex-direction: column; min-height: 96px;
+  border: 1px solid #d0d7de; border-radius: 12px; padding: 14px;
+  text-decoration: none; color: #1f2328; background: #fff;
+  box-shadow: 0 1px 2px rgba(31, 35, 40, .06); }
+a.hub-card:hover { background: #eef4ff; border-color: #0969da; }
+a.hub-card:active { background: #dbeafe; }
+a.hub-card strong { display: block; font-size: 17px; line-height: 1.25;
+  color: #0969da; margin-bottom: 4px; }
+a.hub-card span.hub-desc { font-size: 13px; line-height: 1.4;
+  color: #656d76; }
+a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
+  font-size: 13px; font-weight: 700; color: #0969da; }
+@media (min-width: 700px) {
+  .hub-cards { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  a.hub-card { min-height: 110px; }
+}
+.top5-head { display: flex; flex-wrap: wrap; gap: 4px 12px;
+  align-items: baseline; justify-content: space-between; }
+.top5-head a { font-size: 14px; font-weight: 600;
+  text-decoration: none; }
+/* Dec 4, 2026, content-first pass: every page opens with one
+   plain line a stranger can understand, then the main content.
+   The long explanations live in a Notes section at the bottom.
+   .lede is that one line. .stat-cards is the row of big numbers
+   on the Paper Portfolio page, with the bankroll chart under it. */
+.lede { font-size: 15px; color: #1f2328; margin: 6px 0 12px; }
+.lede-note { font-size: 14px; color: #7a4a00; margin: -6px 0 12px; }
+.stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; }
+@media (min-width: 700px) {
+  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+}
+.stat-card { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; }
+.stat-card .stat-label { font-size: 12px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: #656d76; }
+.stat-card .stat-value { font-size: 26px; font-weight: 700;
+  line-height: 1.2; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.stat-card .stat-sub { font-size: 13px; color: #656d76; }
+.stat-card .stat-value.down { color: #b42318; }
+.stat-card .stat-value.up { color: #1a7f37; }
+.bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
+  color: #656d76; margin: 0 0 4px; }
+.bankroll-chart svg { display: block; width: 100%; height: auto; }
+.site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
+  padding-top: 4px; }
+.site-notes summary { cursor: pointer; font-weight: 700;
+  font-size: 15px; padding: 10px 0 4px; color: #1f2328; }
+.site-notes .subtitle { margin-top: 8px; }
 tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
 .detail-box { margin-bottom: 8px; }
 table.gamelog { font-size: 13px; width: auto; margin: 0; }
@@ -161,17 +224,11 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   .cmp-val { width: 72px; font-size: 12px; }
   .cmp-track { min-width: 90px; }
   .hero { padding: 12px; }
-  /* Phone: the sticky nav wraps to several lines tall (about 145px),
-     so it is static here; nothing can overlap a row then. The
+  /* Dec 4, 2026: the nav no longer wraps, it scrolls sideways
+     in one sticky row, so it stays sticky on phones too. The
      table header is static at every width since Dec 2, 2026. */
-  nav.topnav { position: static; }
-}
-@media (max-width: 1020px) {
-  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
-     well before the 700px phone breakpoint, so it is static
-     here too. The table header is static at every width
-     since Dec 2, 2026. */
-  nav.topnav { position: static; }
+  body { padding-top: 16px; }
+  h1 { font-size: 1.7em; }
 }
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
@@ -241,7 +298,6 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Shot Profiles</h1>
 <p class="datestamp">2026-27 through Dec 2 games (1,702 games mined, 203,462 shots); 2025-26 full season for comparison (6,275 games, 738,247 shots)</p>
-<p class="warn"><strong>Shot data is behind the ratings.</strong> This page is through Dec 2 games; the ratings are through Dec 3 games, so 29 games played since are not in the shot tables or scatter yet.</p><p class="note"><strong>Shot coverage varies by team.</strong> Median mined field-goal attempts are 55.7 per game; a team well below that usually had a game or two with no play-by-play feed, so those shots are missing, not zero. Coverage, mined vs box-score FGA: Iowa 375 mined vs 427 box (88%); North Carolina A&T 412 mined vs 492 box (84%); Illinois 583 mined vs 586 box (99%). Thin coverage (under 40 mined FGA per game): Fresno State. Iowa is one of the five scatter-labelled hot teams on only about 88% of its shots, so read its hot shooting with that in mind.</p><div class="summary-box"><strong>In short:</strong><ul><li>Shot quality means how good the shots are. Layups and open threes are good shots. Long twos are bad shots.</li><li>Illinois takes good shots and is making far more than they are worth, so expect its scoring per shot to cool off.</li><li>Best shots this season: South Dakota Coyotes, 1.106. Best at forcing bad shots: Vanderbilt Commodores, 0.938 allowed this season; UT Martin Skyhawks, 0.972 allowed last season.</li><li>This page describes how teams play. It does not predict spreads. The full best-to-worst lists are at the bottom of the page.</li></ul></div>
 <nav class="topnav">
 <a href="index.html">Home</a>
 <a href="ratings.html">Ratings</a>
@@ -254,6 +310,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <a href="history.html">History</a>
 <a href="how-to-read.html">How to read</a>
 </nav>
+<p class="lede">Which teams take good shots, and which make them.</p>
 
 <h2>Every team at a glance, 2026-27</h2><p class="note">Each dot is one team. Dots above the dashed line are making more than their shots are worth. Dots below it are making less.</p><div class="search-wrap"><input id="scatter-search" class="search-input" type="search" placeholder="Search a team on the scatter, for example Duke" autocomplete="off" aria-label="Search a team on the scatter"><ul id="scatter-list" class="search-list" style="display:none"></ul></div><p class="note" id="scatter-readout">Search a team above to highlight it on the scatter and see its shot chart below. Illinois, Iowa, Notre Dame, Saint Louis, and South Dakota are labelled already.</p>
 <svg id="scatter-svg" viewBox="0 0 660 460" style="max-width:660px;width:100%;height:auto;display:block" role="img" aria-label="Scatter plot of shot selection versus actual points per shot"><rect x="0" y="0" width="660" height="460" fill="#ffffff" stroke="#d0d7de"/>
@@ -2259,6 +2316,8 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <h3>Richmond Spiders at Duquesne Dukes, Duquesne 79, Richmond 77</h3><p class="note">Mar 7, 2026. Duquesne trailed by 30, was down 21 at half, and won. Home win prob bottomed at 0.008. Halftime margin (home): -21. Home win prob ranged 0.008 to 1.000.</p><svg width="620" height="170" viewBox="0 0 620 170" style="max-width:620px;width:100%;height:auto;display:block" role="img" aria-label="Home win probability over the game"><rect x="0" y="0" width="620" height="170" fill="#f6f8fa"/><line x1="8" y1="85.0" x2="612" y2="85.0" stroke="#d0d7de" stroke-dasharray="4 4"/><text x="12" y="18" font-size="11" fill="#656d76">Home win prob 1.0</text><text x="12" y="158" font-size="11" fill="#656d76">0.0</text><polyline points="8.0,63.4 20.2,74.7 24.3,83.8 28.4,93.3 33.8,89.2 35.1,98.6 36.5,94.2 37.9,99.0 50.1,109.0 54.1,104.6 55.5,114.6 81.3,128.1 82.7,124.1 84.0,132.4 94.9,140.0 103.0,147.7 122.0,152.8 127.4,155.7 150.5,158.6 170.9,160.5 172.2,160.2 173.6,160.6 180.4,160.0 181.7,160.8 195.3,160.2 199.4,158.6 214.3,155.8 218.4,157.1 227.9,154.9 238.7,153.2 240.1,151.5 241.5,154.1 255.0,157.5 268.6,156.3 274.0,154.0 275.4,156.9 301.2,159.1 302.5,158.3 305.2,157.2 306.6,158.3 308.0,157.5 317.5,154.1 327.0,152.0 354.1,145.8 356.8,141.4 358.2,148.8 362.3,154.1 366.3,152.6 370.4,147.4 371.8,153.4 394.8,151.8 398.9,148.8 403.0,142.1 404.3,146.6 405.7,143.5 407.0,148.1 432.8,154.3 442.3,150.3 464.1,155.2 470.8,153.1 477.6,157.8 480.3,156.9 484.4,154.6 493.9,154.3 504.8,155.5 511.6,153.4 531.9,147.8 536.0,152.0 537.3,152.9 538.7,149.7 540.1,157.1 541.4,155.2 552.3,148.6 553.6,149.1 564.5,126.9 572.6,113.5 579.4,97.6 590.3,88.7 594.4,76.1 609.3,8.2 612.0,8.0" fill="none" stroke="#0969da" stroke-width="2"/></svg>
 <h3>Boston University Terriers at New Hampshire Wildcats, New Hampshire 88, Boston U 82</h3><p class="note">Dec 6, 2025. New Hampshire trailed by 16 with 5:00 left and won. Home win prob bottomed at 0.001. Halftime margin (home): -5. Home win prob ranged 0.001 to 1.000.</p><svg width="620" height="170" viewBox="0 0 620 170" style="max-width:620px;width:100%;height:auto;display:block" role="img" aria-label="Home win probability over the game"><rect x="0" y="0" width="620" height="170" fill="#f6f8fa"/><line x1="8" y1="85.0" x2="612" y2="85.0" stroke="#d0d7de" stroke-dasharray="4 4"/><text x="12" y="18" font-size="11" fill="#656d76">Home win prob 1.0</text><text x="12" y="158" font-size="11" fill="#656d76">0.0</text><polyline points="8.0,109.9 22.8,102.7 26.2,92.2 30.8,83.3 34.2,68.4 42.2,73.3 43.3,73.8 49.0,82.8 71.8,72.2 75.2,62.1 76.4,71.4 92.3,85.2 93.5,79.8 98.0,84.5 101.4,98.4 102.6,88.1 125.4,91.6 126.5,81.0 136.8,86.2 137.9,80.5 142.5,69.8 148.2,79.6 161.8,89.0 165.3,104.2 171.0,98.1 172.1,109.0 177.8,118.3 196.0,126.7 197.2,121.2 202.9,126.0 204.0,127.0 210.9,125.7 233.6,115.6 237.1,126.9 246.2,123.5 258.7,131.8 266.7,141.1 273.5,148.1 274.7,145.5 275.8,148.4 280.4,152.9 299.7,155.5 300.9,153.8 302.0,157.1 311.1,159.7 319.1,159.1 324.8,160.8 328.2,161.5 337.4,161.7 345.3,161.8 416.0,161.7 426.2,161.5 437.6,161.2 445.6,161.5 447.9,161.4 450.2,161.7 453.6,161.8 462.7,161.7 468.4,161.8 471.8,161.7 478.7,161.4 482.1,160.3 487.8,161.1 493.5,159.7 503.7,157.8 514.0,152.9 523.1,123.8 537.9,144.0 539.1,148.1 541.3,155.2 542.5,155.8 548.2,159.4 549.3,85.5 551.6,110.3 556.2,100.2 563.0,78.8 567.6,59.0 572.1,42.6 584.6,57.9 585.8,54.5 586.9,43.3 594.9,18.9 601.7,11.2 602.9,10.3 607.4,8.2 612.0,8.0" fill="none" stroke="#0969da" stroke-width="2"/></svg>
 </details>
+<div class="site-notes"><details><summary>Notes</summary><p class="warn"><strong>Shot data is behind the ratings.</strong> This page is through Dec 2 games; the ratings are through Dec 3 games, so 29 games played since are not in the shot tables or scatter yet.</p><p class="note"><strong>Shot coverage varies by team.</strong> Median mined field-goal attempts are 55.7 per game; a team well below that usually had a game or two with no play-by-play feed, so those shots are missing, not zero. Coverage, mined vs box-score FGA: Iowa 375 mined vs 427 box (88%); North Carolina A&T 412 mined vs 492 box (84%); Illinois 583 mined vs 586 box (99%). Thin coverage (under 40 mined FGA per game): Fresno State. Iowa is one of the five scatter-labelled hot teams on only about 88% of its shots, so read its hot shooting with that in mind.</p><div class="summary-box"><strong>In short:</strong><ul><li>Shot quality means how good the shots are. Layups and open threes are good shots. Long twos are bad shots.</li><li>Illinois takes good shots and is making far more than they are worth, so expect its scoring per shot to cool off.</li><li>Best shots this season: South Dakota Coyotes, 1.106. Best at forcing bad shots: Vanderbilt Commodores, 0.938 allowed this season; UT Martin Skyhawks, 0.972 allowed last season.</li><li>This page describes how teams play. It does not predict spreads. The full best-to-worst lists are at the bottom of the page.</li></ul></div>
+</details></div>
 <footer>Built from the mined ESPN play-by-play and shot coordinates in data/mined/. Zone rates from full 2025-26. Linked from the site topnav. Rebuilt by daily_update.sh from the mined shot files.</footer>
 <p class="footnote">Technical note: shot quality is xPPS, expected points per shot from shot location, using the 2025-26 league rate for each zone. Actual points per shot is PPS, what actually went in. Shot quality allowed is the same idea for opponents.</p>
 
