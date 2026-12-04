@@ -16,13 +16,23 @@ h3 { margin-top: 28px; }
 table { border-collapse: collapse; width: 100%; margin: 12px 0; }
 th, td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: left; }
 th { background: #f6f8fa; }
+/* Dec 4, 2026 homepage makeover: the nav is one sticky row at
+   every width, horizontally scrollable on phones instead of
+   wrapping to 3-4 lines and pushing the content down. It stays
+   sticky because it is now a fixed single height (about 44px),
+   so it can no longer cover a table header the way the old
+   wrapping nav did. */
 nav.topnav { position: sticky; top: 0; z-index: 20; background: #fff;
-  border-bottom: 1px solid #d0d7de; padding: 8px 0; display: flex;
-  gap: 4px; flex-wrap: wrap; }
-nav.topnav a { padding: 4px 10px; border-radius: 6px; color: #0969da;
-  text-decoration: none; font-weight: 600; font-size: 14px; }
+  border-bottom: 1px solid #d0d7de; padding: 6px 0; display: flex;
+  gap: 6px; flex-wrap: nowrap; overflow-x: auto;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+nav.topnav::-webkit-scrollbar { display: none; }
+nav.topnav a { padding: 7px 12px; border-radius: 999px; color: #0969da;
+  text-decoration: none; font-weight: 600; font-size: 14px;
+  white-space: nowrap; flex-shrink: 0; border: 1px solid transparent; }
 nav.topnav a:hover { background: #eaeef2; }
-section, div[id] { scroll-margin-top: 54px; }
+nav.topnav a:active { background: #dbeafe; border-color: #0969da; }
+section, div[id] { scroll-margin-top: 60px; }
 table.ratings { font-size: 13px; }
 table.ratings th, table.ratings td { padding: 3px 8px; }
 table.ratings thead th { cursor: pointer;
@@ -119,16 +129,69 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+/* Dec 4, 2026 homepage makeover: the hub cards are the first
+   thing on the home page, two across on phones (the old
+   minmax(240px) forced one narrow column on a phone) and three
+   across on desktop. Bigger tap targets, a short description,
+   and an arrow so each card reads as a place to go. */
+.hub-intro { font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: #656d76; margin: 16px 0 8px; }
 .hub-cards { display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px; margin: 16px 0; }
-a.hub-card { display: block; border: 1px solid #d0d7de;
-  border-radius: 8px; padding: 12px 14px; text-decoration: none;
-  color: #1f2328; background: #f6f8fa; }
-a.hub-card:hover { background: #eef4ff; }
-a.hub-card strong { display: block; font-size: 16px;
-  color: #0969da; margin-bottom: 2px; }
-a.hub-card span { font-size: 14px; color: #656d76; }
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 0 0 8px; }
+a.hub-card { display: flex; flex-direction: column; min-height: 96px;
+  border: 1px solid #d0d7de; border-radius: 12px; padding: 14px;
+  text-decoration: none; color: #1f2328; background: #fff;
+  box-shadow: 0 1px 2px rgba(31, 35, 40, .06); }
+a.hub-card:hover { background: #eef4ff; border-color: #0969da; }
+a.hub-card:active { background: #dbeafe; }
+a.hub-card strong { display: block; font-size: 17px; line-height: 1.25;
+  color: #0969da; margin-bottom: 4px; }
+a.hub-card span.hub-desc { font-size: 13px; line-height: 1.4;
+  color: #656d76; }
+a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
+  font-size: 13px; font-weight: 700; color: #0969da; }
+@media (min-width: 700px) {
+  .hub-cards { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  a.hub-card { min-height: 110px; }
+}
+.top5-head { display: flex; flex-wrap: wrap; gap: 4px 12px;
+  align-items: baseline; justify-content: space-between; }
+.top5-head a { font-size: 14px; font-weight: 600;
+  text-decoration: none; }
+/* Dec 4, 2026, content-first pass: every page opens with one
+   plain line a stranger can understand, then the main content.
+   The long explanations live in a Notes section at the bottom.
+   .lede is that one line. .stat-cards is the row of big numbers
+   on the Paper Portfolio page, with the bankroll chart under it. */
+.lede { font-size: 15px; color: #1f2328; margin: 6px 0 12px; }
+.lede-note { font-size: 14px; color: #7a4a00; margin: -6px 0 12px; }
+.stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; }
+@media (min-width: 700px) {
+  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+}
+.stat-card { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; }
+.stat-card .stat-label { font-size: 12px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: #656d76; }
+.stat-card .stat-value { font-size: 26px; font-weight: 700;
+  line-height: 1.2; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.stat-card .stat-sub { font-size: 13px; color: #656d76; }
+.stat-card .stat-value.down { color: #b42318; }
+.stat-card .stat-value.up { color: #1a7f37; }
+.bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
+  color: #656d76; margin: 0 0 4px; }
+.bankroll-chart svg { display: block; width: 100%; height: auto; }
+.site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
+  padding-top: 4px; }
+.site-notes summary { cursor: pointer; font-weight: 700;
+  font-size: 15px; padding: 10px 0 4px; color: #1f2328; }
+.site-notes .subtitle { margin-top: 8px; }
 tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
 .detail-box { margin-bottom: 8px; }
 table.gamelog { font-size: 13px; width: auto; margin: 0; }
@@ -162,17 +225,11 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   .cmp-val { width: 72px; font-size: 12px; }
   .cmp-track { min-width: 90px; }
   .hero { padding: 12px; }
-  /* Phone: the sticky nav wraps to several lines tall (about 145px),
-     so it is static here; nothing can overlap a row then. The
+  /* Dec 4, 2026: the nav no longer wraps, it scrolls sideways
+     in one sticky row, so it stays sticky on phones too. The
      table header is static at every width since Dec 2, 2026. */
-  nav.topnav { position: static; }
-}
-@media (max-width: 1020px) {
-  /* Mid widths: the ten-link nav wraps to two lines (about 70px)
-     well before the 700px phone breakpoint, so it is static
-     here too. The table header is static at every width
-     since Dec 2, 2026. */
-  nav.topnav { position: static; }
+  body { padding-top: 16px; }
+  h1 { font-size: 1.7em; }
 }
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
@@ -223,17 +280,7 @@ button.clear { margin-left: 8px; padding: 6px 12px; font-size: 14px; cursor: poi
 
 <h2>Distributions</h2>
 <p>Data through December 3, 2026 (1439 D1 games used).</p>
-<p>Pick a stat and see how all 5198 players are spread across it.
-The bars are a histogram of the real players, and the dark line is a smooth
-curve that follows the shape of the data. The dashed grey line is the mean.</p>
-<p>These distributions cover every D1 player with a value for that stat, not just
-the top-25 teams. Only players on top-25 teams, plus the top 150 by RPR,
-have a profile page, so a
-player without a profile shows as plain text in the bin lists. Per-40 stats
-use qualified players only (min 2 games, 40% of team minutes),
-so a one-minute cameo cannot top the chart. The top-5 list and the
-search rank for a player use qualified players only too, so a
-1-game cameo cannot top those either.</p>
+<p class="lede">How all 5198 players spread across each stat. Pick a stat, see the shape.</p>
 
 <div class="stat-buttons" id="stat-buttons"></div>
 <p id="stat-desc"></p>
@@ -248,6 +295,20 @@ search rank for a player use qualified players only too, so a
 
 <div id="summary"></div>
 <div id="bin-panel"><p>Hover or tap a bar to see the players in that range.</p></div>
+
+<div class="site-notes"><details><summary>Notes</summary>
+<p>Pick a stat and see how all 5198 players are spread across it.
+The bars are a histogram of the real players, and the dark line is a smooth
+curve that follows the shape of the data. The dashed grey line is the mean.</p>
+<p>These distributions cover every D1 player with a value for that stat, not just
+the top-25 teams. Only players on top-25 teams, plus the top 150 by RPR,
+have a profile page, so a
+player without a profile shows as plain text in the bin lists. Per-40 stats
+use qualified players only (min 2 games, 40% of team minutes),
+so a one-minute cameo cannot top the chart. The top-5 list and the
+search rank for a player use qualified players only too, so a
+1-game cameo cannot top those either.</p>
+</details></div>
 
 <script>
 var STATS = [{"key": "rpr", "label": "RPR", "dec": 2, "pct": false, "desc": "Our single-number rating for how much a player helps his team."}, {"key": "ppg", "label": "PPG", "dec": 1, "pct": false, "desc": "Points scored per game."}, {"key": "rpg", "label": "RPG", "dec": 1, "pct": false, "desc": "Rebounds grabbed per game."}, {"key": "apg", "label": "APG", "dec": 1, "pct": false, "desc": "Assists per game."}, {"key": "ortg", "label": "ORtg", "dec": 1, "pct": false, "desc": "Points the player produces per 100 possessions he uses."}, {"key": "ts", "label": "TS%", "dec": 1, "pct": true, "desc": "Points scored per shooting attempt, counting twos, threes, and free throws together."}, {"key": "sharp", "label": "SHARP", "dec": 2, "pct": false, "desc": "Extra points per game from threes and free throws above league average."}, {"key": "fg", "label": "FG%", "dec": 1, "pct": true, "desc": "Share of all field goal attempts made."}, {"key": "fg3", "label": "3P%", "dec": 1, "pct": true, "desc": "Share of three point attempts made."}, {"key": "ft", "label": "FT%", "dec": 1, "pct": true, "desc": "Share of free throw attempts made."}, {"key": "efg", "label": "eFG%", "dec": 1, "pct": true, "desc": "Field goal percentage adjusted so a three counts more than a two, since it is worth more points."}, {"key": "spg", "label": "SPG", "dec": 1, "pct": false, "desc": "Steals per game."}, {"key": "bpg", "label": "BPG", "dec": 1, "pct": false, "desc": "Blocks per game."}, {"key": "stlblk", "label": "STL+BLK", "dec": 1, "pct": false, "desc": "Steals plus blocks per game."}, {"key": "dreb", "label": "DREB", "dec": 1, "pct": false, "desc": "Defensive rebounds per game."}, {"key": "pts40", "label": "PTS/40", "dec": 1, "pct": false, "desc": "Points per 40 minutes, qualified players only (min 2 games, 40% of team minutes)."}, {"key": "reb40", "label": "REB/40", "dec": 1, "pct": false, "desc": "Rebounds per 40 minutes, qualified players only (min 2 games, 40% of team minutes)."}, {"key": "ast40", "label": "AST/40", "dec": 1, "pct": false, "desc": "Assists per 40 minutes, qualified players only (min 2 games, 40% of team minutes)."}, {"key": "stl40", "label": "STL/40", "dec": 1, "pct": false, "desc": "Steals per 40 minutes, qualified players only (min 2 games, 40% of team minutes)."}, {"key": "blk40", "label": "BLK/40", "dec": 1, "pct": false, "desc": "Blocks per 40 minutes, qualified players only (min 2 games, 40% of team minutes)."}, {"key": "stlblk40", "label": "STL+BLK/40", "dec": 1, "pct": false, "desc": "Steals plus blocks per 40 minutes, qualified players only (min 2 games, 40% of team minutes)."}, {"key": "dreb40", "label": "DREB/40", "dec": 1, "pct": false, "desc": "Defensive rebounds per 40 minutes, qualified players only (min 2 games, 40% of team minutes)."}];
