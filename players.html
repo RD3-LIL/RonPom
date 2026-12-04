@@ -158,6 +158,34 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   align-items: baseline; justify-content: space-between; }
 .top5-head a { font-size: 14px; font-weight: 600;
   text-decoration: none; }
+/* Dec 4, 2026, content-first pass: every page opens with one
+   plain line a stranger can understand, then the main content.
+   The long explanations live in a Notes section at the bottom.
+   .lede is that one line. .stat-cards is the row of big numbers
+   on the Paper Portfolio page, with the bankroll chart under it. */
+.lede { font-size: 15px; color: #1f2328; margin: 6px 0 12px; }
+.lede-note { font-size: 14px; color: #7a4a00; margin: -6px 0 12px; }
+.stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; }
+@media (min-width: 700px) {
+  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+}
+.stat-card { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; }
+.stat-card .stat-label { font-size: 12px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: #656d76; }
+.stat-card .stat-value { font-size: 26px; font-weight: 700;
+  line-height: 1.2; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.stat-card .stat-sub { font-size: 13px; color: #656d76; }
+.stat-card .stat-value.down { color: #b42318; }
+.stat-card .stat-value.up { color: #1a7f37; }
+.bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
+  color: #656d76; margin: 0 0 4px; }
+.bankroll-chart svg { display: block; width: 100%; height: auto; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -213,8 +241,8 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 2:59 PM CT · 1,813 events, 1,439 D1 games used</p>
-<nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="paper-portfolio.html">Paper Portfolio</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="players/">Top players</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="players"><h2>Player leaders</h2><div class="leaders">
+<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 4:39 PM CT · 1,813 events, 1,439 D1 games used</p>
+<nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="paper-portfolio.html">Paper Portfolio</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="players/">Top players</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><p class="lede">The best players so far, by RPR and by ORtg. Tap a player for their full profile.</p><section id="players"><h2>Player leaders</h2><div class="leaders">
 <div><h3>Top players by RPR</h3><table><thead><tr><th>Player</th><th>Team</th><th>RPR</th><th>ORtg</th><th>PPG</th></tr></thead><tbody>
 <tr><td><a href="players/motiejus-krivas-5174954-arizona-wildcats.html">Motiejus Krivas</a></td><td>Arizona Wildcats</td><td>7.87</td><td>130.8</td><td>19.56</td></tr>
 <tr><td><a href="players/quentin-coleman-5307569-illinois-fighting-illini.html">Quentin Coleman</a></td><td>Illinois Fighting Illini</td><td>7.54</td><td>124.5</td><td>20.0</td></tr>
@@ -230,7 +258,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td><a href="players/j-p-estrella-5093142-michigan-wolverines.html">J.P. Estrella</a></td><td>Michigan Wolverines</td><td>143.5</td><td>20.0</td><td>16.67</td></tr>
 </tbody></table></div></div>
 <p class="note">Min 2 games and 40% of team minutes. Full profiles in <a href="data/players_2026_27.csv">players_2026_27.csv</a>.</p></section><section id="top-players"><h2>Top players</h2>
-<p>Top 150 players of 2026-27 by RPR, D1 teams only. Minimum 2 games and 40% of team minutes, same as the leader tables. Click a column header to sort; the filter box searches player names. Click a team name to open that team's own page. Click a player name to open their full profile, when their team is in the top 25 or they are in the top 150 by RPR.</p>
+<p class="lede">Top 150 players of 2026-27 by RPR, our single-number player rating. Minimum 2 games and 40% of team minutes.</p>
 <input class="filter" type="search" placeholder="Filter players..." data-table="top-players">
 <div class="table-scroll"><table class="ratings" id="top-players"><thead><tr><th data-t="num" tabindex="0" role="button" aria-sort="none">Rk</th><th data-t="text" tabindex="0" role="button" aria-sort="none">Player</th><th data-t="text" tabindex="0" role="button" aria-sort="none">Team</th><th data-t="text" tabindex="0" role="button" aria-sort="none">Pos</th><th data-t="num" tabindex="0" role="button" aria-sort="none">GP</th><th data-t="num" tabindex="0" role="button" aria-sort="none">PPG</th><th data-t="num" tabindex="0" role="button" aria-sort="none">ORtg</th><th data-t="num" tabindex="0" role="button" aria-sort="none">%Poss</th><th data-t="num" tabindex="0" role="button" aria-sort="none">%Min</th><th data-t="num" tabindex="0" role="button" aria-sort="none">RPR</th></tr></thead><tbody>
 <tr><td data-v="1">1</td><td data-v="motiejus krivas"><a href="players/motiejus-krivas-5174954-arizona-wildcats.html">Motiejus Krivas</a></td><td data-v="arizona wildcats"><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td data-v="c">C</td><td data-v="9">9</td><td data-v="19.56">19.56</td><td data-v="130.8">130.8</td><td data-v="26.1">26.1</td><td data-v="70.3">70.3</td><td data-v="7.87">7.87</td></tr>
@@ -384,7 +412,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td data-v="149">149</td><td data-v="trevin jirak"><a href="players/trevin-jirak-5311843-iowa-hawkeyes.html">Trevin Jirak</a></td><td data-v="iowa hawkeyes"><a href="teams/iowa-hawkeyes.html">Iowa Hawkeyes</a></td><td data-v="c">C</td><td data-v="8">8</td><td data-v="10.38">10.38</td><td data-v="116.7">116.7</td><td data-v="24.2">24.2</td><td data-v="50.9">50.9</td><td data-v="3.17">3.17</td></tr>
 <tr><td data-v="150">150</td><td data-v="thomas haugh"><a href="players/thomas-haugh-5080489-florida-gators.html">Thomas Haugh</a></td><td data-v="florida gators"><a href="teams/florida-gators.html">Florida Gators</a></td><td data-v="f">F</td><td data-v="9">9</td><td data-v="16.11">16.11</td><td data-v="122.4">122.4</td><td data-v="19.9">19.9</td><td data-v="85.0">85.0</td><td data-v="3.17">3.17</td></tr>
 </tbody></table></div>
-<p class="note">ORtg is approximate (no assist credit); read it with %Poss. RPR is our own single-number rating, not KenPom's proprietary kPOY. Full profiles in <a href="data/players_2026_27.csv">players_2026_27.csv</a>.</p></section>
+<p class="note">Click a column header to sort; the filter box searches player names. Click a team name to open that team's own page. Click a player name to open their full profile, when their team is in the top 25 or they are in the top 150 by RPR. ORtg is approximate (no assist credit); read it with %Poss. RPR is our own single-number rating, not KenPom's proprietary kPOY. Full profiles in <a href="data/players_2026_27.csv">players_2026_27.csv</a>.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
 <a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.

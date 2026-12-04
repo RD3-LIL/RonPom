@@ -237,6 +237,15 @@ __SITE_CSS__
 
 <h2>Best single seasons of the past 3 years</h2>
 <p class="datestamp">2026-27 ratings through __DATESTAMP__</p>
+<p class="lede">The best single seasons of the past 3 years, ranked by Net. One team in one season per row.</p>
+
+__HEADLINE__
+
+__CURRENT__
+
+__PER_SEASON__
+
+<div class="site-notes"><details><summary>Notes</summary>
 <p>Each row is one team in one season, ranked by Net. No averages:
 a great year stands on its own, so Duke 2024-25 can sit next to
 Michigan 2025-26. Net is AdjO minus AdjD, per 100 possessions, our
@@ -250,12 +259,7 @@ and early-season Nets are inflated by blowouts. __ILL_TEAM__ sits at
 __ILL_NET__ after just __ILL_GP__ games, which would falsely top Duke's
 __DUKE_NET__ final from 2024-25. The current season gets its own
 provisional table below instead.</p>
-
-__HEADLINE__
-
-__CURRENT__
-
-__PER_SEASON__
+</details></div>
 </body>
 </html>
 """

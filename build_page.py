@@ -662,14 +662,12 @@ def top_players_section():
                 if v not in (None, "")
                 else "<td data-v=\"0\">&mdash;</td>")
 
+    # Content first: one plain line, then the filter and the
+    # table. The click instructions live in a note below.
     out = ["<section id=\"top-players\"><h2>Top players</h2>",
-           "<p>Top 150 players of 2026-27 by RPR, D1 teams only. "
-           "Minimum 2 games "
-           "and 40% of team minutes, same as the leader tables. "
-           "Click a column header to sort; the filter box searches "
-           "player names. Click a team name to open that team's "
-           "own page. Click a player name to open their full "
-           "profile, when their team is in the top 25 or they are in the top 150 by RPR.</p>",
+           "<p class=\"lede\">Top 150 players of 2026-27 by RPR, "
+           "our single-number player rating. Minimum 2 games and "
+           "40% of team minutes.</p>",
            "<input class=\"filter\" type=\"search\" "
            "placeholder=\"Filter players...\" data-table=\"top-players\">",
            "<div class=\"table-scroll\">"
@@ -711,9 +709,14 @@ def top_players_section():
             f"</tr>")
     out.append("</tbody></table></div>")
     out.append(
-        "<p class=\"note\">ORtg is approximate (no assist credit); "
-        "read it with %Poss. RPR is our own single-number rating, "
-        "not KenPom's proprietary kPOY. Full profiles in "
+        "<p class=\"note\">Click a column header to sort; the filter "
+        "box searches player names. Click a team name to open that "
+        "team's own page. Click a player name to open their full "
+        "profile, when their team is in the top 25 or they are in "
+        "the top 150 by RPR. ORtg is approximate (no assist "
+        "credit); read it with %Poss. RPR is our own "
+        "single-number rating, not KenPom's proprietary kPOY. "
+        "Full profiles in "
         "<a href=\"data/players_2026_27.csv\">players_2026_27.csv</a>."
         "</p></section>")
     return "\n".join(out)
@@ -1309,15 +1312,32 @@ def season_section(season, conf_by_id):
     # index nav used; other seasons keep their leaders plain.
     leaders_wrapped = (f"<div id=\"players\">{leaders}</div>"
                        if season == "2026-27" else leaders)
-    body = (f"{warn}"
-            f"<p>{len(ratings)} teams rated, {len(players)} players. "
-            f"Click a column header to sort (or focus it and press "
-            f"Enter). Click a team name for "
-            f"that team's own page, or a team row to see its game "
-            f"log and roster here.</p>"
+    # Content first: one plain line a stranger can understand,
+    # then the table. The caveats and method detail live in
+    # Notes at the bottom.
+    lede = (f"<p class=\"lede\">{len(ratings)} teams, best to worst. "
+            "Higher Net is better. Tap a column to sort, tap a team "
+            "for its own page.</p>")
+    if season == "2026-27" and "prov-tag" in team_heading:
+        lede += (f"<p class=\"lede-note\">Provisional: most teams have "
+                 f"only about {gp_med} games so far, so the top 25 is "
+                 "a rough sketch.</p>")
+    notes = (f"{warn}"
+             f"<p>{len(ratings)} teams rated, {len(players)} players. "
+             f"Click a column header to sort (or focus it and press "
+             f"Enter). Click a team name for "
+             f"that team's own page, or a team row to see its game "
+             f"log and roster here.</p>")
+    if season == "2026-27":
+        notes += SKIPPED_NOTE
+        notes += f"<p>{SUBTITLE}</p>"
+    notes += cap_html
+    body = (f"{lede}"
             f"{team_heading}"
             f"{team_table(season, ratings, records, conf_names, log_idx)}"
-            f"{cap_html}")
+            "<div class=\"site-notes\"><details>"
+            "<summary>Notes and method</summary>"
+            f"{notes}</details></div>")
     # full: the old single-page section, ratings table plus
     # leaders (used for History). ratings: table only, no
     # leaders (used for ratings.html). leaders: the leaders
@@ -1857,27 +1877,33 @@ def predictions_section():
     if m:
         gen = (f"generated {m.group(2)}/{m.group(3)} "
                f"by predict.py from the 2026-27 ratings: ")
+    # Content first: one plain line, then the search and the
+    # games table. The long intro, the scorecard, and the
+    # backtest live in Notes at the bottom.
+    intro = ("<p>Predicted spreads for the next three days, "
+             + gen +
+             "model-consistent margin plus 5.33 home court (none on "
+             "neutral floors), win probability from the cross-fitted "
+             "logistic. The market line is ESPN's scoreboard odds, "
+             "captured by the 6 AM run; lines only appear close to "
+             "tipoff, so two-day-out predictions almost never have "
+             "one (0% so far), one-day-out about 22%, and same-day "
+             "morning predictions about 87%. The Model vs market "
+             "column is blank until a line is out. Games are "
+             "listed until a final score is in the data; a game "
+             "that tipped today but has no final score yet may "
+             "still appear. The win/loss picks and the spread magnitudes "
+             "behind these spreads are both backtested (2025-26 "
+             "backtest: model MAE 10.39, market 8.86, edge cover "
+             "below the 52.4% breakeven, so no betting edge). The "
+             "model spread is kept pure, not blended toward the "
+             "market, so the gap between the two stays visible.</p>")
     out = ["<section id=\"predictions\"><h2>Predictions</h2>",
            stale_note,
-           "<p>Predicted spreads for the next three days, "
-           + gen +
-           "model-consistent margin plus 5.33 home court (none on "
-           "neutral floors), win probability from the cross-fitted "
-           "logistic. The market line is ESPN's scoreboard odds, "
-           "captured by the 6 AM run; lines only appear close to "
-           "tipoff, so two-day-out predictions almost never have "
-           "one (0% so far), one-day-out about 22%, and same-day "
-           "morning predictions about 87%. The Model vs market "
-           "column is blank until a line is out. Games are "
-           "listed until a final score is in the data; a game "
-           "that tipped today but has no final score yet may "
-           "still appear. The win/loss picks and the spread magnitudes "
-           "behind these spreads are both backtested (2025-26 "
-           "backtest: model MAE 10.39, market 8.86, edge cover "
-           "below the 52.4% breakeven, so no betting edge). The "
-           "model spread is kept pure, not blended toward the "
-           "market, so the gap between the two stays visible.</p>",
-           _scorecard_html(),
+           f"<p class=\"lede\">Games for the next three days"
+           + (f" ({date_range})" if date_range else "")
+           + ". Model spread vs the Vegas line. Tap a game for "
+           "the full matchup.</p>",
            "<div class=\"pred-search\">"
            "<input id=\"pred-search\" class=\"filter\" type=\"search\" "
            "placeholder=\"Search for a game or team...\" "
@@ -1885,8 +1911,7 @@ def predictions_section():
            "<button id=\"pred-clear\" type=\"button\">Clear</button>"
            "<span id=\"pred-count\" class=\"note\"></span></div>"
            "<p id=\"pred-nomatch\" class=\"note\" style=\"display:none\">"
-           "No games match that search.</p>",
-           _spread_backtest_html()]
+           "No games match that search.</p>"]
     # Full names plus short names on every row, so the search
     # box matches "UConn Huskies", "Illini", "Central Arkansas",
     # and the short "UConn" alike: the row text itself only
@@ -1940,21 +1965,25 @@ def predictions_section():
                "is the count of trap flags for the favorite; a bold "
                "score means the game is flagged as a trap, a plain "
                "score does not.</p>")
-    # Trap section, demoted below All predictions: it is a
-    # watch list, not a pick, so it no longer leads the page.
+    # Trap section, below All predictions: it is a watch list,
+    # not a pick, so it no longer leads the page. One plain
+    # line above the table, the full rules in Notes below.
+    trap_intro = ("<p>A trap is a favorite the market likes even more "
+                  "than the model does (market gap of 4+ points), plus at "
+                  "least two letdown flags: top-25 favorite, big win last "
+                  "game, 3+ games in 7 days, short rest vs the underdog, "
+                  "or a road favorite. Full rules in trap.py. "
+                  "Backtest (fit 2024-25, test 2025-26, "
+                  "<a href=\"https://github.com/RD3-LIL/RonPom/blob/main/"
+                  "comparisons/trap_backtest_2025_26.md\">trap backtest</a>): "
+                  "trap underdogs covered 47.4% (76 games), below the "
+                  "52.4% breakeven, and trap games were mostly blowout "
+                  "favorites (median market line 16.5). This is a watch "
+                  "list, what is weird, not a pick.</p>")
     out.append("<h3>Trap games</h3>")
-    out.append("<p>A trap is a favorite the market likes even more "
-               "than the model does (market gap of 4+ points), plus at "
-               "least two letdown flags: top-25 favorite, big win last "
-               "game, 3+ games in 7 days, short rest vs the underdog, "
-               "or a road favorite. Full rules in trap.py. "
-               "Backtest (fit 2024-25, test 2025-26, "
-               "<a href=\"https://github.com/RD3-LIL/RonPom/blob/main/"
-               "comparisons/trap_backtest_2025_26.md\">trap backtest</a>): "
-               "trap underdogs covered 47.4% (76 games), below the "
-               "52.4% breakeven, and trap games were mostly blowout "
-               "favorites (median market line 16.5). This is a watch "
-               "list, what is weird, not a pick.</p>")
+    out.append("<p class=\"lede\">A trap is a favorite the market likes "
+               "even more than the model does. A watch list, not a "
+               "pick.</p>")
     if traps:
         out.append("<div class=\"table-scroll\"><table class=\"preds\" id=\"pred-traps\"><thead><tr><th>Tip-off</th>"
                    "<th>Matchup</th><th>Predicted spread</th>"
@@ -1982,6 +2011,12 @@ def predictions_section():
         out.append("<p>No trap games in this window. That usually "
                    "means few market lines are out yet, since a "
                    "market gap is required for a trap.</p>")
+    out.append("<div class=\"site-notes\"><details>"
+               "<summary>How this works</summary>"
+               + intro + trap_intro
+               + _scorecard_html()
+               + _spread_backtest_html()
+               + "</details></div>")
     out.append("</section>")
     return "\n".join(out)
 
@@ -2057,6 +2092,91 @@ def _hero_html(team, season, d):
               f"<br>{plist}</p>"
             + form_html + "</div>")
 
+
+
+def _bankroll_chart_html(night_rows, bal, profit, bets, wins):
+    """Bankroll visual for the Paper Portfolio page: four big
+    numbers, then an SVG line of the bankroll by night.
+    night_rows is (date, bets, wins, staked, profit, balance).
+    All numbers come from the scored log, nothing invented."""
+    def _money(x):
+        return f"${x:,.2f}" if abs(x) >= 100 else f"${x:.2f}"
+
+    def _signed(x):
+        return f"-{_money(abs(x))}" if x < 0 else f"+{_money(x)}"
+    cover = (wins / bets) if bets else None
+    cards = (
+        "<div class=\"stat-cards\">"
+        "<div class=\"stat-card\"><div class=\"stat-label\">"
+        "Bankroll</div>"
+        f"<div class=\"stat-value{' down' if bal < 1000.0 else ' up'}\">"
+        f"{_money(bal)}</div>"
+        "<div class=\"stat-sub\">from $1,000 paper</div></div>"
+        "<div class=\"stat-card\"><div class=\"stat-label\">"
+        "Profit</div>"
+        f"<div class=\"stat-value{' down' if profit < 0 else ' up'}\">"
+        f"{_signed(profit)}</div>"
+        f"<div class=\"stat-sub\">{len(night_rows)} nights</div></div>"
+        "<div class=\"stat-card\"><div class=\"stat-label\">"
+        "Bets</div>"
+        f"<div class=\"stat-value\">{bets}</div>"
+        f"<div class=\"stat-sub\">{wins} wins</div></div>"
+        "<div class=\"stat-card\"><div class=\"stat-label\">"
+        "Cover</div>"
+        f"<div class=\"stat-value\">{cover:.1%}</div>"
+        "<div class=\"stat-sub\">breakeven 52.4%</div></div>"
+        "</div>")
+    if not night_rows:
+        return cards
+    values = [1000.0] + [nr[5] for nr in night_rows]
+    labels = ["Start"] + [f"{nr[0][4:6]}/{nr[0][6:8]}"
+                          for nr in night_rows]
+    ymin = int((min(values) - 15) // 10 * 10)
+    ymax = int((max(values) + 15) // 10 * 10) + 10
+    n = len(values)
+    x0, x1, y0, y1 = 46.0, 592.0, 14.0, 176.0
+
+    def _x(i):
+        return (x0 + i * (x1 - x0) / (n - 1)
+                if n > 1 else (x0 + x1) / 2)
+
+    def _y(v):
+        return y0 + (ymax - v) / (ymax - ymin) * (y1 - y0)
+    pts = " ".join(f"{_x(i):.1f},{_y(v):.1f}"
+                   for i, v in enumerate(values))
+    dots = "".join(
+        f"<circle cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" r=\"3\" "
+        "fill=\"#0969da\"/>" for i, v in enumerate(values))
+    base_y = _y(1000.0)
+    svg = (
+        "<svg viewBox=\"0 0 600 200\" role=\"img\" "
+        f"aria-label=\"Bankroll by night, {_money(values[0])} to "
+        f"{_money(values[-1])}\">"
+        f"<line x1=\"{x0}\" y1=\"{base_y:.1f}\" x2=\"{x1}\" "
+        f"y2=\"{base_y:.1f}\" stroke=\"#8b949e\" stroke-dasharray=\"4 4\"/>"
+        f"<text x=\"4\" y=\"{base_y + 4:.1f}\" font-size=\"11\" "
+        "fill=\"#656d76\">$1,000</text>"
+        f"<text x=\"4\" y=\"{y0 + 4:.1f}\" font-size=\"11\" "
+        f"fill=\"#656d76\">${ymax:,}</text>"
+        f"<text x=\"4\" y=\"{y1:.1f}\" font-size=\"11\" "
+        f"fill=\"#656d76\">${ymin:,}</text>"
+        f"<polyline points=\"{pts}\" fill=\"none\" stroke=\"#0969da\" "
+        "stroke-width=\"2.5\" stroke-linejoin=\"round\" "
+        "stroke-linecap=\"round\"/>"
+        f"{dots}"
+        f"<text x=\"{_x(n - 1):.1f}\" y=\"{_y(values[-1]) - 10:.1f}\" "
+        "font-size=\"13\" font-weight=\"700\" fill=\"#1f2328\" "
+        f"text-anchor=\"end\">{_money(values[-1])}</text>"
+        f"<text x=\"{_x(0):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" "
+        f"fill=\"#656d76\">{labels[0]}</text>"
+        f"<text x=\"{_x(n - 1):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" "
+        f"fill=\"#656d76\" text-anchor=\"end\">{labels[-1]}</text>"
+        "</svg>")
+    return (cards
+            + "<div class=\"bankroll-chart\">"
+            "<p class=\"chart-title\">Bankroll over time, primary "
+            "rule (edge 3+, tiered, $100 max a night)</p>"
+            + svg + "</div>")
 
 
 def paper_portfolio_section():
@@ -2186,35 +2306,42 @@ def paper_portfolio_section():
     last = dates[-1] if dates else ""
     nights = len({r["game_date"] for r in scored})
 
+    # Content first: one plain line, then the bankroll chart
+    # and the big numbers. The warning, the bankroll rules,
+    # and the wallet rules live in Notes at the bottom.
+    rules = ('<p class="warn"><strong>Paper only, no real money. '
+             "No proven betting edge yet.</strong> The full season "
+             "backtest (fit 2024-25, predict 2025-26) covers about "
+             "50% at every disagreement threshold, and none of the "
+             "live rates below is significant. This page is a log "
+             "being built, not a pick service.</p>"
+             "<p>Bankroll: $1,000 paper. 1 unit is $10 (1% of "
+             "bankroll). Odds are -110 flat, so a win pays $9.09 "
+             "on a $10 bet and a loss is the $10 stake. The bet "
+             "side is always the model side of the market line, "
+             "from the latest forecast before tipoff in "
+             "data/prediction_scores.csv. One bet per game, never "
+             "double counted.</p>"
+             "<h3>Wallet rules</h3>"
+             "<p><strong>Primary rule:</strong> bet only when the "
+             "model disagrees with the market by at least 3 "
+             "points. Tiered units by edge size: 1u for 3 to 4.9 "
+             "pts, 2u for 5 to 7.9 pts, 3u for 8+ pts. Max 3u "
+             "($30) on one game, max 10u ($100) at risk in one "
+             "night, strongest edge first. The model never goes "
+             "all in on one game, and a big slate cannot risk "
+             "the whole bankroll in one night.</p>"
+             "<p>Why the tiers are capped and not treated as "
+             "proof: in this live sample, cover does not rise "
+             "with edge size. The win probability is also not "
+             "used for sizing, it is the win probability, not "
+             "the cover probability, and it is overconfident "
+             "in the 60 to 90% buckets.</p>")
     out = ["<section><h2>Paper Portfolio</h2>",
-           '<p class="warn"><strong>Paper only, no real money. '
-           "No proven betting edge yet.</strong> The full season "
-           "backtest (fit 2024-25, predict 2025-26) covers about "
-           "50% at every disagreement threshold, and none of the "
-           "live rates below is significant. This page is a log "
-           "being built, not a pick service.</p>",
-           "<p>Bankroll: $1,000 paper. 1 unit is $10 (1% of "
-           "bankroll). Odds are -110 flat, so a win pays $9.09 "
-           "on a $10 bet and a loss is the $10 stake. The bet "
-           "side is always the model side of the market line, "
-           "from the latest forecast before tipoff in "
-           "data/prediction_scores.csv. One bet per game, never "
-           "double counted.</p>",
-           "<h3>Wallet rules</h3>",
-           "<p><strong>Primary rule:</strong> bet only when the "
-           "model disagrees with the market by at least 3 "
-           "points. Tiered units by edge size: 1u for 3 to 4.9 "
-           "pts, 2u for 5 to 7.9 pts, 3u for 8+ pts. Max 3u "
-           "($30) on one game, max 10u ($100) at risk in one "
-           "night, strongest edge first. The model never goes "
-           "all in on one game, and a big slate cannot risk "
-           "the whole bankroll in one night.</p>",
-           "<p>Why the tiers are capped and not treated as "
-           "proof: in this live sample, cover does not rise "
-           "with edge size. The win probability is also not "
-           "used for sizing, it is the win probability, not "
-           "the cover probability, and it is overconfident "
-           "in the 60 to 90% buckets.</p>",
+           "<p class=\"lede\">Fake-money bets on the model vs the "
+           "market. Started with $1,000. No real money.</p>",
+           _bankroll_chart_html(night_rows, bal, primary_profit,
+                                bets, wins),
            f'<p class="datestamp">Scored {len(scored)} games '
            f"with a market line, {first} to {last}, "
            f"{nights} betting nights.</p>",
@@ -2334,6 +2461,9 @@ def paper_portfolio_section():
                '<a href="https://github.com/RD3-LIL/RonPom/blob/main/'
                'comparisons/paper_portfolio_plan.md">'
                "paper_portfolio_plan.md</a>.</p>")
+    out.append("<div class=\"site-notes\"><details>"
+               "<summary>Rules and notes</summary>"
+               + rules + "</details></div>")
     out.append("</section>")
     return "".join(out)
 
@@ -2808,6 +2938,34 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   align-items: baseline; justify-content: space-between; }
 .top5-head a { font-size: 14px; font-weight: 600;
   text-decoration: none; }
+/* Dec 4, 2026, content-first pass: every page opens with one
+   plain line a stranger can understand, then the main content.
+   The long explanations live in a Notes section at the bottom.
+   .lede is that one line. .stat-cards is the row of big numbers
+   on the Paper Portfolio page, with the bankroll chart under it. */
+.lede { font-size: 15px; color: #1f2328; margin: 6px 0 12px; }
+.lede-note { font-size: 14px; color: #7a4a00; margin: -6px 0 12px; }
+.stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; }
+@media (min-width: 700px) {
+  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+}
+.stat-card { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; }
+.stat-card .stat-label { font-size: 12px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: #656d76; }
+.stat-card .stat-value { font-size: 26px; font-weight: 700;
+  line-height: 1.2; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.stat-card .stat-sub { font-size: 13px; color: #656d76; }
+.stat-card .stat-value.down { color: #b42318; }
+.stat-card .stat-value.up { color: #1a7f37; }
+.bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
+  color: #656d76; margin: 0 0 4px; }
+.bankroll-chart svg { display: block; width: 100%; height: auto; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -3251,6 +3409,17 @@ def _skipped_note():
 
 SKIPPED_NOTE = _skipped_note()
 
+# One-sentence method summary, used in the home hub About
+# section and in the 2026-27 ratings Notes. It never leads
+# a page, it is the method in one line for anyone who asks.
+SUBTITLE = ("College basketball ratings in the style of KenPom, "
+            "built from free ESPN data. Adjusted offense and "
+            "defense per 100 possessions, solved properly "
+            "(damped Gauss-Seidel), starting from each team's "
+            "own last-season rating, regressed 0.85 toward the "
+            "league average, with the prior weight (not the "
+            "value) scaled by returning minutes.")
+
 
 # KenPom comparison column, from data/kenpom_2026_27.json.
 # Hand-recorded from kenpom.com's public front page (see
@@ -3463,27 +3632,18 @@ def main():
     _gp_min, _gp_med, _gp_max = _gp_summary("2026-27")
     how_to_read = _how_to_read_html(_gp_min, _gp_med, _gp_max)
 
-    subtitle = ("College basketball ratings in the style of KenPom, "
-                "built from free ESPN data. Adjusted offense and "
-                "defense per 100 possessions, solved properly "
-                "(damped Gauss-Seidel), starting from each team's "
-                "own last-season rating, regressed 0.85 toward the "
-                "league average, with the prior weight (not the "
-                "value) scaled by returning minutes.")
-    head = (f"<h1>College Ratings</h1>\n"
-            f"<p class=\"datestamp\">{DATASTAMP}</p>\n"
-            f"{SKIPPED_NOTE}\n"
-            f"<p class=\"subtitle\">{subtitle}</p>\n"
-            f"{_nav_html()}")
+    subtitle = SUBTITLE
     nav_only = (f"<h1>College Ratings</h1>\n"
                 f"<p class=\"datestamp\">{DATASTAMP}</p>\n"
                 f"{_nav_html()}")
 
     # Ratings: 2026-27 table only, with KP, sort, conference
     # tabs, filter, blowout sensitivity, provisional and
-    # home-court notes.
+    # home-court notes. Content first: no method paragraph
+    # above the table, the subtitle and skipped-game note
+    # live in the section's Notes at the bottom.
     _write_page("ratings.html", "2026-27 Ratings",
-                head
+                nav_only
                 + "<p class=\"note\">Past seasons live on "
                   "<a href=\"history.html\">History</a>; player "
                   "leaders live on <a href=\"players.html\">Players</a>."
@@ -3492,8 +3652,12 @@ def main():
                 logs_seasons=("2026-27",))
 
     # Players: 2026-27 leaders plus the Top 150 by RPR.
+    # One plain line first, then the tables.
     _write_page("players.html", "Players",
                 nav_only
+                + "<p class=\"lede\">The best players so far, by "
+                  "RPR and by ORtg. Tap a player for their full "
+                  "profile.</p>"
                 + "<section id=\"players\"><h2>Player leaders</h2>"
                 + sections["2026-27"]["leaders"]
                 + "</section>"
@@ -3531,8 +3695,9 @@ def main():
     # the site FIRST, then Top 5. The long method write-up, the
     # provisional note, and the skipped-game note all move to
     # a notes section at the bottom, nothing is deleted, it
-    # just stops leading the page. The other pages keep `head`
-    # with its subtitle, this hub uses its own compact header.
+    # just stops leading the page. The other pages follow the
+    # same rule now (one plain line, then the main content),
+    # this hub uses its own compact header.
     ratings26 = read_csv(DATA / "ratings_2026_27.csv")
     top5 = sorted(ratings26, key=lambda r: int(r["rank"]))[:5]
     top5_rows = "".join(

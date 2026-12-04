@@ -266,17 +266,7 @@ __EXTRA_CSS__
 
 <h2>Distributions</h2>
 <p>Data through __DATA_THROUGH__.</p>
-<p>Pick a stat and see how all __PLAYER_COUNT__ players are spread across it.
-The bars are a histogram of the real players, and the dark line is a smooth
-curve that follows the shape of the data. The dashed grey line is the mean.</p>
-<p>These distributions cover every D1 player with a value for that stat, not just
-the top-25 teams. Only players on top-25 teams, plus the top 150 by RPR,
-have a profile page, so a
-player without a profile shows as plain text in the bin lists. Per-40 stats
-use qualified players only (min 2 games, 40% of team minutes),
-so a one-minute cameo cannot top the chart. The top-5 list and the
-search rank for a player use qualified players only too, so a
-1-game cameo cannot top those either.</p>
+<p class="lede">How all __PLAYER_COUNT__ players spread across each stat. Pick a stat, see the shape.</p>
 
 <div class="stat-buttons" id="stat-buttons"></div>
 <p id="stat-desc"></p>
@@ -291,6 +281,20 @@ search rank for a player use qualified players only too, so a
 
 <div id="summary"></div>
 <div id="bin-panel"><p>Hover or tap a bar to see the players in that range.</p></div>
+
+<div class="site-notes"><details><summary>Notes</summary>
+<p>Pick a stat and see how all __PLAYER_COUNT__ players are spread across it.
+The bars are a histogram of the real players, and the dark line is a smooth
+curve that follows the shape of the data. The dashed grey line is the mean.</p>
+<p>These distributions cover every D1 player with a value for that stat, not just
+the top-25 teams. Only players on top-25 teams, plus the top 150 by RPR,
+have a profile page, so a
+player without a profile shows as plain text in the bin lists. Per-40 stats
+use qualified players only (min 2 games, 40% of team minutes),
+so a one-minute cameo cannot top the chart. The top-5 list and the
+search rank for a player use qualified players only too, so a
+1-game cameo cannot top those either.</p>
+</details></div>
 
 <script>
 var STATS = __STATS_JSON__;

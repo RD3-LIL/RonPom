@@ -29,6 +29,8 @@ MINED = BASE / "data" / "mined"
 ZONES = ["rim", "paint", "mid", "corner3", "above3"]
 ZONE_LABEL = {"rim": "Rim", "paint": "Paint", "mid": "Mid",
               "corner3": "Corner 3", "above3": "Above-break 3"}
+ZONE_COLOR = {"rim": "#0969da", "paint": "#2da44e", "mid": "#e3b341",
+              "corner3": "#8250df", "above3": "#e8590c"}
 
 # Legends that sit directly under a chart, before its Takeaway.
 # Real swatches matching the chart colors, not text alone.
@@ -36,7 +38,6 @@ COURT_LEGEND = (
     '<p class="legend chart-legend">'
     '<span><span class="dot-swatch make-dot"></span>Make</span>'
     '<span><span class="dot-swatch miss-dot"></span>Miss</span>'
-    '<span><span class="dot-swatch hoop-ring"></span>Basket (hoop at the top)</span>'
     '</p>')
 SCATTER_LEGEND = (
     '<p class="legend chart-legend">'
@@ -66,6 +67,71 @@ def short_name(name):
         if name.endswith(suffix):
             return name[: -len(suffix)]
     return name.rsplit(" ", 1)[0] if " " in name else name
+
+
+def donut_svg(values, center_top, center_bottom):
+    """Donut chart as inline SVG, no JS library. values is a list of
+    (label, count, color). Slices are drawn as stroked circles with
+    dasharray, so there is no arc-path math to get wrong. The same
+    zone colors are used in both donuts, so taken vs made can be
+    compared at a glance."""
+    import math as _math
+    total = sum(c for _, c, _ in values)
+    if total <= 0:
+        return '<p class="note">No shots in this group.</p>'
+    circ = 2 * _math.pi * 60
+    circles = []
+    offset = 0.0
+    for _, count, color in values:
+        if count <= 0:
+            continue
+        length = circ * count / total
+        circles.append(
+            f'<circle cx="90" cy="90" r="60" fill="none" stroke="{color}" '
+            f'stroke-width="28" stroke-dasharray="{length:.1f} {circ - length:.1f}" '
+            f'stroke-dashoffset="{-offset:.1f}" transform="rotate(-90 90 90)"/>')
+        offset += length
+    return (
+        f'<svg viewBox="0 0 180 180" style="width:180px;height:180px;display:block" '
+        f'role="img" aria-label="{center_bottom} donut chart, {total} total">'
+        + "".join(circles) +
+        f'<text x="90" y="86" font-size="22" font-weight="700" fill="#1f2328" '
+        f'text-anchor="middle">{center_top}</text>'
+        f'<text x="90" y="106" font-size="12" fill="#656d76" '
+        f'text-anchor="middle">{center_bottom}</text></svg>')
+
+
+def donut_block(title, values, center_top, center_bottom):
+    """One donut plus its legend: color swatch, zone, count and share."""
+    total = sum(c for _, c, _ in values)
+    rows = []
+    for label, count, color in values:
+        pct = count / total if total else 0.0
+        rows.append(
+            f'<li><span class="dot-swatch" style="background:{color}"></span>'
+            f'{label}: {count} ({pct:.1%})</li>')
+    return (
+        f'<div class="donut-block"><h4>{title}</h4>'
+        f'{donut_svg(values, center_top, center_bottom)}'
+        f'<ul class="donut-legend">{"".join(rows)}</ul></div>')
+
+
+def zone_donuts_html(taken, made):
+    """Side panel for a shot chart: two donuts, shots taken by zone
+    and shots made by zone. taken and made are dicts zone to count.
+    The zones are the same five everywhere on the page, in the same
+    order and colors, so the two donuts are directly comparable."""
+    taken_vals = [(ZONE_LABEL[z], taken.get(z, 0), ZONE_COLOR[z]) for z in ZONES]
+    made_vals = [(ZONE_LABEL[z], made.get(z, 0), ZONE_COLOR[z]) for z in ZONES]
+    taken_total = sum(taken.values())
+    made_total = sum(made.values())
+    return (
+        '<div class="shot-donuts">'
+        + donut_block("Shots taken", taken_vals, str(taken_total), "taken")
+        + donut_block("Shots made", made_vals, str(made_total), "made")
+        + '<p class="note donut-note">Same colors in both charts. '
+        'A slice that is bigger in Made than in Taken is where the '
+        'makes come from.</p></div>')
 
 
 def load_shots(season):
@@ -196,6 +262,22 @@ def wp_chart(eid, season, home, away, final, note):
             f'stroke-width="2"/></svg>')
 
 
+def team_zone_counts(shots, team_id):
+    """Plotted shots only (heaves past half court left out, matching
+    court_chart): per-zone taken and made counts for one team."""
+    taken = {z: 0 for z in ZONES}
+    made = {z: 0 for z in ZONES}
+    for sh in shots:
+        if str(sh["team_id"]) != str(team_id) or sh["x"] is None:
+            continue
+        if sh["y"] is not None and sh["y"] > 47:
+            continue
+        taken[sh["zone"]] += 1
+        if sh["made"] is True:
+            made[sh["zone"]] += 1
+    return taken, made
+
+
 def court_chart(shots, team_id, team_name, season_label):
     """Half-court SVG shot chart for one team, from the real x/y coords.
     Court coords: basket at (25, 0), x 0 to 50, y 0 to 47 (half court).
@@ -211,6 +293,8 @@ def court_chart(shots, team_id, team_name, season_label):
     clamped = 0
     excluded = 0
     dots = []
+    zone_taken = {z: 0 for z in ZONES}
+    zone_made = {z: 0 for z in ZONES}
     for sh in team_shots:
         y = sh["y"]
         if y > 47:
@@ -222,8 +306,10 @@ def court_chart(shots, team_id, team_name, season_label):
         sx = sh["x"] * 10.0
         sy = y * 10.0
         plotted += 1
+        zone_taken[sh["zone"]] += 1
         if sh["made"] is True:
             made += 1
+            zone_made[sh["zone"]] += 1
             dots.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="3.4" '
                         f'fill="#0969da" fill-opacity="0.7"/>')
         else:
@@ -252,8 +338,11 @@ def court_chart(shots, team_id, team_name, season_label):
     note = (f"{plotted} shots plotted, {made} made ({fgpct:.1%} from the field). "
             f"{clamped} shots were clamped to the baseline (recorded just behind "
             f"the basket); {excluded} heaves past half court were left out.")
+    side = zone_donuts_html(zone_taken, zone_made)
     return (f"<h3>{team_name}, {season_label}</h3>"
-            f"<p class=\"note\">{note}</p>{svg}{COURT_LEGEND}")
+            f"<p class=\"note\">{note}</p>"
+            f'<div class="court-layout"><div class="court-main">{svg}{COURT_LEGEND}</div>'
+            f'<div class="court-side">{side}</div></div>')
 
 
 def scatter_axes(rows):
@@ -550,6 +639,44 @@ function courtSVG(shots, name) {
   }
   return '<svg viewBox="0 0 500 470" style="max-width:520px;width:100%;height:auto;display:block" role="img" aria-label="Shot chart for ' + name + '"><rect x="0" y="0" width="500" height="470" fill="#ffffff" stroke="#1f2328" stroke-width="2"/><rect x="190" y="0" width="120" height="190" fill="#f6f8fa" stroke="#656d76"/><circle cx="250" cy="190" r="60" fill="none" stroke="#656d76"/><path d="M 30 0 L 30 21 A 221 221 0 0 0 470 21 L 470 0" fill="none" stroke="#656d76" stroke-width="2"/><line x1="0" y1="470" x2="500" y2="470" stroke="#1f2328" stroke-width="2"/><circle cx="250" cy="235" r="60" fill="none" stroke="#d0d7de"/><circle cx="250" cy="8" r="8" fill="none" stroke="#e8590c" stroke-width="2"/>' + dots.join("") + '</svg>';
 }
+var ZONE_LABELS = ["Rim", "Paint", "Mid", "Corner 3", "Above-break 3"];
+var ZONE_COLORS = ["#0969da", "#2da44e", "#e3b341", "#8250df", "#e8590c"];
+function donutSVG(values, centerTop, centerBottom) {
+  var total = 0;
+  for (var i = 0; i < values.length; i++) { total += values[i].count; }
+  if (!total) { return '<p class="note">No shots in this group.</p>'; }
+  var circ = 2 * Math.PI * 60;
+  var circles = "";
+  var offset = 0;
+  for (var j = 0; j < values.length; j++) {
+    if (!values[j].count) { continue; }
+    var len = circ * values[j].count / total;
+    circles += '<circle cx="90" cy="90" r="60" fill="none" stroke="' + values[j].color + '" stroke-width="28" stroke-dasharray="' + len.toFixed(1) + ' ' + (circ - len).toFixed(1) + '" stroke-dashoffset="' + (-offset).toFixed(1) + '" transform="rotate(-90 90 90)"/>';
+    offset += len;
+  }
+  return '<svg viewBox="0 0 180 180" style="width:180px;height:180px;display:block" role="img" aria-label="' + centerBottom + ' donut chart, ' + total + ' total">' + circles + '<text x="90" y="86" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">' + centerTop + '</text><text x="90" y="106" font-size="12" fill="#656d76" text-anchor="middle">' + centerBottom + '</text></svg>';
+}
+function donutBlock(title, values, centerTop, centerBottom) {
+  var total = 0;
+  for (var i = 0; i < values.length; i++) { total += values[i].count; }
+  var rows = "";
+  for (var j = 0; j < values.length; j++) {
+    var v = values[j];
+    rows += '<li><span class="dot-swatch" style="background:' + v.color + '"></span>' + v.label + ': ' + v.count + ' (' + (total ? (100 * v.count / total).toFixed(1) : '0.0') + '%)</li>';
+  }
+  return '<div class="donut-block"><h4>' + title + '</h4>' + donutSVG(values, centerTop, centerBottom) + '<ul class="donut-legend">' + rows + '</ul></div>';
+}
+function sidePanelsHTML(t) {
+  var taken = [], made = [];
+  var takenTotal = 0, madeTotal = 0;
+  for (var i = 0; i < 5; i++) {
+    var z = (t.zones && t.zones[i]) || [0, 0];
+    taken.push({ label: ZONE_LABELS[i], count: z[0], color: ZONE_COLORS[i] });
+    made.push({ label: ZONE_LABELS[i], count: z[1], color: ZONE_COLORS[i] });
+    takenTotal += z[0]; madeTotal += z[1];
+  }
+  return '<div class="shot-donuts">' + donutBlock("Shots taken", taken, String(takenTotal), "taken") + donutBlock("Shots made", made, String(madeTotal), "made") + '<p class="note donut-note">Same colors in both charts. A slice that is bigger in Made than in Taken is where the makes come from.</p></div>';
+}
 function loadChartData(cb) {
   if (CHART_CACHE) { cb(CHART_CACHE); return; }
   if (CHART_FETCH) { CHART_FETCH.then(cb); return; }
@@ -567,6 +694,8 @@ function loadTeamChart(tid) {
   if (!t) { return; }
   $("team-chart-title").textContent = t.name + ", 2026-27";
   $("team-chart-stats").textContent = "Loading shots for " + t.name + "...";
+  var side = $("team-chart-side");
+  if (side) { side.innerHTML = sidePanelsHTML(t); }
   loadChartData(function (data) {
     var entry = data.teams[tid];
     if (!entry) { $("team-chart-stats").textContent = "No shot data for " + t.name + "."; return; }
@@ -808,12 +937,27 @@ def main():
     # Data for the search boxes: one small record per 2026-27 D1 team.
     # The shot dots themselves stay out of the page and load from
     # data/shot_charts_2026_27.json only when a team is picked.
+    # Per-zone plotted counts for the donuts, one pass over 2026-27
+    # shots. Plotted only, heaves left out, so the donut totals match
+    # the court chart totals.
+    _zone_counts = {}
+    for _sh in shots26:
+        if _sh["x"] is None or str(_sh["team_id"]) not in d1_26:
+            continue
+        if _sh["y"] is not None and _sh["y"] > 47:
+            continue
+        _zc = _zone_counts.setdefault(str(_sh["team_id"]), {
+            z: [0, 0] for z in ZONES})
+        _zc[_sh["zone"]][0] += 1
+        if _sh["made"] is True:
+            _zc[_sh["zone"]][1] += 1
     teams_js = {}
     for rank26, (tid26, s26) in enumerate(rows26, 1):
         o26, d26 = s26["off"], s26["def"]
         three_n = o26["zones"]["corner3"][1] + o26["zones"]["above3"][1]
         three_made = (o26["zones"]["corner3"][0] * o26["zones"]["corner3"][1]
                       + o26["zones"]["above3"][0] * o26["zones"]["above3"][1])
+        _zc26 = _zone_counts.get(str(tid26), {z: [0, 0] for z in ZONES})
         teams_js[str(tid26)] = {
             "tid": str(tid26),
             "name": names26.get(tid26, str(tid26)),
@@ -828,6 +972,7 @@ def main():
             "dxpps": round(d26["xpps"], 3), "dpps": round(d26["pps"], 3),
             "drim": round(d26["rim_share"], 3),
             "dthree": round(d26["three_share"], 3),
+            "zones": [[_zc26[z][0], _zc26[z][1]] for z in ZONES],
         }
     # Default scatter label boxes, in SVG units, for the JS overlap
     # check when a searched team gets a label. Same geometry as
@@ -861,6 +1006,16 @@ def main():
     css += ("\n h2, h3 { scroll-margin-top: 70px; }\n"
             " .chart-wrap { overflow: visible; }\n"
             " .chart-wrap svg { max-width: 100%; height: auto; }\n"
+            " .court-layout { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }\n"
+            " .court-main { flex: 1 1 520px; max-width: 520px; min-width: 0; }\n"
+            " .court-side { flex: 1 1 260px; min-width: 260px; max-width: 360px; }\n"
+            " .shot-donuts { display: flex; flex-direction: column; gap: 16px; }\n"
+            " .donut-block h4 { margin: 4px 0 6px; font-size: 15px; }\n"
+            " .donut-block svg { margin: 0 auto; }\n"
+            " .donut-legend { list-style: none; margin: 6px 0 0; padding: 0; font-size: 13px; }\n"
+            " .donut-legend li { margin: 3px 0; }\n"
+            " .donut-note { margin-top: 0; }\n"
+            " @media (max-width: 700px) { .court-main, .court-side { flex-basis: 100%; max-width: 100%; } }\n"
             " .search-wrap { position: relative; max-width: 480px; margin: 8px 0; }\n"
             " .search-input { width: 100%; padding: 10px 12px; font-size: 16px;\n"
             "   border: 1px solid #d0d7de; border-radius: 6px; box-sizing: border-box; }\n"
@@ -886,8 +1041,6 @@ def main():
             "   border-radius: 50%; vertical-align: middle; margin-right: 4px; }\n"
             " .make-dot { background: #0969da; opacity: 0.7; }\n"
             " .miss-dot { background: #ffffff; border: 1.5px solid #d73a49;\n"
-            "   box-sizing: border-box; }\n"
-            " .hoop-ring { background: transparent; border: 2px solid #e8590c;\n"
             "   box-sizing: border-box; }\n"
             " .scatter-dot { background: #656d76; opacity: 0.55; }\n"
             " .swatch { display: inline-block; width: 12px; height: 12px;\n"
@@ -968,6 +1121,18 @@ def main():
         + (f"Iowa is one of the five scatter-labelled hot teams on only about "
            f"{_iowa_pct:.0%} of its shots, so read its hot shooting with that in mind.</p>"
            if _iowa_pct is not None else "</p>"))
+    # The three notes below move to the bottom of the page, after
+    # the tables, so a first-time visitor sees the scatter and
+    # the shot tables first. _in_short is built here because it
+    # needs rows26/rows26_def/rows25_def, but it is only appended
+    # in the Notes block at the bottom.
+    _in_short = (
+        "<div class=\"summary-box\"><strong>In short:</strong><ul>"
+        f"<li>Shot quality means how good the shots are. Layups and open threes are good shots. Long twos are bad shots.</li>"
+        f"<li>Illinois takes good shots and is making far more than they are worth, so expect its scoring per shot to cool off.</li>"
+        f"<li>Best shots this season: {names26.get(rows26[0][0], '')}, {rows26[0][1]['off']['xpps']:.3f}. Best at forcing bad shots: {names26.get(rows26_def[0][0], '')}, {rows26_def[0][1]['def']['xpps']:.3f} allowed this season; {names25.get(rows25_def[0][0], '')}, {rows25_def[0][1]['def']['xpps']:.3f} allowed last season.</li>"
+        f"<li>This page describes how teams play. It does not predict spreads. The full best-to-worst lists are at the bottom of the page.</li>"
+        "</ul></div>\n")
     html = []
     html.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
                 "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
@@ -977,14 +1142,6 @@ def main():
                 f"({_mined_games26:,} games mined, {len(shots26):,} shots); "
                 f"2025-26 full season for comparison ({_mined_games25:,} games, "
                 f"{len(shots25):,} shots)</p>\n"
-                + _stale_warn +
-                _coverage_note +
-                "<div class=\"summary-box\"><strong>In short:</strong><ul>"
-                f"<li>Shot quality means how good the shots are. Layups and open threes are good shots. Long twos are bad shots.</li>"
-                f"<li>Illinois takes good shots and is making far more than they are worth, so expect its scoring per shot to cool off.</li>"
-                f"<li>Best shots this season: {names26.get(rows26[0][0], '')}, {rows26[0][1]['off']['xpps']:.3f}. Best at forcing bad shots: {names26.get(rows26_def[0][0], '')}, {rows26_def[0][1]['def']['xpps']:.3f} allowed this season; {names25.get(rows25_def[0][0], '')}, {rows25_def[0][1]['def']['xpps']:.3f} allowed last season.</li>"
-                f"<li>This page describes how teams play. It does not predict spreads. The full best-to-worst lists are at the bottom of the page.</li>"
-                "</ul></div>\n"
                 "<nav class=\"topnav\">\n"
                 "<a href=\"index.html\">Home</a>\n"
                 "<a href=\"ratings.html\">Ratings</a>\n"
@@ -995,7 +1152,8 @@ def main():
                 "<a href=\"shot-profiles.html\">Shot Profiles</a>\n"
                 "<a href=\"players/\">Top players</a>\n"
                 "<a href=\"history.html\">History</a>\n"
-                "<a href=\"how-to-read.html\">How to read</a>\n</nav>\n")
+                "<a href=\"how-to-read.html\">How to read</a>\n</nav>\n"
+                "<p class=\"lede\">Which teams take good shots, and which make them.</p>\n")
     # First screen, in this order: scatter plot, then the Illinois
     # shot chart, each with a short takeaway underneath. The Saint
     # Louis chart moves further down, after the 2026-27 tables.
@@ -1018,6 +1176,7 @@ def main():
     html.append(SCATTER_LEGEND)
     html.append('<p class="takeaway"><strong>Takeaway:</strong> Illinois, Iowa, and Notre Dame sit well above the line. They are making far more than their shots are worth. South Dakota sits almost on the line: the best shots in the country, making about what they should.</p>')
     ill_svg = ""
+    ill_side = ""
     ill_stats = ""
     if ill_id is not None:
         ill_chart = court_chart(shots26, ill_id, "Illinois Fighting Illini",
@@ -1025,6 +1184,8 @@ def main():
         _s = ill_chart.index("<svg")
         _e = ill_chart.index("</svg>") + len("</svg>")
         ill_svg = ill_chart[_s:_e]
+        _taken, _made = team_zone_counts(shots26, ill_id)
+        ill_side = zone_donuts_html(_taken, _made)
         ill_rec = teams_js.get(str(ill_id), {})
         ill_stats = (f"{ill_rec.get("fga", 0)} shots plotted, "
                      f"{ill_rec.get("made", 0)} made "
@@ -1045,8 +1206,10 @@ def main():
                 '<ul id="team-list" class="search-list" style="display:none"></ul></div>'
                 '<h3 id="team-chart-title">Illinois Fighting Illini, 2026-27</h3>'
                 '<p class="note" id="team-chart-stats">' + ill_stats + "</p>"
+                '<div class="court-layout"><div class="court-main">'
                 '<div id="team-chart" class="chart-wrap">' + ill_svg + "</div>"
-                + COURT_LEGEND +
+                + COURT_LEGEND + '</div>'
+                '<div id="team-chart-side" class="court-side">' + ill_side + "</div></div>"
                 '<p class="takeaway"><strong>Takeaway:</strong> Illinois lives at the rim and behind the three point line and almost never shoots from mid range. It is making far more than those shots are worth, so expect scoring per shot to fall back.</p>')
     if slu_id is not None:
         html.append("<h2>One more example: Saint Louis</h2>"
@@ -1147,6 +1310,11 @@ def main():
                          "Dec 6, 2025. New Hampshire trailed by 16 with 5:00 left "
                          "and won. Home win prob bottomed at 0.001."))
     html.append("</details>")
+    # Notes that used to lead the page, now at the bottom after
+    # the tables, so the scatter and shot tables come first.
+    html.append('<div class="site-notes"><details><summary>Notes</summary>'
+                + _stale_warn + _coverage_note + _in_short
+                + "</details></div>")
     html.append("<footer>Built from the mined ESPN play-by-play and shot "
                 "coordinates in data/mined/. Zone rates from full 2025-26. "
                 "Linked from the site topnav. Rebuilt by daily_update.sh from "

@@ -835,13 +835,16 @@ def players_index_html(players, top_list, through, n_events, n_d1, css):
 <body>
 <h1>Top players</h1>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="lede">Every player with a profile, best RPR first. Tap a player for their full profile.</p>
 <p class="subtitle">Data through {through} ({n_events} events, {n_d1} D1 games used)</p>
-<p>{len(players)} profiles, one per player on a top-25 team plus the top 150 by RPR plus every qualified top-25 player by RPR (min 5 games, 40% of team minutes), sorted by RPR. Type to filter by player or team name. Click a player for their full profile: season line, shooting, RPR, game log, and NCAA ranks.</p>
-<p class="note">Top 25 teams by Net: {html.escape(top_names)}. Those teams plus the top 150 players by RPR plus the qualified top 25 by RPR have profile pages; other players are in the CSVs, not as pages.</p>
 <input class="filter" type="search" placeholder="Filter players..." id="q" style="width: 280px;">
 <div class="table-scroll"><table class="ratings" id="players"><thead><tr><th>Player</th><th>Team</th><th>Pos</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>RPR</th></tr></thead><tbody>
 {''.join(rows)}
 </tbody></table></div>
+<div class="site-notes"><details><summary>Notes</summary>
+<p>{len(players)} profiles, one per player on a top-25 team plus the top 150 by RPR plus every qualified top-25 player by RPR (min 5 games, 40% of team minutes), sorted by RPR. Type to filter by player or team name. Click a player for their full profile: season line, shooting, RPR, game log, and NCAA ranks.</p>
+<p class="note">Top 25 teams by Net: {html.escape(top_names)}. Those teams plus the top 150 players by RPR plus the qualified top 25 by RPR have profile pages; other players are in the CSVs, not as pages.</p>
+</details></div>
 <footer><p>Data: ESPN public scoreboard and box scores. Code and full CSVs: <a href="{REPO}">RD3-LIL/RonPom on GitHub</a>. Data through {through} ({n_events} events, {n_d1} D1 games used). Built {BUILT}. Not affiliated with KenPom.</p></footer>
 <script>
 document.getElementById("q").addEventListener("input", function (e) {{
@@ -1060,9 +1063,17 @@ def main():
     top = sorted(players, key=lambda x: (x.get("ratings") or {}).get("rpr") or -99,
                  reverse=True)[:3]
     for p in top:
+        # RPR ranks are qualified-only (GP >= 2, 40% of minutes),
+        # but top-3 by RPR can include an unqualified player
+        # (Robert Wright III, BYU, Dec 4 2026: RPR 7.17, 29.9%
+        # of minutes). A bare dict lookup crashed the whole
+        # run in this summary print, after all pages were
+        # written, so use .get() with an unqualified fallback.
+        rpr_rank = ranks['rpr'][0].get((p['athlete_id'], p['team']),
+                                       'unqualified')
         print(f"  {p['name']} ({p['team']}) RPR "
               f"{(p.get('ratings') or {}).get('rpr'):.2f} "
-              f"rank #{ranks['rpr'][0][(p['athlete_id'], p['team'])]} "
+              f"rank #{rpr_rank} "
               f"PPG {p['per_game']['pts']:.1f} "
               f"rank #{ranks['pts_pg'][0][(p['athlete_id'], p['team'])]}")
 
