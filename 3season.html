@@ -25,8 +25,17 @@ nav.topnav a:hover { background: #eaeef2; }
 section, div[id] { scroll-margin-top: 54px; }
 table.ratings { font-size: 13px; }
 table.ratings th, table.ratings td { padding: 3px 8px; }
-table.ratings thead th { position: sticky; top: 40px; cursor: pointer;
+table.ratings thead th { cursor: pointer;
   user-select: none; }
+/* Dec 2, 2026: the header is not sticky at any width. It was
+   sticky at top: 40px, assuming a one-line nav about 40px tall,
+   but the nav is actually about 46px tall, so the header slid
+   under the nav and covered the first row on desktop too:
+   Illinois rank 1 on Ratings, Krivas rank 1 on Top players
+   (worse there, a one-line row with nothing to peek out).
+   Phones and mid widths were already unstuck for the same
+   bug. A fixed top cannot work at every width because the
+   nav wraps, so the header now scrolls with the table. */
 table.ratings thead th:hover { background: #eaeef2; }
 table.ratings thead th.sorted-asc::after { content: " \\25B2"; }
 table.ratings thead th.sorted-desc::after { content: " \\25BC"; }
@@ -83,24 +92,26 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 .dot-away { background: #0969da; }
 .dot-home { background: #d97706; }
-.cmp-row { display: flex; flex-wrap: wrap; align-items: center;
-  gap: 4px 8px; margin: 6px 0; }
-.cmp-label { width: 44px; font-weight: 600; font-size: 13px;
+.cmp-row { display: flex; align-items: center;
+  gap: 4px 6px; margin: 6px 0; }
+.cmp-label { width: 40px; font-weight: 600; font-size: 13px;
   flex-shrink: 0; }
-.cmp-track { position: relative; flex: 1; min-width: 140px;
-  height: 30px; background: #eaeef2; border-radius: 7px;
+.cmp-val { width: 82px; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.cmp-val-away { text-align: right; }
+.cmp-val-home { text-align: left; }
+.cmp-track { position: relative; flex: 1; min-width: 110px;
+  height: 16px; background: #eaeef2; border-radius: 7px;
   margin-top: 14px; }
-.cmp-fill { position: absolute; left: 0; height: 11px;
+.cmp-net { position: absolute; top: 1px; bottom: 1px;
   border-radius: 6px; z-index: 1; }
-.cmp-away { top: 3px; background: #0969da; }
-.cmp-home { bottom: 3px; background: #d97706; }
+.cmp-net.cmp-away { background: #0969da; }
+.cmp-net.cmp-home { background: #d97706; }
 .cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
   width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
 .cmp-avg-label { position: absolute; left: 50%; top: -14px;
   transform: translateX(-50%); font-size: 10px; font-weight: 700;
   color: #1f2328; white-space: nowrap; z-index: 2; }
-.cmp-vals { width: 176px; text-align: right; font-size: 13px;
-  font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .pred-search { display: flex; flex-wrap: wrap; gap: 8px;
   align-items: center; margin: 12px 0 4px; }
 .pred-search input.filter { flex: 1; min-width: 200px; }
@@ -147,24 +158,21 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   .leaders { grid-template-columns: 1fr; }
   .matchup-cols { grid-template-columns: 1fr; }
   .hbar-val { width: 88px; }
-  .cmp-vals { width: 100%; text-align: left; padding-left: 52px; }
+  .cmp-label { width: 36px; }
+  .cmp-val { width: 72px; font-size: 12px; }
+  .cmp-track { min-width: 90px; }
   .hero { padding: 12px; }
   /* Phone: the sticky nav wraps to several lines tall (about 145px),
-     far more than the 40px the sticky table header assumes, so the
-     header sticks underneath the nav and covers the first row
-     (SHARP rank 1, Curry, was blanked out on NBA). Unstick both on
-     phones; nothing can overlap a row then. Desktop keeps sticky. */
+     so it is static here; nothing can overlap a row then. The
+     table header is static at every width since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 @media (max-width: 1020px) {
   /* Mid widths: the ten-link nav wraps to two lines (about 70px)
-     well before the 700px phone breakpoint, while the sticky
-     table header still assumes a one-line nav (top: 40px), so the
-     header would slide under the nav. Unstick both here too;
-     only viewports wide enough for a one-line nav keep sticky. */
+     well before the 700px phone breakpoint, so it is static
+     here too. The table header is static at every width
+     since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
@@ -192,7 +200,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </nav>
 
 <h2>Best single seasons of the past 3 years</h2>
-<p class="datestamp">2026-27 ratings through Dec 2 games</p>
+<p class="datestamp">2026-27 ratings through Dec 3 games</p>
 <p>Each row is one team in one season, ranked by Net. No averages:
 a great year stands on its own, so Duke 2024-25 can sit next to
 Michigan 2025-26. Net is AdjO minus AdjD, per 100 possessions, our
@@ -200,10 +208,10 @@ model, not KenPom's numbers. Click a team name for that team's own
 page.</p>
 
 <p class="warn"><strong>Why 2026-27 is not in the headline table.</strong>
-The current season is only 3-10 games per team so far
-(most teams 5-9),
+The current season is only 4-11 games per team so far
+(most teams 6-10),
 and early-season Nets are inflated by blowouts. Illinois Fighting Illini sits at
-42.9 after just 8 games, which would falsely top Duke's
+42.8 after just 8 games, which would falsely top Duke's
 37.7 final from 2024-25. The current season gets its own
 provisional table below instead.</p>
 
@@ -241,21 +249,21 @@ provisional table below instead.</p>
 </tbody></table></div>
 
 <h3>2026-27 so far <span class="prov-tag">Provisional</span></h3>
-<p>Top 10 so far this season, ranked by Net. 3-10 games per team (most teams 5-9), so this will move a lot.</p>
+<p>Top 10 so far this season, ranked by Net. 4-11 games per team (most teams 6-10), so this will move a lot.</p>
 <div class="table-scroll"><table>
 <thead><tr><th>#</th>
 <th>Season</th>
 <th>Team</th><th>Net</th><th>Rank in season</th><th>AdjO</th><th>AdjD</th></tr></thead><tbody>
-<tr><td>1</td><td>2026-27</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>42.9</strong></td><td>#1</td><td>136.9</td><td>94.0</td></tr>
-<tr><td>2</td><td>2026-27</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>35.1</strong></td><td>#2</td><td>126.3</td><td>91.3</td></tr>
-<tr><td>3</td><td>2026-27</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>34.0</strong></td><td>#3</td><td>123.2</td><td>89.2</td></tr>
-<tr><td>4</td><td>2026-27</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>31.2</strong></td><td>#4</td><td>124.4</td><td>93.2</td></tr>
-<tr><td>5</td><td>2026-27</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.1</strong></td><td>#5</td><td>123.7</td><td>93.6</td></tr>
-<tr><td>6</td><td>2026-27</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.9</strong></td><td>#6</td><td>125.0</td><td>95.1</td></tr>
-<tr><td>7</td><td>2026-27</td><td><a href="teams/uconn-huskies.html">UConn Huskies</a></td><td><strong>29.1</strong></td><td>#7</td><td>122.9</td><td>93.8</td></tr>
-<tr><td>8</td><td>2026-27</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>28.5</strong></td><td>#8</td><td>120.4</td><td>92.0</td></tr>
-<tr><td>9</td><td>2026-27</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>27.9</strong></td><td>#9</td><td>125.2</td><td>97.3</td></tr>
-<tr><td>10</td><td>2026-27</td><td><a href="teams/gonzaga-bulldogs.html">Gonzaga Bulldogs</a></td><td><strong>27.6</strong></td><td>#10</td><td>122.4</td><td>94.8</td></tr>
+<tr><td>1</td><td>2026-27</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>42.8</strong></td><td>#1</td><td>136.8</td><td>94.0</td></tr>
+<tr><td>2</td><td>2026-27</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>36.6</strong></td><td>#2</td><td>126.3</td><td>89.8</td></tr>
+<tr><td>3</td><td>2026-27</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>33.7</strong></td><td>#3</td><td>123.2</td><td>89.5</td></tr>
+<tr><td>4</td><td>2026-27</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>31.6</strong></td><td>#4</td><td>125.0</td><td>93.3</td></tr>
+<tr><td>5</td><td>2026-27</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.1</strong></td><td>#5</td><td>123.7</td><td>93.7</td></tr>
+<tr><td>6</td><td>2026-27</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.7</strong></td><td>#6</td><td>124.9</td><td>95.2</td></tr>
+<tr><td>7</td><td>2026-27</td><td><a href="teams/uconn-huskies.html">UConn Huskies</a></td><td><strong>29.2</strong></td><td>#7</td><td>122.9</td><td>93.7</td></tr>
+<tr><td>8</td><td>2026-27</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>28.7</strong></td><td>#8</td><td>120.7</td><td>92.0</td></tr>
+<tr><td>9</td><td>2026-27</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>28.0</strong></td><td>#9</td><td>125.3</td><td>97.3</td></tr>
+<tr><td>10</td><td>2026-27</td><td><a href="teams/miami-hurricanes.html">Miami Hurricanes</a></td><td><strong>27.9</strong></td><td>#10</td><td>119.6</td><td>91.7</td></tr>
 </tbody></table></div>
 
 <h3>2024-25 top 10</h3>
@@ -295,16 +303,16 @@ provisional table below instead.</p>
 <div class="table-scroll"><table>
 <thead><tr><th>#</th>
 <th>Team</th><th>Net</th><th>Rank in season</th><th>AdjO</th><th>AdjD</th></tr></thead><tbody>
-<tr><td>1</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>42.9</strong></td><td>#1</td><td>136.9</td><td>94.0</td></tr>
-<tr><td>2</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>35.1</strong></td><td>#2</td><td>126.3</td><td>91.3</td></tr>
-<tr><td>3</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>34.0</strong></td><td>#3</td><td>123.2</td><td>89.2</td></tr>
-<tr><td>4</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>31.2</strong></td><td>#4</td><td>124.4</td><td>93.2</td></tr>
-<tr><td>5</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.1</strong></td><td>#5</td><td>123.7</td><td>93.6</td></tr>
-<tr><td>6</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.9</strong></td><td>#6</td><td>125.0</td><td>95.1</td></tr>
-<tr><td>7</td><td><a href="teams/uconn-huskies.html">UConn Huskies</a></td><td><strong>29.1</strong></td><td>#7</td><td>122.9</td><td>93.8</td></tr>
-<tr><td>8</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>28.5</strong></td><td>#8</td><td>120.4</td><td>92.0</td></tr>
-<tr><td>9</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>27.9</strong></td><td>#9</td><td>125.2</td><td>97.3</td></tr>
-<tr><td>10</td><td><a href="teams/gonzaga-bulldogs.html">Gonzaga Bulldogs</a></td><td><strong>27.6</strong></td><td>#10</td><td>122.4</td><td>94.8</td></tr>
+<tr><td>1</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>42.8</strong></td><td>#1</td><td>136.8</td><td>94.0</td></tr>
+<tr><td>2</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>36.6</strong></td><td>#2</td><td>126.3</td><td>89.8</td></tr>
+<tr><td>3</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>33.7</strong></td><td>#3</td><td>123.2</td><td>89.5</td></tr>
+<tr><td>4</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>31.6</strong></td><td>#4</td><td>125.0</td><td>93.3</td></tr>
+<tr><td>5</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.1</strong></td><td>#5</td><td>123.7</td><td>93.7</td></tr>
+<tr><td>6</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.7</strong></td><td>#6</td><td>124.9</td><td>95.2</td></tr>
+<tr><td>7</td><td><a href="teams/uconn-huskies.html">UConn Huskies</a></td><td><strong>29.2</strong></td><td>#7</td><td>122.9</td><td>93.7</td></tr>
+<tr><td>8</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>28.7</strong></td><td>#8</td><td>120.7</td><td>92.0</td></tr>
+<tr><td>9</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>28.0</strong></td><td>#9</td><td>125.3</td><td>97.3</td></tr>
+<tr><td>10</td><td><a href="teams/miami-hurricanes.html">Miami Hurricanes</a></td><td><strong>27.9</strong></td><td>#10</td><td>119.6</td><td>91.7</td></tr>
 </tbody></table></div>
 </body>
 </html>
