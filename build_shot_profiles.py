@@ -1150,7 +1150,6 @@ def main():
                 "<a href=\"distributions.html\">Distributions</a>\n"
                 "<a href=\"3season.html\">3-Season</a>\n"
                 "<a href=\"shot-profiles.html\">Shot Profiles</a>\n"
-                "<a href=\"players/\">Top players</a>\n"
                 "<a href=\"history.html\">History</a>\n"
                 "<a href=\"how-to-read.html\">How to read</a>\n</nav>\n"
                 "<p class=\"lede\">Which teams take good shots, and which make them.</p>\n")

@@ -16,8 +16,8 @@ predictions. Clicking a team row expands that team's game log
 and roster for the season; clicking a team name opens that
 team's own page (teams/<slug>.html) with its ratings, game
 logs, rosters, and upcoming games for every season it played
-in. A separate top-players section lists the top 150 players
-of 2026-27 by RPR, sortable and filterable. The look is our own
+in. The players page lists every player with a profile,
+sortable and filterable, below the player leaders. The look is our own
 (plain typography, no KenPom branding, colors, logos, or text);
 only the table shape and column set are in that spirit.
 
@@ -629,33 +629,54 @@ def _fmt_signed3(v):
 
 
 def top_players_section():
-    """Full top-150 players table for 2026-27, by RPR.
+    """Every player with a profile page, 2026-27, by RPR.
 
-    Same filters as the 2026-27 leader tables: min 2 GP, 40% of
-    team minutes. Sortable and filterable like the team tables
-    (same th[data-t] / td[data-v] pattern). Team names link to
-    that team's row in the 2026-27 ratings table.
+    Merged with the old Top players index (players/) on Dec 4,
+    2026: one page now, not two. The profile set is the same
+    rule as build_player_pages.py: every player on a top-25
+    team, plus the top 150 by RPR, plus every qualified top-25
+    player by RPR (min 5 games, 40% of team minutes).
+    Same filters as the 2026-27 leader tables for the RPR
+    ranking: min 2 GP, 40% of team minutes. Sortable and
+    filterable like the team tables (same th[data-t] / td[data-v]
+    pattern). Team names link to that team's row in the
+    2026-27 ratings table.
     """
     players = read_csv(DATA / "players_2026_27.csv")
     # Order by the full-precision JSON ranking (see
     # _top150_json): the CSV rounds RPR to 2 decimals and
     # flips the boundary. Display columns still come from
     # the CSV.
-    top150_keys, _, _rpr = _top150_json()
+    top150_keys, top25_keys, _rpr = _top150_json()
     by_key = {(p["athlete_id"], p["team"]): p for p in players}
+    ratings26 = read_csv(DATA / "ratings_2026_27.csv")
+    top25_teams = {r["team"] for r in ratings26
+                   if int(r["rank"]) <= 25}
+    profile_keys = {(p["athlete_id"], p["team"]) for p in players
+                    if p["team"] in top25_teams}
+    profile_keys |= top150_keys | top25_keys
     top = [by_key[k] for k in
-           sorted(top150_keys,
+           sorted(profile_keys,
                   key=lambda k: _rpr.get(k, -99),
                   reverse=True)
            if k in by_key]
     # Fall back to the CSV sort if the JSON is unavailable.
-    if len(top) < 150:
+    if not top150_keys:
         qualified = [p for p in players
                      if p["team"] in D1_TEAMS
                      and int(p["gp"]) >= 2 and p["rpr"]
                      and p["min_pct"] and float(p["min_pct"]) >= 40]
-        top = sorted(qualified, key=lambda p: float(p["rpr"]),
-                     reverse=True)[:150]
+        top150_csv = sorted(qualified,
+                            key=lambda p: float(p["rpr"]),
+                            reverse=True)[:150]
+        top = [p for p in players if p["team"] in top25_teams]
+        seen = {(p["athlete_id"], p["team"]) for p in top}
+        top += [p for p in top150_csv
+                if (p["athlete_id"], p["team"]) not in seen]
+        top = sorted(top,
+                     key=lambda p: (float(p["rpr"])
+                                    if p["rpr"] else -99),
+                     reverse=True)
 
     def num(v, disp):
         return (f"<td data-v=\"{v}\">{_clean_zero_disp(disp)}</td>"
@@ -664,10 +685,9 @@ def top_players_section():
 
     # Content first: one plain line, then the filter and the
     # table. The click instructions live in a note below.
-    out = ["<section id=\"top-players\"><h2>Top players</h2>",
-           "<p class=\"lede\">Top 150 players of 2026-27 by RPR, "
-           "our single-number player rating. Minimum 2 games and "
-           "40% of team minutes.</p>",
+    out = ["<section id=\"top-players\"><h2>All players</h2>",
+           "<p class=\"lede\">Every player with a profile, best RPR "
+           "first. Tap a player for their full profile.</p>",
            "<input class=\"filter\" type=\"search\" "
            "placeholder=\"Filter players...\" data-table=\"top-players\">",
            "<div class=\"table-scroll\">"
@@ -712,9 +732,10 @@ def top_players_section():
         "<p class=\"note\">Click a column header to sort; the filter "
         "box searches player names. Click a team name to open that "
         "team's own page. Click a player name to open their full "
-        "profile, when their team is in the top 25 or they are in "
-        "the top 150 by RPR. ORtg is approximate (no assist "
-        "credit); read it with %Poss. RPR is our own "
+        "profile. One profile per player on a top-25 team, plus the "
+        "top 150 by RPR, plus every qualified top-25 player by RPR "
+        "(min 5 games, 40% of team minutes). ORtg is approximate "
+        "(no assist credit); read it with %Poss. RPR is our own "
         "single-number rating, not KenPom's proprietary kPOY. "
         "Full profiles in "
         "<a href=\"data/players_2026_27.csv\">players_2026_27.csv</a>."
@@ -1535,24 +1556,24 @@ def _scorecard_html():
         warn += (" " + " and ".join(small).capitalize()
                  + "; do not read either as a betting edge yet.")
     return ("<h3>How we are doing so far</h3>"
-            "<p>Live scorecard from score_predictions.py, which "
-            "matches each dated prediction to its final score and "
-            "appends it to data/prediction_scores.csv."
-            f"{date_range_txt}{coverage_txt} Backtest "
-            "baseline (fit 2024-25, predict 2025-26): accuracy "
-            "67.0%, Brier 0.2102, log loss 0.6074.</p>"
+            "<p>This table checks how our guesses have done so far. "
+            "We compare each guess to the final score."
+            f"{date_range_txt}{coverage_txt} For comparison, "
+            "here is last season's test (built on 2024-25, "
+            "tested on 2025-26): accuracy 67.0%, Brier 0.2102, "
+            "log loss 0.6074.</p>"
             "<div class=\"table-scroll\"><table class=\"preds\"><thead><tr><th>Metric</th>"
             "<th>What it means</th><th>Live</th></tr></thead><tbody>"
-            f"<tr><td>Accuracy</td><td>How often we picked the winner right.</td><td>{acc:.1%} (n={n})</td></tr>"
-            f"<tr><td>Brier</td><td>How good our win probabilities were. Lower is better. 0 is perfect; always guessing the home win rate scores about 0.23.</td><td>{brier:.4f}</td></tr>"
-            f"<tr><td>Log loss</td><td>Same idea as Brier, but it punishes confident wrong picks more. Lower is better.</td><td>{logloss:.4f}</td></tr>"
-            f"<tr><td>Spread MAE, model (all scored)</td><td>On average, how many points our predicted margin was off by.</td><td>{model_mae:.2f} (n={n})</td></tr>"
-            f"<tr><td>Spread MAE, model (games with a line only)</td><td>Same, but only for games where Vegas had a line, so we can compare fairly.</td><td>{model_subset_txt}</td></tr>"
+            f"<tr><td>Accuracy</td><td>How often we picked the winner. Higher is better.</td><td>{acc:.1%} (n={n})</td></tr>"
+            f"<tr><td>Brier</td><td>How good our win chances were. Lower is better. 0 is perfect. Just guessing the usual home win rate scores about 0.23.</td><td>{brier:.4f}</td></tr>"
+            f"<tr><td>Log loss</td><td>Like Brier, but it punishes us more when we are very sure and wrong. Lower is better.</td><td>{logloss:.4f}</td></tr>"
+            f"<tr><td>Spread MAE, model (all scored)</td><td>On average, how many points our final score gap guess was off by.</td><td>{model_mae:.2f} (n={n})</td></tr>"
+            f"<tr><td>Spread MAE, model (games with a line only)</td><td>Same thing, but only for games where Vegas had a line, so the comparison is fair.</td><td>{model_subset_txt}</td></tr>"
             f"<tr><td>Spread MAE, market</td><td>On average, how many points the Vegas line was off by. Lower is better.</td><td>{market_txt}</td></tr>"
             f"<tr><td>Edge cover, model vs market by 3+ pts</td>"
-            f"<td>When we disagreed with Vegas by 3 or more points, how often our side covered. You need 52.4% to break even.</td>"
+            f"<td>When we disagreed with Vegas by 3 or more points, how often our side won the bet. You need 52.4% to break even.</td>"
             f"<td>{edge_txt}</td></tr>"
-            f"<tr><td>Trap games</td><td>How often the underdog covered in trap games. Tiny sample, do not read it as an edge.</td><td>{trap_txt}</td></tr>"
+            f"<tr><td>Trap games</td><td>How often the underdog won the bet in trap games. Very few games so far, so do not read this as proof of anything.</td><td>{trap_txt}</td></tr>"
             "</tbody></table></div>"
             + _live_calibration_html()
             + f"<p class=\"note\">Full log in "
@@ -1759,9 +1780,11 @@ def _spread_backtest_html():
     not recorded, so it is not a verified closing line.
     """
     return ("<h3>Spread magnitude backtest</h3>"
-            "<p>Fit 2024-25, predict 2025-26, 4,766 games with a "
-            "market spread. Home court 5.33 pts/100 poss, none on "
-            "a neutral floor. Full report: "
+            "<p>This is a test on last season. We built the model "
+            "on 2024-25 games, then tested it on 2025-26 games, "
+            "4,766 games with a Vegas line. The home team gets "
+            "5.33 points per 100 plays, and no home edge on a "
+            "neutral floor. Full report: "
             "<a href=\"https://github.com/RD3-LIL/RonPom/blob/main/"
             "comparisons/spread_backtest_2025_26.md\">"
             "spread_backtest_2025_26.md</a>.</p>"
@@ -1769,27 +1792,28 @@ def _spread_backtest_html():
             "<thead><tr><th></th><th>MAE vs actual</th>"
             "<th>Bias vs actual</th><th>What it means</th></tr></thead><tbody>"
             "<tr><td>Model</td><td>10.39</td><td>+0.38</td>"
-            "<td>On average, our predicted margin was off by 10.39 points.</td></tr>"
+            "<td>On average, our final score gap guess was off by 10.39 points.</td></tr>"
             "<tr><td>Market</td><td>8.86</td><td>+0.19</td>"
-            "<td>On average, the Vegas line was off by 8.86 points. Lower is better, and the market beats us by about 1.5 points.</td></tr>"
+            "<td>On average, the Vegas line was off by 8.86 points. Lower is better, and Vegas beat us by about 1.5 points.</td></tr>"
             "</tbody></table></div>"
-            "<p class=\"note\">MAE is the average points off, lower is better. "
-            "Bias is the average signed miss: +0.38 overall, "
-            "so on average we call the home team by about a third "
-            "of a point too much.</p>"
+            "<p class=\"note\">MAE means the average points off. "
+            "Lower is better. Bias means which way we miss on "
+            "average. +0.38 means we give the home team about a "
+            "third of a point too much, on average.</p>"
             "<div class=\"table-scroll\"><table class=\"preds\">"
             "<thead><tr><th>Min disagreement</th><th>Games</th>"
             "<th>Model cover rate</th><th>What it means</th></tr></thead><tbody>"
             "<tr><td>2 pts</td><td>3,634</td><td>50.6%</td>"
-            "<td>When we disagreed with Vegas by 2 or more points, our side covered about half the time.</td></tr>"
+            "<td>When we disagreed with Vegas by 2 or more points, our side won the bet about half the time.</td></tr>"
             "<tr><td>3 pts</td><td>3,104</td><td>50.6%</td>"
             "<td>Same at 3 or more points: about half.</td></tr>"
             "<tr><td>5 pts</td><td>2,103</td><td>49.6%</td>"
             "<td>Same at 5 or more points: under half.</td></tr>"
             "</tbody></table></div>"
-            "<p class=\"note\">You need 52.4% to break even at -110 odds, "
-            "so all three are below breakeven: disagreeing with "
-            "Vegas is no betting edge.</p>"
+            "<p class=\"note\">You need 52.4% to break even at "
+            "-110 odds, so all three are below that. Disagreeing "
+            "with Vegas is not a way to make money, at least not "
+            "here.</p>"
             "<div class=\"table-scroll\"><table class=\"preds\">"
             "<thead><tr><th>Market line</th><th>Games</th>"
             "<th>Model MAE</th><th>Market MAE</th>"
@@ -1802,17 +1826,19 @@ def _spread_backtest_html():
             "<tr><td>Home by 14-21</td><td>346</td><td>10.83</td><td>9.21</td><td>-4.29</td></tr>"
             "<tr><td>Home by 21+</td><td>209</td><td>12.36</td><td>9.98</td><td>-7.05</td></tr>"
             "</tbody></table></div>"
-            "<p class=\"note\">Bias is the model average miss in each "
-            "bucket, in home-margin points. For big away favorites "
-            "we were +7.75 (called the favorite by too little); "
-            "for big home favorites -7.05 (the same, the other "
-            "way). The model shrinks big spreads toward zero.</p>"
-            "<p><strong>Takeaway:</strong> the model is compressed, "
-            "it undercalls big favorites in both directions. "
-            "Stretching the margins with a global scale did not "
-            "help (linear and slope-only scales both made MAE "
-            "worse on the test season), so the fix has to come "
-            "from the ratings themselves, not a post-hoc scale.</p>")
+            "<p class=\"note\">Bias is how far off we were on "
+            "average in each group, in home team points. For big "
+            "away favorites we were +7.75. That means we called "
+            "the favorite by too little. For big home favorites "
+            "we were -7.05, the same thing the other way. Our "
+            "model pulls big spreads toward zero.</p>"
+            "<p><strong>Takeaway:</strong> our model plays it "
+            "safe on big spreads. It calls big favorites by too "
+            "little, in both directions. Making the guesses "
+            "bigger with a simple stretch did not help. It made "
+            "the average miss worse. So the fix has to come from "
+            "the ratings themselves, not from stretching the "
+            "numbers after.</p>")
 
 
 def predictions_section():
@@ -1880,24 +1906,28 @@ def predictions_section():
     # Content first: one plain line, then the search and the
     # games table. The long intro, the scorecard, and the
     # backtest live in Notes at the bottom.
-    intro = ("<p>Predicted spreads for the next three days, "
+    intro = ("<p>Predicted spread means our guess at the final "
+             "score gap. Home win% means our chance the home team "
+             "wins. Market means the Vegas line. Here are the "
+             "games for the next three days, "
              + gen +
-             "model-consistent margin plus 5.33 home court (none on "
-             "neutral floors), win probability from the cross-fitted "
-             "logistic. The market line is ESPN's scoreboard odds, "
-             "captured by the 6 AM run; lines only appear close to "
-             "tipoff, so two-day-out predictions almost never have "
-             "one (0% so far), one-day-out about 22%, and same-day "
-             "morning predictions about 87%. The Model vs market "
-             "column is blank until a line is out. Games are "
-             "listed until a final score is in the data; a game "
-             "that tipped today but has no final score yet may "
-             "still appear. The win/loss picks and the spread magnitudes "
-             "behind these spreads are both backtested (2025-26 "
-             "backtest: model MAE 10.39, market 8.86, edge cover "
-             "below the 52.4% breakeven, so no betting edge). The "
-             "model spread is kept pure, not blended toward the "
-             "market, so the gap between the two stays visible.</p>")
+             "Our guess gives the home team 5.33 points per 100 "
+             "plays, and no home edge on a neutral floor. The "
+             "Vegas line is ESPN's scoreboard odds, grabbed by "
+             "the 6 AM run. Lines only show up close to tipoff, "
+             "so two-day-out games almost never have one (0% so "
+             "far), one-day-out games have one about 22% of the "
+             "time, and same-day morning games about 87% of the "
+             "time. The Model vs market column stays blank until "
+             "a line is out. Games stay listed until a final "
+             "score is in the data. A game that tipped today but "
+             "has no final score yet may still show up. Last "
+             "season's test: our guess was off by 10.39 points "
+             "on average, Vegas was off by 8.86, and our side "
+             "won the bet less than the 52.4% needed to break "
+             "even, so there is no betting edge. We keep our "
+             "spread as it is, not moved toward Vegas, so the "
+             "gap between the two stays easy to see.</p>")
     out = ["<section id=\"predictions\"><h2>Predictions</h2>",
            stale_note,
            f"<p class=\"lede\">Games for the next three days"
@@ -1921,10 +1951,10 @@ def predictions_section():
                                      r["away_short"],
                                      r["home_short"])), quote=True)
     out.append("<h3>All predictions</h3>")
-    out.append("<p class=\"note\">Typical model margin error is "
-               "about 10 points; most edges below are smaller "
-               "than that. Click a row to see the full matchup: "
-               "the pick in plain English, both teams side by "
+    out.append("<p class=\"note\">Our guess is usually off by "
+               "about 10 points. Most gaps below are smaller "
+               "than that. Tap a row to see the full matchup: "
+               "the pick in plain words, both teams side by "
                "side, key players, and recent form.</p>")
     out.append("<div class=\"table-scroll\"><table class=\"preds\" id=\"pred-all\"><thead><tr><th>Tip-off</th>"
                "<th>Matchup</th><th>Predicted spread</th>"
@@ -1956,30 +1986,36 @@ def predictions_section():
     out.append(f"<p class=\"note\">{len(rows)} games"
                + (f", {date_range}" if date_range else "")
                + f", {len(traps)} trap. "
-               "Model vs market is the model home margin minus "
-               "the market's implied home margin: positive means "
-               "the model likes the home team more than the market "
-               "does. It is a difference, not a pick: in the "
-               "full-season backtest our side covered 50.6% at "
-               "3+ points, below the 52.4% breakeven. Trap flags "
-               "is the count of trap flags for the favorite; a bold "
-               "score means the game is flagged as a trap, a plain "
-               "score does not.</p>")
+               "Model vs market is how far our guess is from the "
+               "Vegas line. A plus number means we like the home "
+               "team more than Vegas does. A minus number means "
+               "we like the away team more. This is a difference, "
+               "not a pick. In last season's test, our side won "
+               "the bet 50.6% of the time when the gap was 3 or "
+               "more points. That is below the 52.4% needed to "
+               "break even. Trap flags is a count for the "
+               "favorite. A bold number means the game is flagged "
+               "as a trap. A plain number means it is not.</p>")
     # Trap section, below All predictions: it is a watch list,
     # not a pick, so it no longer leads the page. One plain
     # line above the table, the full rules in Notes below.
-    trap_intro = ("<p>A trap is a favorite the market likes even more "
-                  "than the model does (market gap of 4+ points), plus at "
-                  "least two letdown flags: top-25 favorite, big win last "
-                  "game, 3+ games in 7 days, short rest vs the underdog, "
-                  "or a road favorite. Full rules in trap.py. "
-                  "Backtest (fit 2024-25, test 2025-26, "
+    trap_intro = ("<p>A trap is a favorite Vegas likes even more "
+                  "than we do. The Vegas line is at least 4 points "
+                  "further toward the favorite than our guess, and "
+                  "the favorite has at least two letdown signs: a "
+                  "top-25 favorite, a big win in its last game, "
+                  "3 or more games in 7 days, short rest while the "
+                  "underdog is rested, or a road favorite. The full "
+                  "rules are in trap.py. Last season's test (built "
+                  "on 2024-25, tested on 2025-26, "
                   "<a href=\"https://github.com/RD3-LIL/RonPom/blob/main/"
                   "comparisons/trap_backtest_2025_26.md\">trap backtest</a>): "
-                  "trap underdogs covered 47.4% (76 games), below the "
-                  "52.4% breakeven, and trap games were mostly blowout "
-                  "favorites (median market line 16.5). This is a watch "
-                  "list, what is weird, not a pick.</p>")
+                  "trap underdogs won the bet 47.4% of the time "
+                  "(76 games). That is below the 52.4% needed to "
+                  "break even. Trap games were mostly big favorites "
+                  "too (the middle Vegas line was 16.5 points). "
+                  "This is a watch list, games that look odd, not "
+                  "a pick.</p>")
     out.append("<h3>Trap games</h3>")
     out.append("<p class=\"lede\">A trap is a favorite the market likes "
                "even more than the model does. A watch list, not a "
@@ -2310,33 +2346,64 @@ def paper_portfolio_section():
     # and the big numbers. The warning, the bankroll rules,
     # and the wallet rules live in Notes at the bottom.
     rules = ('<p class="warn"><strong>Paper only, no real money. '
-             "No proven betting edge yet.</strong> The full season "
-             "backtest (fit 2024-25, predict 2025-26) covers about "
-             "50% at every disagreement threshold, and none of the "
-             "live rates below is significant. This page is a log "
-             "being built, not a pick service.</p>"
-             "<p>Bankroll: $1,000 paper. 1 unit is $10 (1% of "
-             "bankroll). Odds are -110 flat, so a win pays $9.09 "
-             "on a $10 bet and a loss is the $10 stake. The bet "
-             "side is always the model side of the market line, "
-             "from the latest forecast before tipoff in "
-             "data/prediction_scores.csv. One bet per game, never "
-             "double counted.</p>"
-             "<h3>Wallet rules</h3>"
-             "<p><strong>Primary rule:</strong> bet only when the "
-             "model disagrees with the market by at least 3 "
-             "points. Tiered units by edge size: 1u for 3 to 4.9 "
-             "pts, 2u for 5 to 7.9 pts, 3u for 8+ pts. Max 3u "
-             "($30) on one game, max 10u ($100) at risk in one "
-             "night, strongest edge first. The model never goes "
-             "all in on one game, and a big slate cannot risk "
-             "the whole bankroll in one night.</p>"
-             "<p>Why the tiers are capped and not treated as "
-             "proof: in this live sample, cover does not rise "
-             "with edge size. The win probability is also not "
-             "used for sizing, it is the win probability, not "
-             "the cover probability, and it is overconfident "
-             "in the 60 to 90% buckets.</p>")
+             "No proven betting edge yet.</strong> Last season's "
+             "test (built on 2024-25, tested on 2025-26) had our "
+             "side winning the bet about 50% of the time at every "
+             "gap size, and none of the live rates below is "
+             "strong enough to count as proof. This page is a log "
+             "we are building, not a list of picks.</p>"
+             "<h3>How we trade, in plain words</h3>"
+             "<p><strong>Paper money means fake money.</strong> "
+             "We start with $1,000 of fake money. No real money "
+             "goes in, and no real bets are placed.</p>"
+             "<p><strong>The bankroll is $1,000.</strong> One unit "
+             "is $10, which is 1% of the bankroll. A win at -110 "
+             "odds pays $9.09 on a $10 bet. A loss costs the full "
+             "$10.</p>"
+             "<p><strong>We always bet our side.</strong> Our side "
+             "is the team our guess favors against the Vegas "
+             "line. We use the latest guess from before tipoff. "
+             "One bet per game, and a game is never counted "
+             "twice.</p>"
+             "<p><strong>Edge 3+ points means our guess is at "
+             "least 3 points away from the Vegas line.</strong> "
+             "For example, if Vegas has a team by 5 and we have "
+             "them by 9, the gap is 4 points, so we bet. If the "
+             "gap is under 3 points, we skip the game.</p>"
+             "<h3>How much we bet</h3>"
+             "<p><strong>Tiered means the bet size grows with the "
+             "gap.</strong> A gap of 3 to 4.9 points is $10. A "
+             "gap of 5 to 7.9 points is $20. A gap of 8 or more "
+             "points is $30.</p>"
+             "<p><strong>Max $30 on one game.</strong> "
+             "<strong>Max $100 at risk in one night.</strong> "
+             "When a night has more games than the $100 cap "
+             "allows, we take the biggest gaps first and skip "
+             "the rest. This stops one game, or one big night, "
+             "from risking the whole bankroll.</p>"
+             "<p><strong>Cover means our side won the bet.</strong> "
+             "It beat the Vegas line. It does not mean our team "
+             "won the game.</p>"
+             "<p><strong>Breakeven is 52.4%.</strong> At -110 "
+             "odds, you need to win about 52 out of 100 bets "
+             "just to not lose money. Below that, you lose money "
+             "over time, even if you win more bets than you "
+             "lose.</p>"
+             "<p><strong>Bigger gaps do not mean better odds "
+             "here.</strong> In these games so far, our win rate "
+             "does not go up as the gap gets bigger. The bet "
+             "sizes are about risk, not about bigger gaps "
+             "winning more.</p>"
+             "<p><strong>Our win chance is not used to size "
+             "bets.</strong> That number is the chance the home "
+             "team wins the game, not the chance our side wins "
+             "the bet. It is also too sure of itself when it "
+             "says 60% to 90%.</p>"
+             "<p><strong>Why there is no proven edge yet.</strong> "
+             "Last season's test had our side winning about "
+             "half the time at every gap size. The live numbers "
+             "so far are small, and none of them is strong "
+             "enough to say the model beats Vegas.</p>")
     out = ["<section><h2>Paper Portfolio</h2>",
            "<p class=\"lede\">Fake-money bets on the model vs the "
            "market. Started with $1,000. No real money.</p>",
@@ -2346,10 +2413,10 @@ def paper_portfolio_section():
            f"with a market line, {first} to {last}, "
            f"{nights} betting nights.</p>",
            "<h3>Simple metrics: $10 a bet</h3>",
-           "<p>Flat $10 on every bet in each set, plus the "
-           "weighted benchmark next to it (1u for a small "
-           "edge, 2u for 5+ pts, 3u for 8+ pts, same $10 "
-           "base unit).</p>",
+           "<p>Each row below uses a flat $10 per bet. The "
+           "weighted rows use bigger bets when the gap is "
+           "bigger: $10 for a small gap, $20 for 5 or more "
+           "points, $30 for 8 or more points.</p>",
            '<div class="table-scroll"><table class="preds">'
            "<thead><tr><th>Set</th><th>Bets</th><th>Cover</th>"
            "<th>Staked</th><th>Profit</th><th>ROI</th>"
@@ -2369,16 +2436,19 @@ def paper_portfolio_section():
            f"staked {money(primary_staked)}, profit "
            f"{money(primary_profit)}, bankroll "
            f"{money(bal)} from $1,000, worst drawdown "
-           f"{max_dd:.1%}. {skipped} bets skipped by the nightly "
-           f"cap. Edge 2+ pts is {pct(s2['rate'])} "
-           f"(p {sig2['p']:.3f} vs breakeven) and edge 3+ pts is "
-           f"{pct(s3['rate'])} "
-           f"(p {sig3['p']:.3f} vs breakeven) on these samples, "
-           f"neither is significant.</p>",
+           f"{max_dd:.1%}. {skipped} bets skipped because of "
+           f"the nightly cap. Edge 2+ pts won {pct(s2['rate'])} "
+           f"of bets (p {sig2['p']:.3f} vs breakeven) and edge "
+           f"3+ pts won {pct(s3['rate'])} "
+           f"(p {sig3['p']:.3f} vs breakeven) on these samples. "
+           f"The p number says how likely this result is by luck "
+           f"alone. Neither one is strong enough to count as "
+           f"proof.</p>",
            "<h3>Cover by edge size</h3>",
-           "<p>Bigger disagreement does not mean a higher cover "
-           "rate in this sample. That is why the tiers are a "
-           "risk rule, not a claim that big edges win more.</p>",
+           "<p>A bigger gap does not mean a better chance to "
+           "win, at least not in these games. That is why the "
+           "bet sizes are about risk, not about bigger gaps "
+           "winning more.</p>",
            '<div class="table-scroll"><table class="preds">'
            "<thead><tr><th>Edge</th><th>Bets</th><th>Cover</th>"
            "</tr></thead><tbody>"]
@@ -2425,11 +2495,12 @@ def paper_portfolio_section():
                 fav = r["home"] if float(r["margin"]) >= 0 else r["away"]
                 open_rows.append((r, stake, fav))
             out.append("<h3>Open paper bets (latest slate, not yet settled)</h3>")
-            out.append("<p>From the latest predictions file, "
-                       "edge 3+ pts only, same tiers and same "
-                       "$100 nightly cap. These are paper bets "
-                       "placed before tipoff, they settle when "
-                       "score_predictions.py scores the game.</p>")
+            out.append("<p>These come from the latest predictions "
+                       "file. Only gaps of 3 or more points, same "
+                       "bet sizes, same $100 nightly cap. These "
+                       "are fake-money bets placed before the game "
+                       "starts. They settle once the game is "
+                       "scored.</p>")
             out.append('<div class="table-scroll"><table class="preds">'
                        "<thead><tr><th>Game</th><th>Model</th>"
                        "<th>Market</th><th>Edge</th><th>Stake</th>"
@@ -2450,11 +2521,12 @@ def paper_portfolio_section():
                        f"at risk. {len(upcoming) - len(open_rows)} "
                        f"edge games were left out by the nightly cap.</p>")
     out.append("<h3>What would change the verdict</h3>")
-    out.append("<p>Same bar as the sports betting case study: a "
-               "threshold that covers above 52.4% out of sample "
-               "on at least 500 games, with a mechanism behind "
-               "it, and a recalibrated win probability. Until "
-               "then, paper trade only.</p>")
+    out.append("<p>What would change our mind: one rule that wins "
+               "the bet more than 52.4% of the time, on at least "
+               "500 new games we did not use to pick the rule, "
+               "with a clear reason why it works, and with our "
+               "win chances fixed so they are not too sure of "
+               "themselves. Until then, fake money only.</p>")
     out.append('<p class="note">Full log in '
                '<a href="data/prediction_scores.csv">'
                "prediction_scores.csv</a> and the written plan in "
@@ -2482,7 +2554,6 @@ def _nav_html(prefix=""):
              ("distributions.html", "Distributions"),
              ("3season.html", "3-Season"),
              ("shot-profiles.html", "Shot Profiles"),
-             ("players/", "Top players"),
              ("history.html", "History"),
              ("how-to-read.html", "How to read")]
     return ('<nav class="topnav">' + "".join(
@@ -2851,6 +2922,18 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
 .matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+/* Dec 4, 2026: the matchup detail lives in a table row, so
+   without a cap it lays out at the table's width and runs off
+   a phone screen (the table is wider than the viewport). Cap
+   the panel at the viewport so its text wraps on screen, and
+   stack the two team columns on narrow screens. */
+.pred-detail .matchup-detail { max-width: calc(100vw - 40px); }
+@media (max-width: 600px) {
+  .matchup-cols { grid-template-columns: 1fr; gap: 4px; }
+  .cmp-val { width: 64px; }
+  .cmp-track { min-width: 80px; }
+  .hbar-val { width: 84px; }
+}
 .matchup-team { font-weight: 700; margin: 0 0 2px; }
 .matchup-detail p { margin: 8px 0; }
 .hero { border: 1px solid #d0d7de; border-radius: 8px;
@@ -3495,10 +3578,10 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
                 if _gaps else "")
     return f"""<section id="how-to-read"><h2>How to read this</h2>
     <p><strong>Getting around</strong>: the bar at the top links to
-    Ratings (the 2026-27 table), Players (player leaders and the
-    Top 150), Predictions (spreads and matchup detail), History
-    (past seasons), and How to read, plus Distributions, 3-Season,
-    Shot Profiles, and the Top players index. Conference tabs
+    Ratings (the 2026-27 table), Players (player leaders and every
+    player with a profile), Predictions (spreads and matchup detail),
+    History (past seasons), and How to read, plus Distributions,
+    3-Season, and Shot Profiles. Conference tabs
     above the ratings table filter to one conference; the filter box
     searches team names. Click a team name anywhere to open that
     team's own page, with its ratings, game log, roster, and
@@ -3651,7 +3734,7 @@ def main():
                 + sections["2026-27"]["ratings"],
                 logs_seasons=("2026-27",))
 
-    # Players: 2026-27 leaders plus the Top 150 by RPR.
+    # Players: 2026-27 leaders plus every player with a profile.
     # One plain line first, then the tables.
     _write_page("players.html", "Players",
                 nav_only
@@ -3718,7 +3801,7 @@ def main():
         ("ratings.html", "Ratings",
          "All 365 teams, 2026-27. Sort, filter, conference tabs."),
         ("players.html", "Players",
-         "Player leaders and the Top 150 by RPR."),
+         "Player leaders and every player with a profile."),
         ("predictions.html", "Predictions",
          "Spreads for the next 3 days, trap games, full matchups."),
         ("paper-portfolio.html", "Paper Portfolio",
@@ -3729,8 +3812,6 @@ def main():
          "Best single-season teams of the past 3 years, by Net."),
         ("shot-profiles.html", "Shot Profiles",
          "Shot quality and shot selection, best to worst."),
-        ("players/", "Top players",
-         "Full profiles: top-25 teams and the top 150 by RPR."),
         ("history.html", "History",
          "2025-26 and 2024-25 team ratings and player leaders."),
         ("how-to-read.html", "How to read",

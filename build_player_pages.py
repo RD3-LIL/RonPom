@@ -439,7 +439,6 @@ NAV = ('<nav class="topnav">'
        '<a href="../distributions.html">Distributions</a>'
        '<a href="../3season.html">3-Season</a>'
        '<a href="../shot-profiles.html">Shot Profiles</a>'
-       '<a href="../players/">Top players</a>'
        '<a href="../history.html">History</a>'
        '<a href="../how-to-read.html">How to read</a></nav>')
 
@@ -809,51 +808,26 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 
 
 def players_index_html(players, top_list, through, n_events, n_d1, css):
-    """Filterable directory of the top-25 profiles, sorted by RPR."""
-    rows = []
-    for p in sorted(players, key=lambda x: (x.get("ratings") or {}).get("rpr") if (x.get("ratings") or {}).get("rpr") is not None else -99, reverse=True):
-        slug = player_slug(p["name"], p["athlete_id"], p["team"])
-        rpr = (p.get("ratings") or {}).get("rpr")
-        rows.append(
-            f'<tr><td><a href="{slug}.html">{html.escape(p["name"])}</a></td>'
-            f'<td><a href="../teams/{team_slug(p["team"])}.html">{html.escape(p["team"])}</a></td>'
-            f'<td>{html.escape(p["position"] or "-")}</td>'
-            f'<td>{p["totals"]["gp"]}</td>'
-            f'<td>{_fmt(p["per_game"]["pts"])}</td>'
-            f'<td>{_fmt(p["per_game"]["reb"])}</td>'
-            f'<td>{_fmt(p["per_game"]["ast"])}</td>'
-            f'<td>{_fmt(rpr, 2) if rpr is not None else "-"}</td></tr>')
-    top_names = ", ".join(team for team, _, _ in top_list)
+    """Redirect to the merged Players page.
+
+    Dec 4, 2026: Players and Top players merged into one page
+    (players.html), so players/index.html is just a redirect
+    for old bookmarks. The full player list now lives on the
+    Players page, built by build_page.py top_players_section.
+    """
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Top players | College Ratings</title>
+<meta http-equiv="refresh" content="0; url=../players.html">
+<title>Players | College Ratings</title>
 <style>{css}{EXTRA_CSS}</style>
 </head>
 <body>
-<h1>Top players</h1>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
-<p class="lede">Every player with a profile, best RPR first. Tap a player for their full profile.</p>
-<p class="subtitle">Data through {through} ({n_events} events, {n_d1} D1 games used)</p>
-<input class="filter" type="search" placeholder="Filter players..." id="q" style="width: 280px;">
-<div class="table-scroll"><table class="ratings" id="players"><thead><tr><th>Player</th><th>Team</th><th>Pos</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>RPR</th></tr></thead><tbody>
-{''.join(rows)}
-</tbody></table></div>
-<div class="site-notes"><details><summary>Notes</summary>
-<p>{len(players)} profiles, one per player on a top-25 team plus the top 150 by RPR plus every qualified top-25 player by RPR (min 5 games, 40% of team minutes), sorted by RPR. Type to filter by player or team name. Click a player for their full profile: season line, shooting, RPR, game log, and NCAA ranks.</p>
-<p class="note">Top 25 teams by Net: {html.escape(top_names)}. Those teams plus the top 150 players by RPR plus the qualified top 25 by RPR have profile pages; other players are in the CSVs, not as pages.</p>
-</details></div>
-<footer><p>Data: ESPN public scoreboard and box scores. Code and full CSVs: <a href="{REPO}">RD3-LIL/RonPom on GitHub</a>. Data through {through} ({n_events} events, {n_d1} D1 games used). Built {BUILT}. Not affiliated with KenPom.</p></footer>
-<script>
-document.getElementById("q").addEventListener("input", function (e) {{
-  var q = e.target.value.trim().toLowerCase();
-  document.querySelectorAll("#players tbody tr").forEach(function (r) {{
-    r.style.display = (!q || r.textContent.toLowerCase().indexOf(q) !== -1) ? "" : "none";
-  }});
-}});
-</script>
+<h1>Players</h1>
+{NAV}
+<p class="lede">The player list moved to the <a href="../players.html">Players page</a>.</p>
 </body>
 </html>
 """
