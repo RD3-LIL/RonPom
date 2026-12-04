@@ -24,8 +24,17 @@ nav.topnav a:hover { background: #eaeef2; }
 section, div[id] { scroll-margin-top: 54px; }
 table.ratings { font-size: 13px; }
 table.ratings th, table.ratings td { padding: 3px 8px; }
-table.ratings thead th { position: sticky; top: 40px; cursor: pointer;
+table.ratings thead th { cursor: pointer;
   user-select: none; }
+/* Dec 2, 2026: the header is not sticky at any width. It was
+   sticky at top: 40px, assuming a one-line nav about 40px tall,
+   but the nav is actually about 46px tall, so the header slid
+   under the nav and covered the first row on desktop too:
+   Illinois rank 1 on Ratings, Krivas rank 1 on Top players
+   (worse there, a one-line row with nothing to peek out).
+   Phones and mid widths were already unstuck for the same
+   bug. A fixed top cannot work at every width because the
+   nav wraps, so the header now scrolls with the table. */
 table.ratings thead th:hover { background: #eaeef2; }
 table.ratings thead th.sorted-asc::after { content: " \\25B2"; }
 table.ratings thead th.sorted-desc::after { content: " \\25BC"; }
@@ -82,24 +91,26 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 .dot-away { background: #0969da; }
 .dot-home { background: #d97706; }
-.cmp-row { display: flex; flex-wrap: wrap; align-items: center;
-  gap: 4px 8px; margin: 6px 0; }
-.cmp-label { width: 44px; font-weight: 600; font-size: 13px;
+.cmp-row { display: flex; align-items: center;
+  gap: 4px 6px; margin: 6px 0; }
+.cmp-label { width: 40px; font-weight: 600; font-size: 13px;
   flex-shrink: 0; }
-.cmp-track { position: relative; flex: 1; min-width: 140px;
-  height: 30px; background: #eaeef2; border-radius: 7px;
+.cmp-val { width: 82px; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.cmp-val-away { text-align: right; }
+.cmp-val-home { text-align: left; }
+.cmp-track { position: relative; flex: 1; min-width: 110px;
+  height: 16px; background: #eaeef2; border-radius: 7px;
   margin-top: 14px; }
-.cmp-fill { position: absolute; left: 0; height: 11px;
+.cmp-net { position: absolute; top: 1px; bottom: 1px;
   border-radius: 6px; z-index: 1; }
-.cmp-away { top: 3px; background: #0969da; }
-.cmp-home { bottom: 3px; background: #d97706; }
+.cmp-net.cmp-away { background: #0969da; }
+.cmp-net.cmp-home { background: #d97706; }
 .cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
   width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
 .cmp-avg-label { position: absolute; left: 50%; top: -14px;
   transform: translateX(-50%); font-size: 10px; font-weight: 700;
   color: #1f2328; white-space: nowrap; z-index: 2; }
-.cmp-vals { width: 176px; text-align: right; font-size: 13px;
-  font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .pred-search { display: flex; flex-wrap: wrap; gap: 8px;
   align-items: center; margin: 12px 0 4px; }
 .pred-search input.filter { flex: 1; min-width: 200px; }
@@ -146,24 +157,21 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   .leaders { grid-template-columns: 1fr; }
   .matchup-cols { grid-template-columns: 1fr; }
   .hbar-val { width: 88px; }
-  .cmp-vals { width: 100%; text-align: left; padding-left: 52px; }
+  .cmp-label { width: 36px; }
+  .cmp-val { width: 72px; font-size: 12px; }
+  .cmp-track { min-width: 90px; }
   .hero { padding: 12px; }
   /* Phone: the sticky nav wraps to several lines tall (about 145px),
-     far more than the 40px the sticky table header assumes, so the
-     header sticks underneath the nav and covers the first row
-     (SHARP rank 1, Curry, was blanked out on NBA). Unstick both on
-     phones; nothing can overlap a row then. Desktop keeps sticky. */
+     so it is static here; nothing can overlap a row then. The
+     table header is static at every width since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 @media (max-width: 1020px) {
   /* Mid widths: the ten-link nav wraps to two lines (about 70px)
-     well before the 700px phone breakpoint, while the sticky
-     table header still assumes a one-line nav (top: 40px), so the
-     header would slide under the nav. Unstick both here too;
-     only viewports wide enough for a one-line nav keep sticky. */
+     well before the 700px phone breakpoint, so it is static
+     here too. The table header is static at every width
+     since Dec 2, 2026. */
   nav.topnav { position: static; }
-  table.ratings thead th { position: static; }
 }
 .note { color: #656d76; font-size: 14px; }
 .datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
@@ -217,18 +225,18 @@ table.gamelog { font-size: 13px; }
 <h1>James Graham III</h1>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../players/">Top players</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 <p class="subtitle"><a href="../teams/alabama-a-m-bulldogs.html">Alabama A&amp;M Bulldogs</a>
-&middot; Data through December 2, 2026 (1716 events, 1354 D1 games used)</p>
+&middot; Data through December 3, 2026 (1813 events, 1439 D1 games used)</p>
 <div class="profile-head"><img src="https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4711691.png" alt="James Graham III headshot"><div><div class="bio">G &middot; #34 &middot; 6 GP, 6 GS</div>
-<p>Team Net rank #266 &middot; 35.5 MPG, 66.6% of team minutes</p>
+<p>Team Net rank #273 &middot; 35.5 MPG, 66.6% of team minutes</p>
 <p class="note">Height, weight, and class year are not in this data yet (the roster pull has not run), so they are not shown here.</p></div></div>
 
 <h2>At a glance</h2>
-<div class="stat-grid"><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Our single-number rating for how much a player helps his team, centered so an average player scores about 0 and a star about +3 to +8.">RPR</span></div><div class="value">5.05</div><div class="rank">#27 of 2286 in the NCAA</div><div class="rank-bar"><span style="width:99%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per game.">PPG</span></div><div class="value">23.0</div><div class="rank">#11 of 5178 in the NCAA</div><div class="rank-bar"><span style="width:100%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Rebounds grabbed per game.">RPG</span></div><div class="value">3.5</div><div class="rank">#1439 of 5178 in the NCAA</div><div class="rank-bar"><span style="width:72%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Assists per game.">APG</span></div><div class="value">0.7</div><div class="rank">#2804 of 5178 in the NCAA</div><div class="rank-bar"><span style="width:46%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points the player produces per 100 possessions he uses, using the simplified formula with no assist credit.">ORtg (approx)</span></div><div class="value">130.8</div><div class="rank">#44 of 2286 in the NCAA</div><div class="rank-bar"><span style="width:98%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per shooting attempt, counting twos, threes, and free throws together.">TS%</span></div><div class="value">70.8%</div><div class="rank">#123 of 2286 in the NCAA</div><div class="rank-bar"><span style="width:95%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Steals per game.">SPG</span></div><div class="value">0.7</div><div class="rank">#1840 of 5178 in the NCAA</div><div class="rank-bar"><span style="width:64%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Blocks per game.">BPG</span></div><div class="value">1.3</div><div class="rank">#138 of 5178 in the NCAA</div><div class="rank-bar"><span style="width:97%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Extra points per game from threes and free throws above league average.">SHARP</span></div><div class="value">0.79</div><div class="rank">#90 of 1832 in the NCAA</div><div class="rank-bar"><span style="width:95%"></span></div></div></div>
+<div class="stat-grid"><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Our single-number rating for how much a player helps his team, centered so an average player scores about 0 and a star about +3 to +8.">RPR</span></div><div class="value">5.04</div><div class="rank">#24 of 2280 in the NCAA</div><div class="rank-bar"><span style="width:99%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per game.">PPG</span></div><div class="value">23.0</div><div class="rank">#8 of 5198 in the NCAA</div><div class="rank-bar"><span style="width:100%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Rebounds grabbed per game.">RPG</span></div><div class="value">3.5</div><div class="rank">#1430 of 5198 in the NCAA</div><div class="rank-bar"><span style="width:73%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Assists per game.">APG</span></div><div class="value">0.7</div><div class="rank">#2830 of 5198 in the NCAA</div><div class="rank-bar"><span style="width:46%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points the player produces per 100 possessions he uses, using the simplified formula with no assist credit.">ORtg (approx)</span></div><div class="value">130.8</div><div class="rank">#39 of 2280 in the NCAA</div><div class="rank-bar"><span style="width:98%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per shooting attempt, counting twos, threes, and free throws together.">TS%</span></div><div class="value">70.8%</div><div class="rank">#112 of 2280 in the NCAA</div><div class="rank-bar"><span style="width:95%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Steals per game.">SPG</span></div><div class="value">0.7</div><div class="rank">#1831 of 5198 in the NCAA</div><div class="rank-bar"><span style="width:65%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Blocks per game.">BPG</span></div><div class="value">1.3</div><div class="rank">#137 of 5198 in the NCAA</div><div class="rank-bar"><span style="width:97%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Extra points per game from threes and free throws above league average.">SHARP</span></div><div class="value">0.79</div><div class="rank">#95 of 1847 in the NCAA</div><div class="rank-bar"><span style="width:95%"></span></div></div></div>
 <p class="note">RPR is our own single-number rating, v1.2 centered so an average player scores about 0 and a star about +3 to +8, not KenPom's proprietary kPOY. ORtg (approx) is the simplified approximation (points per 100 possessions used, no assist credit), so it underrates playmakers; read it with %Poss. RPR, ORtg, and TS% ranks are among qualified D1 players (min 2 games, 40% of team minutes); other ranks are among all D1 players with a value for that stat; the bar shows the percentile (100% is best in the country).</p>
 
 <h2>RPR breakdown</h2>
 <div class="comp-chart"><div class="comp-row"><span>Scoring</span><span class="comp-track"><span class="comp-center"></span><span class="comp-fill pos" style="width:38.5%"></span></span><span class="comp-value">+6.17</span></div><div class="comp-row"><span>Playmaking</span><span class="comp-track"><span class="comp-center"></span><span class="comp-fill neg" style="width:6.0%"></span></span><span class="comp-value">-0.60</span></div><div class="comp-row"><span>Defense</span><span class="comp-track"><span class="comp-center"></span><span class="comp-fill pos" style="width:0.7%"></span></span><span class="comp-value">+0.07</span></div><div class="comp-row"><span>Rebounding</span><span class="comp-track"><span class="comp-center"></span><span class="comp-fill neg" style="width:5.9%"></span></span><span class="comp-value">-0.59</span></div></div>
-<p>RPR v1.2 <strong>5.05</strong> = scoring 6.17 + playmaking -0.60 + defense 0.07 + rebounding -0.59. Centered on league averages, so an average player scores about 0 and a star about +3 to +8, the same scale idea as the NBA site. Scoring is (ORtg - league ORtg) &times; possessions used per game / 100; each counting term is a per-40 rate minus the league per-40 rate, scaled by minutes played, with weights 0.5 playmaking, 1 defense, 0.25 rebounding. That is 130.8 ORtg against a league 95.7, 17.6 possessions used per game, 0.7 AST, 1.3 TO, 2.0 STL+BLK, 3.5 REB per game. Usage 24.4% of team possessions.</p>
+<p>RPR v1.2 <strong>5.04</strong> = scoring 6.17 + playmaking -0.60 + defense 0.07 + rebounding -0.59. Centered on league averages, so an average player scores about 0 and a star about +3 to +8, the same scale idea as the NBA site. Scoring is (ORtg - league ORtg) &times; possessions used per game / 100; each counting term is a per-40 rate minus the league per-40 rate, scaled by minutes played, with weights 0.5 playmaking, 1 defense, 0.25 rebounding. That is 130.8 ORtg against a league 95.7, 17.6 possessions used per game, 0.7 AST, 1.3 TO, 2.0 STL+BLK, 3.5 REB per game. Usage 24.4% of team possessions.</p>
 <p class="note">Bars are centered at 0, league average. Scoring is on a scale of plus or minus 8, playmaking, defense, and rebounding on a scale of plus or minus 5. Positive goes right, negative goes left.</p>
 
 <h2>Season line</h2>
@@ -256,7 +264,7 @@ table.gamelog { font-size: 13px; }
 <tr><td>Per game</td><td>0.7</td><td>1.3</td><td>2.0</td><td>3.3</td><td>1.7</td></tr>
 <tr><td>Per 40</td><td>0.8</td><td>1.5</td><td>2.3</td><td>3.8</td><td>1.9</td></tr>
 </tbody></table>
-<p>STL 0.7 per game (#1840 of 5178 in the NCAA) &middot; BLK 1.3 per game (#138 of 5178) &middot; STL+BLK 2.0 per game (#350 of 5178) &middot; DREB 3.3 per game (#735 of 5178).</p>
+<p>STL 0.7 per game (#1831 of 5198 in the NCAA) &middot; BLK 1.3 per game (#137 of 5198) &middot; STL+BLK 2.0 per game (#332 of 5198) &middot; DREB 3.3 per game (#715 of 5198).</p>
 <div class="shoot-row"><span>STL /40</span><span class="shoot-track"><span class="shoot-fill" style="width:25.0%"></span><span class="shoot-league" style="left:49.2%"></span></span><span>0.8 (league 1.5)</span></div><div class="shoot-row"><span>BLK /40</span><span class="shoot-track"><span class="shoot-fill" style="width:50.1%"></span><span class="shoot-league" style="left:23.2%"></span></span><span>1.5 (league 0.7)</span></div><div class="shoot-row"><span>DREB /40</span><span class="shoot-track"><span class="shoot-fill" style="width:31.3%"></span><span class="shoot-league" style="left:38.4%"></span></span><span>3.8 (league 4.6)</span></div>
 <p class="note">Bars are the player's per-40 rate; the grey tick is the league per-40 average. In the v1.2 RPR this defense is worth +0.07 points (STL+BLK above the league per-40 rate, scaled by minutes played) and rebounding adds -0.59.</p>
 <p class="note">Box-score defense only. Steals, blocks, defensive boards and fouls are what the ESPN box scores carry; there is no DRtg, opponent shooting or tracking in this data, so none is shown or invented.</p>
@@ -272,12 +280,12 @@ table.gamelog { font-size: 13px; }
 <p class="note">Most recent first. FG is made-attempted.</p>
 
 <h2>Teammates on the Alabama A&amp;M Bulldogs</h2>
-<ul><li>Sami Pissis (G, 13.8 PPG, RPR 1.51)</li><li>Stephaun Walker (F, 7.0 PPG, RPR -2.10)</li><li>Bilal Abdur-Rahman (G, 7.0 PPG, RPR -0.64)</li><li>Kevin Paul (F, 6.9 PPG, RPR -0.11)</li><li>Devin Brown (F, 9.1 PPG, RPR 1.56)</li><li>Jalen Carruth (G, 6.5 PPG, RPR 0.06)</li><li>Devontes Cobbs (G, 3.4 PPG, RPR -2.54)</li><li>Diovion Famakinde (G, 7.0 PPG, RPR -0.20)</li><li>Javantae Edwards (G, 3.0 PPG, RPR -1.16)</li><li>Jayden Jackson (G, 2.0 PPG, RPR -0.88)</li><li>David Meriwether (F, 1.7 PPG, RPR 0.14)</li><li>Nate Johnson (G, 12.0 PPG, RPR 6.18)</li></ul><p class="note">Teammates without a link have no profile page: profiles exist for players on top-25 teams, in the top 150 by RPR, and in the qualified top 25 by RPR.</p>
+<ul><li>Sami Pissis (G, 13.8 PPG, RPR 1.51)</li><li>Stephaun Walker (F, 7.0 PPG, RPR -2.10)</li><li>Bilal Abdur-Rahman (G, 7.0 PPG, RPR -0.64)</li><li>Kevin Paul (F, 6.9 PPG, RPR -0.12)</li><li>Devin Brown (F, 9.1 PPG, RPR 1.56)</li><li>Jalen Carruth (G, 6.5 PPG, RPR 0.06)</li><li>Devontes Cobbs (G, 3.4 PPG, RPR -2.54)</li><li>Diovion Famakinde (G, 7.0 PPG, RPR -0.21)</li><li>Javantae Edwards (G, 3.0 PPG, RPR -1.16)</li><li>Jayden Jackson (G, 2.0 PPG, RPR -0.88)</li><li>David Meriwether (F, 1.7 PPG, RPR 0.14)</li><li>Nate Johnson (G, 12.0 PPG, RPR 6.18)</li></ul><p class="note">Teammates without a link have no profile page: profiles exist for players on top-25 teams, in the top 150 by RPR, and in the qualified top 25 by RPR.</p>
 
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Data through December 2, 2026
-(1716 events, 1354 D1 games used). Built December 2, 2026. Not affiliated with KenPom.</p>
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Data through December 3, 2026
+(1813 events, 1439 D1 games used). Built December 4, 2026. Not affiliated with KenPom.</p>
 </footer>
 </body>
 </html>
