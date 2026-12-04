@@ -158,6 +158,34 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   align-items: baseline; justify-content: space-between; }
 .top5-head a { font-size: 14px; font-weight: 600;
   text-decoration: none; }
+/* Dec 4, 2026, content-first pass: every page opens with one
+   plain line a stranger can understand, then the main content.
+   The long explanations live in a Notes section at the bottom.
+   .lede is that one line. .stat-cards is the row of big numbers
+   on the Paper Portfolio page, with the bankroll chart under it. */
+.lede { font-size: 15px; color: #1f2328; margin: 6px 0 12px; }
+.lede-note { font-size: 14px; color: #7a4a00; margin: -6px 0 12px; }
+.stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; }
+@media (min-width: 700px) {
+  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+}
+.stat-card { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; }
+.stat-card .stat-label { font-size: 12px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: #656d76; }
+.stat-card .stat-value { font-size: 26px; font-weight: 700;
+  line-height: 1.2; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.stat-card .stat-sub { font-size: 13px; color: #656d76; }
+.stat-card .stat-value.down { color: #b42318; }
+.stat-card .stat-value.up { color: #1a7f37; }
+.bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
+  color: #656d76; margin: 0 0 4px; }
+.bankroll-chart svg { display: block; width: 100%; height: auto; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
