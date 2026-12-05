@@ -2211,7 +2211,7 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins):
     return (cards
             + "<div class=\"bankroll-chart\">"
             "<p class=\"chart-title\">Bankroll over time, primary "
-            "rule (edge 3+, tiered, $100 max a night)</p>"
+            "rule (edge 3+, tiered $5 unit, no nightly cap)</p>"
             + svg + "</div>")
 
 
@@ -2221,12 +2221,12 @@ def paper_portfolio_section():
     Paper only, no real money. One row per game, latest forecast
     before tipoff, bet side is the model side of the market line,
     odds -110 flat: a win pays stake times 10/11, a loss is the
-    full stake. Bankroll is $1,000 paper, 1 unit is $10 (1%).
-    Primary rule, pre-committed Dec 2, 2026: bet only when the
-    model disagrees with the market by at least 3 points, tiered
-    1u for 3 to 4.9 pts, 2u for 5 to 7.9 pts, 3u for 8+ pts, max
-    3u per game and max 10u ($100) exposure per night, strongest
-    edge first. The flat $10 views and the weighted benchmarks
+    full stake. Bankroll is $1,000 paper, 1 unit is $5 (0.5%).
+    Primary rule, changed Dec 4, 2026 (Ron asked for all bets):
+    bet every game where the model disagrees with the market by
+    at least 3 points, tiered 1u for 3 to 4.9 pts, 2u for 5 to
+    7.9 pts, 3u for 8+ pts, max 3u ($15) per game, no nightly
+    cap. The flat $10 views and the weighted benchmarks
     are shown next to it, so no single threshold is cherry
     picked. All numbers are recomputed from the scored log on
     every build, no trades are invented.
@@ -2259,7 +2259,7 @@ def paper_portfolio_section():
         a = abs(edge)
         return 3 if a >= 8 else 2 if a >= 5 else 1
 
-    def weighted_stats(sel, base=10.0):
+    def weighted_stats(sel, base=5.0):
         n = len(sel)
         w = sum(int(r["edge_cover"]) for r in sel)
         staked = sum(tier_units(float(r["edge"])) * base for r in sel)
@@ -2282,8 +2282,8 @@ def paper_portfolio_section():
     w2 = weighted_stats(e2)
     w3 = weighted_stats(e3)
 
-    # Primary portfolio: edge 3+, tiered, $100 max per night,
-    # strongest edge first each night.
+    # Primary portfolio: edge 3+, tiered $5 unit, no nightly cap.
+    # Every edge 3+ game is bet, Dec 4, 2026 change.
     from collections import defaultdict
     by_day = defaultdict(list)
     for r in e3:
@@ -2302,10 +2302,7 @@ def paper_portfolio_section():
         day_bets = 0
         day_wins = 0
         for r in day:
-            stake = tier_units(float(r["edge"])) * 10.0
-            if day_staked + stake > 100.0:
-                skipped += 1
-                continue
+            stake = tier_units(float(r["edge"])) * 5.0
             win = r["edge_cover"] == "1"
             bets += 1
             wins += win
@@ -2357,9 +2354,9 @@ def paper_portfolio_section():
              "We start with $1,000 of fake money. No real money "
              "goes in, and no real bets are placed.</p>"
              "<p><strong>The bankroll is $1,000.</strong> One unit "
-             "is $10, which is 1% of the bankroll. A win at -110 "
-             "odds pays $9.09 on a $10 bet. A loss costs the full "
-             "$10.</p>"
+             "is $5, which is 0.5% of the bankroll. A win at -110 "
+             "odds pays $4.55 on a $5 bet. A loss costs the full "
+             "$5.</p>"
              "<p><strong>We always bet our side.</strong> Our side "
              "is the team our guess favors against the Vegas "
              "line. We use the latest guess from before tipoff. "
@@ -2372,15 +2369,13 @@ def paper_portfolio_section():
              "gap is under 3 points, we skip the game.</p>"
              "<h3>How much we bet</h3>"
              "<p><strong>Tiered means the bet size grows with the "
-             "gap.</strong> A gap of 3 to 4.9 points is $10. A "
-             "gap of 5 to 7.9 points is $20. A gap of 8 or more "
-             "points is $30.</p>"
-             "<p><strong>Max $30 on one game.</strong> "
-             "<strong>Max $100 at risk in one night.</strong> "
-             "When a night has more games than the $100 cap "
-             "allows, we take the biggest gaps first and skip "
-             "the rest. This stops one game, or one big night, "
-             "from risking the whole bankroll.</p>"
+             "gap.</strong> A gap of 3 to 4.9 points is $5. A "
+             "gap of 5 to 7.9 points is $10. A gap of 8 or more "
+             "points is $15.</p>"
+             "<p><strong>Max $15 on one game.</strong> "
+             "<strong>No nightly cap.</strong> "
+             "We bet every game with a gap of 3 or more points, "
+             "so no game is skipped because the night is busy.</p>"
              "<p><strong>Cover means our side won the bet.</strong> "
              "It beat the Vegas line. It does not mean our team "
              "won the game.</p>"
@@ -2415,8 +2410,8 @@ def paper_portfolio_section():
            "<h3>Simple metrics: $10 a bet</h3>",
            "<p>Each row below uses a flat $10 per bet. The "
            "weighted rows use bigger bets when the gap is "
-           "bigger: $10 for a small gap, $20 for 5 or more "
-           "points, $30 for 8 or more points.</p>",
+           "bigger: $5 for a small gap, $10 for 5 or more "
+           "points, $15 for 8 or more points.</p>",
            '<div class="table-scroll"><table class="preds">'
            "<thead><tr><th>Set</th><th>Bets</th><th>Cover</th>"
            "<th>Staked</th><th>Profit</th><th>ROI</th>"
@@ -2431,13 +2426,12 @@ def paper_portfolio_section():
            stat_row("Weighted, edge 3+ pts", w3, ""),
            "</tbody></table></div>",
            f'<p class="note">Primary portfolio (edge 3+, '
-           f"tiered, $100 max per night): {bets} bets, "
+           f"tiered $5 unit, no nightly cap): {bets} bets, "
            f"{wins} wins ({(wins / bets if bets else 0):.1%} cover), "
            f"staked {money(primary_staked)}, profit "
            f"{money(primary_profit)}, bankroll "
            f"{money(bal)} from $1,000, worst drawdown "
-           f"{max_dd:.1%}. {skipped} bets skipped because of "
-           f"the nightly cap. Edge 2+ pts won {pct(s2['rate'])} "
+           f"{max_dd:.1%}. No bets skipped. Edge 2+ pts won {pct(s2['rate'])} "
            f"of bets (p {sig2['p']:.3f} vs breakeven) and edge "
            f"3+ pts won {pct(s3['rate'])} "
            f"(p {sig3['p']:.3f} vs breakeven) on these samples. "
@@ -2484,20 +2478,15 @@ def paper_portfolio_section():
         upcoming.sort(key=lambda r: (r["date"],
                                      -abs(float(r["edge"]))))
         if upcoming:
-            from collections import defaultdict as _dd
-            cap = _dd(float)
             open_rows = []
             for r in upcoming:
-                stake = tier_units(float(r["edge"])) * 10.0
-                if cap[r["date"]] + stake > 100.0:
-                    continue
-                cap[r["date"]] += stake
+                stake = tier_units(float(r["edge"])) * 5.0
                 fav = r["home"] if float(r["margin"]) >= 0 else r["away"]
                 open_rows.append((r, stake, fav))
             out.append("<h3>Open paper bets (latest slate, not yet settled)</h3>")
             out.append("<p>These come from the latest predictions "
                        "file. Only gaps of 3 or more points, same "
-                       "bet sizes, same $100 nightly cap. These "
+                       "bet sizes, no nightly cap. These "
                        "are fake-money bets placed before the game "
                        "starts. They settle once the game is "
                        "scored.</p>")
@@ -2518,8 +2507,7 @@ def paper_portfolio_section():
             out.append("</tbody></table></div>")
             out.append(f'<p class="note">{len(open_rows)} open '
                        f"paper bets, {money(sum(s for _, s, _ in open_rows))} "
-                       f"at risk. {len(upcoming) - len(open_rows)} "
-                       f"edge games were left out by the nightly cap.</p>")
+                       f"at risk. No edge games were left out.</p>")
     out.append("<h3>What would change the verdict</h3>")
     out.append("<p>What would change our mind: one rule that wins "
                "the bet more than 52.4% of the time, on at least "
