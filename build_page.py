@@ -1581,9 +1581,7 @@ def _scorecard_html():
             "prediction_scores.csv</a> and the written report in "
             "<a href=\"https://github.com/RD3-LIL/RonPom/blob/main/"
             "comparisons/live_predictions_scorecard.md\">"
-            "live_predictions_scorecard.md</a>. The betting log "
-            "lives here, paper only: "
-            "<a href=\"paper-portfolio.html\">paper portfolio</a>."
+            "live_predictions_scorecard.md</a>."
             f"{warn}</p>")
 
 
@@ -2047,10 +2045,15 @@ def predictions_section():
         out.append("<p>No trap games in this window. That usually "
                    "means few market lines are out yet, since a "
                    "market gap is required for a trap.</p>")
+    # Winner-picking stats stay visible on this page (Dec 5,
+    # 2026, Ron): the scorecard lives here, out in the open
+    # below the games, not only inside the collapsed notes.
+    # The Paper Portfolio itself is hidden for now, the
+    # scorecard is not the portfolio.
+    out.append(_scorecard_html())
     out.append("<div class=\"site-notes\"><details>"
                "<summary>How this works</summary>"
                + intro + trap_intro
-               + _scorecard_html()
                + _spread_backtest_html()
                + "</details></div>")
     out.append("</section>")
@@ -2652,12 +2655,14 @@ def _nav_html(prefix=""):
     """The shared topnav, on every page the builder writes.
     prefix is "../" for pages under teams/ or players/.
     Ask was removed Dec 2, 2026 (parked, see build_chat_data.py);
-    it is deliberately not in this list."""
+    it is deliberately not in this list. Paper Portfolio was
+    hidden Dec 5, 2026 (Ron: keep tracking it, remove it from
+    the page for now); it is still built locally, just not
+    linked here."""
     links = [("index.html", "Home"),
              ("ratings.html", "Ratings"),
              ("players.html", "Players"),
              ("predictions.html", "Predictions"),
-             ("paper-portfolio.html", "Paper Portfolio"),
              ("distributions.html", "Distributions"),
              ("3season.html", "3-Season"),
              ("shot-profiles.html", "Shot Profiles"),
@@ -3932,7 +3937,11 @@ def main():
                 logs_seasons=())
 
     # Paper Portfolio: paper betting log, recomputed from
-    # data/prediction_scores.csv on every build.
+    # data/prediction_scores.csv on every build. Dec 5, 2026:
+    # still built and still tracked (score_predictions.py
+    # keeps scoring it), just not linked from the nav, the
+    # home hub, or the predictions scorecard, so it is easy
+    # to bring back by re-adding those three links.
     _write_page("paper-portfolio.html", "Paper Portfolio",
                 nav_only + paper_portfolio_section(),
                 logs_seasons=())
@@ -3982,8 +3991,8 @@ def main():
          "Player leaders and every player with a profile."),
         ("predictions.html", "Predictions",
          "Spreads for the next 3 days, trap games, full matchups."),
-        ("paper-portfolio.html", "Paper Portfolio",
-         "Paper betting log. Paper only, no proven edge yet."),
+        # Paper Portfolio card removed Dec 5, 2026 (Ron: keep
+        # tracking it, hide it for now). Still built locally.
         ("distributions.html", "Distributions",
          "How every D1 player is spread across each stat."),
         ("3season.html", "3-Season",
