@@ -131,7 +131,7 @@ jobs:
           python3 player_profiles.py --season 2025-26
 
       - name: Daily fetch, rebuild and push
-        run: ./daily_update.sh --push-git
+        run: bash daily_update.sh --push-git
 
       - name: Save pipeline state
         # Only on success: a failed run must not save a
