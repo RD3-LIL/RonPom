@@ -180,7 +180,7 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 10px; margin: 12px 0; }
 @media (min-width: 700px) {
-  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+  .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
 .stat-card { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; }
@@ -194,10 +194,24 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-card .stat-value.down { color: #b42318; }
 .stat-card .stat-value.up { color: #1a7f37; }
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; margin: 12px 0; }
+  padding: 12px 14px; background: #fff; margin: 12px 0;
+  position: relative; }
+.bankroll-tip { position: absolute; background: #1f2328;
+  color: #fff; padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; white-space: nowrap; pointer-events: none;
+  z-index: 10; transform: translate(-50%, -100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
+.bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
+  margin: 8px 0 0; }
+.bankroll-dot { cursor: pointer; }
+.bankroll-dot:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.bankroll-night { margin-top: 12px; }
+.bankroll-night h4 { margin: 0 0 6px; font-size: 14px; }
+.bankroll-night td.won { color: #1a7f37; font-weight: 700; }
+.bankroll-night td.lost { color: #b42318; font-weight: 700; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -253,8 +267,8 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 5:22 PM CT · 1,813 events, 1,439 D1 games used</p>
-<nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="paper-portfolio.html">Paper Portfolio</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="how-to-read"><h2>How to read this</h2>
+<p class="datestamp">Ratings through Dec 3 games, built December 5, 2026, 12:03 AM CT · 1,813 events, 1,439 D1 games used</p>
+<nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="how-to-read"><h2>How to read this</h2>
     <p><strong>Getting around</strong>: the bar at the top links to
     Ratings (the 2026-27 table), Players (player leaders and every
     player with a profile), Predictions (spreads and matchup detail),
@@ -338,7 +352,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
     backtest says it predicts worse.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 5, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 <script>var GAME_LOGS = {};</script>
@@ -574,6 +588,63 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
   }
   applyPredSearch();
 })();
+// Paper Portfolio bankroll chart: hover a dot for a tooltip
+// with that night's profit/loss and win rate. The native SVG
+// <title> tooltip did not show up for Ron (Dec 4), so this is
+// a real div positioned over the dot, shown on mouseenter and
+// hidden on mouseleave.
+(function () {
+  var chart = document.querySelector(".bankroll-chart");
+  if (!chart) return;
+  var tip = document.createElement("div");
+  tip.className = "bankroll-tip";
+  tip.style.display = "none";
+  chart.appendChild(tip);
+  document.querySelectorAll("circle.bankroll-dot").forEach(function (dot) {
+    function showTip() {
+      var text = dot.getAttribute("data-tip");
+      if (!text) return;
+      tip.textContent = text;
+      tip.style.display = "block";
+      var r = dot.getBoundingClientRect();
+      var c = chart.getBoundingClientRect();
+      tip.style.left = (r.left - c.left + r.width / 2) + "px";
+      tip.style.top = (r.top - c.top - 8) + "px";
+    }
+    function hideTip() {
+      tip.style.display = "none";
+    }
+    dot.addEventListener("mouseenter", showTip);
+    dot.addEventListener("mousemove", showTip);
+    dot.addEventListener("mouseleave", hideTip);
+  });
+})();
+// Paper Portfolio bankroll chart: tap a dot to see that
+// night's bets. Each dot carries data-date, each detail panel
+// is bankroll-night-<date>. Tapping again, or another dot,
+// closes it. Keyboard: Enter or Space on a focused dot.
+document.querySelectorAll("circle.bankroll-dot").forEach(function (dot) {
+  function toggleDot() {
+    var date = dot.getAttribute("data-date");
+    var panel = document.getElementById("bankroll-night-" + date);
+    if (!panel) return;
+    var wasOpen = panel.style.display !== "none";
+    document.querySelectorAll(".bankroll-night").forEach(function (p) {
+      p.style.display = "none";
+    });
+    if (!wasOpen) {
+      panel.style.display = "";
+      panel.scrollIntoView({behavior: "smooth", block: "nearest"});
+    }
+  }
+  dot.addEventListener("click", toggleDot);
+  dot.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleDot();
+    }
+  });
+});
 // Team names in the ratings tables and the top-players table
 // are plain links to teams/<slug>.html, so they need no
 // handler here. Clicking a team row anywhere else still opens
