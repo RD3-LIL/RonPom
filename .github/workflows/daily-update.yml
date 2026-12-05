@@ -15,17 +15,26 @@
 #                           file fetch_season rebuilds games JSON
 #                           from. Without it a 3-day fetch would
 #                           build a games file with 3 days in it.
-#   data/raw/summary/       full ESPN summaries (2025-26 + 2026-27,
-#                           ~3.2 GB) - player_profiles.py reads ALL
+#   data/raw/summary/       full ESPN summaries (2024-25 + 2025-26
+#                           + 2026-27) - player_profiles.py reads ALL
 #                           of them every run to build players JSON.
-#   data/players_*.json, data/games_2026_27.json, data/teams.json,
+#   data/players_*.json, data/games_2024_25.json,
+#   data/games_2025_26.json, data/games_2026_27.json, data/teams.json,
 #   data/fetch_state.json (small, rebuilt from the above).
 # That state lives in an actions/cache entry (key ronpom-state-v1,
 # suffixed with the run id so each run saves a fresh copy; the
 # 10 GB repo cap evicts old ones). On a COLD cache (first run)
-# the workflow bootstraps by fetching both full seasons from
-# ESPN: 2025-26 is ~5,752 summaries at ~1.2 s each, so the first
-# run takes 2-3 hours. The 2026-27 bootstrap fetches from
+# the workflow bootstraps by fetching all three full seasons from
+# ESPN: 2025-26 is ~5,752 summaries at ~1.2 s each, 2024-25 is
+# about the same size, so the first run takes 4-5 hours.
+# build_page.py needs data/games_2024_25.json (Dec 5, 2026 fix):
+# it loops SEASONS 2024-25, 2025-26, 2026-27 at startup to build
+# the conference map, and the Dec 5 cold run failed with
+# FileNotFoundError because the bootstrap only fetched 2025-26
+# and 2026-27 and the cache only restored games_2026_27.json.
+# The cache lists must carry games_2024_25.json AND
+# games_2025_26.json, or the next warm run fails on 2025-26
+# instead (the save list omitted it too). The 2026-27 bootstrap fetches from
 # 2026-11-02 through TODAY (explicit --end; fetch_full.py's
 # SEASONS end for 2026-27 is also today at import, as a
 # backstop). After the 2025-26 fetch the bootstrap rebuilds
@@ -96,6 +105,8 @@ jobs:
           path: |
             data/parsed
             data/fetch_state.json
+            data/games_2024_25.json
+            data/games_2025_26.json
             data/games_2026_27.json
             data/players_2025_26.json
             data/players_2026_27.json
@@ -116,8 +127,9 @@ jobs:
         # matched key is the real cold-cache signal.
         if: steps.state-cache.outputs.cache-matched-key == ''
         run: |
-          echo "Cold cache: fetching both full seasons from ESPN."
-          echo "2025-26 is ~5,752 summaries, expect 2+ hours."
+          echo "Cold cache: fetching all three full seasons from ESPN."
+          echo "2024-25 and 2025-26 are ~5,700 summaries each, expect 4-5 hours total."
+          python3 fetch_full.py --season 2024-25
           python3 fetch_full.py --season 2025-26
           # 2026-27 from the season opener through TODAY: the
           # explicit --end is what makes the bootstrap fetch the
@@ -131,7 +143,7 @@ jobs:
           python3 player_profiles.py --season 2025-26
 
       - name: Daily fetch, rebuild and push
-        run: bash daily_update.sh --push-git
+        run: ./daily_update.sh --push-git
 
       - name: Save pipeline state
         # Only on success: a failed run must not save a
@@ -145,6 +157,8 @@ jobs:
           path: |
             data/parsed
             data/fetch_state.json
+            data/games_2024_25.json
+            data/games_2025_26.json
             data/games_2026_27.json
             data/players_2025_26.json
             data/players_2026_27.json
