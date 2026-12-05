@@ -2131,7 +2131,7 @@ def _hero_html(team, season, d):
 
 
 def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
-                         night_details=None):
+                         night_details=None, staked=None):
     """Bankroll visual for the Paper Portfolio page: four big
     numbers, then an SVG line of the bankroll by night.
     night_rows is (date, bets, wins, staked, profit, balance).
@@ -2162,6 +2162,11 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
         "Bets</div>"
         f"<div class=\"stat-value\">{bets}</div>"
         f"<div class=\"stat-sub\">{wins} wins</div></div>"
+        "<div class=\"stat-card\"><div class=\"stat-label\">"
+        "Staked</div>"
+        f"<div class=\"stat-value\">"
+        f"{_money(staked) if staked is not None else '-'}</div>"
+        "<div class=\"stat-sub\">total bet</div></div>"
         "<div class=\"stat-card\"><div class=\"stat-label\">"
         "Cover</div>"
         f"<div class=\"stat-value\">{cover:.1%}</div>"
@@ -2203,11 +2208,13 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
                f"({win_pct:.1%}), bankroll {_money(nr[5])}")
         dot_parts.append(
             f"<circle class=\"bankroll-dot\" data-date=\"{d}\" "
+            f"data-tip=\"{tip}\" "
             f"tabindex=\"0\" role=\"button\" "
             f"aria-label=\"{ds}, bankroll {_money(v)}\" "
             f"cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" r=\"12\" "
             f"fill=\"transparent\"><title>{tip}</title></circle>"
             f"<circle class=\"bankroll-dot\" data-date=\"{d}\" "
+            f"data-tip=\"{tip}\" "
             f"cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" r=\"5\" "
             "fill=\"#0969da\" stroke=\"#fff\" stroke-width=\"1\">"
             f"<title>{tip}</title></circle>")
@@ -2510,7 +2517,8 @@ def paper_portfolio_section():
            "<p class=\"lede\">Fake-money bets on the model vs the "
            "market. Started with $1,000. No real money.</p>",
            _bankroll_chart_html(night_rows, bal, primary_profit,
-                                bets, wins, night_details),
+                                bets, wins, night_details,
+                                primary_staked),
            f'<p class="datestamp">Scored {len(scored)} games '
            f"with a market line, {first} to {last}, "
            f"{nights} betting nights.</p>",
@@ -3130,7 +3138,7 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 10px; margin: 12px 0; }
 @media (min-width: 700px) {
-  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+  .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
 .stat-card { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; }
@@ -3144,7 +3152,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-card .stat-value.down { color: #b42318; }
 .stat-card .stat-value.up { color: #1a7f37; }
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; margin: 12px 0; }
+  padding: 12px 14px; background: #fff; margin: 12px 0;
+  position: relative; }
+.bankroll-tip { position: absolute; background: #1f2328;
+  color: #fff; padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; white-space: nowrap; pointer-events: none;
+  z-index: 10; transform: translate(-50%, -100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
@@ -3439,6 +3453,37 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
     });
   }
   applyPredSearch();
+})();
+// Paper Portfolio bankroll chart: hover a dot for a tooltip
+// with that night's profit/loss and win rate. The native SVG
+// <title> tooltip did not show up for Ron (Dec 4), so this is
+// a real div positioned over the dot, shown on mouseenter and
+// hidden on mouseleave.
+(function () {
+  var chart = document.querySelector(".bankroll-chart");
+  if (!chart) return;
+  var tip = document.createElement("div");
+  tip.className = "bankroll-tip";
+  tip.style.display = "none";
+  chart.appendChild(tip);
+  document.querySelectorAll("circle.bankroll-dot").forEach(function (dot) {
+    function showTip() {
+      var text = dot.getAttribute("data-tip");
+      if (!text) return;
+      tip.textContent = text;
+      tip.style.display = "block";
+      var r = dot.getBoundingClientRect();
+      var c = chart.getBoundingClientRect();
+      tip.style.left = (r.left - c.left + r.width / 2) + "px";
+      tip.style.top = (r.top - c.top - 8) + "px";
+    }
+    function hideTip() {
+      tip.style.display = "none";
+    }
+    dot.addEventListener("mouseenter", showTip);
+    dot.addEventListener("mousemove", showTip);
+    dot.addEventListener("mouseleave", hideTip);
+  });
 })();
 // Paper Portfolio bankroll chart: tap a dot to see that
 // night's bets. Each dot carries data-date, each detail panel
