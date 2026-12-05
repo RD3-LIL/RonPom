@@ -1442,6 +1442,66 @@ def _live_calibration_html():
             "</tbody></table></div>")
 
 
+def _spread_banner_html():
+    """Big win-rate stat at the top of Predictions (Dec 5, 2026,
+    Ron: show our win rate at choosing the right side of the
+    market spread, right at the beginning).
+
+    Headline is the betting rule the site actually uses: games
+    where our guess was at least 3 points away from the Vegas
+    line. The other two cards stop it being cherry-picked:
+    every spread pick with a line, and picking the winner
+    outright. All numbers recomputed from
+    data/prediction_scores.csv, with the breakeven and the
+    full-season backtest next to them, so 53% is never read
+    as a proven edge on its own.
+    """
+    if not SCORES_CSV.exists():
+        return ""
+    rows = read_csv(SCORES_CSV)
+    if not rows:
+        return ""
+    edge_rows = [r for r in rows
+                 if r.get("edge") and abs(float(r["edge"])) >= 3
+                 and r.get("edge_cover") != ""]
+    all_spread = [r for r in rows if r.get("edge_cover") != ""]
+    if not edge_rows or not all_spread:
+        return ""
+    edge_wins = sum(int(r["edge_cover"]) for r in edge_rows)
+    edge_rate = edge_wins / len(edge_rows)
+    all_wins = sum(int(r["edge_cover"]) for r in all_spread)
+    all_rate = all_wins / len(all_spread)
+    acc_wins = sum(int(r["correct_pick"]) for r in rows)
+    acc_rate = acc_wins / len(rows)
+    sig = _edge_significance(edge_rate, len(edge_rows))
+    sig_txt = ("not significant yet"
+               if sig is None or sig["p"] >= 0.05 else "significant")
+    return (
+        "<div class=\"stat-cards\">"
+        "<div class=\"stat-card\"><div class=\"stat-label\">"
+        "Right side of the spread</div>"
+        f"<div class=\"stat-value\">{edge_rate:.1%}</div>"
+        f"<div class=\"stat-sub\">{edge_wins} of {len(edge_rows)} "
+        "games, 3+ pts vs Vegas</div></div>"
+        "<div class=\"stat-card\"><div class=\"stat-label\">"
+        "All spread picks</div>"
+        f"<div class=\"stat-value\">{all_rate:.1%}</div>"
+        f"<div class=\"stat-sub\">{all_wins} of {len(all_spread)} "
+        "games with a line</div></div>"
+        "<div class=\"stat-card\"><div class=\"stat-label\">"
+        "Picked the winner</div>"
+        f"<div class=\"stat-value\">{acc_rate:.1%}</div>"
+        f"<div class=\"stat-sub\">{acc_wins} of {len(rows)} "
+        "scored games</div></div>"
+        "</div>"
+        "<p class=\"note\">Right side of the spread means the "
+        "final score landed on our side of the Vegas line. "
+        "You need 52.4% to break even, and "
+        f"{edge_rate:.1%} on {len(edge_rows)} games "
+        f"is {sig_txt} (full-season backtest: 50.6% on 3,104 "
+        "games). No proven edge yet.</p>")
+
+
 def _scorecard_html():
     """Live scorecard from data/prediction_scores.csv, if any.
 
@@ -1885,6 +1945,7 @@ def predictions_section():
                 + ". Fresh predictions come from the 6 AM daily "
                 "run, which runs predict.py after the ratings "
                 "rebuild; this build did not regenerate them.</p>"
+                + _spread_banner_html()
                 + _scorecard_html() + _spread_backtest_html()
                 + "</section>")
     dates = sorted({r["date"] for r in rows})
@@ -1932,6 +1993,7 @@ def predictions_section():
            + (f" ({date_range})" if date_range else "")
            + ". Model spread vs the Vegas line. Tap a game for "
            "the full matchup.</p>",
+           _spread_banner_html(),
            "<div class=\"pred-search\">"
            "<input id=\"pred-search\" class=\"filter\" type=\"search\" "
            "placeholder=\"Search for a game or team...\" "
