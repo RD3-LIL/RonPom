@@ -2197,15 +2197,20 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
             continue
         d = night_rows[i - 1][0]
         ds = f"{d[4:6]}/{d[6:8]}"
+        nr = night_rows[i - 1]
+        win_pct = nr[2] / nr[1] if nr[1] else 0.0
+        tip = (f"{ds}: {_signed(nr[4])}, {nr[2]} of {nr[1]} won "
+               f"({win_pct:.1%}), bankroll {_money(nr[5])}")
         dot_parts.append(
             f"<circle class=\"bankroll-dot\" data-date=\"{d}\" "
             f"tabindex=\"0\" role=\"button\" "
             f"aria-label=\"{ds}, bankroll {_money(v)}\" "
             f"cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" r=\"12\" "
-            "fill=\"transparent\"/>"
+            f"fill=\"transparent\"><title>{tip}</title></circle>"
             f"<circle class=\"bankroll-dot\" data-date=\"{d}\" "
             f"cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" r=\"5\" "
-            "fill=\"#0969da\" stroke=\"#fff\" stroke-width=\"1\"/>")
+            "fill=\"#0969da\" stroke=\"#fff\" stroke-width=\"1\">"
+            f"<title>{tip}</title></circle>")
     dots = "".join(dot_parts)
     base_y = _y(1000.0)
     svg = (
@@ -2240,7 +2245,8 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
     details = ""
     if night_details:
         parts = ["<p class=\"chart-hint\">Tap a dot on the chart "
-                 "to see that night's bets.</p>"]
+                 "to see that night's bets. Hover over a dot to "
+                 "see that night's profit or loss and win rate.</p>"]
         for nr in night_rows:
             d = nr[0]
             bets_d = night_details.get(d, [])
