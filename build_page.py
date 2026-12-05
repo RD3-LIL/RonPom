@@ -2130,11 +2130,16 @@ def _hero_html(team, season, d):
 
 
 
-def _bankroll_chart_html(night_rows, bal, profit, bets, wins):
+def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
+                         night_details=None):
     """Bankroll visual for the Paper Portfolio page: four big
     numbers, then an SVG line of the bankroll by night.
     night_rows is (date, bets, wins, staked, profit, balance).
-    All numbers come from the scored log, nothing invented."""
+    night_details is {date: [bet, ...]} where each bet has
+    game, score, model, market, edge, stake, bet_team, won,
+    pnl. Dots are clickable: tapping one shows that night's
+    bets below the chart. All numbers come from the scored
+    log, nothing invented."""
     def _money(x):
         return f"${x:,.2f}" if abs(x) >= 100 else f"${x:.2f}"
 
@@ -2180,9 +2185,28 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins):
         return y0 + (ymax - v) / (ymax - ymin) * (y1 - y0)
     pts = " ".join(f"{_x(i):.1f},{_y(v):.1f}"
                    for i, v in enumerate(values))
-    dots = "".join(
-        f"<circle cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" r=\"3\" "
-        "fill=\"#0969da\"/>" for i, v in enumerate(values))
+    # Clickable dots: the Start dot is plain, every night dot
+    # carries its date. A wide transparent hit circle makes
+    # each dot easy to tap on a phone (Dec 4, 2026).
+    dot_parts = []
+    for i, v in enumerate(values):
+        if i == 0:
+            dot_parts.append(
+                f"<circle cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" "
+                "r=\"3\" fill=\"#0969da\"/>")
+            continue
+        d = night_rows[i - 1][0]
+        ds = f"{d[4:6]}/{d[6:8]}"
+        dot_parts.append(
+            f"<circle class=\"bankroll-dot\" data-date=\"{d}\" "
+            f"tabindex=\"0\" role=\"button\" "
+            f"aria-label=\"{ds}, bankroll {_money(v)}\" "
+            f"cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" r=\"12\" "
+            "fill=\"transparent\"/>"
+            f"<circle class=\"bankroll-dot\" data-date=\"{d}\" "
+            f"cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" r=\"5\" "
+            "fill=\"#0969da\" stroke=\"#fff\" stroke-width=\"1\"/>")
+    dots = "".join(dot_parts)
     base_y = _y(1000.0)
     svg = (
         "<svg viewBox=\"0 0 600 200\" role=\"img\" "
@@ -2208,11 +2232,51 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins):
         f"<text x=\"{_x(n - 1):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" "
         f"fill=\"#656d76\" text-anchor=\"end\">{labels[-1]}</text>"
         "</svg>")
+    # Detail panels, one per night, hidden until its dot is
+    # tapped. Losses first, so the games that lost that night
+    # are at the top. Each row shows the game, the final score,
+    # the model and market spreads, the edge, the bet, and
+    # whether it won or lost.
+    details = ""
+    if night_details:
+        parts = ["<p class=\"chart-hint\">Tap a dot on the chart "
+                 "to see that night's bets.</p>"]
+        for nr in night_rows:
+            d = nr[0]
+            bets_d = night_details.get(d, [])
+            if not bets_d:
+                continue
+            ds = f"{d[4:6]}/{d[6:8]}"
+            rows = "".join(
+                f"<tr><td>{html.escape(b['game'])}</td>"
+                f"<td>{html.escape(b['score'])}</td>"
+                f"<td>{html.escape(b['model'])}</td>"
+                f"<td>{html.escape(b['market'])}</td>"
+                f"<td>{b['edge']:+.1f}</td>"
+                f"<td>{_money(b['stake'])} on "
+                f"{html.escape(b['bet_team'])}</td>"
+                f"<td class=\"{'won' if b['won'] else 'lost'}\">"
+                f"{'Won' if b['won'] else 'Lost'}</td>"
+                f"<td>{_signed(b['pnl'])}</td></tr>"
+                for b in bets_d)
+            parts.append(
+                f"<div class=\"bankroll-night\" id=\"bankroll-night-{d}\" "
+                "style=\"display:none\">"
+                f"<h4>{ds}: {nr[1]} bets, {nr[2]} won, "
+                f"staked {_money(nr[3])}, {_signed(nr[4])}, "
+                f"bankroll {_money(nr[5])}</h4>"
+                "<div class=\"table-scroll\"><table class=\"preds\">"
+                "<thead><tr><th>Game</th><th>Final score</th>"
+                "<th>Model</th><th>Market</th><th>Edge</th>"
+                "<th>Bet</th><th>Result</th><th>P/L</th>"
+                "</tr></thead><tbody>"
+                + rows + "</tbody></table></div></div>")
+        details = "".join(parts)
     return (cards
             + "<div class=\"bankroll-chart\">"
             "<p class=\"chart-title\">Bankroll over time, primary "
             "rule (edge 3+, tiered $5 unit, no nightly cap)</p>"
-            + svg + "</div>")
+            + svg + details + "</div>")
 
 
 def paper_portfolio_section():
@@ -2316,6 +2380,43 @@ def paper_portfolio_section():
             max_dd = max(max_dd, (peak - bal) / peak if peak else 0.0)
         night_rows.append((d, day_bets, day_wins, day_staked,
                            day_profit, bal))
+    # Per-night bet details for the clickable chart dots.
+    # Bet side is the model side of the market line: home when
+    # the edge is positive, away when it is negative. Losses
+    # first in each night, so the games that lost are on top.
+    night_details = {}
+    for d in sorted(by_day):
+        day_bets = []
+        for r in by_day[d]:
+            stake = tier_units(float(r["edge"])) * 5.0
+            win = r["edge_cover"] == "1"
+            pnl = stake * 10.0 / 11.0 if win else -stake
+            bet_team = (r["home"] if float(r["edge"]) >= 0
+                        else r["away"])
+            try:
+                market = float(r["market_spread"])
+                market_txt = (f"{r['home_short']} "
+                              f"{market:+.1f}")
+            except (TypeError, ValueError):
+                market_txt = r.get("market_spread") or ""
+            day_bets.append({
+                "game": (f"{r['away_short'] or r['away']} at "
+                         f"{r['home_short'] or r['home']}"),
+                "score": (f"{r['away_short'] or r['away']} "
+                          f"{r.get('away_score') or '-'}, "
+                          f"{r['home_short'] or r['home']} "
+                          f"{r.get('home_score') or '-'}"),
+                "model": r.get("spread") or "",
+                "market": market_txt,
+                "edge": float(r["edge"]),
+                "stake": stake,
+                "bet_team": bet_team,
+                "won": win,
+                "pnl": pnl,
+            })
+        day_bets.sort(key=lambda b: (1 if b["won"] else 0,
+                                     -abs(b["edge"])))
+        night_details[d] = day_bets
     primary_profit = bal - 1000.0
     primary_staked = sum(nr[3] for nr in night_rows)
     sig3 = _edge_significance(s3["rate"], s3["n"]) if s3["rate"] is not None else None
@@ -2403,7 +2504,7 @@ def paper_portfolio_section():
            "<p class=\"lede\">Fake-money bets on the model vs the "
            "market. Started with $1,000. No real money.</p>",
            _bankroll_chart_html(night_rows, bal, primary_profit,
-                                bets, wins),
+                                bets, wins, night_details),
            f'<p class="datestamp">Scored {len(scored)} games '
            f"with a market line, {first} to {last}, "
            f"{nights} betting nights.</p>",
@@ -2481,7 +2582,11 @@ def paper_portfolio_section():
             open_rows = []
             for r in upcoming:
                 stake = tier_units(float(r["edge"])) * 5.0
-                fav = r["home"] if float(r["margin"]) >= 0 else r["away"]
+                # Bet side is the model side of the market line:
+                # home when the edge is positive, away when it is
+                # negative. (Dec 4 fix: the old code used the
+                # model favorite, which is wrong on a negative edge.)
+                fav = r["home"] if float(r["edge"]) >= 0 else r["away"]
                 open_rows.append((r, stake, fav))
             out.append("<h3>Open paper bets (latest slate, not yet settled)</h3>")
             out.append("<p>These come from the latest predictions "
@@ -3037,6 +3142,14 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
+.bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
+  margin: 8px 0 0; }
+.bankroll-dot { cursor: pointer; }
+.bankroll-dot:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.bankroll-night { margin-top: 12px; }
+.bankroll-night h4 { margin: 0 0 6px; font-size: 14px; }
+.bankroll-night td.won { color: #1a7f37; font-weight: 700; }
+.bankroll-night td.lost { color: #b42318; font-weight: 700; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -3321,6 +3434,32 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
   }
   applyPredSearch();
 })();
+// Paper Portfolio bankroll chart: tap a dot to see that
+// night's bets. Each dot carries data-date, each detail panel
+// is bankroll-night-<date>. Tapping again, or another dot,
+// closes it. Keyboard: Enter or Space on a focused dot.
+document.querySelectorAll("circle.bankroll-dot").forEach(function (dot) {
+  function toggleDot() {
+    var date = dot.getAttribute("data-date");
+    var panel = document.getElementById("bankroll-night-" + date);
+    if (!panel) return;
+    var wasOpen = panel.style.display !== "none";
+    document.querySelectorAll(".bankroll-night").forEach(function (p) {
+      p.style.display = "none";
+    });
+    if (!wasOpen) {
+      panel.style.display = "";
+      panel.scrollIntoView({behavior: "smooth", block: "nearest"});
+    }
+  }
+  dot.addEventListener("click", toggleDot);
+  dot.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleDot();
+    }
+  });
+});
 // Team names in the ratings tables and the top-players table
 // are plain links to teams/<slug>.html, so they need no
 // handler here. Clicking a team row anywhere else still opens
