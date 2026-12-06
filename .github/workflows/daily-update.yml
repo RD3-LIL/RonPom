@@ -34,7 +34,11 @@
 # and 2026-27 and the cache only restored games_2026_27.json.
 # The cache lists must carry games_2024_25.json AND
 # games_2025_26.json, or the next warm run fails on 2025-26
-# instead (the save list omitted it too). The 2026-27 bootstrap fetches from
+# instead (the save list omitted it too). Dec 5, 2026 fix:
+# the daily step ran ./daily_update.sh and died instantly
+# with Permission denied, exit 126, because the script lost
+# its exec bit in git. Run it with bash instead, which does
+# not need the exec bit. Do not switch this back to ./ . The 2026-27 bootstrap fetches from
 # 2026-11-02 through TODAY (explicit --end; fetch_full.py's
 # SEASONS end for 2026-27 is also today at import, as a
 # backstop). After the 2025-26 fetch the bootstrap rebuilds
@@ -143,7 +147,7 @@ jobs:
           python3 player_profiles.py --season 2025-26
 
       - name: Daily fetch, rebuild and push
-        run: ./daily_update.sh --push-git
+        run: bash daily_update.sh --push-git
 
       - name: Save pipeline state
         # Only on success: a failed run must not save a
