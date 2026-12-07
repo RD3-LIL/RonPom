@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Duke Blue Devils</h1>
 <p class="subtitle">ACC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #3 &middot; AdjO 122.3 (#19) &middot; AdjD 88.1 (#1) &middot; Net 34.1 &middot; AdjT 70.6 (#90) &middot; Luck -0.200 (#332) &middot; SOS 9.5 (#24) &middot; NCSOS 9.5 (#24) &middot; 7-2 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#3</span><span class="hero-net">Net 34.1</span><span class="hero-meta">7-2 (D1) &middot; KP #3 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:95%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">122.3 <span class="sub-rank">#19</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:100%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">88.1 <span class="sub-rank">#1</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:76%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.6 <span class="sub-rank">#90</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Strong offense, elite defense, unlucky so far, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/patrick-ngongba-ii-4873209-duke-blue-devils.html">Patrick Ngongba II</a> (16.2 PPG, RPR 5.0)<br><a href="../players/cayden-boozer-5041937-duke-blue-devils.html">Cayden Boozer</a> (8.4 PPG, RPR 1.9)<br><a href="../players/drew-scharnowski-5176309-duke-blue-devils.html">Drew Scharnowski</a> (3.5 PPG, RPR 1.9)</p><p class="hero-line">Last 5: L W W W W &middot; Best win: UConn Huskies 77-63 (#11) &middot; Worst loss: Michigan State Spartans 73-79 (#14)</p></div>
+<p>Net rank #3 &middot; AdjO 122.3 (#19) &middot; AdjD 88.2 (#1) &middot; Net 34.1 &middot; AdjT 70.5 (#96) &middot; Luck -0.200 (#332) &middot; SOS 9.5 (#24) &middot; NCSOS 9.5 (#24) &middot; 7-2 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#3</span><span class="hero-net">Net 34.1</span><span class="hero-meta">7-2 (D1) &middot; KP #5 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:95%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">122.3 <span class="sub-rank">#19</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:100%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">88.2 <span class="sub-rank">#1</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:74%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.5 <span class="sub-rank">#96</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Strong offense, elite defense, unlucky so far, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/patrick-ngongba-ii-4873209-duke-blue-devils.html">Patrick Ngongba II</a> (16.2 PPG, RPR 5.1)<br><a href="../players/drew-scharnowski-5176309-duke-blue-devils.html">Drew Scharnowski</a> (3.5 PPG, RPR 1.9)<br><a href="../players/cayden-boozer-5041937-duke-blue-devils.html">Cayden Boozer</a> (8.4 PPG, RPR 1.8)</p><p class="hero-line">Last 5: L W W W W &middot; Best win: UConn Huskies 77-63 (#11) &middot; Worst loss: Michigan State Spartans 73-79 (#14)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="army-black-knights.html">Army Black Knights</a></td><td>H</td><td>W</td><td>84-50</td></tr>
 <tr><td>11/05</td><td><a href="coastal-carolina-chanticleers.html">Coastal Carolina Chanticleers</a></td><td>H</td><td>W</td><td>113-52</td></tr>
@@ -290,12 +297,12 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td><a href="../players/john-blackwell-5103630-duke-blue-devils.html">John Blackwell</a></td><td>G</td><td>9</td><td>10.8</td><td>87.0</td><td>20.7</td><td>70.8</td><td>-3.1</td></tr>
-<tr><td><a href="../players/patrick-ngongba-ii-4873209-duke-blue-devils.html">Patrick Ngongba II</a></td><td>C</td><td>9</td><td>16.2</td><td>115.1</td><td>24.3</td><td>68.6</td><td>5.0</td></tr>
-<tr><td><a href="../players/dame-sarr-5287474-duke-blue-devils.html">Dame Sarr</a></td><td>F</td><td>9</td><td>10.1</td><td>104.5</td><td>17.4</td><td>65.8</td><td>1.6</td></tr>
-<tr><td><a href="../players/cayden-boozer-5041937-duke-blue-devils.html">Cayden Boozer</a></td><td>G</td><td>9</td><td>8.4</td><td>99.0</td><td>18.3</td><td>55.3</td><td>1.9</td></tr>
-<tr><td><a href="../players/joaquim-boumtje-boumtje-5347090-duke-blue-devils.html">Joaquim Boumtje Boumtje</a></td><td>C</td><td>9</td><td>10.7</td><td>103.2</td><td>22.3</td><td>55.0</td><td>1.2</td></tr>
-<tr><td><a href="../players/caleb-foster-4711256-duke-blue-devils.html">Caleb Foster</a></td><td>G</td><td>9</td><td>8.1</td><td>96.8</td><td>19.6</td><td>50.6</td><td>-0.6</td></tr>
+<tr><td><a href="../players/john-blackwell-5103630-duke-blue-devils.html">John Blackwell</a></td><td>G</td><td>9</td><td>10.8</td><td>87.0</td><td>20.7</td><td>70.8</td><td>-3.0</td></tr>
+<tr><td><a href="../players/patrick-ngongba-ii-4873209-duke-blue-devils.html">Patrick Ngongba II</a></td><td>C</td><td>9</td><td>16.2</td><td>115.1</td><td>24.3</td><td>68.6</td><td>5.1</td></tr>
+<tr><td><a href="../players/dame-sarr-5287474-duke-blue-devils.html">Dame Sarr</a></td><td>F</td><td>9</td><td>10.1</td><td>104.5</td><td>17.4</td><td>65.8</td><td>1.5</td></tr>
+<tr><td><a href="../players/cayden-boozer-5041937-duke-blue-devils.html">Cayden Boozer</a></td><td>G</td><td>9</td><td>8.4</td><td>99.0</td><td>18.3</td><td>55.3</td><td>1.8</td></tr>
+<tr><td><a href="../players/joaquim-boumtje-boumtje-5347090-duke-blue-devils.html">Joaquim Boumtje Boumtje</a></td><td>C</td><td>9</td><td>10.7</td><td>103.2</td><td>22.3</td><td>55.0</td><td>1.3</td></tr>
+<tr><td><a href="../players/caleb-foster-4711256-duke-blue-devils.html">Caleb Foster</a></td><td>G</td><td>9</td><td>8.1</td><td>96.8</td><td>19.6</td><td>50.6</td><td>-0.7</td></tr>
 <tr><td><a href="../players/sebastian-wilkins-5144150-duke-blue-devils.html">Sebastian Wilkins</a></td><td>F</td><td>9</td><td>6.8</td><td>100.8</td><td>18.0</td><td>44.2</td><td>1.0</td></tr>
 <tr><td><a href="../players/deron-rippey-jr-5144476-duke-blue-devils.html">Deron Rippey Jr.</a></td><td>G</td><td>9</td><td>1.9</td><td>52.8</td><td>14.4</td><td>29.4</td><td>-1.4</td></tr>
 <tr><td><a href="../players/cameron-williams-5210407-duke-blue-devils.html">Cameron Williams</a></td><td>F</td><td>7</td><td>3.9</td><td>92.5</td><td>19.5</td><td>19.7</td><td>1.5</td></tr>
