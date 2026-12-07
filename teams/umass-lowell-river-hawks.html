@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>UMass Lowell River Hawks</h1>
 <p class="subtitle">Am. East &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #227 &middot; AdjO 104.6 (#239) &middot; AdjD 110.9 (#217) &middot; Net -6.3 &middot; AdjT 68.0 (#233) &middot; Luck +0.162 (#69) &middot; SOS -1.3 (#218) &middot; NCSOS -1.3 (#221) &middot; 5-5 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#227</span><span class="hero-net">Net -6.3</span><span class="hero-meta">5-5 (D1) &middot; KP #214 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:35%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.6 <span class="sub-rank">#239</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:41%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">110.9 <span class="sub-rank">#217</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:36%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.0 <span class="sub-rank">#233</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Donovan Hand (7.0 PPG, RPR 2.7)<br>Jakai Newton (11.5 PPG, RPR 0.9)<br>Kenyon Giles (2.3 PPG, RPR 0.7)</p><p class="hero-line">Last 5: W W L L L &middot; Best win: Merrimack Warriors 71-61 (#193) &middot; Worst loss: Georgetown Hoyas 82-93 (#91)</p></div>
+<p>Net rank #227 &middot; AdjO 104.6 (#238) &middot; AdjD 110.9 (#216) &middot; Net -6.3 &middot; AdjT 68.0 (#231) &middot; Luck +0.162 (#69) &middot; SOS -1.3 (#218) &middot; NCSOS -1.3 (#221) &middot; 5-5 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#227</span><span class="hero-net">Net -6.3</span><span class="hero-meta">5-5 (D1) &middot; KP #214 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:35%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.6 <span class="sub-rank">#238</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:41%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">110.9 <span class="sub-rank">#216</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:37%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.0 <span class="sub-rank">#231</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Donovan Hand (7.0 PPG, RPR 2.7)<br>Jakai Newton (11.5 PPG, RPR 0.9)<br>Kenyon Giles (2.3 PPG, RPR 0.7)</p><p class="hero-line">Last 5: W W L L L &middot; Best win: Merrimack Warriors 71-61 (#193) &middot; Worst loss: Georgetown Hoyas 82-93 (#91)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/05</td><td><a href="merrimack-warriors.html">Merrimack Warriors</a></td><td>A</td><td>W</td><td>71-61</td></tr>
 <tr><td>11/08</td><td><a href="marist-red-foxes.html">Marist Red Foxes</a></td><td>H</td><td>W</td><td>63-61</td></tr>
