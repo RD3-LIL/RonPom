@@ -45,7 +45,7 @@ import re
 import statistics
 import sys
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -1452,7 +1452,11 @@ def _spread_banner_html():
     Headline is now every spread pick with a line, not just
     the games where our guess was at least 3 points away from
     the Vegas line. The other card stops it being cherry-picked:
-    picking the winner outright. All numbers recomputed from
+    picking the winner outright. A third card, Last 7 days
+    (Dec 7, 2026, Ron: show recent performance next to the
+    all-time rate), covers the same all-spread-picks universe
+    over the last 7 scored days, anchored at the latest
+    game_date in the scores file. All numbers recomputed from
     data/prediction_scores.csv, with the breakeven next to them,
     so 54% is never read as a proven edge on its own.
     """
@@ -1466,11 +1470,34 @@ def _spread_banner_html():
         return ""
     all_wins = sum(int(r["edge_cover"]) for r in all_spread)
     all_rate = all_wins / len(all_spread)
+    # Last 7 scored days, same universe: latest game_date with
+    # a line, minus 6 days, inclusive. Scores lag the calendar,
+    # so anchor at the latest scored date, not today.
+    latest = max(r["game_date"] for r in all_spread)
+    end_dt = datetime.strptime(latest, "%Y%m%d")
+    start_dt = end_dt - timedelta(days=6)
+    start_ds = start_dt.strftime("%Y%m%d")
+    recent = [r for r in all_spread
+              if start_ds <= r["game_date"] <= latest]
+    recent_wins = sum(int(r["edge_cover"]) for r in recent)
+    recent_rate = (recent_wins / len(recent)) if recent else None
     acc_wins = sum(int(r["correct_pick"]) for r in rows)
     acc_rate = acc_wins / len(rows)
     sig = _edge_significance(all_rate, len(all_spread))
     sig_txt = ("not significant yet"
                if sig is None or sig["p"] >= 0.05 else "significant")
+    recent_card = ""
+    if recent_rate is not None:
+        small = (" Small sample, not a finding on its own."
+                 if len(recent) < 20 else "")
+        recent_card = (
+            "<div class=\"stat-card\"><div class=\"stat-label\">"
+            "Last 7 days</div>"
+            f"<div class=\"stat-value\">{recent_rate:.1%}</div>"
+            f"<div class=\"stat-sub\">{recent_wins} of "
+            f"{len(recent)} games with a line, "
+            f"{_fmt_date(start_ds)}-{_fmt_date(latest)}"
+            f"{small}</div></div>")
     return (
         "<div class=\"stat-cards\">"
         "<div class=\"stat-card\"><div class=\"stat-label\">"
@@ -1478,6 +1505,7 @@ def _spread_banner_html():
         f"<div class=\"stat-value\">{all_rate:.1%}</div>"
         f"<div class=\"stat-sub\">{all_wins} of {len(all_spread)} "
         "games with a line</div></div>"
+        + recent_card +
         "<div class=\"stat-card\"><div class=\"stat-label\">"
         "Picked the winner</div>"
         f"<div class=\"stat-value\">{acc_rate:.1%}</div>"
@@ -1489,7 +1517,9 @@ def _spread_banner_html():
         "on every game with a line. "
         "You need 52.4% to break even, and "
         f"{all_rate:.1%} on {len(all_spread)} games "
-        f"is {sig_txt}. No proven edge yet.</p>")
+        f"is {sig_txt}. No proven edge yet. The last 7 days "
+        "card is the same measure over a small recent sample, "
+        "not a finding on its own.</p>")
 
 
 def _scorecard_html():
