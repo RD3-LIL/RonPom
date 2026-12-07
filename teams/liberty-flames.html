@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Liberty Flames</h1>
 <p class="subtitle">CUSA &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #123 &middot; AdjO 116.4 (#62) &middot; AdjD 112.8 (#260) &middot; Net 3.6 &middot; AdjT 66.4 (#314) &middot; Luck -0.019 (#209) &middot; SOS -0.2 (#184) &middot; NCSOS -0.2 (#192) &middot; 4-3 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#123</span><span class="hero-net">Net 3.6</span><span class="hero-meta">4-3 (D1) &middot; KP #142 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:83%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">116.4 <span class="sub-rank">#62</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:29%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">112.8 <span class="sub-rank">#260</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:14%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.4 <span class="sub-rank">#314</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/eli-sancomb-5308470-liberty-flames.html">Eli Sancomb</a> (17.7 PPG, RPR 3.3)<br><a href="../players/tj-drain-5254331-liberty-flames.html">TJ Drain</a> (7.3 PPG, RPR 3.2)<br>Torr Sorensen (5.2 PPG, RPR 2.7)</p><p class="hero-line">Last 5: W L L W L &middot; Best win: Southern Illinois Salukis 87-78 (#133) &middot; Worst loss: Princeton Tigers 72-79 (#180)</p></div>
+<p>Net rank #123 &middot; AdjO 116.4 (#62) &middot; AdjD 112.8 (#259) &middot; Net 3.6 &middot; AdjT 66.5 (#307) &middot; Luck -0.019 (#209) &middot; SOS -0.2 (#184) &middot; NCSOS -0.2 (#192) &middot; 4-3 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#123</span><span class="hero-net">Net 3.6</span><span class="hero-meta">4-3 (D1) &middot; KP #134 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:83%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">116.4 <span class="sub-rank">#62</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:29%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">112.8 <span class="sub-rank">#259</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:16%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.5 <span class="sub-rank">#307</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/eli-sancomb-5308470-liberty-flames.html">Eli Sancomb</a> (17.7 PPG, RPR 3.3)<br>TJ Drain (7.3 PPG, RPR 3.1)<br>Torr Sorensen (5.2 PPG, RPR 2.7)</p><p class="hero-line">Last 5: W L L W L &middot; Best win: Southern Illinois Salukis 87-78 (#133) &middot; Worst loss: Princeton Tigers 72-79 (#180)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/13</td><td><a href="north-carolina-central-eagles.html">North Carolina Central Eagles</a></td><td>H</td><td>W</td><td>74-66</td></tr>
 <tr><td>11/17</td><td><a href="southern-illinois-salukis.html">Southern Illinois Salukis</a></td><td>N</td><td>W</td><td>87-78</td></tr>
@@ -288,11 +295,11 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Cooper Campbell</td><td>G</td><td>9</td><td>12.8</td><td>100.8</td><td>19.8</td><td>85.0</td><td>1.0</td></tr>
+<tr><td>Cooper Campbell</td><td>G</td><td>9</td><td>12.8</td><td>100.8</td><td>19.8</td><td>85.0</td><td>1.1</td></tr>
 <tr><td><a href="../players/eli-sancomb-5308470-liberty-flames.html">Eli Sancomb</a></td><td>G</td><td>9</td><td>17.7</td><td>113.6</td><td>25.4</td><td>81.4</td><td>3.3</td></tr>
 <tr><td>Zander Carter</td><td>G</td><td>9</td><td>13.3</td><td>104.2</td><td>20.9</td><td>81.4</td><td>1.2</td></tr>
 <tr><td>Eli Herbert</td><td>G</td><td>9</td><td>6.8</td><td>90.8</td><td>13.1</td><td>75.8</td><td>-1.2</td></tr>
-<tr><td><a href="../players/tj-drain-5254331-liberty-flames.html">TJ Drain</a></td><td>F</td><td>9</td><td>7.3</td><td>138.4</td><td>17.3</td><td>40.8</td><td>3.2</td></tr>
+<tr><td>TJ Drain</td><td>F</td><td>9</td><td>7.3</td><td>138.4</td><td>17.3</td><td>40.8</td><td>3.1</td></tr>
 <tr><td>Cobi Campbell</td><td>G</td><td>9</td><td>5.7</td><td>129.0</td><td>15.9</td><td>36.7</td><td>1.3</td></tr>
 <tr><td>Osmar Garcia-Araujo</td><td>F</td><td>7</td><td>6.9</td><td>98.3</td><td>21.1</td><td>34.2</td><td>-0.1</td></tr>
 <tr><td>Reece Davidson</td><td>F</td><td>8</td><td>3.9</td><td>101.6</td><td>18.9</td><td>23.9</td><td>-0.1</td></tr>

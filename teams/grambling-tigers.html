@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Grambling Tigers</h1>
 <p class="subtitle">SWAC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #281 &middot; AdjO 98.9 (#314) &middot; AdjD 109.8 (#191) &middot; Net -10.9 &middot; AdjT 70.9 (#80) &middot; Luck +0.144 (#82) &middot; SOS 0.2 (#174) &middot; NCSOS 0.2 (#179) &middot; 3-5 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#281</span><span class="hero-net">Net -10.9</span><span class="hero-meta">3-5 (D1) &middot; KP #268 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:14%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">98.9 <span class="sub-rank">#314</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:48%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.8 <span class="sub-rank">#191</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:78%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.9 <span class="sub-rank">#80</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Isaiah Miranda (15.8 PPG, RPR 3.2)<br>Grigorije Avramovic (4.5 PPG, RPR 2.1)<br>Imoh Erims (5.9 PPG, RPR 1.9)</p><p class="hero-line">Last 5: L W W L L &middot; Best win: Northern Illinois Huskies 89-87 (#210) &middot; Worst loss: Kentucky Wildcats 59-88 (#55)</p></div>
+<p>Net rank #281 &middot; AdjO 98.9 (#314) &middot; AdjD 109.8 (#190) &middot; Net -10.9 &middot; AdjT 70.9 (#78) &middot; Luck +0.144 (#82) &middot; SOS 0.2 (#174) &middot; NCSOS 0.2 (#179) &middot; 3-5 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#281</span><span class="hero-net">Net -10.9</span><span class="hero-meta">3-5 (D1) &middot; KP #265 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:14%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">98.9 <span class="sub-rank">#314</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:48%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.8 <span class="sub-rank">#190</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:79%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.9 <span class="sub-rank">#78</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Isaiah Miranda (15.8 PPG, RPR 3.3)<br>Grigorije Avramovic (4.5 PPG, RPR 2.1)<br>Imoh Erims (5.9 PPG, RPR 1.9)</p><p class="hero-line">Last 5: L W W L L &middot; Best win: Northern Illinois Huskies 89-87 (#210) &middot; Worst loss: Kentucky Wildcats 59-88 (#55)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="northern-illinois-huskies.html">Northern Illinois Huskies</a></td><td>N</td><td>W</td><td>89-87</td></tr>
 <tr><td>11/09</td><td><a href="texas-longhorns.html">Texas Longhorns</a></td><td>A</td><td>L</td><td>62-93</td></tr>
@@ -297,7 +304,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>Hassan Washington</td><td>F</td><td>9</td><td>6.7</td><td>104.6</td><td>18.3</td><td>41.4</td><td>0.4</td></tr>
 <tr><td>Antoine Shannon</td><td>G</td><td>9</td><td>4.6</td><td>90.9</td><td>14.5</td><td>41.1</td><td>0.3</td></tr>
 <tr><td>Chancellor Perkins</td><td>G</td><td>8</td><td>2.9</td><td>67.9</td><td>13.4</td><td>33.3</td><td>-1.6</td></tr>
-<tr><td>Isaiah Miranda</td><td>F</td><td>4</td><td>15.8</td><td>103.9</td><td>35.7</td><td>22.5</td><td>3.2</td></tr>
+<tr><td>Isaiah Miranda</td><td>F</td><td>4</td><td>15.8</td><td>103.9</td><td>35.7</td><td>22.5</td><td>3.3</td></tr>
 <tr><td>Imoh Erims</td><td>F</td><td>7</td><td>5.9</td><td>121.4</td><td>37.4</td><td>11.9</td><td>1.9</td></tr>
 <tr><td>Colin Byrd</td><td>G</td><td>5</td><td>2.8</td><td>117.8</td><td>21.0</td><td>7.5</td><td>0.2</td></tr>
 <tr><td>Grigorije Avramovic</td><td>G</td><td>2</td><td>4.5</td><td>80.4</td><td>20.5</td><td>7.2</td><td>2.1</td></tr>

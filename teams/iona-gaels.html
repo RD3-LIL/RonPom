@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Iona Gaels</h1>
 <p class="subtitle">Metro &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #253 &middot; AdjO 100.1 (#300) &middot; AdjD 108.9 (#171) &middot; Net -8.7 &middot; AdjT 67.8 (#248) &middot; Luck +0.178 (#61) &middot; SOS -6.8 (#331) &middot; NCSOS -6.1 (#324) &middot; 5-6 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#253</span><span class="hero-net">Net -8.7</span><span class="hero-meta">5-6 (D1) &middot; KP #273 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:18%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">100.1 <span class="sub-rank">#300</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:53%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">108.9 <span class="sub-rank">#171</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:32%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.8 <span class="sub-rank">#248</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Panagiotis Lefas (1.0 PPG, RPR 0.6)<br>Keyshawn Mitchell (9.4 PPG, RPR 0.2)<br>Ore Odutayo (8.0 PPG, RPR -0.1)</p><p class="hero-line">Last 5: W L L W W &middot; Best win: Vermont Catamounts 56-55 (#256) &middot; Worst loss: St. John's Red Storm 65-104 (#6)</p></div>
+<p>Net rank #253 &middot; AdjO 100.0 (#300) &middot; AdjD 108.7 (#166) &middot; Net -8.7 &middot; AdjT 67.9 (#239) &middot; Luck +0.178 (#61) &middot; SOS -6.8 (#331) &middot; NCSOS -6.1 (#324) &middot; 5-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#253</span><span class="hero-net">Net -8.7</span><span class="hero-meta">5-6 (D1) &middot; KP #282 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:18%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">100.0 <span class="sub-rank">#300</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:55%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">108.7 <span class="sub-rank">#166</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:35%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.9 <span class="sub-rank">#239</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Panagiotis Lefas (1.0 PPG, RPR 0.6)<br>Keyshawn Mitchell (9.4 PPG, RPR 0.3)<br>Daniel Doyle (0.0 PPG, RPR 0.0)</p><p class="hero-line">Last 5: W L L W W &middot; Best win: Vermont Catamounts 56-55 (#256) &middot; Worst loss: St. John's Red Storm 65-104 (#6)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="vermont-catamounts.html">Vermont Catamounts</a></td><td>H</td><td>W</td><td>56-55</td></tr>
 <tr><td>11/05</td><td><a href="njit-highlanders.html">NJIT Highlanders</a></td><td>H</td><td>W</td><td>72-49</td></tr>
@@ -293,18 +300,19 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
 <tr><td>Kevon Vanderhorst</td><td>G</td><td>11</td><td>15.4</td><td>92.0</td><td>26.0</td><td>85.2</td><td>-0.7</td></tr>
-<tr><td>Ore Odutayo</td><td>F</td><td>11</td><td>8.0</td><td>102.9</td><td>15.7</td><td>65.5</td><td>-0.1</td></tr>
-<tr><td>Keyshawn Mitchell</td><td>F</td><td>11</td><td>9.4</td><td>90.9</td><td>21.1</td><td>65.0</td><td>0.2</td></tr>
-<tr><td>Aiden Disu</td><td>F</td><td>11</td><td>5.3</td><td>64.3</td><td>18.6</td><td>58.2</td><td>-3.3</td></tr>
+<tr><td>Ore Odutayo</td><td>F</td><td>11</td><td>8.0</td><td>102.9</td><td>15.6</td><td>65.5</td><td>-0.1</td></tr>
+<tr><td>Keyshawn Mitchell</td><td>F</td><td>11</td><td>9.4</td><td>90.9</td><td>21.1</td><td>65.0</td><td>0.3</td></tr>
+<tr><td>Aiden Disu</td><td>F</td><td>11</td><td>5.3</td><td>63.6</td><td>18.8</td><td>58.2</td><td>-3.4</td></tr>
 <tr><td>Luke Jungers</td><td>F</td><td>11</td><td>7.8</td><td>104.5</td><td>20.0</td><td>49.3</td><td>-0.3</td></tr>
-<tr><td>Sadiku Ibine Ayo</td><td>F</td><td>11</td><td>4.6</td><td>72.4</td><td>21.4</td><td>39.5</td><td>-2.3</td></tr>
-<tr><td>Martin Kheil</td><td>G</td><td>11</td><td>2.5</td><td>64.7</td><td>13.2</td><td>38.0</td><td>-2.0</td></tr>
-<tr><td>Alliou Fall</td><td>F</td><td>10</td><td>2.7</td><td>69.3</td><td>13.3</td><td>35.2</td><td>-1.0</td></tr>
+<tr><td>Sadiku Ibine Ayo</td><td>F</td><td>11</td><td>4.6</td><td>72.4</td><td>21.2</td><td>39.8</td><td>-2.3</td></tr>
+<tr><td>Martin Kheil</td><td>G</td><td>11</td><td>2.5</td><td>64.7</td><td>13.3</td><td>37.7</td><td>-1.9</td></tr>
+<tr><td>Alliou Fall</td><td>F</td><td>10</td><td>2.7</td><td>69.3</td><td>13.2</td><td>35.2</td><td>-1.0</td></tr>
 <tr><td>Nathan Kirk</td><td>G</td><td>9</td><td>3.4</td><td>68.2</td><td>16.4</td><td>33.2</td><td>-1.3</td></tr>
 <tr><td>Kosy Akametu</td><td>G</td><td>5</td><td>10.2</td><td>84.6</td><td>26.7</td><td>27.0</td><td>-1.8</td></tr>
-<tr><td>Oliver Sassella</td><td>G</td><td>9</td><td>2.1</td><td>52.0</td><td>22.7</td><td>19.3</td><td>-2.4</td></tr>
+<tr><td>Oliver Sassella</td><td>G</td><td>9</td><td>2.1</td><td>52.0</td><td>22.9</td><td>19.1</td><td>-2.4</td></tr>
 <tr><td>Panagiotis Lefas</td><td>G</td><td>2</td><td>1.0</td><td>200.0</td><td>13.2</td><td>0.9</td><td>0.6</td></tr>
 <tr><td>Max Moshinski</td><td>G</td><td>2</td><td>0.0</td><td>—</td><td>—</td><td>0.9</td><td>-0.2</td></tr>
+<tr><td>Daniel Doyle</td><td>G</td><td>1</td><td>0.0</td><td>—</td><td>—</td><td>0.0</td><td>0.0</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
