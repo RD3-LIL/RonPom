@@ -1522,6 +1522,121 @@ def _spread_banner_html():
         "not a finding on its own.</p>")
 
 
+def _daily_spread_chart_html():
+    """Daily spread cover chart, directly under the banner
+    (Dec 7, 2026, Ron: see if the model is trending more
+    accurate, less, or stable).
+
+    One dot per scored day with a market line: % of spread
+    picks correct that day, with n in the tooltip. The green
+    line is the trailing 7 calendar days, game weighted, the
+    same measure as the Last 7 days card, so its last point
+    matches that card. A dashed line marks the 52.4%
+    breakeven. Inline SVG, no chart library, same pattern as
+    the bankroll chart. Y runs 0% to 80% so the daily swing
+    is readable. Days with no line are skipped, not plotted
+    as zero.
+    """
+    if not SCORES_CSV.exists():
+        return ""
+    rows = read_csv(SCORES_CSV)
+    spread = [r for r in rows if r.get("edge_cover") != ""]
+    if not spread:
+        return ""
+    by_day = {}
+    for r in spread:
+        by_day.setdefault(r["game_date"], []).append(
+            int(r["edge_cover"]))
+    days = sorted(by_day)
+    if len(days) < 2:
+        return ""
+    daily = []
+    for d in days:
+        wins = sum(by_day[d])
+        daily.append((d, wins / len(by_day[d]), len(by_day[d]),
+                      wins))
+    rolling = []
+    for d in days:
+        end_dt = datetime.strptime(d, "%Y%m%d")
+        start_ds = (end_dt - timedelta(days=6)).strftime("%Y%m%d")
+        w = [r for r in spread
+             if start_ds <= r["game_date"] <= d]
+        rolling.append(
+            sum(int(r["edge_cover"]) for r in w) / len(w))
+    n = len(days)
+    x0, x1, y0, y1 = 46.0, 592.0, 14.0, 212.0
+    ymax = 0.80
+
+    def _x(i):
+        return x0 + (x1 - x0) * i / (n - 1)
+
+    def _y(v):
+        return y1 - (v / ymax) * (y1 - y0)
+
+    grid = ""
+    for gv in (0.0, 0.2, 0.4, 0.6, 0.8):
+        grid += (f"<line x1=\"{x0:.1f}\" y1=\"{_y(gv):.1f}\" "
+                 f"x2=\"{x1:.1f}\" y2=\"{_y(gv):.1f}\" "
+                 "stroke=\"#eaeef2\"/>"
+                 f"<text x=\"4\" y=\"{_y(gv) + 4:.1f}\" "
+                 "font-size=\"11\" fill=\"#656d76\">"
+                 f"{gv:.0%}</text>")
+    be_y = _y(0.524)
+    daily_pts = " ".join(f"{_x(i):.1f},{_y(v):.1f}"
+                         for i, (_, v, _, _) in enumerate(daily))
+    roll_pts = " ".join(f"{_x(i):.1f},{_y(v):.1f}"
+                        for i, v in enumerate(rolling))
+    dots = ""
+    for i, (d, v, cnt, wins) in enumerate(daily):
+        dots += (f"<circle cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" "
+                 "r=\"4\" fill=\"#0969da\">"
+                 f"<title>{_fmt_date(d)}: {v:.1%}, "
+                 f"{wins} of {cnt} games</title></circle>")
+    mid = n // 2
+    xlabels = ""
+    for i in (0, mid, n - 1):
+        anchor = ("start" if i == 0 else
+                  "end" if i == n - 1 else "middle")
+        xlabels += (f"<text x=\"{_x(i):.1f}\" y=\"{y1 + 16:.1f}\" "
+                    f"font-size=\"11\" fill=\"#656d76\" "
+                    f"text-anchor=\"{anchor}\">"
+                    f"{_fmt_date(days[i])}</text>")
+    svg = (
+        "<svg viewBox=\"0 0 600 240\" role=\"img\" "
+        "aria-label=\"Spread picks correct by day, with a "
+        "7-day rolling average and the 52.4 percent "
+        "breakeven line\">"
+        + grid +
+        f"<line x1=\"{x0:.1f}\" y1=\"{be_y:.1f}\" "
+        f"x2=\"{x1:.1f}\" y2=\"{be_y:.1f}\" stroke=\"#b42318\" "
+        "stroke-dasharray=\"5 4\"/>"
+        f"<text x=\"{x1:.1f}\" y=\"{be_y - 5:.1f}\" "
+        "font-size=\"11\" fill=\"#b42318\" "
+        "text-anchor=\"end\">Breakeven 52.4%</text>"
+        f"<polyline points=\"{daily_pts}\" fill=\"none\" "
+        "stroke=\"#0969da\" stroke-width=\"1.5\" opacity=\"0.6\"/>"
+        f"<polyline points=\"{roll_pts}\" fill=\"none\" "
+        "stroke=\"#1a7f37\" stroke-width=\"2.5\"/>"
+        + dots + xlabels + "</svg>")
+    lo = min(v for _, v, _, _ in daily)
+    hi = max(v for _, v, _, _ in daily)
+    last_start = (datetime.strptime(days[-1], "%Y%m%d")
+                  - timedelta(days=6)).strftime("%Y%m%d")
+    last_window = [r for r in spread
+                   if last_start <= r["game_date"] <= days[-1]]
+    last_wins = sum(int(r["edge_cover"]) for r in last_window)
+    return (
+        "<div class=\"daily-chart\"><h3>Spread picks by day</h3>"
+        + svg +
+        "<p class=\"note\">Blue dots are each day, with the "
+        "number of games in the tooltip. The green line is the "
+        "trailing 7-day average, the same measure as the Last "
+        "7 days card. The dashed line is breakeven at 52.4%. "
+        f"Latest 7-day rolling: {rolling[-1]:.1%} "
+        f"({last_wins} of {len(last_window)} games). "
+        f"Daily range: {lo:.1%} to {hi:.1%}.</p></div>")
+
+
 def _scorecard_html():
     """Live scorecard from data/prediction_scores.csv, if any.
 
@@ -1988,6 +2103,7 @@ def predictions_section():
            + ". Model spread vs the Vegas line. Tap a game for "
            "the full matchup.</p>",
            _spread_banner_html(),
+           _daily_spread_chart_html(),
            "<div class=\"pred-search\">"
            "<input id=\"pred-search\" class=\"filter\" type=\"search\" "
            "placeholder=\"Search for a game or team...\" "
@@ -3435,6 +3551,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; margin: 12px 0;
   position: relative; }
+.daily-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.daily-chart h3 { margin: 0 0 8px; }
+.daily-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-tip { position: absolute; background: #1f2328;
   color: #fff; padding: 6px 10px; border-radius: 6px;
   font-size: 13px; white-space: nowrap; pointer-events: none;
