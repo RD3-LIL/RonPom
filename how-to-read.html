@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -267,7 +274,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="how-to-read"><h2>How to read this</h2>
     <p><strong>Getting around</strong>: the bar at the top links to
     Ratings (the 2026-27 table), Players (player leaders and every
@@ -285,8 +292,8 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
     value is that team's rank in the metric; AdjD rank 1 is the best
     defense. <strong>Net</strong> is AdjO minus AdjD, the same idea as
     KenPom's AdjEM, and its rank is the Rk column. <strong>KP</strong> is
-    KenPom's own rank from his public front page, checked Dec 2, 2026
-    (5:14 PM CT), shown only for comparison; it does not feed our
+    KenPom's own rank from his public front page, checked Dec 7, 2026
+    (8:27 AM CT), shown only for comparison; it does not feed our
     ratings, and a dash means no KP rank was recorded for that team.
     <strong>AdjT</strong> is
     adjusted tempo, possessions per 40 minutes.
@@ -302,7 +309,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
     only a few games played, the table is still mostly prior plus a few
     blowouts, so teams whose roster turned over sit far from KP, and
     newcomers with no last-season rating at all start from the league
-    average alone. Largest gaps right now: Eastern Washington Eagles ours #284 vs KP #192; North Carolina A&T Aggies ours #228 vs KP #304; California Baptist Lancers ours #254 vs KP #324; UC San Diego Tritons ours #200 vs KP #143; Bethune-Cookman Wildcats ours #242 vs KP #188; Cal Poly Mustangs ours #236 vs KP #182; Sacramento State Hornets ours #285 vs KP #231. One game can also explain a gap on its
+    average alone. Largest gaps right now: Missouri State Bears ours #243 vs KP #319; Eastern Washington Eagles ours #284 vs KP #227; Northern Illinois Huskies ours #210 vs KP #153; Belmont Bruins ours #122 vs KP #178; Marist Red Foxes ours #262 vs KP #318; Montana Grizzlies ours #283 vs KP #231; Loyola Chicago Ramblers ours #164 vs KP #119. One game can also explain a gap on its
     own: Missouri State's Nov 30 loss to Lindenwood is excluded from
     our GP, W-L, and Net because ESPN published a final score but no
     box score, while KP includes it, which is part of why KP has
@@ -346,7 +353,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
     in the predictions (5.33 pts/100 poss, re-estimated Nov 20
     from non-neutral, non-OT games). KenPom's rankings are not used
     in our ratings; the KP column is his public front-page ranking,
-    recorded by hand on Dec 2, 2026, shown only for comparison. The cap-20 sensitivity table on the
+    recorded by hand on Dec 7, 2026, shown only for comparison. The cap-20 sensitivity table on the
     Ratings page, below the 2026-27 table, shows how much of the top 10 is
     blowout-driven; the cap itself is not adopted, because the
     backtest says it predicts worse.</p></section>
@@ -588,6 +595,52 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
   }
   applyPredSearch();
 })();
+// Paper Portfolio bankroll chart: switch the top visual
+// between strategies. One line per trail is already in the
+// SVG, all on the same y-scale; switching just shows one
+// line and its dots, and swaps the big Bankroll / Profit /
+// Staked numbers and the chart title from the button's
+// data attributes. The night bet list stays Flat $5 only.
+(function () {
+  var chart = document.querySelector(".bankroll-chart");
+  if (!chart) return;
+  var tabs = chart.querySelectorAll("button.trail-tab");
+  if (!tabs.length) return;
+  function moneyEl(id) { return document.getElementById(id); }
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var idx = tab.getAttribute("data-trail");
+      tabs.forEach(function (t) {
+        t.classList.toggle("active", t === tab);
+      });
+      chart.querySelectorAll(".trail-line, .trail-dots, "
+        + ".trail-end").forEach(function (el) {
+        el.style.display =
+          el.getAttribute("data-trail") === idx ? "" : "none";
+      });
+      var title = document.getElementById("chart-title");
+      if (title) title.textContent = tab.getAttribute("data-title");
+      var expl = document.getElementById("trail-expl");
+      if (expl) expl.textContent = tab.getAttribute("data-expl");
+      var b = moneyEl("stat-bankroll");
+      if (b) {
+        b.textContent = tab.getAttribute("data-bankroll");
+        b.className = "stat-value "
+          + tab.getAttribute("data-bankroll-up");
+      }
+      var p = moneyEl("stat-profit");
+      if (p) {
+        p.textContent = tab.getAttribute("data-profit");
+        p.className = "stat-value "
+          + tab.getAttribute("data-profit-up");
+      }
+      var s = moneyEl("stat-staked");
+      if (s) s.textContent = tab.getAttribute("data-staked");
+      document.querySelectorAll(".bankroll-night").forEach(
+        function (panel) { panel.style.display = "none"; });
+    });
+  });
+})();
 // Paper Portfolio bankroll chart: hover a dot for a tooltip
 // with that night's profit/loss and win rate. The native SVG
 // <title> tooltip did not show up for Ron (Dec 4), so this is
@@ -625,6 +678,11 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
 // closes it. Keyboard: Enter or Space on a focused dot.
 document.querySelectorAll("circle.bankroll-dot").forEach(function (dot) {
   function toggleDot() {
+    // The bet list below the chart is the Flat $5 list
+    // only, so dots on any other trail show a tooltip
+    // and do not open it.
+    if (dot.getAttribute("data-trail")
+        && dot.getAttribute("data-trail") !== "0") return;
     var date = dot.getAttribute("data-date");
     var panel = document.getElementById("bankroll-night-" + date);
     if (!panel) return;
