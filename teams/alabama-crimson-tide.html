@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Alabama Crimson Tide</h1>
 <p class="subtitle">SEC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #35 &middot; AdjO 123.4 (#11) &middot; AdjD 102.8 (#83) &middot; Net 20.7 &middot; AdjT 74.1 (#9) &middot; Luck -0.225 (#342) &middot; SOS 10.6 (#18) &middot; NCSOS 10.6 (#20) &middot; 6-3 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#35</span><span class="hero-net">Net 20.7</span><span class="hero-meta">6-3 (D1) &middot; KP #30 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:97%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">123.4 <span class="sub-rank">#11</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:77%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">102.8 <span class="sub-rank">#83</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">74.1 <span class="sub-rank">#9</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Strong offense, average defense, plays fast, unlucky so far, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/amari-allen-5101833-alabama-crimson-tide.html">Amari Allen</a> (14.1 PPG, RPR 3.9)<br>Jamarion Davis-Fleming (5.7 PPG, RPR 2.8)<br>London Jemison (8.6 PPG, RPR 2.3)</p><p class="hero-line">Last 5: W L W L L &middot; Best win: Sam Houston Bearkats 96-74 (#116) &middot; Worst loss: Baylor Bears 63-68 (#39)</p></div>
+<p>Net rank #35 &middot; AdjO 123.6 (#9) &middot; AdjD 102.9 (#85) &middot; Net 20.7 &middot; AdjT 74.0 (#9) &middot; Luck -0.225 (#342) &middot; SOS 10.6 (#18) &middot; NCSOS 10.6 (#20) &middot; 6-3 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#35</span><span class="hero-net">Net 20.7</span><span class="hero-meta">6-3 (D1) &middot; KP #36 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">123.6 <span class="sub-rank">#9</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:77%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">102.9 <span class="sub-rank">#85</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">74.0 <span class="sub-rank">#9</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Elite offense, average defense, plays fast, unlucky so far, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/amari-allen-5101833-alabama-crimson-tide.html">Amari Allen</a> (14.1 PPG, RPR 3.7)<br>Jamarion Davis-Fleming (5.7 PPG, RPR 2.9)<br>London Jemison (8.6 PPG, RPR 2.6)</p><p class="hero-line">Last 5: W L W L L &middot; Best win: Sam Houston Bearkats 96-74 (#116) &middot; Worst loss: Baylor Bears 63-68 (#39)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/03</td><td><a href="sam-houston-bearkats.html">Sam Houston Bearkats</a></td><td>H</td><td>W</td><td>96-74</td></tr>
 <tr><td>11/06</td><td><a href="arkansas-state-red-wolves.html">Arkansas State Red Wolves</a></td><td>H</td><td>W</td><td>101-86</td></tr>
@@ -290,18 +297,18 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td><a href="../players/amari-allen-5101833-alabama-crimson-tide.html">Amari Allen</a></td><td>G</td><td>9</td><td>14.1</td><td>109.6</td><td>20.8</td><td>69.2</td><td>3.9</td></tr>
+<tr><td><a href="../players/amari-allen-5101833-alabama-crimson-tide.html">Amari Allen</a></td><td>G</td><td>9</td><td>14.1</td><td>108.7</td><td>21.0</td><td>69.2</td><td>3.7</td></tr>
 <tr><td>Aden Holloway</td><td>G</td><td>7</td><td>13.3</td><td>118.3</td><td>18.0</td><td>54.2</td><td>1.7</td></tr>
 <tr><td>Cole Cloer</td><td>G</td><td>9</td><td>7.0</td><td>85.9</td><td>18.8</td><td>48.6</td><td>-1.4</td></tr>
 <tr><td>Drew Fielder</td><td>F</td><td>9</td><td>9.7</td><td>95.1</td><td>23.8</td><td>47.8</td><td>0.2</td></tr>
-<tr><td>Qayden Samuels</td><td>G</td><td>9</td><td>10.2</td><td>96.2</td><td>26.4</td><td>45.0</td><td>-0.2</td></tr>
-<tr><td>Brandon Garrison</td><td>F</td><td>9</td><td>9.4</td><td>98.4</td><td>25.3</td><td>42.5</td><td>1.4</td></tr>
-<tr><td>Keitenn Bristow</td><td>F</td><td>8</td><td>4.4</td><td>103.1</td><td>11.3</td><td>37.5</td><td>1.8</td></tr>
-<tr><td>London Jemison</td><td>F</td><td>7</td><td>8.6</td><td>124.8</td><td>16.7</td><td>35.8</td><td>2.3</td></tr>
-<tr><td>Jaxon Richardson</td><td>F</td><td>8</td><td>4.5</td><td>103.6</td><td>13.2</td><td>32.8</td><td>1.1</td></tr>
+<tr><td>Qayden Samuels</td><td>G</td><td>9</td><td>10.2</td><td>96.2</td><td>26.4</td><td>45.0</td><td>-0.3</td></tr>
+<tr><td>Brandon Garrison</td><td>F</td><td>9</td><td>9.4</td><td>99.6</td><td>25.0</td><td>42.5</td><td>1.5</td></tr>
+<tr><td>Keitenn Bristow</td><td>F</td><td>8</td><td>4.4</td><td>103.1</td><td>11.3</td><td>37.5</td><td>1.9</td></tr>
+<tr><td>London Jemison</td><td>F</td><td>7</td><td>8.6</td><td>127.4</td><td>16.3</td><td>35.8</td><td>2.6</td></tr>
+<tr><td>Jaxon Richardson</td><td>F</td><td>8</td><td>4.5</td><td>100.7</td><td>13.6</td><td>32.8</td><td>1.0</td></tr>
 <tr><td>Anderson Diaz</td><td>G</td><td>9</td><td>5.6</td><td>78.2</td><td>25.3</td><td>31.4</td><td>-1.6</td></tr>
-<tr><td>Jamarion Davis-Fleming</td><td>F</td><td>6</td><td>5.7</td><td>134.1</td><td>12.3</td><td>25.6</td><td>2.8</td></tr>
-<tr><td>Tarris Bouie</td><td>F</td><td>6</td><td>7.2</td><td>90.1</td><td>25.4</td><td>23.3</td><td>-0.1</td></tr>
+<tr><td>Jamarion Davis-Fleming</td><td>F</td><td>6</td><td>5.7</td><td>134.1</td><td>12.3</td><td>25.6</td><td>2.9</td></tr>
+<tr><td>Tarris Bouie</td><td>F</td><td>6</td><td>7.2</td><td>90.1</td><td>25.4</td><td>23.3</td><td>-0.2</td></tr>
 <tr><td>Collins Onyejiaka</td><td>C</td><td>4</td><td>2.0</td><td>147.1</td><td>16.2</td><td>4.2</td><td>1.4</td></tr>
 <tr><td>TJ St. Louis</td><td>C</td><td>3</td><td>0.0</td><td>0.0</td><td>7.5</td><td>1.7</td><td>-0.2</td></tr>
 <tr><td>Preston Murphy Jr.</td><td>G</td><td>3</td><td>0.0</td><td>—</td><td>—</td><td>0.6</td><td>-0.1</td></tr>
