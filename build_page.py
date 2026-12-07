@@ -1513,11 +1513,6 @@ def _scorecard_html():
     market_mae = (sum(float(r["market_abs_err"])
                       for r in market_rows) / len(market_rows)
                   if market_rows else None)
-    edge_rows = [r for r in rows
-                 if r.get("edge") and abs(float(r["edge"])) >= 3
-                 and r.get("edge_cover") != ""]
-    edge_rate = (sum(int(r["edge_cover"]) for r in edge_rows)
-                 / len(edge_rows) if edge_rows else None)
     traps = [r for r in rows if r.get("trap") == "True"]
     trap_cover = None
     if traps:
@@ -1550,20 +1545,6 @@ def _scorecard_html():
     coverage_txt = (f" A market line was on {len(market_rows)} "
                     f"of {n} scored games "
                     f"({len(market_rows) / n:.1%}).")
-    edge_sig = _edge_significance(edge_rate, len(edge_rows))
-    edge_txt = (f"{edge_rate:.1%} (n={len(edge_rows)})"
-                if edge_rate is not None else "-")
-    if edge_sig is not None:
-        edge_txt += (f", z={edge_sig['z']:+.2f} vs 52.4% breakeven, "
-                     f"p={edge_sig['p']:.3f} (one-sided), "
-                     f"95% CI {edge_sig['ci_low']:.1%}-"
-                     f"{edge_sig['ci_high']:.1%} "
-                     f"({'not significant' if edge_sig['p'] >= 0.05 else 'significant'})")
-    # Full-season spread backtest edge cover, for context:
-    # 50.6% on 3,104 games at 3+ pts (see
-    # comparisons/spread_backtest_2025_26.md). The live rate
-    # is a small early-season sample, not a finding on its own.
-    edge_txt += " Full-season backtest at 3+ pts: 50.6% (n=3,104)."
     n_trap_scored = (len([r for r in traps
                           if r.get("trap_dog_covers") != ""])
                      if traps else 0)
@@ -1589,22 +1570,18 @@ def _scorecard_html():
     if n < 100:
         warn = (f" Only {n} games scored so far, so do not draw a "
                 "conclusion from this sample yet.")
-    # Edge cover and trap cover are subsamples of the scored
-    # games, so they stay noisy long after the headline accuracy
+    # Trap cover is a subsample of the scored games, so it
+    # stays noisy long after the headline accuracy
     # stabilises: say so next to the numbers, not just in the
-    # written report. Thresholds are 100 edge games and 10
-    # scored trap games.
+    # written report. Threshold is 10 scored trap games.
     small = []
-    if edge_rows and len(edge_rows) < 100:
-        small.append(
-            f"edge cover is only {len(edge_rows)} games")
     if traps and n_trap_scored < 10:
         small.append(
             f"trap cover is only {n_trap_scored} scored game"
             f"{'s' if n_trap_scored != 1 else ''}")
     if small:
         warn += (" " + " and ".join(small).capitalize()
-                 + "; do not read either as a betting edge yet.")
+                 + "; do not read it as a betting edge yet.")
     return ("<h3>How we are doing so far</h3>"
             "<p>This table checks how our guesses have done so far. "
             "We compare each guess to the final score."
@@ -1620,9 +1597,6 @@ def _scorecard_html():
             f"<tr><td>Spread MAE, model (all scored)</td><td>On average, how many points our final score gap guess was off by.</td><td>{model_mae:.2f} (n={n})</td></tr>"
             f"<tr><td>Spread MAE, model (games with a line only)</td><td>Same thing, but only for games where Vegas had a line, so the comparison is fair.</td><td>{model_subset_txt}</td></tr>"
             f"<tr><td>Spread MAE, market</td><td>On average, how many points the Vegas line was off by. Lower is better.</td><td>{market_txt}</td></tr>"
-            f"<tr><td>Edge cover, model vs market by 3+ pts</td>"
-            f"<td>When we disagreed with Vegas by 3 or more points, how often our side won the bet. You need 52.4% to break even.</td>"
-            f"<td>{edge_txt}</td></tr>"
             f"<tr><td>Trap games</td><td>How often the underdog won the bet in trap games. Very few games so far, so do not read this as proof of anything.</td><td>{trap_txt}</td></tr>"
             "</tbody></table></div>"
             + _live_calibration_html()
