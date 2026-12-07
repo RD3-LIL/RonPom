@@ -51,6 +51,12 @@
 # chosen: regenerating it from the bootstrap's own fetch is
 # exact, and keeps a 12 MB frozen file out of the repo.
 # Later runs restore the cache and take ~15-30 minutes.
+# Dec 6, 2026 cache split (run 9): the state is now saved
+# TWICE on a cold run, once right after the bootstrap
+# succeeds (key ...-bootstrap) and once after the daily
+# step succeeds (key ...-<run id>). A daily failure no
+# longer loses the cold fetch; the next run restores the
+# bootstrap save and retries in ~15-30 minutes.
 #
 # data/mined/ (772 MB, shot charts) is NOT cached: when the mined
 # files are absent, daily_update.sh skips build_shot_profiles.py
@@ -146,6 +152,40 @@ jobs:
           # so without this step the daily run below fails.
           python3 player_profiles.py --season 2025-26
 
+      - name: Save pipeline state after bootstrap
+        # Dec 6, 2026 cache-split fix (run 9): bootstrap
+        # succeeded but the daily step failed, and the old
+        # save-only-on-success step was skipped, so the 4-5
+        # hour cold fetch was lost. Save right after a
+        # successful bootstrap, before the daily step runs.
+        # The bootstrap state is complete (all three seasons
+        # plus players_2025_26.json), so it is safe to save.
+        # A bootstrap that dies halfway fails the job before
+        # this step, so a partial state is never saved here.
+        # Cold-cache only: on a warm run the bootstrap is
+        # skipped and there is nothing new to save yet.
+        # Key is distinct from the final save below (same run
+        # id plus -bootstrap), because a cache entry is
+        # immutable and the final save needs its own key.
+        # The next run restores via the ronpom-state-v1-
+        # prefix, so it picks the newest entry: the final
+        # save when the daily step succeeded, the bootstrap
+        # save when it failed.
+        if: steps.state-cache.outputs.cache-matched-key == ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/parsed
+            data/fetch_state.json
+            data/games_2024_25.json
+            data/games_2025_26.json
+            data/games_2026_27.json
+            data/players_2025_26.json
+            data/players_2026_27.json
+            data/teams.json
+            data/raw/summary
+          key: ronpom-state-v1-${{ github.run_id }}-bootstrap
+
       - name: Daily fetch, rebuild and push
         run: bash daily_update.sh --push-git
 
@@ -154,8 +194,11 @@ jobs:
         # half-updated state (e.g. a bootstrap that died
         # halfway), or the next run would restore it, skip
         # the bootstrap, and rebuild from partial data.
-        # A failed run costs the next run a cheap 3-day
-        # re-fetch instead.
+        # This is the final save, after the daily step. The
+        # bootstrap state was already saved by the step
+        # above, so a daily failure now costs the next run
+        # a cheap 3-day re-fetch on top of that bootstrap
+        # save, instead of another 4-5 hour cold fetch.
         uses: actions/cache/save@v4
         with:
           path: |
