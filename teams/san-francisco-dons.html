@@ -180,7 +180,7 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 10px; margin: 12px 0; }
 @media (min-width: 700px) {
-  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+  .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
 .stat-card { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; }
@@ -194,10 +194,24 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-card .stat-value.down { color: #b42318; }
 .stat-card .stat-value.up { color: #1a7f37; }
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; margin: 12px 0; }
+  padding: 12px 14px; background: #fff; margin: 12px 0;
+  position: relative; }
+.bankroll-tip { position: absolute; background: #1f2328;
+  color: #fff; padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; white-space: nowrap; pointer-events: none;
+  z-index: 10; transform: translate(-50%, -100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
+.bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
+  margin: 8px 0 0; }
+.bankroll-dot { cursor: pointer; }
+.bankroll-dot:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.bankroll-night { margin-top: 12px; }
+.bankroll-night h4 { margin: 0 0 6px; font-size: 14px; }
+.bankroll-night td.won { color: #1a7f37; font-weight: 700; }
+.bankroll-night td.lost { color: #b42318; font-weight: 700; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -254,15 +268,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>San Francisco Dons</h1>
 <p class="subtitle">WCC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 5:22 PM CT · 1,813 events, 1,439 D1 games used</p>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:06 AM CT · 1,996 events, 1,604 D1 games used</p>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 3 games: 1,813 events, 1,439 D1 games used.</p>
-<p>Net rank #159 &middot; AdjO 105.7 (#216) &middot; AdjD 105.9 (#118) &middot; Net -0.1 &middot; AdjT 67.9 (#242) &middot; Luck +0.060 (#132) &middot; SOS -0.9 (#208) &middot; 5-4 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#159</span><span class="hero-net">Net -0.1</span><span class="hero-meta">5-4 (D1) &middot; KP #173 &middot; Data through Dec 3 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:41%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.7 <span class="sub-rank">#216</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:68%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.9 <span class="sub-rank">#118</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:34%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.9 <span class="sub-rank">#242</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Gustav Knudsen (13.4 PPG, RPR 0.8)<br>Andrew Hilman (8.9 PPG, RPR 0.5)<br>Ismaila Diagne (8.9 PPG, RPR 0.4)</p><p class="hero-line">Last 5: W L L W L &middot; Best win: Radford Highlanders 76-62 (#196) &middot; Worst loss: Oregon State Beavers 73-87 (#96)</p></div>
+<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
+<p>Net rank #143 &middot; AdjO 106.5 (#203) &middot; AdjD 105.2 (#107) &middot; Net 1.3 &middot; AdjT 67.2 (#278) &middot; Luck +0.065 (#128) &middot; SOS -2.0 (#240) &middot; NCSOS -2.0 (#243) &middot; 6-4 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#143</span><span class="hero-net">Net 1.3</span><span class="hero-meta">6-4 (D1) &middot; KP #173 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:45%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">106.5 <span class="sub-rank">#203</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:71%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.2 <span class="sub-rank">#107</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:24%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.2 <span class="sub-rank">#278</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Ismaila Diagne (9.2 PPG, RPR 1.0)<br>Gustav Knudsen (13.4 PPG, RPR 0.8)<br>Andrew Hilman (9.0 PPG, RPR 0.6)</p><p class="hero-line">Last 5: L L W L W &middot; Best win: Radford Highlanders 76-62 (#204) &middot; Worst loss: Oregon State Beavers 73-87 (#92)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="radford-highlanders.html">Radford Highlanders</a></td><td>H</td><td>W</td><td>76-62</td></tr>
 <tr><td>11/06</td><td><a href="north-dakota-state-bison.html">North Dakota State Bison</a></td><td>H</td><td>W</td><td>79-70</td></tr>
@@ -273,22 +287,25 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/24</td><td><a href="oregon-state-beavers.html">Oregon State Beavers</a></td><td>N</td><td>L</td><td>73-87</td></tr>
 <tr><td>11/28</td><td><a href="bethune-cookman-wildcats.html">Bethune-Cookman Wildcats</a></td><td>H</td><td>W</td><td>75-74</td></tr>
 <tr><td>12/02</td><td><a href="unlv-rebels.html">UNLV Rebels</a></td><td>H</td><td>L</td><td>58-75</td></tr>
+<tr><td>12/05</td><td><a href="south-dakota-coyotes.html">South Dakota Coyotes</a></td><td>H</td><td>W</td><td>79-58</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Gustav Knudsen</td><td>F</td><td>9</td><td>13.4</td><td>102.5</td><td>18.6</td><td>87.2</td><td>0.8</td></tr>
-<tr><td>Dylan Bordon</td><td>G</td><td>9</td><td>10.9</td><td>69.2</td><td>25.2</td><td>77.5</td><td>-4.1</td></tr>
-<tr><td>Yoav Vitlem</td><td>G</td><td>9</td><td>10.9</td><td>88.3</td><td>21.5</td><td>71.1</td><td>-1.4</td></tr>
-<tr><td>Ben Oosterbaan</td><td>F</td><td>6</td><td>12.3</td><td>103.5</td><td>17.8</td><td>55.3</td><td>0.3</td></tr>
-<tr><td>Ismaila Diagne</td><td>C</td><td>8</td><td>8.9</td><td>91.4</td><td>19.9</td><td>53.9</td><td>0.4</td></tr>
-<tr><td>Andrew Hilman</td><td>G</td><td>9</td><td>8.9</td><td>111.4</td><td>19.1</td><td>51.7</td><td>0.5</td></tr>
-<tr><td>Ndewedo Newbury</td><td>F</td><td>8</td><td>5.0</td><td>73.3</td><td>21.0</td><td>35.8</td><td>-1.6</td></tr>
-<tr><td>Aidan Braccia</td><td>G</td><td>9</td><td>1.1</td><td>59.2</td><td>9.4</td><td>24.7</td><td>-1.0</td></tr>
-<tr><td>Jaylen Hunter-Coleman</td><td>G</td><td>8</td><td>2.4</td><td>82.3</td><td>18.8</td><td>16.9</td><td>-1.0</td></tr>
-<tr><td>Jaroslavs Pihtovs</td><td>F</td><td>8</td><td>2.0</td><td>71.4</td><td>18.5</td><td>16.7</td><td>-0.7</td></tr>
-<tr><td>Abdul Bashir</td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>13.5</td><td>6.1</td><td>-2.2</td></tr>
-<tr><td>Ziga Daneu</td><td>F</td><td>4</td><td>1.0</td><td>57.1</td><td>43.4</td><td>2.2</td><td>-0.9</td></tr>
-<tr><td>Adam Tyson</td><td>F</td><td>3</td><td>0.0</td><td>—</td><td>—</td><td>1.1</td><td>-0.1</td></tr>
+<tr><td>Gustav Knudsen</td><td>F</td><td>9</td><td>13.4</td><td>102.5</td><td>18.8</td><td>78.5</td><td>0.8</td></tr>
+<tr><td>Dylan Bordon</td><td>G</td><td>10</td><td>12.3</td><td>77.4</td><td>25.4</td><td>78.2</td><td>-2.7</td></tr>
+<tr><td>Yoav Vitlem</td><td>G</td><td>10</td><td>11.4</td><td>92.5</td><td>21.3</td><td>72.2</td><td>-0.9</td></tr>
+<tr><td>Andrew Hilman</td><td>G</td><td>10</td><td>9.0</td><td>113.1</td><td>18.1</td><td>55.0</td><td>0.6</td></tr>
+<tr><td>Ismaila Diagne</td><td>C</td><td>9</td><td>9.2</td><td>94.6</td><td>20.3</td><td>54.0</td><td>1.0</td></tr>
+<tr><td>Ben Oosterbaan</td><td>F</td><td>6</td><td>12.3</td><td>103.5</td><td>18.0</td><td>49.8</td><td>0.3</td></tr>
+<tr><td>Ndewedo Newbury</td><td>F</td><td>9</td><td>5.6</td><td>73.7</td><td>20.7</td><td>41.0</td><td>-1.9</td></tr>
+<tr><td>Aidan Braccia</td><td>G</td><td>10</td><td>1.2</td><td>60.4</td><td>9.9</td><td>25.0</td><td>-1.2</td></tr>
+<tr><td>Jaylen Hunter-Coleman</td><td>G</td><td>9</td><td>2.3</td><td>77.5</td><td>18.0</td><td>18.8</td><td>-0.9</td></tr>
+<tr><td>Jaroslavs Pihtovs</td><td>F</td><td>9</td><td>2.0</td><td>68.2</td><td>19.7</td><td>16.8</td><td>-0.7</td></tr>
+<tr><td>Abdul Bashir</td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>13.6</td><td>5.5</td><td>-2.2</td></tr>
+<tr><td>Ziga Daneu</td><td>F</td><td>5</td><td>0.8</td><td>47.4</td><td>28.1</td><td>3.8</td><td>-1.1</td></tr>
+<tr><td>Adam Tyson</td><td>F</td><td>4</td><td>0.0</td><td>—</td><td>—</td><td>1.2</td><td>-0.1</td></tr>
+<tr><td>Dashel Wiley</td><td>F</td><td>1</td><td>0.0</td><td>—</td><td>—</td><td>0.2</td><td>-0.1</td></tr>
+<tr><td>Wisdom Fode</td><td>G</td><td>1</td><td>0.0</td><td>—</td><td>—</td><td>0.2</td><td>0.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -396,12 +413,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Sat 06:00 PM</td><td><a href="south-dakota-coyotes.html">South Dakota</a></td><td>H</td><td>San Francisco -9.3</td><td>73.8%</td><td>-</td><td>-</td><td>0</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

@@ -180,7 +180,7 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 10px; margin: 12px 0; }
 @media (min-width: 700px) {
-  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+  .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
 .stat-card { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; }
@@ -194,10 +194,24 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-card .stat-value.down { color: #b42318; }
 .stat-card .stat-value.up { color: #1a7f37; }
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; margin: 12px 0; }
+  padding: 12px 14px; background: #fff; margin: 12px 0;
+  position: relative; }
+.bankroll-tip { position: absolute; background: #1f2328;
+  color: #fff; padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; white-space: nowrap; pointer-events: none;
+  z-index: 10; transform: translate(-50%, -100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
+.bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
+  margin: 8px 0 0; }
+.bankroll-dot { cursor: pointer; }
+.bankroll-dot:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.bankroll-night { margin-top: 12px; }
+.bankroll-night h4 { margin: 0 0 6px; font-size: 14px; }
+.bankroll-night td.won { color: #1a7f37; font-weight: 700; }
+.bankroll-night td.lost { color: #b42318; font-weight: 700; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -254,38 +268,39 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>North Alabama Lions</h1>
 <p class="subtitle">UAC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 5:22 PM CT · 1,813 events, 1,439 D1 games used</p>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:06 AM CT · 1,996 events, 1,604 D1 games used</p>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 3 games: 1,813 events, 1,439 D1 games used.</p>
-<p>Net rank #299 &middot; AdjO 103.2 (#267) &middot; AdjD 116.8 (#326) &middot; Net -13.6 &middot; AdjT 69.7 (#130) &middot; Luck +0.206 (#40) &middot; SOS 7.7 (#37) &middot; 2-3 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#299</span><span class="hero-net">Net -13.6</span><span class="hero-meta">2-3 (D1) &middot; KP #278 &middot; Data through Dec 3 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:27%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">103.2 <span class="sub-rank">#267</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:11%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">116.8 <span class="sub-rank">#326</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:65%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.7 <span class="sub-rank">#130</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, lucky so far, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Mike Evbagharu (11.1 PPG, RPR 1.5)<br>Mitchell Chaffee (3.0 PPG, RPR 1.1)<br>Quan Lax (9.7 PPG, RPR 0.6)</p><p class="hero-line">Last 5: W L L W L &middot; Best win: UC Davis Aggies 79-75 (#212) &middot; Worst loss: Oklahoma Sooners 72-81 (#95)</p></div>
+<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
+<p>Net rank #299 &middot; AdjO 104.2 (#248) &middot; AdjD 117.5 (#338) &middot; Net -13.3 &middot; AdjT 69.9 (#115) &middot; Luck +0.133 (#87) &middot; SOS 7.3 (#39) &middot; NCSOS 7.3 (#42) &middot; 2-4 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#299</span><span class="hero-net">Net -13.3</span><span class="hero-meta">2-4 (D1) &middot; KP #278 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:32%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.2 <span class="sub-rank">#248</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:7%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">117.5 <span class="sub-rank">#338</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:69%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.9 <span class="sub-rank">#115</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Quan Lax (10.6 PPG, RPR 1.8)<br>Mike Evbagharu (10.6 PPG, RPR 1.2)<br>Mitchell Chaffee (3.0 PPG, RPR 1.1)</p><p class="hero-line">Last 5: L L W L L &middot; Best win: UC Davis Aggies 79-75 (#211) &middot; Worst loss: Oklahoma Sooners 72-81 (#94)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="uc-davis-aggies.html">UC Davis Aggies</a></td><td>A</td><td>W</td><td>79-75</td></tr>
 <tr><td>11/09</td><td><a href="oklahoma-sooners.html">Oklahoma Sooners</a></td><td>A</td><td>L</td><td>72-81</td></tr>
 <tr><td>11/13</td><td><a href="miami-hurricanes.html">Miami Hurricanes</a></td><td>A</td><td>L</td><td>52-94</td></tr>
 <tr><td>11/24</td><td><a href="alabama-a-m-bulldogs.html">Alabama A&amp;M Bulldogs</a></td><td>H</td><td>W</td><td>77-74</td></tr>
 <tr><td>12/01</td><td><a href="depaul-blue-demons.html">DePaul Blue Demons</a></td><td>A</td><td>L</td><td>75-102</td></tr>
+<tr><td>12/06</td><td><a href="charlotte-49ers.html">Charlotte 49ers</a></td><td>A</td><td>L</td><td>78-89</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Mike Evbagharu</td><td>G</td><td>8</td><td>11.1</td><td>114.3</td><td>18.0</td><td>67.2</td><td>1.5</td></tr>
-<tr><td>Drey Carter</td><td>F</td><td>8</td><td>11.8</td><td>104.4</td><td>22.8</td><td>61.6</td><td>0.3</td></tr>
-<tr><td>Caden Harris</td><td>G</td><td>8</td><td>5.1</td><td>62.7</td><td>19.5</td><td>52.2</td><td>-3.3</td></tr>
-<tr><td>Cortez Graham-Howard</td><td>G</td><td>8</td><td>7.4</td><td>93.9</td><td>19.4</td><td>50.3</td><td>-0.2</td></tr>
-<tr><td>Jacobe Whitted</td><td>F</td><td>8</td><td>6.8</td><td>84.7</td><td>21.2</td><td>46.9</td><td>-0.2</td></tr>
-<tr><td>Quan Lax</td><td>G</td><td>7</td><td>9.7</td><td>93.6</td><td>26.8</td><td>42.2</td><td>0.6</td></tr>
-<tr><td>Damarien Yates</td><td>F</td><td>8</td><td>5.9</td><td>82.5</td><td>22.2</td><td>40.0</td><td>-0.7</td></tr>
-<tr><td>Julius Clark</td><td>G</td><td>8</td><td>3.9</td><td>80.1</td><td>15.4</td><td>39.1</td><td>-0.7</td></tr>
-<tr><td>Ansar Osman</td><td>F</td><td>6</td><td>7.2</td><td>107.6</td><td>19.9</td><td>31.2</td><td>0.5</td></tr>
-<tr><td>Jarron Talley</td><td>G</td><td>5</td><td>3.8</td><td>91.0</td><td>11.3</td><td>28.8</td><td>-1.4</td></tr>
-<tr><td>EJ King</td><td>G</td><td>4</td><td>5.5</td><td>88.4</td><td>15.7</td><td>24.7</td><td>-0.8</td></tr>
-<tr><td>Braylon Patton</td><td>G</td><td>6</td><td>2.7</td><td>80.6</td><td>29.9</td><td>10.3</td><td>0.3</td></tr>
-<tr><td>Maf Ndiaye</td><td>G</td><td>2</td><td>3.0</td><td>100.0</td><td>19.9</td><td>4.7</td><td>-0.1</td></tr>
-<tr><td>Mitchell Chaffee</td><td>C</td><td>1</td><td>3.0</td><td>—</td><td>31.2</td><td>0.9</td><td>1.1</td></tr>
+<tr><td>Mike Evbagharu</td><td>G</td><td>9</td><td>10.6</td><td>111.0</td><td>17.6</td><td>67.8</td><td>1.2</td></tr>
+<tr><td>Drey Carter</td><td>F</td><td>9</td><td>11.9</td><td>105.9</td><td>22.6</td><td>62.2</td><td>0.3</td></tr>
+<tr><td>Caden Harris</td><td>G</td><td>9</td><td>5.2</td><td>62.5</td><td>19.8</td><td>52.8</td><td>-3.1</td></tr>
+<tr><td>Cortez Graham-Howard</td><td>G</td><td>9</td><td>6.8</td><td>88.6</td><td>19.4</td><td>49.4</td><td>-0.7</td></tr>
+<tr><td>Jacobe Whitted</td><td>F</td><td>9</td><td>6.3</td><td>81.9</td><td>21.0</td><td>46.1</td><td>-0.3</td></tr>
+<tr><td>Quan Lax</td><td>G</td><td>8</td><td>10.6</td><td>102.2</td><td>26.4</td><td>43.9</td><td>1.8</td></tr>
+<tr><td>Damarien Yates</td><td>F</td><td>9</td><td>6.3</td><td>84.0</td><td>23.9</td><td>39.4</td><td>-0.5</td></tr>
+<tr><td>Julius Clark</td><td>G</td><td>9</td><td>3.7</td><td>81.1</td><td>15.0</td><td>37.8</td><td>-0.6</td></tr>
+<tr><td>Ansar Osman</td><td>F</td><td>6</td><td>7.2</td><td>107.6</td><td>20.0</td><td>27.8</td><td>0.5</td></tr>
+<tr><td>EJ King</td><td>G</td><td>5</td><td>6.4</td><td>104.0</td><td>15.9</td><td>26.9</td><td>0.0</td></tr>
+<tr><td>Jarron Talley</td><td>G</td><td>5</td><td>3.8</td><td>91.0</td><td>11.4</td><td>25.6</td><td>-1.5</td></tr>
+<tr><td>Maf Ndiaye</td><td>G</td><td>3</td><td>5.0</td><td>115.4</td><td>17.6</td><td>10.3</td><td>1.0</td></tr>
+<tr><td>Braylon Patton</td><td>G</td><td>6</td><td>2.7</td><td>80.6</td><td>30.1</td><td>9.2</td><td>0.3</td></tr>
+<tr><td>Mitchell Chaffee</td><td>C</td><td>1</td><td>3.0</td><td>—</td><td>31.4</td><td>0.8</td><td>1.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -386,11 +401,11 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
 <section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Sun 01:00 PM</td><td><a href="charlotte-49ers.html">Charlotte</a></td><td>A</td><td>Charlotte -16.5</td><td>14.8%</td><td>-</td><td>-</td><td>0</td></tr>
+<tr><td>Wed 06:30 PM</td><td><a href="ut-martin-skyhawks.html">UT Martin</a></td><td>H</td><td>UT Martin -6.4</td><td>36.9%</td><td>-</td><td>-</td><td>1</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

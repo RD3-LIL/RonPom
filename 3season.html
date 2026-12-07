@@ -181,7 +181,7 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 10px; margin: 12px 0; }
 @media (min-width: 700px) {
-  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+  .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
 .stat-card { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; }
@@ -195,10 +195,24 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-card .stat-value.down { color: #b42318; }
 .stat-card .stat-value.up { color: #1a7f37; }
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; margin: 12px 0; }
+  padding: 12px 14px; background: #fff; margin: 12px 0;
+  position: relative; }
+.bankroll-tip { position: absolute; background: #1f2328;
+  color: #fff; padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; white-space: nowrap; pointer-events: none;
+  z-index: 10; transform: translate(-50%, -100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
+.bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
+  margin: 8px 0 0; }
+.bankroll-dot { cursor: pointer; }
+.bankroll-dot:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.bankroll-night { margin-top: 12px; }
+.bankroll-night h4 { margin: 0 0 6px; font-size: 14px; }
+.bankroll-night td.won { color: #1a7f37; font-weight: 700; }
+.bankroll-night td.lost { color: #b42318; font-weight: 700; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -268,7 +282,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </nav>
 
 <h2>Best single seasons of the past 3 years</h2>
-<p class="datestamp">2026-27 ratings through Dec 3 games</p>
+<p class="datestamp">2026-27 ratings through Dec 6 games</p>
 <p class="lede">The best single seasons of the past 3 years, ranked by Net. One team in one season per row.</p>
 
 <h3>Best single seasons, completed seasons only</h3>
@@ -305,21 +319,21 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 
 <h3>2026-27 so far <span class="prov-tag">Provisional</span></h3>
-<p>Top 10 so far this season, ranked by Net. 4-11 games per team (most teams 6-10), so this will move a lot.</p>
+<p>Top 10 so far this season, ranked by Net. 5-12 games per team (most teams 7-10), so this will move a lot.</p>
 <div class="table-scroll"><table>
 <thead><tr><th>#</th>
 <th>Season</th>
 <th>Team</th><th>Net</th><th>Rank in season</th><th>AdjO</th><th>AdjD</th></tr></thead><tbody>
-<tr><td>1</td><td>2026-27</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>42.8</strong></td><td>#1</td><td>136.8</td><td>94.0</td></tr>
-<tr><td>2</td><td>2026-27</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>36.6</strong></td><td>#2</td><td>126.3</td><td>89.8</td></tr>
-<tr><td>3</td><td>2026-27</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>33.7</strong></td><td>#3</td><td>123.2</td><td>89.5</td></tr>
-<tr><td>4</td><td>2026-27</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>31.6</strong></td><td>#4</td><td>125.0</td><td>93.3</td></tr>
-<tr><td>5</td><td>2026-27</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.1</strong></td><td>#5</td><td>123.7</td><td>93.7</td></tr>
-<tr><td>6</td><td>2026-27</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.7</strong></td><td>#6</td><td>124.9</td><td>95.2</td></tr>
-<tr><td>7</td><td>2026-27</td><td><a href="teams/uconn-huskies.html">UConn Huskies</a></td><td><strong>29.2</strong></td><td>#7</td><td>122.9</td><td>93.7</td></tr>
-<tr><td>8</td><td>2026-27</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>28.7</strong></td><td>#8</td><td>120.7</td><td>92.0</td></tr>
-<tr><td>9</td><td>2026-27</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>28.0</strong></td><td>#9</td><td>125.3</td><td>97.3</td></tr>
-<tr><td>10</td><td>2026-27</td><td><a href="teams/miami-hurricanes.html">Miami Hurricanes</a></td><td><strong>27.9</strong></td><td>#10</td><td>119.6</td><td>91.7</td></tr>
+<tr><td>1</td><td>2026-27</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>43.8</strong></td><td>#1</td><td>136.8</td><td>93.1</td></tr>
+<tr><td>2</td><td>2026-27</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>37.2</strong></td><td>#2</td><td>125.9</td><td>88.7</td></tr>
+<tr><td>3</td><td>2026-27</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>34.1</strong></td><td>#3</td><td>122.3</td><td>88.1</td></tr>
+<tr><td>4</td><td>2026-27</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>32.1</strong></td><td>#4</td><td>125.5</td><td>93.4</td></tr>
+<tr><td>5</td><td>2026-27</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>31.0</strong></td><td>#5</td><td>121.9</td><td>91.0</td></tr>
+<tr><td>6</td><td>2026-27</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.4</strong></td><td>#6</td><td>122.6</td><td>92.3</td></tr>
+<tr><td>7</td><td>2026-27</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.7</strong></td><td>#7</td><td>123.5</td><td>93.8</td></tr>
+<tr><td>8</td><td>2026-27</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>29.6</strong></td><td>#8</td><td>125.7</td><td>96.1</td></tr>
+<tr><td>9</td><td>2026-27</td><td><a href="teams/utah-state-aggies.html">Utah State Aggies</a></td><td><strong>29.0</strong></td><td>#9</td><td>126.3</td><td>97.3</td></tr>
+<tr><td>10</td><td>2026-27</td><td><a href="teams/miami-hurricanes.html">Miami Hurricanes</a></td><td><strong>28.8</strong></td><td>#10</td><td>120.6</td><td>91.7</td></tr>
 </tbody></table></div>
 
 <h3>2024-25 top 10</h3>
@@ -359,16 +373,16 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <div class="table-scroll"><table>
 <thead><tr><th>#</th>
 <th>Team</th><th>Net</th><th>Rank in season</th><th>AdjO</th><th>AdjD</th></tr></thead><tbody>
-<tr><td>1</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>42.8</strong></td><td>#1</td><td>136.8</td><td>94.0</td></tr>
-<tr><td>2</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>36.6</strong></td><td>#2</td><td>126.3</td><td>89.8</td></tr>
-<tr><td>3</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>33.7</strong></td><td>#3</td><td>123.2</td><td>89.5</td></tr>
-<tr><td>4</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>31.6</strong></td><td>#4</td><td>125.0</td><td>93.3</td></tr>
-<tr><td>5</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.1</strong></td><td>#5</td><td>123.7</td><td>93.7</td></tr>
-<tr><td>6</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.7</strong></td><td>#6</td><td>124.9</td><td>95.2</td></tr>
-<tr><td>7</td><td><a href="teams/uconn-huskies.html">UConn Huskies</a></td><td><strong>29.2</strong></td><td>#7</td><td>122.9</td><td>93.7</td></tr>
-<tr><td>8</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>28.7</strong></td><td>#8</td><td>120.7</td><td>92.0</td></tr>
-<tr><td>9</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>28.0</strong></td><td>#9</td><td>125.3</td><td>97.3</td></tr>
-<tr><td>10</td><td><a href="teams/miami-hurricanes.html">Miami Hurricanes</a></td><td><strong>27.9</strong></td><td>#10</td><td>119.6</td><td>91.7</td></tr>
+<tr><td>1</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>43.8</strong></td><td>#1</td><td>136.8</td><td>93.1</td></tr>
+<tr><td>2</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>37.2</strong></td><td>#2</td><td>125.9</td><td>88.7</td></tr>
+<tr><td>3</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>34.1</strong></td><td>#3</td><td>122.3</td><td>88.1</td></tr>
+<tr><td>4</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>32.1</strong></td><td>#4</td><td>125.5</td><td>93.4</td></tr>
+<tr><td>5</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>31.0</strong></td><td>#5</td><td>121.9</td><td>91.0</td></tr>
+<tr><td>6</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.4</strong></td><td>#6</td><td>122.6</td><td>92.3</td></tr>
+<tr><td>7</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.7</strong></td><td>#7</td><td>123.5</td><td>93.8</td></tr>
+<tr><td>8</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>29.6</strong></td><td>#8</td><td>125.7</td><td>96.1</td></tr>
+<tr><td>9</td><td><a href="teams/utah-state-aggies.html">Utah State Aggies</a></td><td><strong>29.0</strong></td><td>#9</td><td>126.3</td><td>97.3</td></tr>
+<tr><td>10</td><td><a href="teams/miami-hurricanes.html">Miami Hurricanes</a></td><td><strong>28.8</strong></td><td>#10</td><td>120.6</td><td>91.7</td></tr>
 </tbody></table></div>
 
 <div class="site-notes"><details><summary>Notes</summary>
@@ -379,10 +393,10 @@ model, not KenPom's numbers. Click a team name for that team's own
 page.</p>
 
 <p class="warn"><strong>Why 2026-27 is not in the headline table.</strong>
-The current season is only 4-11 games per team so far
-(most teams 6-10),
+The current season is only 5-12 games per team so far
+(most teams 7-10),
 and early-season Nets are inflated by blowouts. Illinois Fighting Illini sits at
-42.8 after just 8 games, which would falsely top Duke's
+43.8 after just 9 games, which would falsely top Duke's
 37.7 final from 2024-25. The current season gets its own
 provisional table below instead.</p>
 </details></div>

@@ -180,7 +180,7 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 10px; margin: 12px 0; }
 @media (min-width: 700px) {
-  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+  .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
 .stat-card { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; }
@@ -194,10 +194,24 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-card .stat-value.down { color: #b42318; }
 .stat-card .stat-value.up { color: #1a7f37; }
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; margin: 12px 0; }
+  padding: 12px 14px; background: #fff; margin: 12px 0;
+  position: relative; }
+.bankroll-tip { position: absolute; background: #1f2328;
+  color: #fff; padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; white-space: nowrap; pointer-events: none;
+  z-index: 10; transform: translate(-50%, -100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
+.bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
+  margin: 8px 0 0; }
+.bankroll-dot { cursor: pointer; }
+.bankroll-dot:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.bankroll-night { margin-top: 12px; }
+.bankroll-night h4 { margin: 0 0 6px; font-size: 14px; }
+.bankroll-night td.won { color: #1a7f37; font-weight: 700; }
+.bankroll-night td.lost { color: #b42318; font-weight: 700; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -254,15 +268,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Northern Arizona Lumberjacks</h1>
 <p class="subtitle">Big Sky &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 5:22 PM CT · 1,813 events, 1,439 D1 games used</p>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:06 AM CT · 1,996 events, 1,604 D1 games used</p>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 3 games: 1,813 events, 1,439 D1 games used.</p>
-<p>Net rank #291 &middot; AdjO 107.8 (#182) &middot; AdjD 120.0 (#356) &middot; Net -12.2 &middot; AdjT 64.2 (#362) &middot; Luck -0.083 (#260) &middot; SOS 6.6 (#49) &middot; 1-6 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#291</span><span class="hero-net">Net -12.2</span><span class="hero-meta">1-6 (D1) &middot; KP #229 &middot; Data through Dec 3 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:50%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.8 <span class="sub-rank">#182</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:2%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">120.0 <span class="sub-rank">#356</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:1%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">64.2 <span class="sub-rank">#362</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, plays slow, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Lucas Toukam (15.9 PPG, RPR 2.2)<br>Chris Komin (18.4 PPG, RPR 0.9)<br>Ryan Abelman (14.6 PPG, RPR 0.8)</p><p class="hero-line">Last 5: L L L W L &middot; Best win: Cal State Bakersfield Roadrunners 67-61 (#242) &middot; Worst loss: Kentucky Wildcats 77-78 (#61)</p></div>
+<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
+<p>Net rank #260 &middot; AdjO 109.5 (#151) &middot; AdjD 119.1 (#353) &middot; Net -9.6 &middot; AdjT 64.0 (#361) &middot; Luck -0.026 (#214) &middot; SOS 5.5 (#55) &middot; NCSOS 8.9 (#27) &middot; 2-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#260</span><span class="hero-net">Net -9.6</span><span class="hero-meta">2-6 (D1) &middot; KP #229 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:59%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.5 <span class="sub-rank">#151</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:3%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">119.1 <span class="sub-rank">#353</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:1%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">64.0 <span class="sub-rank">#361</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, plays slow.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Lucas Toukam (15.2 PPG, RPR 1.9)<br>Chris Komin (19.0 PPG, RPR 1.3)<br>Ryan Abelman (15.1 PPG, RPR 1.2)</p><p class="hero-line">Last 5: L L W L W &middot; Best win: Montana State Bobcats 80-61 (#141) &middot; Worst loss: Arizona Wildcats 59-90 (#7)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/03</td><td><a href="unlv-rebels.html">UNLV Rebels</a></td><td>A</td><td>L</td><td>77-89</td></tr>
 <tr><td>11/07</td><td><a href="new-mexico-lobos.html">New Mexico Lobos</a></td><td>A</td><td>L</td><td>65-94</td></tr>
@@ -271,23 +285,24 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/21</td><td><a href="cal-poly-mustangs.html">Cal Poly Mustangs</a></td><td>A</td><td>L</td><td>88-89</td></tr>
 <tr><td>11/28</td><td><a href="cal-state-bakersfield-roadrunners.html">Cal State Bakersfield Roadrunners</a></td><td>A</td><td>W</td><td>67-61</td></tr>
 <tr><td>12/03</td><td><a href="montana-grizzlies.html">Montana Grizzlies</a></td><td>H</td><td>L</td><td>62-80</td></tr>
+<tr><td>12/05</td><td><a href="montana-state-bobcats.html">Montana State Bobcats</a></td><td>H</td><td>W</td><td>80-61</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Chris Komin</td><td>G</td><td>8</td><td>18.4</td><td>101.0</td><td>26.9</td><td>92.2</td><td>0.9</td></tr>
-<tr><td>Ryan Abelman</td><td>G</td><td>8</td><td>14.6</td><td>110.3</td><td>20.5</td><td>88.4</td><td>0.8</td></tr>
-<tr><td>Lucas Toukam</td><td>F</td><td>8</td><td>15.9</td><td>112.2</td><td>23.9</td><td>80.9</td><td>2.2</td></tr>
-<tr><td>Max Majerle</td><td>G</td><td>7</td><td>3.9</td><td>53.7</td><td>15.6</td><td>55.0</td><td>-4.5</td></tr>
-<tr><td>Cade Bennett</td><td>G</td><td>8</td><td>5.1</td><td>117.7</td><td>12.1</td><td>49.1</td><td>0.2</td></tr>
-<tr><td>Tamiel Green</td><td>F</td><td>8</td><td>5.4</td><td>92.0</td><td>16.3</td><td>48.8</td><td>-0.7</td></tr>
-<tr><td>Dylan Anderson</td><td>F</td><td>6</td><td>6.2</td><td>85.0</td><td>22.4</td><td>33.1</td><td>-2.6</td></tr>
-<tr><td>Luke Wieskamp</td><td>F</td><td>7</td><td>0.9</td><td>76.1</td><td>6.5</td><td>20.6</td><td>-1.0</td></tr>
-<tr><td>Mason Dorsey</td><td>G</td><td>6</td><td>1.7</td><td>70.4</td><td>18.0</td><td>13.4</td><td>-0.7</td></tr>
-<tr><td>Noah George</td><td>G</td><td>6</td><td>1.0</td><td>83.3</td><td>15.7</td><td>7.8</td><td>-0.6</td></tr>
-<tr><td>Zach Tanner</td><td>F</td><td>5</td><td>1.2</td><td>100.0</td><td>17.2</td><td>5.9</td><td>-0.4</td></tr>
-<tr><td>Nana Keutcha</td><td>C</td><td>4</td><td>0.0</td><td>0.0</td><td>8.4</td><td>4.1</td><td>-0.7</td></tr>
-<tr><td>Johnny Mautz</td><td>G</td><td>2</td><td>0.0</td><td>—</td><td>—</td><td>0.3</td><td>-0.1</td></tr>
-<tr><td>JT Amundsen</td><td>G</td><td>2</td><td>0.0</td><td>—</td><td>—</td><td>0.3</td><td>-0.1</td></tr>
+<tr><td>Chris Komin</td><td>G</td><td>9</td><td>19.0</td><td>105.0</td><td>26.9</td><td>92.2</td><td>1.3</td></tr>
+<tr><td>Ryan Abelman</td><td>G</td><td>9</td><td>15.1</td><td>111.9</td><td>20.9</td><td>88.6</td><td>1.2</td></tr>
+<tr><td>Lucas Toukam</td><td>F</td><td>9</td><td>15.2</td><td>110.5</td><td>23.4</td><td>80.8</td><td>1.9</td></tr>
+<tr><td>Cade Bennett</td><td>G</td><td>9</td><td>5.2</td><td>124.2</td><td>11.0</td><td>52.5</td><td>0.4</td></tr>
+<tr><td>Tamiel Green</td><td>F</td><td>9</td><td>6.3</td><td>100.1</td><td>17.2</td><td>50.3</td><td>0.2</td></tr>
+<tr><td>Max Majerle</td><td>G</td><td>7</td><td>4.3</td><td>58.5</td><td>16.0</td><td>48.9</td><td>-4.2</td></tr>
+<tr><td>Dylan Anderson</td><td>F</td><td>7</td><td>5.6</td><td>81.5</td><td>22.8</td><td>31.9</td><td>-2.8</td></tr>
+<tr><td>Luke Wieskamp</td><td>F</td><td>8</td><td>0.8</td><td>76.1</td><td>6.1</td><td>19.7</td><td>-0.9</td></tr>
+<tr><td>Mason Dorsey</td><td>G</td><td>7</td><td>1.4</td><td>54.9</td><td>16.6</td><td>16.7</td><td>-1.2</td></tr>
+<tr><td>Noah George</td><td>G</td><td>7</td><td>0.9</td><td>73.2</td><td>17.3</td><td>7.2</td><td>-0.6</td></tr>
+<tr><td>Zach Tanner</td><td>F</td><td>6</td><td>1.0</td><td>100.0</td><td>17.3</td><td>5.3</td><td>-0.4</td></tr>
+<tr><td>Nana Keutcha</td><td>C</td><td>5</td><td>0.4</td><td>66.7</td><td>9.7</td><td>4.7</td><td>-0.3</td></tr>
+<tr><td>Johnny Mautz</td><td>G</td><td>2</td><td>0.0</td><td>—</td><td>—</td><td>0.6</td><td>-0.1</td></tr>
+<tr><td>JT Amundsen</td><td>G</td><td>3</td><td>0.0</td><td>—</td><td>—</td><td>0.6</td><td>-0.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -390,12 +405,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Sat 07:00 PM</td><td><a href="montana-state-bobcats.html">Montana St</a></td><td>H</td><td>Montana St -7.3</td><td>34.7%</td><td>-</td><td>-</td><td>1</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

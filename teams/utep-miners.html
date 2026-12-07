@@ -180,7 +180,7 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 10px; margin: 12px 0; }
 @media (min-width: 700px) {
-  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+  .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
 .stat-card { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; }
@@ -194,10 +194,24 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-card .stat-value.down { color: #b42318; }
 .stat-card .stat-value.up { color: #1a7f37; }
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; margin: 12px 0; }
+  padding: 12px 14px; background: #fff; margin: 12px 0;
+  position: relative; }
+.bankroll-tip { position: absolute; background: #1f2328;
+  color: #fff; padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; white-space: nowrap; pointer-events: none;
+  z-index: 10; transform: translate(-50%, -100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
+.bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
+  margin: 8px 0 0; }
+.bankroll-dot { cursor: pointer; }
+.bankroll-dot:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.bankroll-night { margin-top: 12px; }
+.bankroll-night h4 { margin: 0 0 6px; font-size: 14px; }
+.bankroll-night td.won { color: #1a7f37; font-weight: 700; }
+.bankroll-night td.lost { color: #b42318; font-weight: 700; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -254,15 +268,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>UTEP Miners</h1>
 <p class="subtitle">Mountain West &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 5:22 PM CT · 1,813 events, 1,439 D1 games used</p>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:06 AM CT · 1,996 events, 1,604 D1 games used</p>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 3 games: 1,813 events, 1,439 D1 games used.</p>
-<p>Net rank #163 &middot; AdjO 105.8 (#214) &middot; AdjD 106.6 (#126) &middot; Net -0.8 &middot; AdjT 66.2 (#326) &middot; Luck +0.273 (#19) &middot; SOS -6.8 (#331) &middot; 6-2 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#163</span><span class="hero-net">Net -0.8</span><span class="hero-meta">6-2 (D1) &middot; KP #132 &middot; Data through Dec 3 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:41%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.8 <span class="sub-rank">#214</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:66%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">106.6 <span class="sub-rank">#126</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:11%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.2 <span class="sub-rank">#326</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, average defense, plays slow, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Youssouf Traore (10.2 PPG, RPR 3.0)<br>Ryan Jackson Jr. (5.4 PPG, RPR 1.8)<br>Leif Moeller (9.9 PPG, RPR 1.4)</p><p class="hero-line">Last 5: W W W W L &middot; Best win: Charleston Cougars 80-69 (#152) &middot; Worst loss: Colorado Buffaloes 56-88 (#86)</p></div>
+<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
+<p>Net rank #177 &middot; AdjO 105.5 (#221) &middot; AdjD 107.5 (#144) &middot; Net -1.9 &middot; AdjT 66.1 (#329) &middot; Luck +0.219 (#35) &middot; SOS -7.3 (#336) &middot; NCSOS -7.3 (#339) &middot; 6-3 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#177</span><span class="hero-net">Net -1.9</span><span class="hero-meta">6-3 (D1) &middot; KP #132 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:40%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.5 <span class="sub-rank">#221</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:61%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.5 <span class="sub-rank">#144</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:10%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.1 <span class="sub-rank">#329</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, average defense, plays slow, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Youssouf Traore (11.1 PPG, RPR 2.5)<br>Ryan Jackson Jr. (5.4 PPG, RPR 1.8)<br>Leif Moeller (9.9 PPG, RPR 1.4)</p><p class="hero-line">Last 5: W W W L L &middot; Best win: Charleston Cougars 80-69 (#160) &middot; Worst loss: Colorado Buffaloes 56-88 (#79)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="northern-kentucky-norse.html">Northern Kentucky Norse</a></td><td>N</td><td>L</td><td>76-84</td></tr>
 <tr><td>11/08</td><td><a href="incarnate-word-cardinals.html">Incarnate Word Cardinals</a></td><td>H</td><td>W</td><td>79-60</td></tr>
@@ -272,23 +286,24 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/24</td><td><a href="charleston-cougars.html">Charleston Cougars</a></td><td>N</td><td>W</td><td>80-69</td></tr>
 <tr><td>11/25</td><td><a href="eastern-michigan-eagles.html">Eastern Michigan Eagles</a></td><td>N</td><td>W</td><td>72-54</td></tr>
 <tr><td>12/01</td><td><a href="colorado-buffaloes.html">Colorado Buffaloes</a></td><td>A</td><td>L</td><td>56-88</td></tr>
+<tr><td>12/05</td><td><a href="north-dakota-fighting-hawks.html">North Dakota Fighting Hawks</a></td><td>H</td><td>L</td><td>75-79</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Leif Moeller</td><td>G</td><td>8</td><td>9.9</td><td>100.5</td><td>17.3</td><td>73.1</td><td>1.4</td></tr>
-<tr><td>Reese Miller</td><td>G</td><td>8</td><td>8.5</td><td>73.0</td><td>21.0</td><td>71.2</td><td>-4.3</td></tr>
-<tr><td>Jace Whiting</td><td>G</td><td>8</td><td>8.0</td><td>107.7</td><td>16.4</td><td>58.1</td><td>0.5</td></tr>
-<tr><td>Augusto Cassia</td><td>F</td><td>8</td><td>7.0</td><td>68.9</td><td>23.3</td><td>55.9</td><td>-1.6</td></tr>
-<tr><td>Cam McDaniels</td><td>G</td><td>6</td><td>16.5</td><td>97.4</td><td>32.2</td><td>50.6</td><td>-0.3</td></tr>
-<tr><td>Youssouf Traore</td><td>F</td><td>6</td><td>10.2</td><td>123.9</td><td>17.2</td><td>45.9</td><td>3.0</td></tr>
-<tr><td>Donovan Criss</td><td>G</td><td>7</td><td>6.0</td><td>97.4</td><td>17.2</td><td>40.3</td><td>0.3</td></tr>
-<tr><td>Reid Cason</td><td>F</td><td>8</td><td>6.2</td><td>104.1</td><td>19.6</td><td>39.4</td><td>0.3</td></tr>
-<tr><td>Ryan Jackson Jr.</td><td>G</td><td>7</td><td>5.4</td><td>117.7</td><td>17.5</td><td>29.7</td><td>1.8</td></tr>
-<tr><td>Ivan Perasovic</td><td>F</td><td>5</td><td>2.4</td><td>128.8</td><td>11.4</td><td>13.1</td><td>0.3</td></tr>
-<tr><td>Isaiah Ward</td><td>F</td><td>3</td><td>2.0</td><td>66.7</td><td>15.4</td><td>9.4</td><td>-1.0</td></tr>
-<tr><td>Kaleb Jackson</td><td>G</td><td>5</td><td>1.0</td><td>71.4</td><td>18.9</td><td>5.9</td><td>-0.6</td></tr>
-<tr><td>Delano Tarpley</td><td>C</td><td>5</td><td>1.2</td><td>200.0</td><td>9.6</td><td>5.0</td><td>0.6</td></tr>
-<tr><td>Janusz Ratowski</td><td>F</td><td>4</td><td>0.0</td><td>0.0</td><td>12.8</td><td>2.5</td><td>-0.8</td></tr>
+<tr><td>Reese Miller</td><td>G</td><td>9</td><td>8.8</td><td>74.4</td><td>21.0</td><td>71.9</td><td>-4.2</td></tr>
+<tr><td>Leif Moeller</td><td>G</td><td>8</td><td>9.9</td><td>100.5</td><td>17.2</td><td>65.0</td><td>1.4</td></tr>
+<tr><td>Jace Whiting</td><td>G</td><td>9</td><td>8.3</td><td>106.5</td><td>16.4</td><td>60.8</td><td>0.3</td></tr>
+<tr><td>Augusto Cassia</td><td>F</td><td>9</td><td>7.4</td><td>74.0</td><td>21.9</td><td>58.6</td><td>-0.6</td></tr>
+<tr><td>Cam McDaniels</td><td>G</td><td>7</td><td>15.3</td><td>88.3</td><td>33.2</td><td>51.9</td><td>-2.0</td></tr>
+<tr><td>Youssouf Traore</td><td>F</td><td>7</td><td>11.1</td><td>121.3</td><td>18.7</td><td>48.9</td><td>2.5</td></tr>
+<tr><td>Donovan Criss</td><td>G</td><td>8</td><td>5.6</td><td>98.1</td><td>15.5</td><td>41.9</td><td>0.2</td></tr>
+<tr><td>Reid Cason</td><td>F</td><td>9</td><td>6.0</td><td>104.5</td><td>19.7</td><td>37.2</td><td>0.5</td></tr>
+<tr><td>Ryan Jackson Jr.</td><td>G</td><td>8</td><td>5.4</td><td>115.3</td><td>17.0</td><td>31.1</td><td>1.8</td></tr>
+<tr><td>Ivan Perasovic</td><td>F</td><td>6</td><td>2.8</td><td>150.2</td><td>12.9</td><td>12.5</td><td>0.8</td></tr>
+<tr><td>Isaiah Ward</td><td>F</td><td>3</td><td>2.0</td><td>66.7</td><td>15.3</td><td>8.3</td><td>-1.0</td></tr>
+<tr><td>Kaleb Jackson</td><td>G</td><td>5</td><td>1.0</td><td>71.4</td><td>18.8</td><td>5.3</td><td>-0.6</td></tr>
+<tr><td>Delano Tarpley</td><td>C</td><td>5</td><td>1.2</td><td>200.0</td><td>9.6</td><td>4.4</td><td>0.6</td></tr>
+<tr><td>Janusz Ratowski</td><td>F</td><td>4</td><td>0.0</td><td>0.0</td><td>12.8</td><td>2.2</td><td>-0.8</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -388,12 +403,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Sat 03:00 PM</td><td><a href="north-dakota-fighting-hawks.html">North Dakota</a></td><td>H</td><td>UTEP -10.5</td><td>75.9%</td><td>-</td><td>-</td><td>0</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

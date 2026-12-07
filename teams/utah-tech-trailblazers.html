@@ -180,7 +180,7 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 10px; margin: 12px 0; }
 @media (min-width: 700px) {
-  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+  .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
 .stat-card { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; }
@@ -194,10 +194,24 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-card .stat-value.down { color: #b42318; }
 .stat-card .stat-value.up { color: #1a7f37; }
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; margin: 12px 0; }
+  padding: 12px 14px; background: #fff; margin: 12px 0;
+  position: relative; }
+.bankroll-tip { position: absolute; background: #1f2328;
+  color: #fff; padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; white-space: nowrap; pointer-events: none;
+  z-index: 10; transform: translate(-50%, -100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
+.bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
+  margin: 8px 0 0; }
+.bankroll-dot { cursor: pointer; }
+.bankroll-dot:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.bankroll-night { margin-top: 12px; }
+.bankroll-night h4 { margin: 0 0 6px; font-size: 14px; }
+.bankroll-night td.won { color: #1a7f37; font-weight: 700; }
+.bankroll-night td.lost { color: #b42318; font-weight: 700; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -254,15 +268,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Utah Tech Trailblazers</h1>
 <p class="subtitle">Big Sky &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 5:22 PM CT · 1,813 events, 1,439 D1 games used</p>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:06 AM CT · 1,996 events, 1,604 D1 games used</p>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 3 games: 1,813 events, 1,439 D1 games used.</p>
-<p>Net rank #268 &middot; AdjO 104.4 (#245) &middot; AdjD 114.0 (#281) &middot; Net -9.5 &middot; AdjT 69.8 (#123) &middot; Luck -0.125 (#289) &middot; SOS 8.6 (#28) &middot; 1-6 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#268</span><span class="hero-net">Net -9.5</span><span class="hero-meta">1-6 (D1) &middot; KP #251 &middot; Data through Dec 3 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:33%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.4 <span class="sub-rank">#245</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:23%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.0 <span class="sub-rank">#281</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:66%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.8 <span class="sub-rank">#123</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Ethan Potter (13.9 PPG, RPR 2.9)<br>Jax Clark (3.5 PPG, RPR 2.6)<br>Dallin Grant (2.8 PPG, RPR 1.6)</p><p class="hero-line">Last 5: L L L L W &middot; Best win: Weber State Wildcats 82-77 (#308) &middot; Worst loss: Washington Huskies 69-82 (#94)</p></div>
+<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
+<p>Net rank #249 &middot; AdjO 105.7 (#213) &middot; AdjD 114.2 (#291) &middot; Net -8.5 &middot; AdjT 69.3 (#157) &middot; Luck -0.041 (#226) &middot; SOS 6.2 (#48) &middot; NCSOS 12.2 (#12) &middot; 2-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#249</span><span class="hero-net">Net -8.5</span><span class="hero-meta">2-6 (D1) &middot; KP #251 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:42%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.7 <span class="sub-rank">#213</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.2 <span class="sub-rank">#291</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:57%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.3 <span class="sub-rank">#157</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Ethan Potter (14.6 PPG, RPR 3.1)<br>Jax Clark (3.5 PPG, RPR 2.6)<br>Dallin Grant (3.4 PPG, RPR 1.9)</p><p class="hero-line">Last 5: L L L W W &middot; Best win: Idaho State Bengals 84-74 (#258) &middot; Worst loss: Washington Huskies 69-82 (#96)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="new-mexico-lobos.html">New Mexico Lobos</a></td><td>A</td><td>L</td><td>60-100</td></tr>
 <tr><td>11/10</td><td><a href="utah-state-aggies.html">Utah State Aggies</a></td><td>A</td><td>L</td><td>86-118</td></tr>
@@ -271,23 +285,25 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/22</td><td><a href="south-dakota-coyotes.html">South Dakota Coyotes</a></td><td>N</td><td>L</td><td>73-74</td></tr>
 <tr><td>11/28</td><td><a href="santa-clara-broncos.html">Santa Clara Broncos</a></td><td>A</td><td>L</td><td>52-79</td></tr>
 <tr><td>12/03</td><td><a href="weber-state-wildcats.html">Weber State Wildcats</a></td><td>H</td><td>W</td><td>82-77</td></tr>
+<tr><td>12/05</td><td><a href="idaho-state-bengals.html">Idaho State Bengals</a></td><td>H</td><td>W</td><td>84-74</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Owen Mackay</td><td>G</td><td>9</td><td>12.1</td><td>110.8</td><td>17.3</td><td>73.9</td><td>1.4</td></tr>
-<tr><td>Christian Gibson</td><td>G</td><td>9</td><td>17.4</td><td>98.3</td><td>28.5</td><td>73.1</td><td>-1.1</td></tr>
-<tr><td>Ethan Potter</td><td>F</td><td>9</td><td>13.9</td><td>109.6</td><td>21.2</td><td>70.0</td><td>2.9</td></tr>
-<tr><td>Mark Brown Jr.</td><td>G</td><td>9</td><td>11.0</td><td>90.3</td><td>21.1</td><td>67.8</td><td>0.4</td></tr>
-<tr><td>Aris Rodriguez</td><td>G</td><td>9</td><td>8.7</td><td>72.7</td><td>26.4</td><td>53.1</td><td>-3.3</td></tr>
-<tr><td>Preston Vandermyde</td><td>G</td><td>9</td><td>3.3</td><td>68.4</td><td>12.8</td><td>44.7</td><td>-2.1</td></tr>
-<tr><td>Aaron Bliss</td><td>&mdash;</td><td>9</td><td>3.0</td><td>80.4</td><td>12.1</td><td>36.1</td><td>0.3</td></tr>
-<tr><td>Boston Harker</td><td>G</td><td>8</td><td>3.4</td><td>79.0</td><td>16.4</td><td>27.2</td><td>-0.6</td></tr>
-<tr><td>Alex Dupre</td><td>G</td><td>3</td><td>6.3</td><td>96.7</td><td>18.4</td><td>13.9</td><td>-0.6</td></tr>
-<tr><td>Samuel Ariyibi</td><td>F</td><td>5</td><td>2.0</td><td>85.0</td><td>12.3</td><td>12.5</td><td>-0.2</td></tr>
-<tr><td>Dallin Grant</td><td>F</td><td>6</td><td>2.8</td><td>130.8</td><td>16.0</td><td>10.6</td><td>1.6</td></tr>
-<tr><td>Jax Clark</td><td>F</td><td>4</td><td>3.5</td><td>143.4</td><td>19.9</td><td>6.4</td><td>2.6</td></tr>
-<tr><td>Kyle Lemke</td><td>C</td><td>5</td><td>2.0</td><td>115.7</td><td>19.3</td><td>5.8</td><td>0.6</td></tr>
-<tr><td>Petros Ragkos</td><td>G</td><td>4</td><td>0.0</td><td>0.0</td><td>7.8</td><td>5.0</td><td>-0.7</td></tr>
+<tr><td>Owen Mackay</td><td>G</td><td>10</td><td>11.7</td><td>109.1</td><td>17.0</td><td>75.0</td><td>1.3</td></tr>
+<tr><td>Christian Gibson</td><td>G</td><td>10</td><td>18.0</td><td>102.2</td><td>28.5</td><td>73.5</td><td>-0.4</td></tr>
+<tr><td>Ethan Potter</td><td>F</td><td>10</td><td>14.6</td><td>111.3</td><td>21.8</td><td>71.8</td><td>3.1</td></tr>
+<tr><td>Mark Brown Jr.</td><td>G</td><td>10</td><td>10.2</td><td>86.0</td><td>20.8</td><td>67.8</td><td>-0.1</td></tr>
+<tr><td>Aris Rodriguez</td><td>G</td><td>10</td><td>9.2</td><td>79.1</td><td>26.6</td><td>52.0</td><td>-2.3</td></tr>
+<tr><td>Preston Vandermyde</td><td>G</td><td>10</td><td>3.0</td><td>66.9</td><td>12.6</td><td>42.5</td><td>-2.0</td></tr>
+<tr><td>Aaron Bliss</td><td>&mdash;</td><td>10</td><td>2.9</td><td>83.8</td><td>12.2</td><td>33.8</td><td>0.4</td></tr>
+<tr><td>Boston Harker</td><td>G</td><td>9</td><td>3.2</td><td>82.8</td><td>15.9</td><td>26.2</td><td>-0.2</td></tr>
+<tr><td>Alex Dupre</td><td>G</td><td>4</td><td>7.5</td><td>105.2</td><td>17.2</td><td>19.8</td><td>0.6</td></tr>
+<tr><td>Samuel Ariyibi</td><td>F</td><td>5</td><td>2.0</td><td>85.0</td><td>12.4</td><td>11.2</td><td>-0.2</td></tr>
+<tr><td>Dallin Grant</td><td>F</td><td>5</td><td>3.4</td><td>130.8</td><td>16.3</td><td>9.5</td><td>1.9</td></tr>
+<tr><td>Jax Clark</td><td>F</td><td>4</td><td>3.5</td><td>143.4</td><td>20.2</td><td>5.8</td><td>2.6</td></tr>
+<tr><td>Kyle Lemke</td><td>C</td><td>5</td><td>2.0</td><td>115.7</td><td>19.6</td><td>5.2</td><td>0.6</td></tr>
+<tr><td>Petros Ragkos</td><td>G</td><td>4</td><td>0.0</td><td>0.0</td><td>7.9</td><td>4.5</td><td>-0.7</td></tr>
+<tr><td>Rex Sunderland</td><td>G</td><td>1</td><td>0.0</td><td>—</td><td>7.9</td><td>1.5</td><td>-1.3</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -388,12 +404,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Sat 08:00 PM</td><td><a href="idaho-state-bengals.html">Idaho St</a></td><td>H</td><td>Utah Tech -2.8</td><td>59.5%</td><td>-</td><td>-</td><td>0</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

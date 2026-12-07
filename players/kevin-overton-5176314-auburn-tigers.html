@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kevin Overton | College Ratings</title>
+<style>
+body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #1f2328;
+  line-height: 1.5; }
+h1 { font-size: 2em; margin-bottom: 0; }
+h2 { border-bottom: 1px solid #d0d7de; padding-bottom: 6px; margin-top: 40px; }
+h3 { margin-top: 28px; }
+.subtitle { color: #656d76; margin-top: 4px; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: left; }
+th { background: #f6f8fa; }
+/* Dec 4, 2026 homepage makeover: the nav is one sticky row at
+   every width, horizontally scrollable on phones instead of
+   wrapping to 3-4 lines and pushing the content down. It stays
+   sticky because it is now a fixed single height (about 44px),
+   so it can no longer cover a table header the way the old
+   wrapping nav did. */
+nav.topnav { position: sticky; top: 0; z-index: 20; background: #fff;
+  border-bottom: 1px solid #d0d7de; padding: 6px 0; display: flex;
+  gap: 6px; flex-wrap: nowrap; overflow-x: auto;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+nav.topnav::-webkit-scrollbar { display: none; }
+nav.topnav a { padding: 7px 12px; border-radius: 999px; color: #0969da;
+  text-decoration: none; font-weight: 600; font-size: 14px;
+  white-space: nowrap; flex-shrink: 0; border: 1px solid transparent; }
+nav.topnav a:hover { background: #eaeef2; }
+nav.topnav a:active { background: #dbeafe; border-color: #0969da; }
+section, div[id] { scroll-margin-top: 60px; }
+table.ratings { font-size: 13px; }
+table.ratings th, table.ratings td { padding: 3px 8px; }
+table.ratings thead th { cursor: pointer;
+  user-select: none; }
+/* Dec 2, 2026: the header is not sticky at any width. It was
+   sticky at top: 40px, assuming a one-line nav about 40px tall,
+   but the nav is actually about 46px tall, so the header slid
+   under the nav and covered the first row on desktop too:
+   Illinois rank 1 on Ratings, Krivas rank 1 on Top players
+   (worse there, a one-line row with nothing to peek out).
+   Phones and mid widths were already unstuck for the same
+   bug. A fixed top cannot work at every width because the
+   nav wraps, so the header now scrolls with the table. */
+table.ratings thead th:hover { background: #eaeef2; }
+table.ratings thead th.sorted-asc::after { content: " \\25B2"; }
+table.ratings thead th.sorted-desc::after { content: " \\25BC"; }
+table.ratings tbody tr:nth-child(even) td { background: #f6f8fa; }
+table.ratings tbody tr.team { cursor: pointer; }
+table.ratings tbody tr.team:hover td { background: #eef4ff; }
+table.ratings td:nth-child(n+5) { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td.kp { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings th:nth-child(2) { text-align: right; }
+table.ratings td.net { font-weight: 700; }
+table.ratings td .sub-rank { display: block; font-size: 10px;
+  line-height: 1.1; color: #656d76; font-weight: 400; }
+tr.ill td { background: #fff8e6 !important; font-weight: 600; }
+.prov-tag { font-size: 12px; font-weight: 700; color: #7a4a00;
+  background: #fff1cc; border: 1px solid #e3b341; border-radius: 999px;
+  padding: 2px 8px; vertical-align: middle; margin-left: 8px;
+  white-space: nowrap; }
+.home-flag { display: block; font-size: 10px; line-height: 1.2;
+  font-weight: 600; color: #7a4a00; white-space: nowrap; }
+tr.trap-row td { background: #fff8e6; }
+table.preds tbody tr.pred-row { cursor: pointer; }
+table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
+tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
+  cursor: default; }
+.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+/* Dec 4, 2026: the matchup detail lives in a table row, so
+   without a cap it lays out at the table's width and runs off
+   a phone screen (the table is wider than the viewport). Cap
+   the panel at the viewport so its text wraps on screen, and
+   stack the two team columns on narrow screens. */
+.pred-detail .matchup-detail { max-width: calc(100vw - 40px); }
+@media (max-width: 600px) {
+  .matchup-cols { grid-template-columns: 1fr; gap: 4px; }
+  .cmp-val { width: 64px; }
+  .cmp-track { min-width: 80px; }
+  .hbar-val { width: 84px; }
+}
+.matchup-team { font-weight: 700; margin: 0 0 2px; }
+.matchup-detail p { margin: 8px 0; }
+.hero { border: 1px solid #d0d7de; border-radius: 8px;
+  padding: 14px 16px; margin: 12px 0 20px; background: #f6f8fa; }
+.hero-top { display: flex; flex-wrap: wrap; gap: 6px 16px;
+  align-items: baseline; }
+.hero-rank { font-size: 2em; font-weight: 700; line-height: 1.1; }
+.hero-net { font-size: 1.6em; font-weight: 700; line-height: 1.1; }
+.hero-meta { color: #656d76; font-size: 14px; }
+.hero-line { margin: 10px 0 0; line-height: 1.9; }
+.hbar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.hbar-label { width: 44px; font-weight: 600; font-size: 13px;
+  flex-shrink: 0; }
+.hbar-track { position: relative; flex: 1; height: 14px;
+  background: #eaeef2; border-radius: 7px; margin-top: 14px; }
+.hbar-fill { position: absolute; left: 0; top: 0; bottom: 0;
+  border-radius: 7px; background: #0969da; z-index: 1; }
+.hbar-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
+  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+.hbar-avg-label { position: absolute; left: 50%; top: -14px;
+  transform: translateX(-50%); font-size: 10px; font-weight: 700;
+  color: #1f2328; white-space: nowrap; z-index: 2; }
+.hbar-val { width: 104px; text-align: right; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.hbar-legend { font-size: 12px; color: #656d76; margin: 2px 0 0; }
+.cmp-legend { font-size: 13px; margin: 8px 0 2px; }
+.cmp-legend .dot { display: inline-block; width: 12px; height: 12px;
+  border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+.dot-away { background: #0969da; }
+.dot-home { background: #d97706; }
+.cmp-row { display: flex; align-items: center;
+  gap: 4px 6px; margin: 6px 0; }
+.cmp-label { width: 40px; font-weight: 600; font-size: 13px;
+  flex-shrink: 0; }
+.cmp-val { width: 82px; font-size: 13px;
+  font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.cmp-val-away { text-align: right; }
+.cmp-val-home { text-align: left; }
+.cmp-track { position: relative; flex: 1; min-width: 110px;
+  height: 16px; background: #eaeef2; border-radius: 7px;
+  margin-top: 14px; }
+.cmp-net { position: absolute; top: 1px; bottom: 1px;
+  border-radius: 6px; z-index: 1; }
+.cmp-net.cmp-away { background: #0969da; }
+.cmp-net.cmp-home { background: #d97706; }
+.cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
+  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+.cmp-avg-label { position: absolute; left: 50%; top: -14px;
+  transform: translateX(-50%); font-size: 10px; font-weight: 700;
+  color: #1f2328; white-space: nowrap; z-index: 2; }
+.pred-search { display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center; margin: 12px 0 4px; }
+.pred-search input.filter { flex: 1; min-width: 200px; }
+.pred-search button { padding: 6px 14px; font-size: 14px;
+  border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
+  cursor: pointer; }
+.pred-search button:hover { background: #eaeef2; }
+/* Dec 4, 2026 homepage makeover: the hub cards are the first
+   thing on the home page, two across on phones (the old
+   minmax(240px) forced one narrow column on a phone) and three
+   across on desktop. Bigger tap targets, a short description,
+   and an arrow so each card reads as a place to go. */
+.hub-intro { font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: #656d76; margin: 16px 0 8px; }
+.hub-cards { display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 0 0 8px; }
+a.hub-card { display: flex; flex-direction: column; min-height: 96px;
+  border: 1px solid #d0d7de; border-radius: 12px; padding: 14px;
+  text-decoration: none; color: #1f2328; background: #fff;
+  box-shadow: 0 1px 2px rgba(31, 35, 40, .06); }
+a.hub-card:hover { background: #eef4ff; border-color: #0969da; }
+a.hub-card:active { background: #dbeafe; }
+a.hub-card strong { display: block; font-size: 17px; line-height: 1.25;
+  color: #0969da; margin-bottom: 4px; }
+a.hub-card span.hub-desc { font-size: 13px; line-height: 1.4;
+  color: #656d76; }
+a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
+  font-size: 13px; font-weight: 700; color: #0969da; }
+@media (min-width: 700px) {
+  .hub-cards { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  a.hub-card { min-height: 110px; }
+}
+.top5-head { display: flex; flex-wrap: wrap; gap: 4px 12px;
+  align-items: baseline; justify-content: space-between; }
+.top5-head a { font-size: 14px; font-weight: 600;
+  text-decoration: none; }
+/* Dec 4, 2026, content-first pass: every page opens with one
+   plain line a stranger can understand, then the main content.
+   The long explanations live in a Notes section at the bottom.
+   .lede is that one line. .stat-cards is the row of big numbers
+   on the Paper Portfolio page, with the bankroll chart under it. */
+.lede { font-size: 15px; color: #1f2328; margin: 6px 0 12px; }
+.lede-note { font-size: 14px; color: #7a4a00; margin: -6px 0 12px; }
+.stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; }
+@media (min-width: 700px) {
+  .stat-cards { grid-template-columns: repeat(5, 1fr); }
+}
+.stat-card { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; }
+.stat-card .stat-label { font-size: 12px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: #656d76; }
+.stat-card .stat-value { font-size: 26px; font-weight: 700;
+  line-height: 1.2; margin-top: 2px;
+  font-variant-numeric: tabular-nums; }
+.stat-card .stat-sub { font-size: 13px; color: #656d76; }
+.stat-card .stat-value.down { color: #b42318; }
+.stat-card .stat-value.up { color: #1a7f37; }
+.bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0;
+  position: relative; }
+.bankroll-tip { position: absolute; background: #1f2328;
+  color: #fff; padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; white-space: nowrap; pointer-events: none;
+  z-index: 10; transform: translate(-50%, -100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
+  color: #656d76; margin: 0 0 4px; }
+.bankroll-chart svg { display: block; width: 100%; height: auto; }
+.bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
+  margin: 8px 0 0; }
+.bankroll-dot { cursor: pointer; }
+.bankroll-dot:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.bankroll-night { margin-top: 12px; }
+.bankroll-night h4 { margin: 0 0 6px; font-size: 14px; }
+.bankroll-night td.won { color: #1a7f37; font-weight: 700; }
+.bankroll-night td.lost { color: #b42318; font-weight: 700; }
+.site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
+  padding-top: 4px; }
+.site-notes summary { cursor: pointer; font-weight: 700;
+  font-size: 15px; padding: 10px 0 4px; color: #1f2328; }
+.site-notes .subtitle { margin-top: 8px; }
+tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
+.detail-box { margin-bottom: 8px; }
+table.gamelog { font-size: 13px; width: auto; margin: 0; }
+table.gamelog th, table.gamelog td { padding: 2px 10px; }
+table.gamelog td:nth-child(n+3) { text-align: right; }
+.detail-box h4 { margin: 14px 0 4px; }
+table.roster { font-size: 13px; width: auto; margin: 0; }
+table.roster th, table.roster td { padding: 2px 10px; }
+table.roster td:nth-child(n+3) { text-align: right; }
+a.team-link, a.team-page-link { color: #0969da; text-decoration: none; }
+a.team-link:hover, a.team-page-link:hover { text-decoration: underline; }
+.conftabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; }
+button.conf-tab { padding: 3px 9px; font-size: 12px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.conf-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
+table.preds { font-size: 14px; }
+table.preds td:nth-child(n+3) { text-align: right;
+  font-variant-numeric: tabular-nums; }
+input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
+  border: 1px solid #d0d7de; border-radius: 6px; margin: 4px 0; }
+.leaders { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.leaders table { font-size: 15px; }
+.leaders td:nth-child(n+3) { text-align: right; }
+@media (max-width: 700px) {
+  .leaders { grid-template-columns: 1fr; }
+  .matchup-cols { grid-template-columns: 1fr; }
+  .hbar-val { width: 88px; }
+  .cmp-label { width: 36px; }
+  .cmp-val { width: 72px; font-size: 12px; }
+  .cmp-track { min-width: 90px; }
+  .hero { padding: 12px; }
+  /* Dec 4, 2026: the nav no longer wraps, it scrolls sideways
+     in one sticky row, so it stays sticky on phones too. The
+     table header is static at every width since Dec 2, 2026. */
+  body { padding-top: 16px; }
+  h1 { font-size: 1.7em; }
+}
+.note { color: #656d76; font-size: 14px; }
+.datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
+.table-scroll { overflow-x: auto; }
+.warn { background: #fff8e6; border: 1px solid #e3b341; padding: 10px 14px;
+  border-radius: 6px; }
+footer { margin-top: 48px; color: #656d76; font-size: 14px;
+  border-top: 1px solid #d0d7de; padding-top: 16px; }
+
+.profile-head { display: flex; gap: 16px; align-items: flex-start; margin: 12px 0; }
+.profile-head img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid #d0d7de; background: #f6f8fa; }
+.profile-head .bio { color: #656d76; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #eaeef2; font-size: 12px; font-weight: 600; margin-right: 4px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 12px 0; }
+.stat-card { border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 12px; }
+.stat-card .label { font-size: 12px; color: #656d76; text-transform: uppercase; letter-spacing: 0.04em; }
+.tip { cursor: help; border-bottom: 1px dotted #656d76; position: relative; }
+.tip::after { content: attr(data-tip); display: none; position: absolute; bottom: 125%; left: 0; width: 220px; background: #1f2328; color: #fff; padding: 8px; border-radius: 6px; font-size: 13px; line-height: 1.4; text-transform: none; letter-spacing: normal; font-weight: 400; z-index: 10; white-space: normal; }
+.tip:hover::after, .tip:focus::after, .tip:active::after { display: block; }
+.shoot-row .tip { border-bottom: 1px dotted #656d76; }
+.stat-card .value { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.stat-card .rank { font-size: 13px; color: #656d76; }
+.rank-bar { height: 6px; background: #eaeef2; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.rank-bar span { display: block; height: 100%; background: #38bdf8; }
+.comp-chart { max-width: 640px; margin: 8px 0; }
+.comp-row { display: grid; grid-template-columns: 110px 1fr 56px; align-items: center; gap: 10px; margin: 8px 0; }
+.comp-track { position: relative; height: 16px; background: #eaeef2; border-radius: 999px; }
+.comp-center { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: #656d76; }
+.comp-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+.comp-fill.pos { background: #38bdf8; left: 50%; }
+.comp-fill.neg { background: #f59e0b; right: 50%; }
+.comp-value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.shoot-row { display: grid; grid-template-columns: 90px 1fr 110px; align-items: center; gap: 10px; margin: 8px 0; max-width: 640px; }
+.shoot-track { position: relative; height: 16px; background: #eaeef2; border-radius: 999px; }
+.shoot-fill { display: block; height: 100%; background: #38bdf8; border-radius: 999px; }
+.shoot-league { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #656d76; }
+.stacked { display: flex; height: 22px; border-radius: 999px; overflow: hidden; max-width: 640px; margin: 8px 0; }
+.stacked span { display: block; height: 100%; }
+.stack-2s { background: #38bdf8; }
+.stack-3s { background: #1d4ed8; }
+.stack-ft { background: #93c5fd; }
+.legend { font-size: 13px; color: #656d76; }
+.legend b { color: #1f2328; }
+table.profile { font-size: 14px; width: auto; }
+table.profile th, table.profile td { padding: 4px 12px; }
+table.profile td:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+table.gamelog { font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Kevin Overton</h1>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="subtitle"><a href="../teams/auburn-tigers.html">Auburn Tigers</a>
+&middot; Data through December 6, 2026 (1996 events, 1604 D1 games used)</p>
+<div class="profile-head"><img src="https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5176314.png" alt="Kevin Overton headshot"><div><div class="bio">G &middot; #1 &middot; 9 GP, 7 GS</div>
+<p>Team Net rank #25 &middot; 20.7 MPG, 51.7% of team minutes</p>
+<p class="note">Height, weight, and class year are not in this data yet (the roster pull has not run), so they are not shown here.</p></div></div>
+
+<h2>At a glance</h2>
+<div class="stat-grid"><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Our single-number rating for how much a player helps his team, centered so an average player scores about 0 and a star about +3 to +8.">RPR</span></div><div class="value">-0.84</div><div class="rank">#1650 of 2289 in the NCAA</div><div class="rank-bar"><span style="width:28%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per game.">PPG</span></div><div class="value">8.3</div><div class="rank">#1506 of 5226 in the NCAA</div><div class="rank-bar"><span style="width:71%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Rebounds grabbed per game.">RPG</span></div><div class="value">1.6</div><div class="rank">#3447 of 5226 in the NCAA</div><div class="rank-bar"><span style="width:34%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Assists per game.">APG</span></div><div class="value">1.3</div><div class="rank">#1602 of 5226 in the NCAA</div><div class="rank-bar"><span style="width:69%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points the player produces per 100 possessions he uses, using the simplified formula with no assist credit.">ORtg (approx)</span></div><div class="value">86.8</div><div class="rank">#1692 of 2289 in the NCAA</div><div class="rank-bar"><span style="width:26%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per shooting attempt, counting twos, threes, and free throws together.">TS%</span></div><div class="value">49.8%</div><div class="rank">#1816 of 2289 in the NCAA</div><div class="rank-bar"><span style="width:21%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Steals per game.">SPG</span></div><div class="value">1.4</div><div class="rank">#354 of 5226 in the NCAA</div><div class="rank-bar"><span style="width:93%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Blocks per game.">BPG</span></div><div class="value">0.2</div><div class="rank">#2008 of 5226 in the NCAA</div><div class="rank-bar"><span style="width:62%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Extra points per game from threes and free throws above league average.">SHARP</span></div><div class="value">-0.12</div><div class="rank">#1389 of 1880 in the NCAA</div><div class="rank-bar"><span style="width:26%"></span></div></div></div>
+<p class="note">RPR is our own single-number rating, v1.2 centered so an average player scores about 0 and a star about +3 to +8, not KenPom's proprietary kPOY. ORtg (approx) is the simplified approximation (points per 100 possessions used, no assist credit), so it underrates playmakers; read it with %Poss. RPR, ORtg, and TS% ranks are among qualified D1 players (min 2 games, 40% of team minutes); other ranks are among all D1 players with a value for that stat; the bar shows the percentile (100% is best in the country).</p>
+
+<h2>RPR breakdown</h2>
+<div class="comp-chart"><div class="comp-row"><span>Scoring</span><span class="comp-track"><span class="comp-center"></span><span class="comp-fill neg" style="width:5.2%"></span></span><span class="comp-value">-0.83</span></div><div class="comp-row"><span>Playmaking</span><span class="comp-track"><span class="comp-center"></span><span class="comp-fill neg" style="width:1.0%"></span></span><span class="comp-value">-0.10</span></div><div class="comp-row"><span>Defense</span><span class="comp-track"><span class="comp-center"></span><span class="comp-fill pos" style="width:5.5%"></span></span><span class="comp-value">+0.55</span></div><div class="comp-row"><span>Rebounding</span><span class="comp-track"><span class="comp-center"></span><span class="comp-fill neg" style="width:4.6%"></span></span><span class="comp-value">-0.46</span></div></div>
+<p>RPR v1.2 <strong>-0.84</strong> = scoring -0.83 + playmaking -0.10 + defense 0.55 + rebounding -0.46. Centered on league averages, so an average player scores about 0 and a star about +3 to +8, the same scale idea as the NBA site. Scoring is (ORtg - league ORtg) &times; possessions used per game / 100; each counting term is a per-40 rate minus the league per-40 rate, scaled by minutes played, with weights 0.5 playmaking, 1 defense, 0.25 rebounding. That is 86.8 ORtg against a league 95.5, 9.6 possessions used per game, 1.3 AST, 1.2 TO, 1.7 STL+BLK, 1.6 REB per game. Usage 23.0% of team possessions.</p>
+<p class="note">Bars are centered at 0, league average. Scoring is on a scale of plus or minus 8, playmaking, defense, and rebounding on a scale of plus or minus 5. Positive goes right, negative goes left.</p>
+
+<h2>Season line</h2>
+<table class="profile"><thead><tr><th></th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>PF</th></tr></thead><tbody>
+<tr><td>Totals</td><td>75</td><td>14</td><td>12</td><td>13</td><td>2</td><td>11</td><td>14</td></tr>
+<tr><td>Per game</td><td>8.3</td><td>1.6</td><td>1.3</td><td>1.4</td><td>0.2</td><td>1.2</td><td>1.6</td></tr>
+<tr><td>Per 40</td><td>16.1</td><td>3.0</td><td>2.6</td><td>2.8</td><td>0.4</td><td>2.4</td><td>3.0</td></tr>
+</tbody></table>
+<p class="note">24-67 FG, 11-39 3P, 16-19 FT. 186 minutes in 9 games. College games are 40 minutes, so per 40 is the standard rate here, not per 36.</p>
+
+<h2>Shooting</h2>
+<div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Share of all field goal attempts made.">FG%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:35.8%"></span><span class="shoot-league" style="left:45.2%"></span></span><span>35.8% (league 45.2%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Share of three point attempts made.">3P%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:28.2%"></span><span class="shoot-league" style="left:33.5%"></span></span><span>28.2% (league 33.5%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Share of free throw attempts made.">FT%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:84.2%"></span><span class="shoot-league" style="left:70.9%"></span></span><span>84.2% (league 70.9%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Field goal percentage adjusted so a three counts more than a two, since it is worth more points.">eFG%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:44.0%"></span><span class="shoot-league" style="left:52.0%"></span></span><span>44.0% (league 52.0%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Points scored per shooting attempt, counting twos, threes, and free throws together.">TS%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:49.8%"></span><span class="shoot-league" style="left:55.9%"></span></span><span>49.8% (league 55.9%)</span></div>
+<p class="note">Bars are the player's rate; the grey tick is the league average.</p>
+<div class="comp-chart"><div class="comp-row"><span><span class="tip" tabindex="0" data-tip="Extra points per game from threes and free throws above league average.">SHARP</span></span><span class="comp-track"><span class="comp-center"></span><span class="comp-fill neg" style="width:2.3%"></span></span><span class="comp-value">-0.12</span></div></div>
+<p>SHARP <strong>-0.12</strong>. SHARP counts threes and free throws only, not midrange or layups, and it is points per game added above league average by shooting. Kevin Overton shoots 28.2% from three on 4.3 attempts per game and 84.2% from the line, against league averages of 33.5% from three and 70.9% from the line.</p>
+
+<h2>Where the points come from</h2>
+<div class="stacked"><span class="stack-2s" style="width:34.7%"></span><span class="stack-3s" style="width:44.0%"></span><span class="stack-ft" style="width:21.3%"></span></div>
+<p class="legend"><b>2s</b> 34.7% &middot; <b>3s</b> 44.0% &middot; <b>FTs</b> 21.3%</p>
+
+
+<h2>Defense</h2>
+<table class="profile"><thead><tr><th></th><th>STL</th><th>BLK</th><th>STL+BLK</th><th>DREB</th><th>PF</th></tr></thead><tbody>
+<tr><td>Totals</td><td>13</td><td>2</td><td>15</td><td>10</td><td>14</td></tr>
+<tr><td>Per game</td><td>1.4</td><td>0.2</td><td>1.7</td><td>1.1</td><td>1.6</td></tr>
+<tr><td>Per 40</td><td>2.8</td><td>0.4</td><td>3.2</td><td>2.2</td><td>3.0</td></tr>
+</tbody></table>
+<p>STL 1.4 per game (#354 of 5226 in the NCAA) &middot; BLK 0.2 per game (#2008 of 5226) &middot; STL+BLK 1.7 per game (#688 of 5226) &middot; DREB 1.1 per game (#3337 of 5226).</p>
+<div class="shoot-row"><span>STL /40</span><span class="shoot-track"><span class="shoot-fill" style="width:93.2%"></span><span class="shoot-league" style="left:49.1%"></span></span><span>2.8 (league 1.5)</span></div><div class="shoot-row"><span>BLK /40</span><span class="shoot-track"><span class="shoot-fill" style="width:14.3%"></span><span class="shoot-league" style="left:23.3%"></span></span><span>0.4 (league 0.7)</span></div><div class="shoot-row"><span>DREB /40</span><span class="shoot-track"><span class="shoot-fill" style="width:17.9%"></span><span class="shoot-league" style="left:38.4%"></span></span><span>2.2 (league 4.6)</span></div>
+<p class="note">Bars are the player's per-40 rate; the grey tick is the league per-40 average. In the v1.2 RPR this defense is worth +0.55 points (STL+BLK above the league per-40 rate, scaled by minutes played) and rebounding adds -0.46.</p>
+<p class="note">Box-score defense only. Steals, blocks, defensive boards and fouls are what the ESPN box scores carry; there is no DRtg, opponent shooting or tracking in this data, so none is shown or invented.</p>
+
+<h2>Playmaking and rebounding</h2>
+<p>AST/TO ratio 1.09 &middot; REB per 40 3.0 (OREB 0.9, DREB 2.2). Full defensive line is in the Defense section above.</p>
+
+<h2>Consistency and trending</h2>
+<p>Points per game std dev 4.9 (CV 0.59) &middot; 0 games with 20+ points, 0 with 30+ &middot; Last 7 days: 11.0 PPG in 2 games, trend 2.7 PPG vs season (8.3 PPG).</p>
+
+<h2>Game log</h2>
+<div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th><th>MIN</th><th>FG</th><th>PTS</th><th>REB</th><th>AST</th><th>TO</th><th>STL</th><th>BLK</th></tr></thead><tbody><tr><td>12/06</td><td>Eastern Kentucky Colonels</td><td>H</td><td>W</td><td>95-60</td><td>20</td><td>4-6</td><td>11</td><td>2</td><td>2</td><td>1</td><td>1</td><td>0</td></tr><tr><td>12/01</td><td>Clemson Tigers</td><td>A</td><td>W</td><td>76-51</td><td>22</td><td>4-10</td><td>11</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>11/24</td><td>Lipscomb Bisons</td><td>H</td><td>W</td><td>101-66</td><td>21</td><td>5-10</td><td>15</td><td>5</td><td>4</td><td>2</td><td>1</td><td>0</td></tr><tr><td>11/19</td><td>Notre Dame Fighting Irish</td><td>N</td><td>L</td><td>73-78</td><td>29</td><td>3-10</td><td>12</td><td>1</td><td>2</td><td>0</td><td>1</td><td>0</td></tr><tr><td>11/18</td><td>UNLV Rebels</td><td>N</td><td>W</td><td>86-71</td><td>6</td><td>0-2</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>11/17</td><td>West Virginia Mountaineers</td><td>N</td><td>L</td><td>70-76</td><td>17</td><td>1-5</td><td>4</td><td>1</td><td>0</td><td>0</td><td>2</td><td>1</td></tr><tr><td>11/13</td><td>Arizona Wildcats</td><td>H</td><td>L</td><td>69-80</td><td>24</td><td>2-13</td><td>5</td><td>1</td><td>0</td><td>2</td><td>5</td><td>1</td></tr><tr><td>11/09</td><td>App State Mountaineers</td><td>H</td><td>W</td><td>75-53</td><td>24</td><td>1-6</td><td>5</td><td>1</td><td>2</td><td>0</td><td>0</td><td>0</td></tr><tr><td>11/04</td><td>SE Louisiana Lions</td><td>H</td><td>W</td><td>92-59</td><td>23</td><td>4-5</td><td>12</td><td>2</td><td>2</td><td>5</td><td>2</td><td>0</td></tr></tbody></table></div>
+<p class="note">Most recent first. FG is made-attempted.</p>
+
+<h2>Teammates on the Auburn Tigers</h2>
+<ul><li><a href="thomas-dowd-5176732-auburn-tigers.html">Thomas Dowd (F, 5.7 PPG, RPR 2.54)</a></li><li><a href="tahaad-pettiford-4873089-auburn-tigers.html">Tahaad Pettiford (G, 15.4 PPG, RPR 0.22)</a></li><li><a href="adam-olsen-5313206-auburn-tigers.html">Adam Olsen (F, 9.0 PPG, RPR 1.31)</a></li><li><a href="george-kimble-iii-5239784-auburn-tigers.html">George Kimble III (G, 6.1 PPG, RPR 0.67)</a></li><li><a href="caleb-williams-5319273-auburn-tigers.html">Caleb Williams (G, 5.6 PPG, RPR -1.28)</a></li><li><a href="kolby-king-5105604-auburn-tigers.html">Kolby King (G, 8.9 PPG, RPR 2.60)</a></li><li><a href="bukky-oboye-5176361-auburn-tigers.html">Bukky Oboye (C, 7.9 PPG, RPR 3.71)</a></li><li><a href="narcisse-ngoy-5345015-auburn-tigers.html">Narcisse Ngoy (C, 6.0 PPG, RPR 1.43)</a></li><li><a href="owen-freeman-4894465-auburn-tigers.html">Owen Freeman (F, 8.7 PPG, RPR 2.39)</a></li><li><a href="simon-walker-5223184-auburn-tigers.html">Simon Walker (G, 0.0 PPG, RPR -0.79)</a></li><li><a href="blake-muschalek-5174652-auburn-tigers.html">Blake Muschalek (G, 1.5 PPG, RPR 0.16)</a></li><li><a href="jeremiah-bowman-5311504-auburn-tigers.html">Jeremiah Bowman (F, 0.0 PPG, RPR 0.02)</a></li><li><a href="drake-cardwell-5238198-auburn-tigers.html">Drake Cardwell (G, 0.0 PPG, RPR 0.04)</a></li></ul>
+
+<footer>
+<p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Data through December 6, 2026
+(1996 events, 1604 D1 games used). Built December 7, 2026. Not affiliated with KenPom.</p>
+</footer>
+</body>
+</html>

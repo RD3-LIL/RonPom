@@ -180,7 +180,7 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 10px; margin: 12px 0; }
 @media (min-width: 700px) {
-  .stat-cards { grid-template-columns: repeat(4, 1fr); }
+  .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
 .stat-card { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; }
@@ -194,10 +194,24 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .stat-card .stat-value.down { color: #b42318; }
 .stat-card .stat-value.up { color: #1a7f37; }
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; margin: 12px 0; }
+  padding: 12px 14px; background: #fff; margin: 12px 0;
+  position: relative; }
+.bankroll-tip { position: absolute; background: #1f2328;
+  color: #fff; padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; white-space: nowrap; pointer-events: none;
+  z-index: 10; transform: translate(-50%, -100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
+.bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
+  margin: 8px 0 0; }
+.bankroll-dot { cursor: pointer; }
+.bankroll-dot:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.bankroll-night { margin-top: 12px; }
+.bankroll-night h4 { margin: 0 0 6px; font-size: 14px; }
+.bankroll-night td.won { color: #1a7f37; font-weight: 700; }
+.bankroll-night td.lost { color: #b42318; font-weight: 700; }
 .site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
@@ -254,15 +268,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Virginia Tech Hokies</h1>
 <p class="subtitle">ACC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 3 games, built December 4, 2026, 5:22 PM CT · 1,813 events, 1,439 D1 games used</p>
-<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../paper-portfolio.html">Paper Portfolio</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:06 AM CT · 1,996 events, 1,604 D1 games used</p>
+<nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 3 games: 1,813 events, 1,439 D1 games used.</p>
-<p>Net rank #54 &middot; AdjO 118.9 (#38) &middot; AdjD 103.2 (#87) &middot; Net 15.8 &middot; AdjT 69.6 (#137) &middot; Luck -0.059 (#235) &middot; SOS 3.7 (#82) &middot; 7-2 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#54</span><span class="hero-net">Net 15.8</span><span class="hero-meta">7-2 (D1) &middot; KP #52 &middot; Data through Dec 3 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:90%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">118.9 <span class="sub-rank">#38</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:76%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">103.2 <span class="sub-rank">#87</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:63%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.6 <span class="sub-rank">#137</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Strong offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/ben-hammond-4873105-virginia-tech-hokies.html">Ben Hammond</a> (19.9 PPG, RPR 4.1)<br>Tyler Johnson (7.3 PPG, RPR 2.7)<br>Amani Hansberry (14.4 PPG, RPR 1.7)</p><p class="hero-line">Last 5: W W L W L &middot; Best win: Northwestern Wildcats 87-70 (#106) &middot; Worst loss: Oklahoma State Cowboys 80-106 (#42)</p></div>
+<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
+<p>Net rank #56 &middot; AdjO 118.7 (#42) &middot; AdjD 103.0 (#87) &middot; Net 15.6 &middot; AdjT 69.1 (#169) &middot; Luck -0.135 (#298) &middot; SOS 5.5 (#55) &middot; NCSOS 5.5 (#59) &middot; 7-3 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#56</span><span class="hero-net">Net 15.6</span><span class="hero-meta">7-3 (D1) &middot; KP #52 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:89%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">118.7 <span class="sub-rank">#42</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:76%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">103.0 <span class="sub-rank">#87</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:54%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.1 <span class="sub-rank">#169</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Strong offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/ben-hammond-4873105-virginia-tech-hokies.html">Ben Hammond</a> (19.1 PPG, RPR 3.8)<br>Tyler Johnson (7.0 PPG, RPR 2.6)<br>Miles Heide (5.4 PPG, RPR 0.9)</p><p class="hero-line">Last 5: W L W L L &middot; Best win: Northwestern Wildcats 87-70 (#111) &middot; Worst loss: Ole Miss Rebels 66-72 (#33)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/03</td><td><a href="coppin-state-eagles.html">Coppin State Eagles</a></td><td>H</td><td>W</td><td>88-54</td></tr>
 <tr><td>11/05</td><td><a href="mercer-bears.html">Mercer Bears</a></td><td>H</td><td>W</td><td>96-67</td></tr>
@@ -273,24 +287,25 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/22</td><td><a href="oklahoma-state-cowboys.html">Oklahoma State Cowboys</a></td><td>N</td><td>L</td><td>80-106</td></tr>
 <tr><td>11/27</td><td><a href="old-dominion-monarchs.html">Old Dominion Monarchs</a></td><td>H</td><td>W</td><td>70-61</td></tr>
 <tr><td>12/01</td><td><a href="ole-miss-rebels.html">Ole Miss Rebels</a></td><td>H</td><td>L</td><td>66-72</td></tr>
+<tr><td>12/05</td><td><a href="west-virginia-mountaineers.html">West Virginia Mountaineers</a></td><td>A</td><td>L</td><td>59-64</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Amani Hansberry</td><td>F</td><td>9</td><td>14.4</td><td>100.7</td><td>22.6</td><td>78.1</td><td>1.7</td></tr>
-<tr><td><a href="../players/ben-hammond-4873105-virginia-tech-hokies.html">Ben Hammond</a></td><td>G</td><td>9</td><td>19.9</td><td>110.6</td><td>28.6</td><td>77.2</td><td>4.1</td></tr>
-<tr><td>Jaylen Curry</td><td>G</td><td>9</td><td>13.8</td><td>82.4</td><td>29.3</td><td>70.3</td><td>-2.8</td></tr>
-<tr><td>Isaiah Elohim</td><td>G</td><td>9</td><td>8.6</td><td>98.5</td><td>17.8</td><td>60.0</td><td>-1.4</td></tr>
-<tr><td>Tyler Johnson</td><td>G</td><td>9</td><td>7.3</td><td>119.0</td><td>12.7</td><td>59.7</td><td>2.7</td></tr>
-<tr><td>Miles Heide</td><td>F</td><td>9</td><td>5.1</td><td>116.5</td><td>12.4</td><td>43.6</td><td>0.8</td></tr>
-<tr><td>Butta Johnson</td><td>G</td><td>9</td><td>6.8</td><td>111.6</td><td>17.5</td><td>42.8</td><td>-0.2</td></tr>
-<tr><td>Musa Sagnia</td><td>C</td><td>9</td><td>1.2</td><td>79.3</td><td>7.3</td><td>25.8</td><td>0.0</td></tr>
-<tr><td>Kuol Atak</td><td>F</td><td>9</td><td>3.2</td><td>100.4</td><td>20.6</td><td>19.2</td><td>0.0</td></tr>
-<tr><td>Sin&#x27;Cere Jones</td><td>F</td><td>7</td><td>2.1</td><td>90.8</td><td>12.5</td><td>18.1</td><td>-0.5</td></tr>
-<tr><td>Solomon Davis</td><td>C</td><td>6</td><td>1.2</td><td>147.1</td><td>9.8</td><td>6.7</td><td>0.4</td></tr>
-<tr><td>Ethan Copeland</td><td>G</td><td>5</td><td>0.4</td><td>66.7</td><td>14.8</td><td>2.8</td><td>-0.2</td></tr>
-<tr><td>James Caldarella</td><td>G</td><td>3</td><td>0.0</td><td>—</td><td>—</td><td>1.1</td><td>0.2</td></tr>
-<tr><td>Eltayeb Eltayeb</td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>24.6</td><td>1.1</td><td>-0.7</td></tr>
-<tr><td>Ned Hull</td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>16.4</td><td>0.8</td><td>-0.4</td></tr>
+<tr><td><a href="../players/ben-hammond-4873105-virginia-tech-hokies.html">Ben Hammond</a></td><td>G</td><td>10</td><td>19.1</td><td>107.8</td><td>28.5</td><td>76.8</td><td>3.8</td></tr>
+<tr><td>Amani Hansberry</td><td>F</td><td>10</td><td>13.3</td><td>95.4</td><td>22.5</td><td>76.5</td><td>0.7</td></tr>
+<tr><td>Jaylen Curry</td><td>G</td><td>10</td><td>12.8</td><td>78.8</td><td>28.9</td><td>69.5</td><td>-3.5</td></tr>
+<tr><td>Isaiah Elohim</td><td>G</td><td>10</td><td>8.7</td><td>98.7</td><td>18.1</td><td>60.0</td><td>-1.4</td></tr>
+<tr><td>Tyler Johnson</td><td>G</td><td>10</td><td>7.0</td><td>117.8</td><td>12.4</td><td>59.0</td><td>2.6</td></tr>
+<tr><td>Butta Johnson</td><td>G</td><td>10</td><td>7.9</td><td>116.0</td><td>18.7</td><td>45.0</td><td>0.3</td></tr>
+<tr><td>Miles Heide</td><td>F</td><td>10</td><td>5.4</td><td>116.2</td><td>13.1</td><td>43.8</td><td>0.9</td></tr>
+<tr><td>Musa Sagnia</td><td>C</td><td>10</td><td>1.1</td><td>73.9</td><td>6.4</td><td>28.5</td><td>0.0</td></tr>
+<tr><td>Kuol Atak</td><td>F</td><td>10</td><td>2.9</td><td>93.9</td><td>20.9</td><td>18.2</td><td>-0.3</td></tr>
+<tr><td>Sin&#x27;Cere Jones</td><td>F</td><td>8</td><td>1.9</td><td>85.6</td><td>12.0</td><td>18.0</td><td>-0.6</td></tr>
+<tr><td>Solomon Davis</td><td>C</td><td>6</td><td>1.2</td><td>147.1</td><td>9.8</td><td>6.0</td><td>0.4</td></tr>
+<tr><td>Ethan Copeland</td><td>G</td><td>5</td><td>0.4</td><td>66.7</td><td>14.8</td><td>2.5</td><td>-0.2</td></tr>
+<tr><td>James Caldarella</td><td>G</td><td>3</td><td>0.0</td><td>—</td><td>—</td><td>1.0</td><td>0.2</td></tr>
+<tr><td>Eltayeb Eltayeb</td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>24.7</td><td>1.0</td><td>-0.7</td></tr>
+<tr><td>Ned Hull</td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>16.5</td><td>0.8</td><td>-0.4</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -396,12 +411,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Sat 03:30 PM</td><td><a href="west-virginia-mountaineers.html">West Virginia</a></td><td>A</td><td>West Virginia -7.9</td><td>29.1%</td><td>-</td><td>-</td><td>1</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 4, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>
