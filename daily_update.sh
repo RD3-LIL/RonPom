@@ -485,7 +485,9 @@ python3 fetch_full.py --season 2026-27 --start "$START" --end "$TODAY" || {
 # fga/fta/orb/tov, or a played D1 game (not 0-0) that is
 # flagged stats_missing, which is the Nov 10, 2026 bug
 # recurring. Postponed 0-0 D1 games are expected to have no
-# stats, so they do not fail the gate.
+# stats, so they do not fail the gate. Dec 7, 2026: fta may
+# be 0 in a played game (Purdue 0-0 FT at Iowa State, Dec 5,
+# event 401909777), so fga must be >0 and fta >=0, not >0.
 python3 validate_full.py 2026-27 || exit 1
 
 # Skipped-games re-check (Dec 2, 2026 fix): a skipped game
@@ -629,8 +631,11 @@ for g in games:
         continue
     for side in ('home_stats', 'away_stats'):
         s = g[side]
+        # Dec 7, 2026: fta may be 0 (Purdue 0-0 FT at Iowa
+        # State, Dec 5, event 401909777, blocked runs 9 and 10).
+        # fga must be >0, fta must be an int >=0, not >0.
         if not (isinstance(s.get('fga'), int) and s['fga'] > 0
-                and isinstance(s.get('fta'), int) and s['fta'] > 0):
+                and isinstance(s.get('fta'), int) and s['fta'] >= 0):
             bad.append((g['event_id'], side, 'bad fga/fta'))
         if s.get('orb') is None or s.get('tov') is None:
             bad.append((g['event_id'], side, 'missing orb/tov'))

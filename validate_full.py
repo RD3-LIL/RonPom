@@ -8,8 +8,12 @@ For each consolidated games file (data/games_YYYY_YY.json):
     stats_missing but has bad fga/fta/orb/tov, or a played D1
     game (not 0-0) flagged stats_missing. Postponed 0-0 D1 games
     and games listed in data/skipped_games.json are expected
-    to have no stats and are NOT gate-bad. Exits non-zero if
-    any season has a gate-bad row (Dec 2, 2026 fix: it used to
+    to have no stats and are NOT gate-bad. fta may be 0: a team
+    can legitimately attempt no free throws in a played game
+    (Purdue 0-0 FT at Iowa State, Dec 5, 2026, event
+    401909777), so fga must be >0 and fta must be an int >=0.
+    Treating fta=0 as missing blocked runs 9 and 10.
+    Exits non-zero if any season has a gate-bad row (Dec 2, 2026 fix: it used to
     print "bad stat rows: 12" and exit 0, so daily_update.sh's
     `|| exit 1` never fired; the 12 were the three postponed
     0-0 games, the skipped Lindenwood game, and the postponed
@@ -73,7 +77,11 @@ def check_season(season):
                 gate_bad.append((g['event_id'], 'stats_missing but played'))
         for side in ('home_stats', 'away_stats'):
             s = g[side]
-            if not all(isinstance(s.get(k), int) and s[k] > 0 for k in ('fga', 'fta')):
+            # Dec 7, 2026: fta may be 0 (Purdue 0-0 FT at Iowa
+            # State, Dec 5, event 401909777). fga must be >0,
+            # fta must be an int >=0, not >0.
+            if not (isinstance(s.get('fga'), int) and s['fga'] > 0
+                    and isinstance(s.get('fta'), int) and s['fta'] >= 0):
                 bad.append((g['event_id'], side, 'missing fga/fta'))
                 if is_d1 and not g.get('stats_missing'):
                     gate_bad.append((g['event_id'], side, 'missing fga/fta'))
