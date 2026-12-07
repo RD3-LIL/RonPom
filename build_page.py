@@ -1445,44 +1445,34 @@ def _live_calibration_html():
 def _spread_banner_html():
     """Big win-rate stat at the top of Predictions (Dec 5, 2026,
     Ron: show our win rate at choosing the right side of the
-    market spread, right at the beginning).
+    market spread, right at the beginning; Dec 7, 2026, Ron:
+    remove the Right side of the spread card, show the whole
+    slate instead).
 
-    Headline is the betting rule the site actually uses: games
-    where our guess was at least 3 points away from the Vegas
-    line. The other two cards stop it being cherry-picked:
-    every spread pick with a line, and picking the winner
-    outright. All numbers recomputed from
-    data/prediction_scores.csv, with the breakeven and the
-    full-season backtest next to them, so 53% is never read
-    as a proven edge on its own.
+    Headline is now every spread pick with a line, not just
+    the games where our guess was at least 3 points away from
+    the Vegas line. The other card stops it being cherry-picked:
+    picking the winner outright. All numbers recomputed from
+    data/prediction_scores.csv, with the breakeven next to them,
+    so 54% is never read as a proven edge on its own.
     """
     if not SCORES_CSV.exists():
         return ""
     rows = read_csv(SCORES_CSV)
     if not rows:
         return ""
-    edge_rows = [r for r in rows
-                 if r.get("edge") and abs(float(r["edge"])) >= 3
-                 and r.get("edge_cover") != ""]
     all_spread = [r for r in rows if r.get("edge_cover") != ""]
-    if not edge_rows or not all_spread:
+    if not all_spread:
         return ""
-    edge_wins = sum(int(r["edge_cover"]) for r in edge_rows)
-    edge_rate = edge_wins / len(edge_rows)
     all_wins = sum(int(r["edge_cover"]) for r in all_spread)
     all_rate = all_wins / len(all_spread)
     acc_wins = sum(int(r["correct_pick"]) for r in rows)
     acc_rate = acc_wins / len(rows)
-    sig = _edge_significance(edge_rate, len(edge_rows))
+    sig = _edge_significance(all_rate, len(all_spread))
     sig_txt = ("not significant yet"
                if sig is None or sig["p"] >= 0.05 else "significant")
     return (
         "<div class=\"stat-cards\">"
-        "<div class=\"stat-card\"><div class=\"stat-label\">"
-        "Right side of the spread</div>"
-        f"<div class=\"stat-value\">{edge_rate:.1%}</div>"
-        f"<div class=\"stat-sub\">{edge_wins} of {len(edge_rows)} "
-        "games, 3+ pts vs Vegas</div></div>"
         "<div class=\"stat-card\"><div class=\"stat-label\">"
         "All spread picks</div>"
         f"<div class=\"stat-value\">{all_rate:.1%}</div>"
@@ -1494,12 +1484,12 @@ def _spread_banner_html():
         f"<div class=\"stat-sub\">{acc_wins} of {len(rows)} "
         "scored games</div></div>"
         "</div>"
-        "<p class=\"note\">Right side of the spread means the "
-        "final score landed on our side of the Vegas line. "
+        "<p class=\"note\">All spread picks means the "
+        "final score landed on our side of the Vegas line, "
+        "on every game with a line. "
         "You need 52.4% to break even, and "
-        f"{edge_rate:.1%} on {len(edge_rows)} games "
-        f"is {sig_txt} (full-season backtest: 50.6% on 3,104 "
-        "games). No proven edge yet.</p>")
+        f"{all_rate:.1%} on {len(all_spread)} games "
+        f"is {sig_txt}. No proven edge yet.</p>")
 
 
 def _scorecard_html():
