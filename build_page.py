@@ -2196,7 +2196,8 @@ def _hero_html(team, season, d):
 
 
 def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
-                         night_details=None, staked=None):
+                         night_details=None, staked=None,
+                         trails=None):
     """Bankroll visual for the Paper Portfolio page: four big
     numbers, then an SVG line of the bankroll by night.
     night_rows is (date, bets, wins, staked, profit, balance).
@@ -2204,7 +2205,11 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
     game, score, model, market, edge, stake, bet_team, won,
     pnl. Dots are clickable: tapping one shows that night's
     bets below the chart. All numbers come from the scored
-    log, nothing invented."""
+    log, nothing invented. trails, when given, is a list of
+    (short label, full label, night_rows, summary) for the
+    switchable top visual: one line per strategy, same
+    y-scale for all of them so switching never rescales
+    the chart, and the big numbers switch with the line."""
     def _money(x):
         return f"${x:,.2f}" if abs(x) >= 100 else f"${x:.2f}"
 
@@ -2215,12 +2220,12 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
         "<div class=\"stat-cards\">"
         "<div class=\"stat-card\"><div class=\"stat-label\">"
         "Bankroll</div>"
-        f"<div class=\"stat-value{' down' if bal < 1000.0 else ' up'}\">"
+        f"<div id=\"stat-bankroll\" class=\"stat-value{' down' if bal < 1000.0 else ' up'}\">"
         f"{_money(bal)}</div>"
         "<div class=\"stat-sub\">from $1,000 paper</div></div>"
         "<div class=\"stat-card\"><div class=\"stat-label\">"
         "Profit</div>"
-        f"<div class=\"stat-value{' down' if profit < 0 else ' up'}\">"
+        f"<div id=\"stat-profit\" class=\"stat-value{' down' if profit < 0 else ' up'}\">"
         f"{_signed(profit)}</div>"
         f"<div class=\"stat-sub\">{len(night_rows)} nights</div></div>"
         "<div class=\"stat-card\"><div class=\"stat-label\">"
@@ -2229,7 +2234,7 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
         f"<div class=\"stat-sub\">{wins} wins</div></div>"
         "<div class=\"stat-card\"><div class=\"stat-label\">"
         "Staked</div>"
-        f"<div class=\"stat-value\">"
+        f"<div id=\"stat-staked\" class=\"stat-value\">"
         f"{_money(staked) if staked is not None else '-'}</div>"
         "<div class=\"stat-sub\">total bet</div></div>"
         "<div class=\"stat-card\"><div class=\"stat-label\">"
@@ -2242,8 +2247,21 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
     values = [1000.0] + [nr[5] for nr in night_rows]
     labels = ["Start"] + [f"{nr[0][4:6]}/{nr[0][6:8]}"
                           for nr in night_rows]
-    ymin = int((min(values) - 15) // 10 * 10)
-    ymax = int((max(values) + 15) // 10 * 10) + 10
+    # One line per trail, all on the same y-scale, so
+    # switching never rescales the chart and never makes
+    # a small move look big. The 2% trail peaks near
+    # $1,542 and dips near $776, so that sets the range.
+    trail_values = [values]
+    trail_colors = ["#0969da"]
+    if trails:
+        trail_values = [
+            [1000.0] + [nr[5] for nr in t_rows]
+            for _, _, t_rows, _ in trails]
+        trail_colors = ["#0969da", "#1a7f37", "#8250df",
+                        "#b42318", "#bf8700"]
+    all_values = [v for vs in trail_values for v in vs]
+    ymin = int((min(all_values) - 15) // 10 * 10)
+    ymax = int((max(all_values) + 15) // 10 * 10) + 10
     n = len(values)
     x0, x1, y0, y1 = 46.0, 592.0, 14.0, 176.0
 
@@ -2253,62 +2271,81 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
 
     def _y(v):
         return y0 + (ymax - v) / (ymax - ymin) * (y1 - y0)
-    pts = " ".join(f"{_x(i):.1f},{_y(v):.1f}"
-                   for i, v in enumerate(values))
-    # Clickable dots: the Start dot is plain, every night dot
-    # carries its date. A wide transparent hit circle makes
-    # each dot easy to tap on a phone (Dec 4, 2026).
-    dot_parts = []
-    for i, v in enumerate(values):
-        if i == 0:
-            dot_parts.append(
-                f"<circle cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" "
-                "r=\"3\" fill=\"#0969da\"/>")
-            continue
-        d = night_rows[i - 1][0]
-        ds = f"{d[4:6]}/{d[6:8]}"
-        nr = night_rows[i - 1]
-        win_pct = nr[2] / nr[1] if nr[1] else 0.0
-        tip = (f"{ds}: {_signed(nr[4])}, {nr[2]} of {nr[1]} won "
-               f"({win_pct:.1%}), bankroll {_money(nr[5])}")
-        dot_parts.append(
-            f"<circle class=\"bankroll-dot\" data-date=\"{d}\" "
-            f"data-tip=\"{tip}\" "
-            f"tabindex=\"0\" role=\"button\" "
-            f"aria-label=\"{ds}, bankroll {_money(v)}\" "
-            f"cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" r=\"12\" "
-            f"fill=\"transparent\"><title>{tip}</title></circle>"
-            f"<circle class=\"bankroll-dot\" data-date=\"{d}\" "
-            f"data-tip=\"{tip}\" "
-            f"cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" r=\"5\" "
-            "fill=\"#0969da\" stroke=\"#fff\" stroke-width=\"1\">"
-            f"<title>{tip}</title></circle>")
-    dots = "".join(dot_parts)
+    def _trail_pts(t_values):
+        return " ".join(f"{_x(i):.1f},{_y(v):.1f}"
+                        for i, v in enumerate(t_values))
+
+    def _trail_dots(t_idx, t_rows):
+        # Clickable dots: every night dot carries its date.
+        # A wide transparent hit circle makes each dot easy
+        # to tap on a phone (Dec 4, 2026). Dots for a trail
+        # other than Flat $5 show that trail's tooltip only;
+        # the bet list below the chart is the Flat $5 list.
+        parts = []
+        for i, nr in enumerate(t_rows):
+            v = nr[5]
+            d = nr[0]
+            ds = f"{d[4:6]}/{d[6:8]}"
+            win_pct = nr[2] / nr[1] if nr[1] else 0.0
+            tip = (f"{ds}: {_signed(nr[4])}, {nr[2]} of "
+                   f"{nr[1]} won ({win_pct:.1%}), bankroll "
+                   f"{_money(nr[5])}")
+            color = trail_colors[t_idx % len(trail_colors)]
+            parts.append(
+                f"<circle class=\"bankroll-dot\" data-date=\"{d}\" "
+                f"data-trail=\"{t_idx}\" data-tip=\"{tip}\" "
+                f"tabindex=\"0\" role=\"button\" "
+                f"aria-label=\"{ds}, bankroll {_money(v)}\" "
+                f"cx=\"{_x(i + 1):.1f}\" cy=\"{_y(v):.1f}\" r=\"12\" "
+                f"fill=\"transparent\"><title>{tip}</title></circle>"
+                f"<circle class=\"bankroll-dot\" data-date=\"{d}\" "
+                f"data-trail=\"{t_idx}\" data-tip=\"{tip}\" "
+                f"cx=\"{_x(i + 1):.1f}\" cy=\"{_y(v):.1f}\" r=\"5\" "
+                f"fill=\"{color}\" stroke=\"#fff\" "
+                "stroke-width=\"1\">"
+                f"<title>{tip}</title></circle>")
+        return "".join(parts)
+
+    lines = []
+    dot_groups = []
+    end_texts = []
+    for t_idx, t_values in enumerate(trail_values):
+        color = trail_colors[t_idx % len(trail_colors)]
+        shown = "" if t_idx == 0 else " style=\"display:none\""
+        lines.append(
+            f"<polyline class=\"trail-line\" data-trail=\"{t_idx}\""
+            f" points=\"{_trail_pts(t_values)}\" fill=\"none\" "
+            f"stroke=\"{color}\" stroke-width=\"2.5\" "
+            "stroke-linejoin=\"round\" stroke-linecap=\"round\""
+            f"{shown}/>")
+        t_rows = trails[t_idx][2] if trails else night_rows
+        dot_groups.append(
+            f"<g class=\"trail-dots\" data-trail=\"{t_idx}\"{shown}>"
+            f"{_trail_dots(t_idx, t_rows)}</g>")
+        end_texts.append(
+            f"<text class=\"trail-end\" data-trail=\"{t_idx}\" "
+            f"x=\"{_x(n - 1):.1f}\" "
+            f"y=\"{_y(t_values[-1]) - 10:.1f}\" font-size=\"13\" "
+            "font-weight=\"700\" fill=\"#1f2328\" "
+            f"text-anchor=\"end\"{shown}>"
+            f"{_money(t_values[-1])}</text>")
     base_y = _y(1000.0)
-    svg = (
-        "<svg viewBox=\"0 0 600 200\" role=\"img\" "
-        f"aria-label=\"Bankroll by night, {_money(values[0])} to "
-        f"{_money(values[-1])}\">"
-        f"<line x1=\"{x0}\" y1=\"{base_y:.1f}\" x2=\"{x1}\" "
-        f"y2=\"{base_y:.1f}\" stroke=\"#8b949e\" stroke-dasharray=\"4 4\"/>"
-        f"<text x=\"4\" y=\"{base_y + 4:.1f}\" font-size=\"11\" "
-        "fill=\"#656d76\">$1,000</text>"
-        f"<text x=\"4\" y=\"{y0 + 4:.1f}\" font-size=\"11\" "
-        f"fill=\"#656d76\">${ymax:,}</text>"
-        f"<text x=\"4\" y=\"{y1:.1f}\" font-size=\"11\" "
-        f"fill=\"#656d76\">${ymin:,}</text>"
-        f"<polyline points=\"{pts}\" fill=\"none\" stroke=\"#0969da\" "
-        "stroke-width=\"2.5\" stroke-linejoin=\"round\" "
-        "stroke-linecap=\"round\"/>"
-        f"{dots}"
-        f"<text x=\"{_x(n - 1):.1f}\" y=\"{_y(values[-1]) - 10:.1f}\" "
-        "font-size=\"13\" font-weight=\"700\" fill=\"#1f2328\" "
-        f"text-anchor=\"end\">{_money(values[-1])}</text>"
-        f"<text x=\"{_x(0):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" "
-        f"fill=\"#656d76\">{labels[0]}</text>"
-        f"<text x=\"{_x(n - 1):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" "
-        f"fill=\"#656d76\" text-anchor=\"end\">{labels[-1]}</text>"
-        "</svg>")
+    svg_parts = [
+        "<svg viewBox=\"0 0 600 200\" role=\"img\" ",
+        f"aria-label=\"Bankroll by night, {_money(values[0])} to {_money(values[-1])}\">",
+        f"<line x1=\"{x0}\" y1=\"{base_y:.1f}\" x2=\"{x1}\" y2=\"{base_y:.1f}\" stroke=\"#8b949e\" stroke-dasharray=\"4 4\"/>",
+        f"<text x=\"4\" y=\"{base_y + 4:.1f}\" font-size=\"11\" fill=\"#656d76\">$1,000</text>",
+        f"<text x=\"4\" y=\"{y0 + 4:.1f}\" font-size=\"11\" fill=\"#656d76\">${ymax:,}</text>",
+        f"<text x=\"4\" y=\"{y1:.1f}\" font-size=\"11\" fill=\"#656d76\">${ymin:,}</text>",
+        "".join(lines),
+        f"<circle cx=\"{_x(0):.1f}\" cy=\"{_y(1000.0):.1f}\" r=\"3\" fill=\"#0969da\"/>",
+        "".join(dot_groups),
+        "".join(end_texts),
+        f"<text x=\"{_x(0):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" fill=\"#656d76\">{labels[0]}</text>",
+        f"<text x=\"{_x(n - 1):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" fill=\"#656d76\" text-anchor=\"end\">{labels[-1]}</text>",
+        "</svg>",
+    ]
+    svg = "".join(svg_parts)
     # Detail panels, one per night, hidden until its dot is
     # tapped. Losses first, so the games that lost that night
     # are at the top. Each row shows the game, the final score,
@@ -2317,8 +2354,9 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
     details = ""
     if night_details:
         parts = ["<p class=\"chart-hint\">Tap a dot on the chart "
-                 "to see that night's bets. Hover over a dot to "
-                 "see that night's profit or loss and win rate.</p>"]
+                 "to see that night's bets (Flat $5 only). Hover "
+                 "over a dot to see that night's profit or loss "
+                 "and win rate for the strategy shown.</p>"]
         for nr in night_rows:
             d = nr[0]
             bets_d = night_details.get(d, [])
@@ -2350,11 +2388,65 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
                 "</tr></thead><tbody>"
                 + rows + "</tbody></table></div></div>")
         details = "".join(parts)
+    trail_expls = {
+        0: "Same $5, $10, $15 bets every night, no matter what "
+           "happened before.",
+        1: "1 unit is 0.5% of the bankroll that night, so bets "
+           "grow a little as you win and shrink a little as "
+           "you lose.",
+        2: "Same as 0.5%, but 1% of the bankroll, so about "
+           "twice the size and twice the swings.",
+        3: "Same as 0.5%, but 2% of the bankroll, biggest bets "
+           "and biggest swings.",
+        4: "Bet normal after a losing night, 1.5x after one "
+           "winning night, 2x after two in a row, then reset "
+           "on a loss.",
+    }
+    switch_html = ""
+    if trails:
+        btns = []
+        for t_idx, (short, full, _t_rows, summ) in enumerate(
+                trails):
+            active = " active" if t_idx == 0 else ""
+            btns.append(
+                f"<button type=\"button\" class=\"trail-tab{active}\" "
+                f"data-trail=\"{t_idx}\" "
+                f"data-bankroll=\"{_money(summ['bankroll'])}\" "
+                f"data-bankroll-up=\"{'up' if summ['bankroll'] >= 1000.0 else 'down'}\" "
+                f"data-profit=\"{_signed(summ['profit'])}\" "
+                f"data-profit-up=\"{'up' if summ['profit'] >= 0 else 'down'}\" "
+                f"data-staked=\"{_money(summ['staked'])}\" "
+                f"data-expl=\"{html.escape(trail_expls.get(t_idx, ''))}\" "
+                f"data-title=\"Bankroll over time, {html.escape(full)}\">"
+                f"{html.escape(short)}</button>")
+        switch_html = ("<div class=\"trail-switch\">"
+                       + "".join(btns) + "</div>")
     return (cards
             + "<div class=\"bankroll-chart\">"
-            "<p class=\"chart-title\">Bankroll over time, primary "
-            "rule (edge 3+, tiered $5 unit, no nightly cap)</p>"
-            + svg + details + "</div>")
+            + switch_html
+            + "<p id=\"chart-title\" class=\"chart-title\">Bankroll "
+            + "over time, Flat $5 (primary)</p>"
+            + "<p id=\"trail-expl\" class=\"chart-hint\">"
+            + trail_expls[0] + "</p>"
+            + svg + details + "</div>"
+            + "<script>(function(){var c=document.querySelector"
+            "('.bankroll-chart');if(!c)return;var t=c.querySelectorAll"
+            "('button.trail-tab');if(!t.length)return;t.forEach(function(b)"
+            "{b.addEventListener('click',function(){var i=b.getAttribute"
+            "('data-trail');t.forEach(function(x){x.classList.toggle"
+            "('active',x===b)});c.querySelectorAll('.trail-line,.trail-dots,"
+            ".trail-end').forEach(function(e){e.style.display=e.getAttribute"
+            "('data-trail')===i?'':'none'});var ti=document.getElementById"
+            "('chart-title');if(ti)ti.textContent=b.getAttribute('data-title');"
+            "var ex=document.getElementById('trail-expl');if(ex)ex.textContent"
+            "=b.getAttribute('data-expl');var bk=document.getElementById"
+            "('stat-bankroll');if(bk){bk.textContent=b.getAttribute('data-bankroll');"
+            "bk.className='stat-value '+b.getAttribute('data-bankroll-up');}"
+            "var pr=document.getElementById('stat-profit');if(pr){pr.textContent"
+            "=b.getAttribute('data-profit');pr.className='stat-value '+b.getAttribute"
+            "('data-profit-up');}var st=document.getElementById('stat-staked');"
+            "if(st)st.textContent=b.getAttribute('data-staked');});});})();"
+            "</script>")
 
 
 def paper_portfolio_section():
@@ -2497,6 +2589,97 @@ def paper_portfolio_section():
         night_details[d] = day_bets
     primary_profit = bal - 1000.0
     primary_staked = sum(nr[3] for nr in night_rows)
+
+    # Escalating paper trails, added Dec 5, 2026 (Ron).
+    # Same picks as the primary rule, edge 3+, tiered
+    # 1u/2u/3u, -110, $1,000 start, no nightly cap. Only
+    # the sizing changes, and it is recalculated at the
+    # start of each night, because games on the same night
+    # mostly tip at the same time. A bet-by-bet Paroli is
+    # deliberately not a trail: it would assume you know
+    # an earlier same-night result before betting a later
+    # game, and its backtest profit changes with the sort
+    # order inside a night, which is the tell that it is
+    # not a real, runnable rule.
+    def escalating_stats(kind, pct=None):
+        trail_bal = 1000.0
+        trail_peak = 1000.0
+        trail_dd = 0.0
+        trail_staked = 0.0
+        trail_nights = []
+        mult = 1.0
+        for d in sorted(by_day):
+            day = sorted(by_day[d],
+                         key=lambda r: -abs(float(r["edge"])))
+            if kind == "prop":
+                unit = trail_bal * pct
+            else:
+                unit = 5.0
+            night_profit = 0.0
+            night_staked = 0.0
+            night_bets = 0
+            night_wins = 0
+            for r in day:
+                stake = tier_units(float(r["edge"])) * unit
+                if kind == "paroli":
+                    stake *= mult
+                win = r["edge_cover"] == "1"
+                pnl = stake * 10.0 / 11.0 if win else -stake
+                night_profit += pnl
+                night_staked += stake
+                night_bets += 1
+                night_wins += win
+                trail_staked += stake
+                trail_bal += pnl
+                trail_peak = max(trail_peak, trail_bal)
+                trail_dd = max(
+                    trail_dd,
+                    (trail_peak - trail_bal) / trail_peak
+                    if trail_peak else 0.0)
+            trail_nights.append((d, night_bets, night_wins,
+                                 night_staked, night_profit,
+                                 trail_bal))
+            if kind == "paroli":
+                mult = min(2.0, mult + 0.5) \
+                    if night_profit > 0 else 1.0
+        return ({"n": bets, "w": wins,
+                 "rate": (wins / bets if bets else None),
+                 "staked": trail_staked,
+                 "profit": trail_bal - 1000.0,
+                 "roi": ((trail_bal - 1000.0) / trail_staked
+                         if trail_staked else None),
+                 "bankroll": trail_bal, "max_dd": trail_dd},
+                trail_nights)
+
+    _primary_summary = {"n": bets, "w": wins,
+                        "rate": (wins / bets if bets else None),
+                        "staked": primary_staked,
+                        "profit": primary_profit,
+                        "roi": (primary_profit / primary_staked
+                                if primary_staked else None),
+                        "bankroll": bal, "max_dd": max_dd}
+    _s05, _n05 = escalating_stats("prop", pct=0.005)
+    _s1, _n1 = escalating_stats("prop", pct=0.01)
+    _s2, _n2 = escalating_stats("prop", pct=0.02)
+    _sp, _np = escalating_stats("paroli")
+    escalating_trails = [
+        ("Flat $5 (primary, for reference)", _primary_summary),
+        ("1u = 0.5% of bankroll, nightly", _s05),
+        ("1u = 1% of bankroll, nightly", _s1),
+        ("1u = 2% of bankroll, nightly", _s2),
+        ("Night Paroli: 1x, 1.5x, 2x after winning nights", _sp),
+    ]
+    # Same trails, in chart order, with their per-night rows,
+    # so the top bankroll chart can switch between them.
+    # Short labels are the switch buttons.
+    chart_trails = [
+        ("Flat $5", "Flat $5 (primary)", night_rows,
+         _primary_summary),
+        ("0.5%", "1u = 0.5% of bankroll, nightly", _n05, _s05),
+        ("1%", "1u = 1% of bankroll, nightly", _n1, _s1),
+        ("2%", "1u = 2% of bankroll, nightly", _n2, _s2),
+        ("Paroli", "Night Paroli: 1x, 1.5x, 2x", _np, _sp),
+    ]
     sig3 = _edge_significance(s3["rate"], s3["n"]) if s3["rate"] is not None else None
     sig2 = _edge_significance(s2["rate"], s2["n"]) if s2["rate"] is not None else None
 
@@ -2583,7 +2766,8 @@ def paper_portfolio_section():
            "market. Started with $1,000. No real money.</p>",
            _bankroll_chart_html(night_rows, bal, primary_profit,
                                 bets, wins, night_details,
-                                primary_staked),
+                                primary_staked,
+                                trails=chart_trails),
            f'<p class="datestamp">Scored {len(scored)} games '
            f"with a market line, {first} to {last}, "
            f"{nights} betting nights.</p>",
@@ -2618,6 +2802,42 @@ def paper_portfolio_section():
            f"The p number says how likely this result is by luck "
            f"alone. Neither one is strong enough to count as "
            f"proof.</p>",
+           "<h3>Escalating paper trails</h3>",
+           "<p>Same picks as the primary rule, edge 3+, tiered "
+           "1u/2u/3u, -110, $1,000 start, no nightly cap. Only "
+           "the size changes. The size is set at the start of "
+           "each night, because games on the same night mostly "
+           "tip at the same time. The Paroli trail bets 1x after "
+           "a losing night, 1.5x after one winning night, and "
+           "2x after two winning nights in a row, then resets "
+           "on a losing night.</p>",
+           "<p>These are sizing tests, not a better edge. A "
+           "bigger size makes the dollars bigger in both "
+           "directions, and the profit here is mostly size, "
+           "not skill: the 2% trail staked about four times "
+           "as much as the flat trail.</p>",
+           '<div class="table-scroll"><table class="preds">'
+           "<thead><tr><th>Trail</th><th>Bets</th><th>Cover</th>"
+           "<th>Staked</th><th>Profit</th><th>ROI</th>"
+           "<th>Bankroll</th><th>Worst drawdown</th>"
+           "</tr></thead><tbody>",
+           "".join(
+               f"<tr><td>{html.escape(label)}</td>"
+               f"<td>{st['n']}</td>"
+               f"<td>{pct(st['rate'])}</td>"
+               f"<td>{money(st['staked'])}</td>"
+               f"<td>{money(st['profit'])}</td>"
+               f"<td>{pct(st['roi'])}</td>"
+               f"<td>{money(st['bankroll'])}</td>"
+               f"<td>{st['max_dd']:.1%}</td></tr>"
+               for label, st in escalating_trails),
+           "</tbody></table></div>",
+           "<p class=\"note\">No bet-by-bet Paroli trail is "
+           "shown here on purpose. It would assume you know "
+           "an earlier same-night result before betting a "
+           "later game, and its profit changes with the sort "
+           "order inside a night, so it is not a real, "
+           "runnable rule.</p>",
            "<h3>Cover by edge size</h3>",
            "<p>A bigger gap does not mean a better chance to "
            "win, at least not in these games. That is why the "
@@ -3228,6 +3448,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -3521,6 +3748,52 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
   }
   applyPredSearch();
 })();
+// Paper Portfolio bankroll chart: switch the top visual
+// between strategies. One line per trail is already in the
+// SVG, all on the same y-scale; switching just shows one
+// line and its dots, and swaps the big Bankroll / Profit /
+// Staked numbers and the chart title from the button's
+// data attributes. The night bet list stays Flat $5 only.
+(function () {
+  var chart = document.querySelector(".bankroll-chart");
+  if (!chart) return;
+  var tabs = chart.querySelectorAll("button.trail-tab");
+  if (!tabs.length) return;
+  function moneyEl(id) { return document.getElementById(id); }
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var idx = tab.getAttribute("data-trail");
+      tabs.forEach(function (t) {
+        t.classList.toggle("active", t === tab);
+      });
+      chart.querySelectorAll(".trail-line, .trail-dots, "
+        + ".trail-end").forEach(function (el) {
+        el.style.display =
+          el.getAttribute("data-trail") === idx ? "" : "none";
+      });
+      var title = document.getElementById("chart-title");
+      if (title) title.textContent = tab.getAttribute("data-title");
+      var expl = document.getElementById("trail-expl");
+      if (expl) expl.textContent = tab.getAttribute("data-expl");
+      var b = moneyEl("stat-bankroll");
+      if (b) {
+        b.textContent = tab.getAttribute("data-bankroll");
+        b.className = "stat-value "
+          + tab.getAttribute("data-bankroll-up");
+      }
+      var p = moneyEl("stat-profit");
+      if (p) {
+        p.textContent = tab.getAttribute("data-profit");
+        p.className = "stat-value "
+          + tab.getAttribute("data-profit-up");
+      }
+      var s = moneyEl("stat-staked");
+      if (s) s.textContent = tab.getAttribute("data-staked");
+      document.querySelectorAll(".bankroll-night").forEach(
+        function (panel) { panel.style.display = "none"; });
+    });
+  });
+})();
 // Paper Portfolio bankroll chart: hover a dot for a tooltip
 // with that night's profit/loss and win rate. The native SVG
 // <title> tooltip did not show up for Ron (Dec 4), so this is
@@ -3558,6 +3831,11 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
 // closes it. Keyboard: Enter or Space on a focused dot.
 document.querySelectorAll("circle.bankroll-dot").forEach(function (dot) {
   function toggleDot() {
+    // The bet list below the chart is the Flat $5 list
+    // only, so dots on any other trail show a tooltip
+    // and do not open it.
+    if (dot.getAttribute("data-trail")
+        && dot.getAttribute("data-trail") !== "0") return;
     var date = dot.getAttribute("data-date");
     var panel = document.getElementById("bankroll-night-" + date);
     if (!panel) return;
@@ -3838,8 +4116,8 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     value is that team's rank in the metric; AdjD rank 1 is the best
     defense. <strong>Net</strong> is AdjO minus AdjD, the same idea as
     KenPom's AdjEM, and its rank is the Rk column. <strong>KP</strong> is
-    KenPom's own rank from his public front page, checked Dec 2, 2026
-    (5:14 PM CT), shown only for comparison; it does not feed our
+    KenPom's own rank from his public front page, checked Dec 7, 2026
+    (8:27 AM CT), shown only for comparison; it does not feed our
     ratings, and a dash means no KP rank was recorded for that team.
     <strong>AdjT</strong> is
     adjusted tempo, possessions per 40 minutes.
@@ -3899,7 +4177,7 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     in the predictions (5.33 pts/100 poss, re-estimated Nov 20
     from non-neutral, non-OT games). KenPom's rankings are not used
     in our ratings; the KP column is his public front-page ranking,
-    recorded by hand on Dec 2, 2026, shown only for comparison. The cap-20 sensitivity table on the
+    recorded by hand on Dec 7, 2026, shown only for comparison. The cap-20 sensitivity table on the
     Ratings page, below the 2026-27 table, shows how much of the top 10 is
     blowout-driven; the cap itself is not adopted, because the
     backtest says it predicts worse.</p></section>"""

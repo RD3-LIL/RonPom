@@ -119,7 +119,7 @@ def conf_match(kp_label, our_label):
 
 
 def wl_match(kp_w, kp_l, ow, ol):
-    """Exact, or KP exactly one game ahead (a Dec 2 game that
+    """Exact, or KP exactly one game ahead (a Dec 6 game that
     tipped after our build), with no contradiction."""
     if ow is None:
         return False
@@ -194,27 +194,44 @@ def main():
         if not cands:
             problems.append((rank, kp_name, "0 candidates"))
             continue
-        # Disambiguate by W-L, then by conference.
+        # Disambiguate by W-L, then by name, then by conference.
         ow = {t: wl.get(t, (None, None)) for t in cands}
         by_wl = [t for t in cands if wl_match(w, l, *ow[t])]
-        if len(by_wl) == 1:
-            team = by_wl[0]
-        elif len(by_wl) > 1:
-            want_conf = KP_CONF.get(kp_conf)
-            by_conf = [t for t in by_wl
-                       if conf_match(want_conf, conf_by_team.get(t))]
-            if len(by_conf) == 1:
-                team = by_conf[0]
-            else:
-                problems.append((rank, kp_name,
-                                 f"{len(by_wl)} W-L survivors, "
-                                 f"{len(by_conf)} conf survivors: {by_wl}"))
-                continue
-        else:
+        if not by_wl:
             problems.append((rank, kp_name,
                              f"{len(cands)} candidates, none match W-L "
                              f"KP {w}-{l}: {[(t, ow[t]) for t in cands]}"))
             continue
+        # Prefer an exact W-L match over a KP-one-game-ahead
+        # match: a +1 survivor is only a real alternative when
+        # no exact match exists. (KP Arizona 8-2 also survives
+        # Arizona State 7-2 as +1, but Arizona 8-2 is exact,
+        # and KP's own Arizona St. row is 7-2.)
+        exact = [t for t in by_wl if ow[t] == (w, l)]
+        pool = exact if exact else by_wl
+        if len(pool) == 1:
+            team = pool[0]
+        else:
+            # Prefer the team whose short name (name minus
+            # mascot) equals the KP name over a longer prefix
+            # match. KP "Montana" is Montana, not Montana
+            # State, when both are 4-5 in the same conference.
+            short = [t for t in pool
+                     if " ".join(our_norm[t].split(" ")[:-1]) == key]
+            pool2 = short if len(short) == 1 else pool
+            if len(pool2) == 1:
+                team = pool2[0]
+            else:
+                want_conf = KP_CONF.get(kp_conf)
+                by_conf = [t for t in pool2
+                           if conf_match(want_conf, conf_by_team.get(t))]
+                if len(by_conf) == 1:
+                    team = by_conf[0]
+                else:
+                    problems.append((rank, kp_name,
+                                     f"{len(by_wl)} W-L survivors, "
+                                     f"{len(by_conf)} conf survivors: {by_wl}"))
+                    continue
         if team in used:
             problems.append((rank, kp_name, "duplicate team: " + team))
             continue
@@ -245,14 +262,14 @@ def main():
     print(f"our teams with no KP rank: {len(our_unmapped)}: {our_unmapped}")
     out = {
         "source": "kenpom.com public front page, recorded by hand",
-        "kenpom_date": "2026-12-02",
-        "kenpom_checked_at": "Dec 2, 2026, 5:14 PM CT (page crawled 23:14 UTC)",
-        "our_data_date": "2026-12-02",
-        "our_built": "Dec 2, 2026, 1:28 PM CT",
+        "kenpom_date": "2026-12-07",
+        "kenpom_checked_at": "Dec 7, 2026, 8:27 AM CT (page crawled 14:27 UTC)",
+        "our_data_date": "2026-12-06",
+        "our_built": "Dec 7, 2026, 8:40 AM CT",
         "note": "KP is KenPom's rank (NetRtg order). Only teams whose "
                 "KP name mapped to exactly one of our teams, with "
                 "overall W-L agreeing (or KP exactly one game ahead, "
-                "a Dec 2 game after our build), carry a KP rank. "
+                "a Dec 6 game after our build), carry a KP rank. "
                 "Everyone else shows a dash. Do not auto-refresh this "
                 "file: update it by hand from the public front page.",
         "ranks": {team: mapped[team] for team in sorted(mapped)},
