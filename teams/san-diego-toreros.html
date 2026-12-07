@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>San Diego Toreros</h1>
 <p class="subtitle">WCC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #125 &middot; AdjO 111.6 (#118) &middot; AdjD 108.4 (#164) &middot; Net 3.1 &middot; AdjT 67.7 (#253) &middot; Luck +0.197 (#45) &middot; SOS -0.9 (#199) &middot; NCSOS -0.9 (#208) &middot; 7-2 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#125</span><span class="hero-net">Net 3.1</span><span class="hero-meta">7-2 (D1) &middot; KP #118 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:68%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">111.6 <span class="sub-rank">#118</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:55%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">108.4 <span class="sub-rank">#164</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:31%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.7 <span class="sub-rank">#253</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, below-average defense, lucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Sekou Konneh (7.3 PPG, RPR 1.8)<br>Terry McMorris (5.6 PPG, RPR 1.0)<br>Marqui Worthy Jr. (12.1 PPG, RPR 0.9)</p><p class="hero-line">Last 5: W W W W L &middot; Best win: UC Irvine Anteaters 67-64 (#110) &middot; Worst loss: Colorado Buffaloes 75-83 (#79)</p></div>
+<p>Net rank #125 &middot; AdjO 111.6 (#118) &middot; AdjD 108.4 (#163) &middot; Net 3.1 &middot; AdjT 67.7 (#254) &middot; Luck +0.197 (#45) &middot; SOS -0.9 (#199) &middot; NCSOS -0.9 (#208) &middot; 7-2 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#125</span><span class="hero-net">Net 3.1</span><span class="hero-meta">7-2 (D1) &middot; KP #111 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:68%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">111.6 <span class="sub-rank">#118</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:55%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">108.4 <span class="sub-rank">#163</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:30%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.7 <span class="sub-rank">#254</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, below-average defense, lucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Sekou Konneh (7.3 PPG, RPR 1.8)<br>Terry McMorris (5.6 PPG, RPR 1.0)<br>Marqui Worthy Jr. (12.1 PPG, RPR 0.9)</p><p class="hero-line">Last 5: W W W W L &middot; Best win: UC Irvine Anteaters 67-64 (#110) &middot; Worst loss: Colorado Buffaloes 75-83 (#78)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/06</td><td><a href="tarleton-state-texans.html">Tarleton State Texans</a></td><td>H</td><td>W</td><td>96-90</td></tr>
 <tr><td>11/10</td><td><a href="colorado-buffaloes.html">Colorado Buffaloes</a></td><td>A</td><td>L</td><td>75-83</td></tr>
@@ -297,13 +304,14 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>Terry McMorris</td><td>F</td><td>10</td><td>5.6</td><td>95.2</td><td>15.5</td><td>49.2</td><td>1.0</td></tr>
 <tr><td>Sekou Konneh</td><td>F</td><td>10</td><td>7.3</td><td>117.7</td><td>16.4</td><td>49.0</td><td>1.8</td></tr>
 <tr><td>Jose Roberto Tanchyn</td><td>F</td><td>10</td><td>6.4</td><td>97.7</td><td>17.6</td><td>48.2</td><td>0.2</td></tr>
-<tr><td>Chace Holley</td><td>G</td><td>10</td><td>6.8</td><td>91.9</td><td>21.5</td><td>44.5</td><td>0.1</td></tr>
+<tr><td>Chace Holley</td><td>G</td><td>10</td><td>6.8</td><td>91.9</td><td>21.5</td><td>44.5</td><td>0.2</td></tr>
 <tr><td>Brannon Martinsen</td><td>F</td><td>10</td><td>2.3</td><td>98.3</td><td>9.8</td><td>31.0</td><td>-0.4</td></tr>
 <tr><td>Antonio Munoz</td><td>F</td><td>10</td><td>1.9</td><td>71.6</td><td>18.1</td><td>19.0</td><td>-0.8</td></tr>
 <tr><td>Braylon Roman</td><td>G</td><td>8</td><td>2.8</td><td>94.5</td><td>20.4</td><td>14.8</td><td>-0.1</td></tr>
 <tr><td>Caleb Versher</td><td>G</td><td>2</td><td>0.0</td><td>—</td><td>—</td><td>0.2</td><td>-0.1</td></tr>
 <tr><td>Boden Grant</td><td>G</td><td>1</td><td>0.0</td><td>—</td><td>—</td><td>0.2</td><td>-0.1</td></tr>
 <tr><td>Nick Del Bosque</td><td>G</td><td>1</td><td>0.0</td><td>—</td><td>—</td><td>0.2</td><td>-0.1</td></tr>
+<tr><td>Alejandro Aviles</td><td>F</td><td>1</td><td>0.0</td><td>—</td><td>—</td><td>0.0</td><td>0.0</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>

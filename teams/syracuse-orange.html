@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Syracuse Orange</h1>
 <p class="subtitle">ACC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #76 &middot; AdjO 114.1 (#89) &middot; AdjD 101.4 (#65) &middot; Net 12.7 &middot; AdjT 69.4 (#145) &middot; Luck -0.045 (#229) &middot; SOS 0.0 (#180) &middot; NCSOS 0.0 (#186) &middot; 6-2 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#76</span><span class="hero-net">Net 12.7</span><span class="hero-meta">6-2 (D1) &middot; KP #85 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:76%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.1 <span class="sub-rank">#89</span></span></div>
+<p>Net rank #76 &middot; AdjO 114.0 (#90) &middot; AdjD 101.4 (#65) &middot; Net 12.7 &middot; AdjT 69.4 (#145) &middot; Luck -0.045 (#229) &middot; SOS 0.0 (#180) &middot; NCSOS 0.0 (#186) &middot; 6-2 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#76</span><span class="hero-net">Net 12.7</span><span class="hero-meta">6-2 (D1) &middot; KP #89 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:76%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.0 <span class="sub-rank">#90</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:82%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">101.4 <span class="sub-rank">#65</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.4 <span class="sub-rank">#145</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Garwey Dual (8.1 PPG, RPR 3.0)<br>Francis Folefac (6.5 PPG, RPR 2.2)<br>Amarri Monroe (9.6 PPG, RPR 1.8)</p><p class="hero-line">Last 5: L W W W W &middot; Best win: Cornell Big Red 91-82 (#179) &middot; Worst loss: St. John's Red Storm 62-79 (#6)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.4 <span class="sub-rank">#145</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Garwey Dual (8.1 PPG, RPR 3.0)<br>Amarri Monroe (9.6 PPG, RPR 1.8)<br>Luke Wilson (8.2 PPG, RPR 1.8)</p><p class="hero-line">Last 5: L W W W W &middot; Best win: Cornell Big Red 91-82 (#179) &middot; Worst loss: St. John's Red Storm 62-79 (#6)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="new-haven-chargers.html">New Haven Chargers</a></td><td>H</td><td>W</td><td>74-58</td></tr>
 <tr><td>11/05</td><td><a href="central-connecticut-blue-devils.html">Central Connecticut Blue Devils</a></td><td>H</td><td>W</td><td>102-49</td></tr>
@@ -299,7 +306,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>Mark Morano</td><td>F</td><td>8</td><td>7.6</td><td>92.1</td><td>22.8</td><td>45.6</td><td>-0.1</td></tr>
 <tr><td>Abdramane Siby</td><td>C</td><td>8</td><td>4.2</td><td>137.5</td><td>11.1</td><td>35.0</td><td>1.3</td></tr>
 <tr><td>Tasman Goodrick</td><td>F</td><td>5</td><td>2.4</td><td>111.5</td><td>16.9</td><td>10.0</td><td>0.3</td></tr>
-<tr><td>Francis Folefac</td><td>F</td><td>2</td><td>6.5</td><td>138.3</td><td>18.9</td><td>7.8</td><td>2.2</td></tr>
+<tr><td>Francis Folefac</td><td>F</td><td>3</td><td>4.3</td><td>138.3</td><td>18.9</td><td>7.8</td><td>1.5</td></tr>
 <tr><td>Iker Martinez</td><td>C</td><td>3</td><td>0.0</td><td>0.0</td><td>16.7</td><td>0.9</td><td>-0.3</td></tr>
 <tr><td>Ethan Butler</td><td>G</td><td>1</td><td>0.0</td><td>—</td><td>—</td><td>0.3</td><td>0.1</td></tr>
 </tbody></table></div>

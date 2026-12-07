@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Stony Brook Seawolves</h1>
 <p class="subtitle">CAA &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #190 &middot; AdjO 105.4 (#223) &middot; AdjD 108.7 (#166) &middot; Net -3.3 &middot; AdjT 65.6 (#339) &middot; Luck +0.303 (#10) &middot; SOS -10.4 (#358) &middot; NCSOS -10.4 (#359) &middot; 5-2 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#190</span><span class="hero-net">Net -3.3</span><span class="hero-meta">5-2 (D1) &middot; KP #213 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:39%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.4 <span class="sub-rank">#223</span></span></div>
+<p>Net rank #190 &middot; AdjO 105.4 (#224) &middot; AdjD 108.7 (#166) &middot; Net -3.3 &middot; AdjT 65.6 (#338) &middot; Luck +0.303 (#10) &middot; SOS -10.4 (#358) &middot; NCSOS -10.4 (#359) &middot; 5-2 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#190</span><span class="hero-net">Net -3.3</span><span class="hero-meta">5-2 (D1) &middot; KP #189 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:39%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.4 <span class="sub-rank">#224</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:55%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">108.7 <span class="sub-rank">#166</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:7%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">65.6 <span class="sub-rank">#339</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, below-average defense, plays slow, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Efe Vatan (4.7 PPG, RPR 2.0)<br>Kasen Daeger (4.7 PPG, RPR 1.7)<br>Jonah Butler (4.3 PPG, RPR 1.1)</p><p class="hero-line">Last 5: W W W W W &middot; Best win: Delaware Blue Hens 74-69 (#192) &middot; Worst loss: Princeton Tigers 59-69 (#180)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:7%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">65.6 <span class="sub-rank">#338</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, below-average defense, plays slow, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Efe Vatan (4.7 PPG, RPR 2.0)<br>Kasen Daeger (4.7 PPG, RPR 1.7)<br>Jonah Butler (4.3 PPG, RPR 1.1)</p><p class="hero-line">Last 5: W W W W W &middot; Best win: Delaware Blue Hens 74-69 (#192) &middot; Worst loss: Princeton Tigers 59-69 (#180)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/06</td><td><a href="northwestern-wildcats.html">Northwestern Wildcats</a></td><td>A</td><td>L</td><td>65-78</td></tr>
 <tr><td>11/11</td><td><a href="princeton-tigers.html">Princeton Tigers</a></td><td>A</td><td>L</td><td>59-69</td></tr>
