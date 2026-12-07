@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Miami (OH) RedHawks</h1>
 <p class="subtitle">MAC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #108 &middot; AdjO 114.8 (#82) &middot; AdjD 107.8 (#147) &middot; Net 7.0 &middot; AdjT 70.6 (#90) &middot; Luck +0.184 (#56) &middot; SOS -5.2 (#301) &middot; NCSOS -4.8 (#297) &middot; 6-1 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#108</span><span class="hero-net">Net 7.0</span><span class="hero-meta">6-1 (D1) &middot; KP #105 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:78%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.8 <span class="sub-rank">#82</span></span></div>
+<p>Net rank #108 &middot; AdjO 114.8 (#82) &middot; AdjD 107.8 (#147) &middot; Net 7.0 &middot; AdjT 70.6 (#91) &middot; Luck +0.184 (#56) &middot; SOS -5.2 (#301) &middot; NCSOS -4.8 (#297) &middot; 6-1 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#108</span><span class="hero-net">Net 7.0</span><span class="hero-meta">6-1 (D1) &middot; KP #112 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:78%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.8 <span class="sub-rank">#82</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.8 <span class="sub-rank">#147</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:76%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.6 <span class="sub-rank">#90</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, average defense, lucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/stevie-elam-5313243-miami-oh-redhawks.html">Stevie Elam</a> (14.5 PPG, RPR 4.5)<br><a href="../players/evan-ipsaro-5176212-miami-oh-redhawks.html">Evan Ipsaro</a> (14.4 PPG, RPR 4.2)<br>Kyle Waltz (8.1 PPG, RPR 2.5)</p><p class="hero-line">Last 5: W W W W L &middot; Best win: UIC Flames 71-60 (#126) &middot; Worst loss: Buffalo Bulls 72-75 (#201)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:75%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.6 <span class="sub-rank">#91</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, average defense, lucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/stevie-elam-5313243-miami-oh-redhawks.html">Stevie Elam</a> (14.5 PPG, RPR 4.5)<br><a href="../players/evan-ipsaro-5176212-miami-oh-redhawks.html">Evan Ipsaro</a> (14.4 PPG, RPR 3.9)<br>Kyle Waltz (8.1 PPG, RPR 2.5)</p><p class="hero-line">Last 5: W W W W L &middot; Best win: UIC Flames 71-60 (#126) &middot; Worst loss: Buffalo Bulls 72-75 (#201)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="james-madison-dukes.html">James Madison Dukes</a></td><td>A</td><td>W</td><td>86-77</td></tr>
 <tr><td>11/07</td><td><a href="bellarmine-knights.html">Bellarmine Knights</a></td><td>H</td><td>W</td><td>80-73</td></tr>
@@ -288,10 +295,10 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td><a href="../players/evan-ipsaro-5176212-miami-oh-redhawks.html">Evan Ipsaro</a></td><td>G</td><td>8</td><td>14.4</td><td>119.7</td><td>21.3</td><td>70.6</td><td>4.2</td></tr>
+<tr><td><a href="../players/evan-ipsaro-5176212-miami-oh-redhawks.html">Evan Ipsaro</a></td><td>G</td><td>8</td><td>14.4</td><td>118.5</td><td>21.5</td><td>70.6</td><td>3.9</td></tr>
 <tr><td>Almar Atlason</td><td>F</td><td>8</td><td>9.9</td><td>84.9</td><td>21.5</td><td>67.8</td><td>-2.3</td></tr>
-<tr><td>Luke Skaljac</td><td>G</td><td>7</td><td>12.1</td><td>89.7</td><td>23.0</td><td>64.4</td><td>0.0</td></tr>
-<tr><td>Justin Kirby</td><td>G</td><td>8</td><td>11.0</td><td>108.5</td><td>19.8</td><td>64.1</td><td>0.3</td></tr>
+<tr><td>Luke Skaljac</td><td>G</td><td>7</td><td>12.1</td><td>89.7</td><td>23.0</td><td>64.4</td><td>-0.1</td></tr>
+<tr><td>Justin Kirby</td><td>G</td><td>8</td><td>11.0</td><td>109.8</td><td>19.6</td><td>64.1</td><td>0.5</td></tr>
 <tr><td><a href="../players/stevie-elam-5313243-miami-oh-redhawks.html">Stevie Elam</a></td><td>G</td><td>8</td><td>14.5</td><td>125.2</td><td>24.0</td><td>60.3</td><td>4.5</td></tr>
 <tr><td>Antwone Woolfolk</td><td>F</td><td>8</td><td>6.9</td><td>101.2</td><td>14.5</td><td>58.8</td><td>1.1</td></tr>
 <tr><td>Kyle Waltz</td><td>F</td><td>8</td><td>8.1</td><td>127.7</td><td>15.3</td><td>51.9</td><td>2.5</td></tr>

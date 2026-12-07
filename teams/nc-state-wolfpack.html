@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>NC State Wolfpack</h1>
 <p class="subtitle">ACC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #38 &middot; AdjO 124.4 (#7) &middot; AdjD 104.1 (#97) &middot; Net 20.3 &middot; AdjT 67.9 (#240) &middot; Luck -0.086 (#261) &middot; SOS 2.1 (#122) &middot; NCSOS 2.1 (#126) &middot; 8-2 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#38</span><span class="hero-net">Net 20.3</span><span class="hero-meta">8-2 (D1) &middot; KP #56 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">124.4 <span class="sub-rank">#7</span></span></div>
+<p>Net rank #38 &middot; AdjO 124.4 (#7) &middot; AdjD 104.1 (#97) &middot; Net 20.3 &middot; AdjT 67.9 (#239) &middot; Luck -0.086 (#261) &middot; SOS 2.1 (#122) &middot; NCSOS 2.1 (#126) &middot; 8-2 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#38</span><span class="hero-net">Net 20.3</span><span class="hero-meta">8-2 (D1) &middot; KP #50 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">124.4 <span class="sub-rank">#7</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:74%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.1 <span class="sub-rank">#97</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:34%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.9 <span class="sub-rank">#240</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Elite offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/paul-mcneil-jr-4873151-nc-state-wolfpack.html">Paul McNeil Jr.</a> (18.8 PPG, RPR 4.7)<br>Ven-Allen Lubin (15.4 PPG, RPR 3.1)<br>Zymicah Wilkins (8.1 PPG, RPR 1.9)</p><p class="hero-line">Last 5: L W W L W &middot; Best win: East Tennessee State Buccaneers 77-63 (#175) &middot; Worst loss: South Carolina Gamecocks 68-72 (#80)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:35%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.9 <span class="sub-rank">#239</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Elite offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/paul-mcneil-jr-4873151-nc-state-wolfpack.html">Paul McNeil Jr.</a> (18.8 PPG, RPR 4.7)<br>Ven-Allen Lubin (15.4 PPG, RPR 3.1)<br>Zymicah Wilkins (8.1 PPG, RPR 1.9)</p><p class="hero-line">Last 5: L W W L W &middot; Best win: East Tennessee State Buccaneers 77-63 (#175) &middot; Worst loss: South Carolina Gamecocks 68-72 (#80)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="campbell-fighting-camels.html">Campbell Fighting Camels</a></td><td>H</td><td>W</td><td>83-64</td></tr>
 <tr><td>11/06</td><td><a href="east-tennessee-state-buccaneers.html">East Tennessee State Buccaneers</a></td><td>H</td><td>W</td><td>77-63</td></tr>
@@ -298,11 +305,11 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>Darius Adams</td><td>G</td><td>10</td><td>6.4</td><td>81.3</td><td>22.6</td><td>45.2</td><td>-1.6</td></tr>
 <tr><td>Eemeli Yalaho</td><td>F</td><td>10</td><td>3.7</td><td>94.9</td><td>11.7</td><td>43.5</td><td>-0.5</td></tr>
 <tr><td>Zymicah Wilkins</td><td>F</td><td>10</td><td>8.1</td><td>117.1</td><td>22.9</td><td>39.2</td><td>1.9</td></tr>
-<tr><td>Kyle Evans</td><td>F</td><td>9</td><td>5.3</td><td>121.2</td><td>13.9</td><td>37.0</td><td>1.9</td></tr>
+<tr><td>Kyle Evans</td><td>F</td><td>9</td><td>5.3</td><td>121.2</td><td>13.9</td><td>37.0</td><td>1.8</td></tr>
 <tr><td>R.J. Keene II</td><td>G</td><td>10</td><td>0.7</td><td>78.8</td><td>4.3</td><td>26.8</td><td>0.1</td></tr>
-<tr><td>Kingston Whitty</td><td>G</td><td>7</td><td>2.0</td><td>82.9</td><td>22.5</td><td>9.8</td><td>-0.6</td></tr>
-<tr><td>Robert Jurkovic</td><td>F</td><td>4</td><td>1.0</td><td>80.0</td><td>12.4</td><td>5.2</td><td>0.1</td></tr>
-<tr><td>Shah Hall</td><td>F</td><td>1</td><td>0.0</td><td>—</td><td>—</td><td>0.8</td><td>-0.3</td></tr>
+<tr><td>Kingston Whitty</td><td>G</td><td>7</td><td>2.0</td><td>82.9</td><td>23.1</td><td>9.5</td><td>-0.6</td></tr>
+<tr><td>Robert Jurkovic</td><td>F</td><td>4</td><td>1.0</td><td>80.0</td><td>13.0</td><td>5.0</td><td>0.1</td></tr>
+<tr><td>Shah Hall</td><td>F</td><td>1</td><td>0.0</td><td>—</td><td>—</td><td>1.0</td><td>-0.4</td></tr>
 <tr><td>Comeh Emuobor</td><td>F</td><td>3</td><td>0.0</td><td>0.0</td><td>26.0</td><td>0.5</td><td>-0.4</td></tr>
 <tr><td>Jacari Brim</td><td>G</td><td>2</td><td>0.0</td><td>—</td><td>—</td><td>0.0</td><td>0.0</td></tr>
 </tbody></table></div>

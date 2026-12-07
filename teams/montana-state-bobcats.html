@@ -203,6 +203,13 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
   color: #656d76; margin: 0 0 4px; }
+.trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 0 0 8px; }
+button.trail-tab { padding: 4px 10px; font-size: 13px;
+  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  cursor: pointer; }
+button.trail-tab.active { background: #1f2328; color: #fff;
+  border-color: #1f2328; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
   margin: 8px 0 0; }
@@ -268,15 +275,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Montana State Bobcats</h1>
 <p class="subtitle">Big Sky &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 7:53 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
 <p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #141 &middot; AdjO 109.8 (#146) &middot; AdjD 108.1 (#157) &middot; Net 1.7 &middot; AdjT 66.9 (#294) &middot; Luck -0.171 (#322) &middot; SOS 5.1 (#65) &middot; NCSOS 7.2 (#43) &middot; 3-5 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#141</span><span class="hero-net">Net 1.7</span><span class="hero-meta">3-5 (D1) &middot; KP #109 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.8 <span class="sub-rank">#146</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:57%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">108.1 <span class="sub-rank">#157</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.9 <span class="sub-rank">#294</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, below-average defense, unlucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Cavin Holden (13.4 PPG, RPR 2.5)<br>Jed Miller (9.8 PPG, RPR 2.1)<br>Jeremiah Davis (10.8 PPG, RPR 1.9)</p><p class="hero-line">Last 5: W L L W L &middot; Best win: Long Beach State Beach 83-70 (#233) &middot; Worst loss: High Point Panthers 74-85 (#64)</p></div>
+<p>Net rank #141 &middot; AdjO 109.8 (#147) &middot; AdjD 108.0 (#154) &middot; Net 1.7 &middot; AdjT 67.0 (#289) &middot; Luck -0.171 (#322) &middot; SOS 5.1 (#65) &middot; NCSOS 7.2 (#43) &middot; 3-5 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#141</span><span class="hero-net">Net 1.7</span><span class="hero-meta">3-5 (D1) &middot; KP #122 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.8 <span class="sub-rank">#147</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:58%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">108.0 <span class="sub-rank">#154</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:21%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.0 <span class="sub-rank">#289</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, below-average defense, unlucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Cavin Holden (13.4 PPG, RPR 2.5)<br>Jed Miller (9.8 PPG, RPR 2.1)<br>Jeremiah Davis (10.8 PPG, RPR 1.9)</p><p class="hero-line">Last 5: W L L W L &middot; Best win: Long Beach State Beach 83-70 (#233) &middot; Worst loss: High Point Panthers 74-85 (#64)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="colorado-state-rams.html">Colorado State Rams</a></td><td>A</td><td>L</td><td>74-84</td></tr>
 <tr><td>11/07</td><td><a href="long-beach-state-beach.html">Long Beach State Beach</a></td><td>H</td><td>W</td><td>83-70</td></tr>
@@ -294,13 +301,13 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>Jed Miller</td><td>G</td><td>8</td><td>9.8</td><td>109.8</td><td>17.3</td><td>60.0</td><td>2.1</td></tr>
 <tr><td>Howie Keene</td><td>G</td><td>9</td><td>7.0</td><td>107.4</td><td>14.9</td><td>57.5</td><td>0.9</td></tr>
 <tr><td>Jaden Steppe</td><td>F</td><td>9</td><td>7.9</td><td>86.0</td><td>22.0</td><td>55.0</td><td>-0.2</td></tr>
-<tr><td>Christian King</td><td>F</td><td>7</td><td>11.9</td><td>108.6</td><td>22.9</td><td>48.9</td><td>0.7</td></tr>
+<tr><td>Christian King</td><td>F</td><td>7</td><td>11.9</td><td>108.6</td><td>22.9</td><td>48.9</td><td>0.8</td></tr>
 <tr><td>Darnez Slater</td><td>G</td><td>9</td><td>5.6</td><td>82.6</td><td>23.5</td><td>37.8</td><td>-1.9</td></tr>
 <tr><td>London Praytor</td><td>F</td><td>7</td><td>6.3</td><td>90.1</td><td>23.4</td><td>30.6</td><td>-0.3</td></tr>
 <tr><td>Seth Amunrud</td><td>G</td><td>8</td><td>2.1</td><td>90.6</td><td>11.2</td><td>24.4</td><td>-0.1</td></tr>
 <tr><td>Isaiah Crane</td><td>G</td><td>7</td><td>3.4</td><td>91.6</td><td>16.3</td><td>23.6</td><td>-0.4</td></tr>
 <tr><td>Hale Hansen</td><td>F</td><td>7</td><td>2.9</td><td>94.0</td><td>28.0</td><td>11.1</td><td>-0.1</td></tr>
-<tr><td>James Steward</td><td>F</td><td>2</td><td>3.5</td><td>95.6</td><td>14.8</td><td>7.2</td><td>1.0</td></tr>
+<tr><td>James Steward</td><td>F</td><td>2</td><td>3.5</td><td>95.6</td><td>14.8</td><td>7.2</td><td>1.1</td></tr>
 <tr><td>DJ Johnson</td><td>G</td><td>5</td><td>3.2</td><td>160.0</td><td>25.1</td><td>5.8</td><td>1.3</td></tr>
 <tr><td>CJ Purdie</td><td>G</td><td>4</td><td>1.2</td><td>62.5</td><td>22.2</td><td>5.3</td><td>-1.1</td></tr>
 </tbody></table></div>
