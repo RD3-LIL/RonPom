@@ -10,9 +10,11 @@ What each raw summary carries, per team in boxscore.players:
   DREB, PF. FG / 3PT / FT are "made-attempted" strings.
 
 What it does NOT carry: height, weight, class year. Those come from
-the roster pull (fetch_rosters.py), which has not run yet. They are
-not invented here; profiles simply have no height/weight/class
-until rosters land.
+the roster pull (fetch_rosters.py, run Nov 28, 2026, files under
+data/raw/rosters/{year}/), joined here by ESPN athlete_id only.
+A player with no roster row keeps height, weight, and class as
+None; they are never guessed. The roster files are a snapshot,
+so some current players are missing from them, which is expected.
 
 Season assignment comes from the parsed games on disk, never from
 the raw header date (the header date is UTC and can be a day off):
@@ -248,6 +250,51 @@ def compute_rpr_v12(ortg, league_ortg, poss_used_per_game,
     return sum(components.values()), components
 
 
+def load_rosters(data_dir, season):
+    """Roster bio fields for one season, keyed by athlete_id.
+
+    Reads data/raw/rosters/{year}/*.json, where year is the
+    season-ending year (2027 for 2026-27). Each athlete gives
+    height in inches plus displayHeight (for example 6' 1"),
+    weight in lbs plus displayWeight, and experience
+    displayValue (Freshman/Sophomore/Junior/Senior).
+    Returns {athlete_id: {"height_in", "height", "weight",
+    "class"}} with None for any missing field. An empty dict
+    when the roster directory does not exist.
+    """
+    start = _parse_int(season[:4])
+    year = start + 1 if start is not None else None
+    roster_dir = Path(data_dir) / "raw" / "rosters" / str(year) \
+        if year is not None else None
+    out = {}
+    if roster_dir is None or not roster_dir.is_dir():
+        return out
+    for path in sorted(roster_dir.glob("*.json")):
+        try:
+            payload = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        for athlete in payload.get("athletes", []) or []:
+            athlete_id = str(athlete.get("id", ""))
+            if not athlete_id or athlete_id in out:
+                continue
+            height = athlete.get("height")
+            weight = athlete.get("weight")
+            experience = athlete.get("experience") or {}
+            class_year = (experience.get("displayValue")
+                          if isinstance(experience, dict)
+                          else experience) or None
+            out[athlete_id] = {
+                "height_in": (int(height) if height is not None
+                              else None),
+                "height": athlete.get("displayHeight") or None,
+                "weight": (int(weight) if weight is not None
+                           else None),
+                "class": class_year,
+            }
+    return out
+
+
 def _d1_teams_for_season(data_dir, season):
     """Rated (D1) team names for a season, from its ratings CSV.
 
@@ -446,6 +493,29 @@ def aggregate_players(data_dir=DATA, season_filter=None):
         }
         profiles_by_season.setdefault(season, []).append(profile)
 
+    # Roster bio join: height, weight, and class year from the
+    # roster pull, matched by ESPN athlete_id only. A player
+    # with no roster row keeps all three as None, never a
+    # guessed value. Counts go in the report.
+    report["roster_matched"] = {}
+    for season, profiles in profiles_by_season.items():
+        rosters = load_rosters(data_dir, season)
+        matched = 0
+        for profile in profiles:
+            bio = rosters.get(profile["athlete_id"])
+            if bio is None:
+                profile["height_in"] = None
+                profile["height"] = None
+                profile["weight"] = None
+                profile["class"] = None
+            else:
+                profile["height_in"] = bio["height_in"]
+                profile["height"] = bio["height"]
+                profile["weight"] = bio["weight"]
+                profile["class"] = bio["class"]
+                matched += 1
+        report["roster_matched"][season] = matched
+
     # Team totals per (season, team) for usage and %Min. Shots and
     # turnovers come from the parsed games (deduplicated by event in
     # game_map); minutes come from the player totals themselves.
@@ -565,8 +635,10 @@ def write_players_json(season, profiles, games_included, out_path):
             1 for p in profiles if p["totals"]["min"] > 0),
         "notes": (
             "Totals and derived stats from ESPN raw box scores on disk. "
-            "No height, weight, or class year: rosters have not been "
-            "pulled yet. Percentages are null when the denominator is "
+            "Height, weight, and class year come from the ESPN roster "
+            "pull (data/raw/rosters/); players with no roster row have "
+            "null height, weight, and class, never a guessed value. "
+            "Percentages are null when the denominator is "
             "zero. DNP players are excluded. ratings.ortg is a "
             "simplified ORtg (points per 100 possessions used, no "
             "assist credit), an approximation of KenPom's full Dean "
@@ -596,7 +668,8 @@ def write_players_csv(season, profiles, out_path):
               "fg3m", "fg3a", "ftm", "fta", "reb", "oreb", "dreb",
               "ast", "to", "stl", "blk", "pf", "pts_pg", "reb_pg",
               "ast_pg", "fg_pct", "fg3_pct", "ft_pct", "efg_pct",
-              "ts_pct", "ortg", "poss_pct", "min_pct", "rpr"]
+              "ts_pct", "ortg", "poss_pct", "min_pct", "rpr",
+              "height", "weight", "class"]
     with open(out_path, "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
@@ -653,6 +726,10 @@ def write_players_csv(season, profiles, out_path):
                             else ""),
                 "rpr": (round(profile["ratings"]["rpr"], 2)
                         if profile["ratings"]["rpr"] is not None else ""),
+                "height": profile.get("height") or "",
+                "weight": (profile["weight"]
+                           if profile.get("weight") is not None else ""),
+                "class": profile.get("class") or "",
             }
             writer.writerow(row)
     return out_path
@@ -706,6 +783,9 @@ def print_profile(profile):
     s = profile["shooting"]
     print(f'{profile["name"]} ({profile["position"] or "?"}, '
           f'#{profile["jersey"] or "-"}, {profile["team"]}) '
+          f'{profile.get("height") or "-"}, '
+          f'{str(profile["weight"]) + " lbs" if profile.get("weight") is not None else "-"}, '
+          f'{profile.get("class") or "-"} | '
           f'GP {t["gp"]} GS {t["gs"]} MIN {t["min"]} '
           f'PTS {pg["pts"]:.1f} REB {pg["reb"]:.1f} '
           f'AST {pg["ast"]:.1f} STL {pg["stl"]:.1f} '
@@ -789,7 +869,8 @@ def main(argv=None):
           f"failed JSON: {report['failed_json']}, "
           f"unmapped events: {report['unmapped_events']}, "
           f"DNP rows skipped: {report['players_skipped_dnp']}, "
-          f"player rows counted: {report['player_rows']}")
+          f"player rows counted: {report['player_rows']}, "
+          f"roster matched: {report.get('roster_matched', {})}")
     if report["multi_team_athlete_ids"]:
         print("Athletes on two teams in one season: "
               f"{report['multi_team_athlete_ids']}")

@@ -3,15 +3,23 @@
 A real database + Python ratings engine, not a scrape of KenPom.
 No KenPom data, no paywall, no login. Free ESPN box scores only.
 
-Last updated: Nov 21, 2026. Current season: 2026-27, 1,129 events,
-854 D1 games used, 365 teams, 1-8 games per team. Illinois #1,
-Net +40.0 (AdjO 133.1, AdjD 93.0, AdjT 73.9, 6 GP). Daily update
+Last updated: Nov 23, 2026. Current season: 2026-27, 1,244 events,
+957 D1 games used, 365 teams, 1-8 games per team. Illinois #1,
+Net +39.9 (AdjO 133.1, AdjD 93.2, AdjT 73.9, 6 GP), 2 Houston
++33.4, 3 Duke +31.5. Daily update
 runs 6:00 AM Chicago time; the site and CSVs update with it.
 Predictions are wired into the daily update too: predict.py
 runs after the ratings rebuild and before the site build, so
 the predictions file is fresh each morning (current file:
-Nov 21). If the file ever lags the ratings, the site labels
+Nov 23). If the file ever lags the ratings, the site labels
 it stale instead of presenting it as current.
+Numbers in this file are regenerated from the build; if a
+number here disagrees with index.html, the index is right.
+Blowout sensitivity: under a 20-point margin cap Illinois
+falls to #4 (Net 25.6) and Houston becomes #1 (28.2). The
+cap is NOT adopted live (backtest: it wins only spread MAE),
+see comparisons/cap_experiment_2026-11-20.md and the
+cap-20 table on the site.
 
 ## Method (current)
 
@@ -69,9 +77,10 @@ system y_ij = AdjO_i + AdjD_j - league_avg, with a prior
 (default: league average, 300 possessions, about 4 games of
 weight) and home court off by default (pass `--home-court 1.5`
 to enable it). It converged in 33 iterations on the prototype.
-`prior.py` builds a preseason prior from last season's ratings
-plus returning minutes (formula in that file, no minutes data
-invented). `rubric.md` defines how to compare to KenPom without
+`build_prior_2026.py` builds the live preseason prior (noshrinkw600).
+`prior.py` is superseded (Nov 23, 2026) and is not the live method;
+its formula fades the prior value by returning minutes, which
+the live prior does not do. `rubric.md` defines how to compare to KenPom without
 scraping or using his paywall. Run `python3 test_solver.py` for
 the full check, including a synthetic 8-team season where the
 solver recovers the true ordering (Spearman 0.9 or better).
@@ -87,15 +96,19 @@ JSONs are not, they are about 15 MB per full season.
   2 Houston +34.3, 3 Auburn +32.8. Illinois rank 14, Net +23.3.
 - 2025-26: 5,752 D1 games used, 365 teams. 1 Michigan +37.3,
   2 Duke +36.2, 3 Arizona +33.9. Illinois rank 5, Net +31.1.
-- 2026-27 (current, Nov 21, 2026): 854 D1 games used, 1,129 events,
-  365 teams, 1-8 games per team. League OffEff 107.7, tempo 69.8,
-  solver converged in 36 iterations on Nov 20. 1 Illinois Net +40.0
-  (AdjO 133.1, AdjD 93.0, AdjT 73.9, 6 GP), 2 Duke +33.9,
-  3 Houston +33.5, 4 Michigan +31.0, 5 St. John's +29.3.
+- 2026-27 (current, Nov 23, 2026): 957 D1 games used, 1,244 events,
+  365 teams, 1-8 games per team. League OffEff 107.5, tempo 69.7,
+  solver converged in 36 iterations. 1 Illinois Net +39.9
+  (AdjO 133.1, AdjD 93.2, AdjT 73.9, 6 GP), 2 Houston +33.4,
+  3 Duke +31.5, 4 Michigan +29.4, 5 St. John's +29.1.
   Early season, and Illinois at rank 1 is still mostly blowouts
   plus a small sample, not a real claim, even though 2026-27 now
   uses the real noshrinkw600 preseason prior (see `write_ratings.py`),
-  not the league-average prior the prototype used.
+  not the league-average prior the prototype used. The prior
+  value is the team's own last-season rating regressed 0.85
+  toward league; only the prior weight is scaled by returning
+  minutes (Illinois weight 374.6, not 600). `prior.py` is
+  superseded and is not the live method.
 
 ## Honest limits (read this before trusting the ranking)
 
@@ -136,7 +149,7 @@ KenPom's published numbers as the season fills in.
 `fetch_full.py` pulls three seasons from the free ESPN endpoints
 (scoreboard with groups=50, full summary JSON per game):
 2024-25 (Nov 4, 2024 to Apr 7, 2025), 2025-26 (Nov 3, 2025 to
-Apr 6, 2026), and 2026-27 to date (Nov 2-20, 2026, 1,129 events).
+Apr 6, 2026), and 2026-27 to date (Nov 2-23, 2026, 1,244 events).
 Raw summaries
 live in `data/raw/summary/{event_id}.json`, parsed games in
 `data/games_2024_25.json`, `data/games_2025_26.json`,
@@ -184,20 +197,24 @@ above about 5 MB). Per-40 can be recomputed from totals and
 minutes, and the headshot URL is deterministic from the ESPN
 athlete id.
 
-Current state (Nov 21, 2026):
+Current state (Nov 23, 2026):
 2024-25: 6,298 events in `data/games_2024_25.json`, 5,759 D1
 games used, 9,812 players in `data/players_2024_25.csv`.
 2025-26: 6,318 events, 5,752 D1 games used, 10,027 players.
-2026-27 to date: 1,129 events in `data/games_2026_27.json`, 854
-D1 games used, 8,105 players, up to 8 GP.
+2026-27 to date: 1,244 events in `data/games_2026_27.json`, 957
+D1 games used, 8,229 players in the file (5,072 D1), up to 8 GP.
+Leaderboards, top-150, SHARP league rates, distributions and
+player-profile ranks are D1 only.
 Re-run `python3 player_profiles.py` to rebuild all three files
 from the raw summaries on disk.
 Tests: `python3 test_player_profiles.py`.
 
-Player profile pages (Nov 21, 2026): `build_player_pages.py`
+Player profile pages (Nov 23, 2026): `build_player_pages.py`
 writes `players/<slug>.html` for every player on a top-25 team
-(350 players, 351 pages with the directory at
-`players/index.html`), plus the directory. Each page has the
+plus every player in the top 150 by RPR (465 profiles, 466
+pages with the directory at `players/index.html`), plus the
+directory. The top-150 exception exists so RPR #1 Dior
+Johnson (UCF) has a profile. Each page has the
 headshot and bio, at-a-glance RPR/PPG/RPG/APG/ORtg/TS% with
 ranks among all 8,105 players, season line (totals, per game,
 per 40), shooting bars against the league average, points
@@ -211,20 +228,24 @@ players: all 8,105 would be about 8,000 pages and over
 limits, stated on the pages: college RPR is the v1 formula,
 uncentered, so it is not on the same scale as the NBA
 site's RPR v1.2, and there is no component breakdown; and
-there is no height, weight, or class year until the roster
-pull runs. `daily_update.sh` rebuilds the pages and includes
-them in the push manifest; the manifest is now about 730
-files / 15 MB, so if the single push fails with HTTP 413,
-split it into about 90-file / 1.7 MB batches as the Nov 20
-fix did.
+height, weight, and class year come from the roster pull
+(run Nov 28, 2026), joined by ESPN athlete_id, with players
+missing from the roster files left blank, never guessed. `daily_update.sh` rebuilds the pages and pushes them in
+batches of about 90 files / 1.7 MB (index + data first, then
+team pages, then player pages, one approval tap per batch,
+each confirmed SHA recorded before the next batch). The
+manifest is now about 840 files / 22 MB, so a single push
+fails with HTTP 413; the script no longer attempts one.
 
 Player-stats research, corrected after a Nov 18 fresh-context
 review (Block verdict, 7 blockers fixed): see
 `docs/player-stats-research.md`. Research only, no code changed
 by that doc; Phase 1 is not built yet.
 
-Honest limits: no height, weight, or class year until rosters run
-(`fetch_rosters.py`, not started yet), so profiles have no bio fields.
+Honest limits: height, weight, and class year come from the
+roster pull (`fetch_rosters.py`, run Nov 28, 2026), joined by
+ESPN athlete_id; players missing from the roster files have
+no bio fields, never a guessed value.
 Early-season numbers are 1-2 game samples, so per-game leaders are
 noise (top 2026-27 scorer at min 2 games and 40% of team minutes
 is Dior Johnson, UCF, 29.0 PPG on 6 games). eFG% and TS% can read over 100% on tiny

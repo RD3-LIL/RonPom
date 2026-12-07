@@ -39,10 +39,11 @@ qualified top 25 gains a page the same way.
 
 What a profile shows, and where it differs from the NBA
 version (same site shape, college data):
-- Bio: headshot, team, position, jersey. No age, height,
-  weight, or class year: the roster pull (fetch_rosters.py)
-  has not run yet, so those fields do not exist in the data
-  and are not invented. The page says so.
+- Bio: headshot, team, position, jersey, height, weight, and
+  class year, joined from the roster pull (fetch_rosters.py,
+  run Nov 28, 2026) by ESPN athlete_id. A player with no
+  roster row shows no height, weight, or class; none of those
+  fields is ever invented. No age: rosters do not carry it.
 - At a glance: RPR, PPG, RPG, APG, ORtg (approx), TS%, SPG, BPG,
   SHARP, each with its rank. RPR, ORtg, and TS% ranks are among
   qualified D1 players (min 2 games, 40% of team minutes); the
@@ -468,9 +469,16 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
     if p.get("headshot"):
         headshot = (f'<img src="{html.escape(p["headshot"])}" '
                     f'alt="{html.escape(p["name"])} headshot">')
-    bio = (f"{html.escape(p['position'] or '-')} &middot; "
-           f"#{html.escape(str(p.get('jersey') or '-'))} &middot; "
-           f"{gp} GP, {t['gs']} GS")
+    bio_parts = [html.escape(p['position'] or '-'),
+                 f"#{html.escape(str(p.get('jersey') or '-'))}"]
+    if p.get("height"):
+        bio_parts.append(html.escape(p["height"]))
+    if p.get("weight") is not None:
+        bio_parts.append(f"{int(p['weight'])} lbs")
+    if p.get("class"):
+        bio_parts.append(html.escape(p["class"]))
+    bio_parts.append(f"{gp} GP, {t['gs']} GS")
+    bio = " &middot; ".join(bio_parts)
 
     cards = []
     for label, value, rank, denom, nd in rank_rows(p, ranks):
