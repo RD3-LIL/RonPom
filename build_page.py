@@ -1451,12 +1451,13 @@ def _spread_banner_html():
 
     Headline is now every spread pick with a line, not just
     the games where our guess was at least 3 points away from
-    the Vegas line. The other card stops it being cherry-picked:
-    picking the winner outright. A third card, Last 7 days
+    the Vegas line. A second card, Last 7 days
     (Dec 7, 2026, Ron: show recent performance next to the
     all-time rate), covers the same all-spread-picks universe
     over the last 7 scored days, anchored at the latest
-    game_date in the scores file. All numbers recomputed from
+    game_date in the scores file. The Picked the winner card
+    was removed Dec 7, 2026, Ron: he does not need it.
+    All numbers recomputed from
     data/prediction_scores.csv, with the breakeven next to them,
     so 54% is never read as a proven edge on its own.
     """
@@ -1481,8 +1482,6 @@ def _spread_banner_html():
               if start_ds <= r["game_date"] <= latest]
     recent_wins = sum(int(r["edge_cover"]) for r in recent)
     recent_rate = (recent_wins / len(recent)) if recent else None
-    acc_wins = sum(int(r["correct_pick"]) for r in rows)
-    acc_rate = acc_wins / len(rows)
     sig = _edge_significance(all_rate, len(all_spread))
     sig_txt = ("not significant yet"
                if sig is None or sig["p"] >= 0.05 else "significant")
@@ -1506,11 +1505,6 @@ def _spread_banner_html():
         f"<div class=\"stat-sub\">{all_wins} of {len(all_spread)} "
         "games with a line</div></div>"
         + recent_card +
-        "<div class=\"stat-card\"><div class=\"stat-label\">"
-        "Picked the winner</div>"
-        f"<div class=\"stat-value\">{acc_rate:.1%}</div>"
-        f"<div class=\"stat-sub\">{acc_wins} of {len(rows)} "
-        "scored games</div></div>"
         "</div>"
         "<p class=\"note\">All spread picks means the "
         "final score landed on our side of the Vegas line, "
