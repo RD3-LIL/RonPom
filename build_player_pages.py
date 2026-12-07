@@ -479,6 +479,15 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
         bio_parts.append(html.escape(p["class"]))
     bio_parts.append(f"{gp} GP, {t['gs']} GS")
     bio = " &middot; ".join(bio_parts)
+    # Players with no roster row show no height, weight, or
+    # class in the bio; say why, instead of the old note that
+    # claimed the roster pull had not run.
+    if p.get("height") or p.get("weight") is not None or p.get("class"):
+        bio_note = ""
+    else:
+        bio_note = ('<p class="note">Height, weight, and class year '
+                    'are not in the roster data for this player, so '
+                    'they are not shown here.</p>')
 
     cards = []
     for label, value, rank, denom, nd in rank_rows(p, ranks):
@@ -752,7 +761,7 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 &middot; Data through {through} ({n_events} events, {n_d1} D1 games used)</p>
 <div class="profile-head">{headshot}<div><div class="bio">{bio}</div>
 <p>Team Net rank #{team_net_rank} &middot; {_fmt(pg["min"], 1)} MPG, {_fmt(min_pct, 1)}% of team minutes</p>
-<p class="note">Height, weight, and class year are not in this data yet (the roster pull has not run), so they are not shown here.</p></div></div>
+{bio_note}</div></div>
 {small}
 <h2>At a glance</h2>
 <div class="stat-grid">{''.join(cards)}</div>
