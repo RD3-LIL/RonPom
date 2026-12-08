@@ -39,6 +39,18 @@
 #   data/games_2026_27.json is missing after the cache
 #   restore, it fails loudly instead of doing a 4-5 hour
 #   full-season fetch. The daily workflow owns the bootstrap.
+#   Dec 8, 2026: the first manual run failed in 7s with
+#   exactly this error, even though the morning daily run
+#   had saved the state 4 hours earlier. The one difference
+#   from the daily job was the restore path list: this job
+#   asked for only the 5 small files, the daily job restores
+#   the full list below. So this job now restores the exact
+#   same full list as daily-update.yml, which the morning
+#   run restores successfully every day. Restoring ~8 GB
+#   takes a few minutes; the 30 min timeout still fits.
+#   If this still misses, the cache entry itself is gone
+#   (10 GB repo cap evicting the ~8 GB saves) and the fix
+#   is a small dedicated cache saved by the daily workflow.
 #
 # Schedule (UTC cron, local time shifts with daylight time):
 # - 18:00 UTC and 23:30 UTC. That is noon and 5:30 PM CST
@@ -96,12 +108,18 @@ jobs:
         id: state-cache
         uses: actions/cache/restore@v4
         with:
+          # Same full list as daily-update.yml (Dec 8, 2026 fix:
+          # restoring only the 5 small files came back empty).
           path: |
+            data/parsed
+            data/fetch_state.json
             data/games_2024_25.json
             data/games_2025_26.json
             data/games_2026_27.json
-            data/prior_2026_27.json
+            data/players_2025_26.json
+            data/players_2026_27.json
             data/teams.json
+            data/raw/summary
           key: ronpom-state-v1-${{ github.run_id }}
           restore-keys: |
             ronpom-state-v1-
