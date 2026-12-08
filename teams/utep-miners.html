@@ -196,6 +196,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; margin: 12px 0;
   position: relative; }
+.daily-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.daily-chart h3 { margin: 0 0 8px; }
+.daily-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-tip { position: absolute; background: #1f2328;
   color: #fff; padding: 6px 10px; border-radius: 6px;
   font-size: 13px; white-space: nowrap; pointer-events: none;
@@ -275,15 +279,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>UTEP Miners</h1>
 <p class="subtitle">Mountain West &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #177 &middot; AdjO 105.6 (#217) &middot; AdjD 107.5 (#144) &middot; Net -1.9 &middot; AdjT 66.1 (#328) &middot; Luck +0.218 (#35) &middot; SOS -7.3 (#336) &middot; NCSOS -7.3 (#339) &middot; 6-3 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#177</span><span class="hero-net">Net -1.9</span><span class="hero-meta">6-3 (D1) &middot; KP #143 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:41%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.6 <span class="sub-rank">#217</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:61%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.5 <span class="sub-rank">#144</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:10%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.1 <span class="sub-rank">#328</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, average defense, plays slow, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Youssouf Traore (11.1 PPG, RPR 2.5)<br>Ryan Jackson Jr. (5.4 PPG, RPR 1.8)<br>Leif Moeller (9.9 PPG, RPR 1.5)</p><p class="hero-line">Last 5: W W W L L &middot; Best win: Charleston Cougars 80-69 (#160) &middot; Worst loss: Colorado Buffaloes 56-88 (#78)</p></div>
+<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
+<p>Net rank #177 &middot; AdjO 105.6 (#218) &middot; AdjD 107.5 (#145) &middot; Net -1.9 &middot; AdjT 66.1 (#328) &middot; Luck +0.217 (#36) &middot; SOS -7.2 (#336) &middot; NCSOS -7.2 (#338) &middot; 6-3 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#177</span><span class="hero-net">Net -1.9</span><span class="hero-meta">6-3 (D1) &middot; KP #143 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:40%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.6 <span class="sub-rank">#218</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.5 <span class="sub-rank">#145</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:10%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.1 <span class="sub-rank">#328</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, average defense, plays slow, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Youssouf Traore (11.1 PPG, RPR 2.5)<br>Ryan Jackson Jr. (5.4 PPG, RPR 1.8)<br>Leif Moeller (9.9 PPG, RPR 1.4)</p><p class="hero-line">Last 5: W W W L L &middot; Best win: Charleston Cougars 80-69 (#159) &middot; Worst loss: Colorado Buffaloes 56-88 (#79)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="northern-kentucky-norse.html">Northern Kentucky Norse</a></td><td>N</td><td>L</td><td>76-84</td></tr>
 <tr><td>11/08</td><td><a href="incarnate-word-cardinals.html">Incarnate Word Cardinals</a></td><td>H</td><td>W</td><td>79-60</td></tr>
@@ -297,10 +301,10 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Reese Miller</td><td>G</td><td>9</td><td>8.8</td><td>74.4</td><td>21.0</td><td>71.9</td><td>-4.2</td></tr>
-<tr><td>Leif Moeller</td><td>G</td><td>8</td><td>9.9</td><td>100.5</td><td>17.2</td><td>65.0</td><td>1.5</td></tr>
+<tr><td>Reese Miller</td><td>G</td><td>9</td><td>8.8</td><td>74.4</td><td>21.0</td><td>71.9</td><td>-4.3</td></tr>
+<tr><td>Leif Moeller</td><td>G</td><td>8</td><td>9.9</td><td>100.5</td><td>17.2</td><td>65.0</td><td>1.4</td></tr>
 <tr><td>Jace Whiting</td><td>G</td><td>9</td><td>8.3</td><td>106.5</td><td>16.4</td><td>60.8</td><td>0.3</td></tr>
-<tr><td>Augusto Cassia</td><td>F</td><td>9</td><td>7.4</td><td>74.0</td><td>21.9</td><td>58.6</td><td>-0.5</td></tr>
+<tr><td>Augusto Cassia</td><td>F</td><td>9</td><td>7.4</td><td>74.0</td><td>21.9</td><td>58.6</td><td>-0.6</td></tr>
 <tr><td>Cam McDaniels</td><td>G</td><td>7</td><td>15.3</td><td>88.3</td><td>33.2</td><td>51.9</td><td>-2.0</td></tr>
 <tr><td>Youssouf Traore</td><td>F</td><td>7</td><td>11.1</td><td>121.3</td><td>18.7</td><td>48.9</td><td>2.5</td></tr>
 <tr><td>Donovan Criss</td><td>G</td><td>8</td><td>5.6</td><td>98.1</td><td>15.5</td><td>41.9</td><td>0.2</td></tr>
@@ -412,7 +416,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

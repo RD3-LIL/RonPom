@@ -196,6 +196,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; margin: 12px 0;
   position: relative; }
+.daily-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.daily-chart h3 { margin: 0 0 8px; }
+.daily-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-tip { position: absolute; background: #1f2328;
   color: #fff; padding: 6px 10px; border-radius: 6px;
   font-size: 13px; white-space: nowrap; pointer-events: none;
@@ -275,15 +279,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Quinnipiac Bobcats</h1>
 <p class="subtitle">Metro &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #273 &middot; AdjO 102.0 (#283) &middot; AdjD 112.2 (#244) &middot; Net -10.1 &middot; AdjT 69.6 (#129) &middot; Luck -0.029 (#215) &middot; SOS -4.4 (#285) &middot; NCSOS -4.6 (#293) &middot; 2-7 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#273</span><span class="hero-net">Net -10.1</span><span class="hero-meta">2-7 (D1) &middot; KP #307 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:23%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">102.0 <span class="sub-rank">#283</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:33%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">112.2 <span class="sub-rank">#244</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:65%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.6 <span class="sub-rank">#129</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Christopher Skenderi (3.0 PPG, RPR 2.2)<br>Tai Turnage (10.0 PPG, RPR 1.1)<br>Braylan Ritvo (3.2 PPG, RPR 1.0)</p><p class="hero-line">Last 5: L L L L L &middot; Best win: Vermont Catamounts 79-76 (#256) &middot; Worst loss: Maine Black Bears 67-69 (#329)</p></div>
+<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
+<p>Net rank #271 &middot; AdjO 101.9 (#284) &middot; AdjD 112.0 (#239) &middot; Net -10.2 &middot; AdjT 69.8 (#119) &middot; Luck -0.029 (#218) &middot; SOS -4.4 (#286) &middot; NCSOS -4.6 (#294) &middot; 2-7 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#271</span><span class="hero-net">Net -10.2</span><span class="hero-meta">2-7 (D1) &middot; KP #307 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:22%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">101.9 <span class="sub-rank">#284</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:35%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">112.0 <span class="sub-rank">#239</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:68%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.8 <span class="sub-rank">#119</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Christopher Skenderi (3.0 PPG, RPR 2.2)<br>Tai Turnage (10.0 PPG, RPR 1.1)<br>Braylan Ritvo (3.2 PPG, RPR 1.0)</p><p class="hero-line">Last 5: L L L L L &middot; Best win: Vermont Catamounts 79-76 (#256) &middot; Worst loss: Maine Black Bears 67-69 (#327)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="michigan-state-spartans.html">Michigan State Spartans</a></td><td>A</td><td>L</td><td>59-96</td></tr>
 <tr><td>11/05</td><td><a href="bryant-bulldogs.html">Bryant Bulldogs</a></td><td>H</td><td>W</td><td>66-56</td></tr>
@@ -299,15 +303,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
 <tr><td>Lucas Sekasi</td><td>G</td><td>10</td><td>11.2</td><td>83.1</td><td>19.1</td><td>89.2</td><td>-2.2</td></tr>
 <tr><td>Keith McKnight</td><td>F</td><td>10</td><td>14.4</td><td>84.6</td><td>25.8</td><td>83.2</td><td>-2.2</td></tr>
-<tr><td>Tai Turnage</td><td>G</td><td>10</td><td>10.0</td><td>102.7</td><td>19.5</td><td>63.0</td><td>1.1</td></tr>
-<tr><td>Nas Hart</td><td>F</td><td>10</td><td>5.7</td><td>85.3</td><td>14.4</td><td>58.5</td><td>-0.9</td></tr>
-<tr><td>Tayeshawn Cunningham-Pemberton</td><td>G</td><td>9</td><td>11.2</td><td>90.6</td><td>24.2</td><td>58.2</td><td>-1.9</td></tr>
+<tr><td>Tai Turnage</td><td>G</td><td>10</td><td>10.0</td><td>101.7</td><td>19.7</td><td>63.0</td><td>1.1</td></tr>
+<tr><td>Nas Hart</td><td>F</td><td>10</td><td>5.7</td><td>86.6</td><td>14.2</td><td>58.5</td><td>-0.7</td></tr>
+<tr><td>Tayeshawn Cunningham-Pemberton</td><td>G</td><td>9</td><td>11.2</td><td>89.8</td><td>24.4</td><td>58.2</td><td>-2.0</td></tr>
 <tr><td>Mike Parrotta</td><td>G</td><td>9</td><td>1.8</td><td>54.8</td><td>10.0</td><td>36.8</td><td>-0.5</td></tr>
 <tr><td>Nate Guerengomba</td><td>G</td><td>5</td><td>11.0</td><td>93.7</td><td>24.3</td><td>30.5</td><td>-1.4</td></tr>
 <tr><td>Ali Diouf</td><td>F</td><td>10</td><td>4.0</td><td>78.9</td><td>22.3</td><td>28.8</td><td>-1.1</td></tr>
 <tr><td>Holden Pierre-Louis</td><td>F</td><td>9</td><td>2.8</td><td>86.7</td><td>13.6</td><td>26.8</td><td>-0.2</td></tr>
-<tr><td>Nedas Cholevinskas</td><td>F</td><td>10</td><td>4.0</td><td>90.5</td><td>21.3</td><td>26.2</td><td>-0.9</td></tr>
-<tr><td>Braylan Ritvo</td><td>F</td><td>4</td><td>3.2</td><td>162.5</td><td>12.3</td><td>8.2</td><td>1.0</td></tr>
+<tr><td>Nedas Cholevinskas</td><td>F</td><td>10</td><td>4.0</td><td>90.5</td><td>21.2</td><td>26.2</td><td>-0.9</td></tr>
+<tr><td>Braylan Ritvo</td><td>F</td><td>4</td><td>3.2</td><td>162.5</td><td>12.2</td><td>8.2</td><td>1.0</td></tr>
 <tr><td>Jayden Reid</td><td>F</td><td>1</td><td>3.0</td><td>—</td><td>30.3</td><td>1.2</td><td>-0.9</td></tr>
 <tr><td>Akintola Akinniyi</td><td>F</td><td>2</td><td>0.0</td><td>0.0</td><td>12.6</td><td>1.0</td><td>-0.6</td></tr>
 <tr><td>Christopher Skenderi</td><td>F</td><td>1</td><td>3.0</td><td>—</td><td>16.8</td><td>0.8</td><td>2.2</td></tr>
@@ -416,7 +420,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

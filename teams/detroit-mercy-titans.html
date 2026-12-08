@@ -196,6 +196,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; margin: 12px 0;
   position: relative; }
+.daily-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.daily-chart h3 { margin: 0 0 8px; }
+.daily-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-tip { position: absolute; background: #1f2328;
   color: #fff; padding: 6px 10px; border-radius: 6px;
   font-size: 13px; white-space: nowrap; pointer-events: none;
@@ -275,15 +279,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Detroit Mercy Titans</h1>
 <p class="subtitle">Horizon &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #341 &middot; AdjO 98.6 (#319) &middot; AdjD 117.6 (#340) &middot; Net -19.0 &middot; AdjT 69.1 (#166) &middot; Luck -0.005 (#199) &middot; SOS 1.7 (#130) &middot; NCSOS 5.0 (#67) &middot; 1-8 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#341</span><span class="hero-net">Net -19.0</span><span class="hero-meta">1-8 (D1) &middot; KP #341 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:13%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">98.6 <span class="sub-rank">#319</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:7%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">117.6 <span class="sub-rank">#340</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:55%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.1 <span class="sub-rank">#166</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Tyler Owens (3.0 PPG, RPR 1.8)<br>London Maiden (8.2 PPG, RPR 0.1)<br>Dante Favor (3.7 PPG, RPR -0.1)</p><p class="hero-line">Last 5: L L L W L &middot; Best win: Purdue Fort Wayne Mastodons 65-58 (#274) &middot; Worst loss: Xavier Musketeers 55-100 (#70)</p></div>
+<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
+<p>Net rank #340 &middot; AdjO 98.6 (#318) &middot; AdjD 117.7 (#341) &middot; Net -19.0 &middot; AdjT 69.1 (#168) &middot; Luck -0.005 (#201) &middot; SOS 1.7 (#131) &middot; NCSOS 5.1 (#67) &middot; 1-8 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#340</span><span class="hero-net">Net -19.0</span><span class="hero-meta">1-8 (D1) &middot; KP #341 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:13%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">98.6 <span class="sub-rank">#318</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:7%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">117.7 <span class="sub-rank">#341</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:54%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.1 <span class="sub-rank">#168</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Tyler Owens (3.0 PPG, RPR 1.8)<br>London Maiden (8.2 PPG, RPR 0.1)<br>Dante Favor (3.7 PPG, RPR -0.1)</p><p class="hero-line">Last 5: L L L W L &middot; Best win: Purdue Fort Wayne Mastodons 65-58 (#273) &middot; Worst loss: Xavier Musketeers 55-100 (#70)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/06</td><td><a href="marquette-golden-eagles.html">Marquette Golden Eagles</a></td><td>A</td><td>L</td><td>32-93</td></tr>
 <tr><td>11/10</td><td><a href="xavier-musketeers.html">Xavier Musketeers</a></td><td>A</td><td>L</td><td>55-100</td></tr>
@@ -298,16 +302,16 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
 <tr><td>Tyler Spratt</td><td>G</td><td>9</td><td>11.9</td><td>76.8</td><td>26.8</td><td>69.7</td><td>-4.4</td></tr>
-<tr><td>Ayden Carter</td><td>G</td><td>9</td><td>10.8</td><td>78.3</td><td>26.6</td><td>62.5</td><td>-3.7</td></tr>
-<tr><td>Lance Stone</td><td>G</td><td>9</td><td>8.2</td><td>70.4</td><td>22.5</td><td>62.5</td><td>-4.6</td></tr>
+<tr><td>Ayden Carter</td><td>G</td><td>9</td><td>10.8</td><td>78.3</td><td>26.6</td><td>62.5</td><td>-3.8</td></tr>
+<tr><td>Lance Stone</td><td>G</td><td>9</td><td>8.2</td><td>70.4</td><td>22.5</td><td>62.5</td><td>-4.7</td></tr>
 <tr><td>London Maiden</td><td>F</td><td>9</td><td>8.2</td><td>100.4</td><td>16.8</td><td>58.9</td><td>0.1</td></tr>
-<tr><td>Jordan Briggs</td><td>G</td><td>9</td><td>4.6</td><td>62.4</td><td>17.2</td><td>51.1</td><td>-3.4</td></tr>
+<tr><td>Jordan Briggs</td><td>G</td><td>9</td><td>4.9</td><td>65.9</td><td>17.5</td><td>51.1</td><td>-3.2</td></tr>
 <tr><td>Xavier Istomin-Monroe</td><td>C</td><td>9</td><td>1.8</td><td>64.1</td><td>8.1</td><td>41.1</td><td>-0.9</td></tr>
 <tr><td>Greg Grays Jr.</td><td>G</td><td>9</td><td>5.4</td><td>89.4</td><td>22.0</td><td>33.3</td><td>-1.4</td></tr>
 <tr><td>Je&#x27;kel Cotton</td><td>G</td><td>9</td><td>3.1</td><td>62.3</td><td>19.5</td><td>30.8</td><td>-2.1</td></tr>
 <tr><td>Elias Palsson</td><td>G</td><td>9</td><td>3.0</td><td>93.6</td><td>17.2</td><td>22.5</td><td>-0.6</td></tr>
 <tr><td>James Martin</td><td>G</td><td>9</td><td>2.3</td><td>81.6</td><td>17.5</td><td>19.7</td><td>-0.3</td></tr>
-<tr><td>Keaton Aldridge Jr.</td><td>G</td><td>7</td><td>1.7</td><td>64.8</td><td>17.2</td><td>14.4</td><td>-0.8</td></tr>
+<tr><td>Keaton Aldridge Jr.</td><td>G</td><td>7</td><td>1.3</td><td>51.4</td><td>16.2</td><td>14.4</td><td>-1.1</td></tr>
 <tr><td>Vladyslav Semerych</td><td>F</td><td>8</td><td>0.8</td><td>67.6</td><td>8.4</td><td>14.2</td><td>-0.5</td></tr>
 <tr><td>Dante Favor</td><td>F</td><td>3</td><td>3.7</td><td>87.0</td><td>13.0</td><td>13.1</td><td>-0.1</td></tr>
 <tr><td>Chance Houser</td><td>F</td><td>4</td><td>0.8</td><td>37.5</td><td>20.3</td><td>5.3</td><td>-1.2</td></tr>
@@ -415,7 +419,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

@@ -196,6 +196,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; margin: 12px 0;
   position: relative; }
+.daily-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.daily-chart h3 { margin: 0 0 8px; }
+.daily-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-tip { position: absolute; background: #1f2328;
   color: #fff; padding: 6px 10px; border-radius: 6px;
   font-size: 13px; white-space: nowrap; pointer-events: none;
@@ -275,15 +279,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Stonehill Skyhawks</h1>
 <p class="subtitle">NEC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #332 &middot; AdjO 94.1 (#353) &middot; AdjD 111.2 (#222) &middot; Net -17.2 &middot; AdjT 68.7 (#178) &middot; Luck +0.123 (#91) &middot; SOS 1.8 (#127) &middot; NCSOS 1.8 (#132) &middot; 2-6 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#332</span><span class="hero-net">Net -17.2</span><span class="hero-meta">2-6 (D1) &middot; KP #335 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:3%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">94.1 <span class="sub-rank">#353</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:39%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">111.2 <span class="sub-rank">#222</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:51%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.7 <span class="sub-rank">#178</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Anquan Boldin Jr. (8.2 PPG, RPR 1.8)<br>Benicio Leons (5.6 PPG, RPR 1.2)<br>Jack Medalie (7.9 PPG, RPR 0.9)</p><p class="hero-line">Last 5: L W L L W &middot; Best win: Northeastern Huskies 95-82 (#219) &middot; Worst loss: Providence Friars 52-61 (#82)</p></div>
+<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
+<p>Net rank #331 &middot; AdjO 93.9 (#352) &middot; AdjD 111.1 (#220) &middot; Net -17.2 &middot; AdjT 68.7 (#180) &middot; Luck +0.124 (#90) &middot; SOS 1.7 (#131) &middot; NCSOS 1.7 (#136) &middot; 2-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#331</span><span class="hero-net">Net -17.2</span><span class="hero-meta">2-6 (D1) &middot; KP #335 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:4%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">93.9 <span class="sub-rank">#352</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:40%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">111.1 <span class="sub-rank">#220</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:51%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.7 <span class="sub-rank">#180</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Anquan Boldin Jr. (8.2 PPG, RPR 1.9)<br>Benicio Leons (5.6 PPG, RPR 1.2)<br>Jack Medalie (7.9 PPG, RPR 0.9)</p><p class="hero-line">Last 5: L W L L W &middot; Best win: Northeastern Huskies 95-82 (#219) &middot; Worst loss: Providence Friars 52-61 (#82)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/05</td><td><a href="fordham-rams.html">Fordham Rams</a></td><td>A</td><td>L</td><td>63-83</td></tr>
 <tr><td>11/09</td><td><a href="columbia-lions.html">Columbia Lions</a></td><td>A</td><td>L</td><td>55-75</td></tr>
@@ -298,13 +302,13 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
 <tr><td>Trenton Ruth</td><td>G</td><td>10</td><td>8.2</td><td>84.3</td><td>18.1</td><td>65.5</td><td>-1.8</td></tr>
 <tr><td>Devon Arlington</td><td>G</td><td>8</td><td>9.5</td><td>63.3</td><td>25.5</td><td>57.5</td><td>-5.5</td></tr>
-<tr><td>Eli Greenberg</td><td>G</td><td>10</td><td>11.2</td><td>91.8</td><td>26.7</td><td>55.8</td><td>0.0</td></tr>
-<tr><td>Anquan Boldin Jr.</td><td>G</td><td>10</td><td>8.2</td><td>115.9</td><td>15.6</td><td>55.5</td><td>1.8</td></tr>
-<tr><td>Felipe Patino</td><td>G</td><td>10</td><td>7.2</td><td>99.9</td><td>16.9</td><td>52.0</td><td>-0.7</td></tr>
+<tr><td>Eli Greenberg</td><td>G</td><td>10</td><td>11.0</td><td>90.9</td><td>26.5</td><td>55.8</td><td>-0.1</td></tr>
+<tr><td>Anquan Boldin Jr.</td><td>G</td><td>10</td><td>8.2</td><td>115.9</td><td>15.6</td><td>55.5</td><td>1.9</td></tr>
+<tr><td>Felipe Patino</td><td>G</td><td>10</td><td>7.2</td><td>99.9</td><td>16.9</td><td>52.0</td><td>-0.8</td></tr>
 <tr><td>Benicio Leons</td><td>F</td><td>7</td><td>5.6</td><td>97.7</td><td>11.0</td><td>44.2</td><td>1.2</td></tr>
-<tr><td>Ewan Steele</td><td>F</td><td>10</td><td>4.2</td><td>56.8</td><td>22.4</td><td>40.2</td><td>-3.5</td></tr>
+<tr><td>Ewan Steele</td><td>F</td><td>10</td><td>4.2</td><td>56.8</td><td>22.4</td><td>40.2</td><td>-3.6</td></tr>
 <tr><td>Jack Medalie</td><td>F</td><td>9</td><td>7.9</td><td>106.6</td><td>22.7</td><td>35.8</td><td>0.9</td></tr>
-<tr><td>Pearse McGuinn</td><td>F</td><td>8</td><td>4.4</td><td>84.3</td><td>14.2</td><td>35.8</td><td>-0.8</td></tr>
+<tr><td>Pearse McGuinn</td><td>F</td><td>8</td><td>4.6</td><td>87.0</td><td>14.5</td><td>35.8</td><td>-0.7</td></tr>
 <tr><td>Kemar Grant</td><td>G</td><td>9</td><td>4.8</td><td>102.9</td><td>24.3</td><td>21.0</td><td>0.7</td></tr>
 <tr><td>Will Batchelder</td><td>G</td><td>8</td><td>2.1</td><td>51.5</td><td>20.9</td><td>19.2</td><td>-2.3</td></tr>
 <tr><td>Amare Allen</td><td>G</td><td>4</td><td>2.5</td><td>57.1</td><td>18.6</td><td>11.5</td><td>-2.8</td></tr>
@@ -414,7 +418,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

@@ -196,6 +196,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; margin: 12px 0;
   position: relative; }
+.daily-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.daily-chart h3 { margin: 0 0 8px; }
+.daily-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-tip { position: absolute; background: #1f2328;
   color: #fff; padding: 6px 10px; border-radius: 6px;
   font-size: 13px; white-space: nowrap; pointer-events: none;
@@ -275,15 +279,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>LSU New Orleans Privateers</h1>
 <p class="subtitle">Southland &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #301 &middot; AdjO 100.8 (#293) &middot; AdjD 114.3 (#294) &middot; Net -13.5 &middot; AdjT 71.5 (#51) &middot; Luck -0.047 (#231) &middot; SOS 5.5 (#55) &middot; NCSOS 7.1 (#44) &middot; 1-6 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#301</span><span class="hero-net">Net -13.5</span><span class="hero-meta">1-6 (D1) &middot; KP #312 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">100.8 <span class="sub-rank">#293</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.3 <span class="sub-rank">#294</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:86%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">71.5 <span class="sub-rank">#51</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Eze Nwakamma (7.7 PPG, RPR 1.9)<br>Kahlil Singleton (17.2 PPG, RPR 1.7)<br>Sam Parson (3.6 PPG, RPR 0.4)</p><p class="hero-line">Last 5: W L L L L &middot; Best win: Texas Southern Tigers 75-70 (#342) &middot; Worst loss: Arizona Wildcats 63-97 (#7)</p></div>
+<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
+<p>Net rank #302 &middot; AdjO 100.8 (#296) &middot; AdjD 114.5 (#297) &middot; Net -13.7 &middot; AdjT 72.0 (#35) &middot; Luck -0.063 (#243) &middot; SOS 4.2 (#75) &middot; NCSOS 7.1 (#42) &middot; 1-7 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#302</span><span class="hero-net">Net -13.7</span><span class="hero-meta">1-7 (D1) &middot; KP #312 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:19%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">100.8 <span class="sub-rank">#296</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:19%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.5 <span class="sub-rank">#297</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:91%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">72.0 <span class="sub-rank">#35</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, plays fast.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Eze Nwakamma (7.7 PPG, RPR 1.6)<br>Kahlil Singleton (17.3 PPG, RPR 0.8)<br>Walter Campbell (2.7 PPG, RPR 0.6)</p><p class="hero-line">Last 5: L L L L L &middot; Best win: Texas Southern Tigers 75-70 (#341) &middot; Worst loss: Arizona Wildcats 63-97 (#7)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/03</td><td><a href="lsu-tigers.html">LSU Tigers</a></td><td>A</td><td>L</td><td>57-100</td></tr>
 <tr><td>11/18</td><td><a href="texas-tech-red-raiders.html">Texas Tech Red Raiders</a></td><td>A</td><td>L</td><td>41-86</td></tr>
@@ -292,25 +296,26 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/29</td><td><a href="florida-gulf-coast-eagles.html">Florida Gulf Coast Eagles</a></td><td>H</td><td>L</td><td>86-95</td></tr>
 <tr><td>12/01</td><td><a href="arizona-wildcats.html">Arizona Wildcats</a></td><td>A</td><td>L</td><td>63-97</td></tr>
 <tr><td>12/05</td><td><a href="ut-rio-grande-valley-vaqueros.html">UT Rio Grande Valley Vaqueros</a></td><td>H</td><td>L</td><td>73-78</td></tr>
+<tr><td>12/07</td><td><a href="texas-a-m-corpus-christi-islanders.html">Texas A&amp;M-Corpus Christi Islanders</a></td><td>H</td><td>L</td><td>77-86</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Kahlil Singleton</td><td>G</td><td>9</td><td>17.2</td><td>119.6</td><td>21.9</td><td>78.3</td><td>1.7</td></tr>
-<tr><td>Kedrick Osby</td><td>F</td><td>9</td><td>9.8</td><td>90.3</td><td>18.8</td><td>68.6</td><td>-1.2</td></tr>
-<tr><td>Cham Okey</td><td>G</td><td>9</td><td>8.0</td><td>77.9</td><td>18.5</td><td>66.1</td><td>-2.1</td></tr>
-<tr><td>Marcus McDonald</td><td>G</td><td>9</td><td>5.8</td><td>68.6</td><td>20.1</td><td>50.0</td><td>-2.5</td></tr>
-<tr><td>Solomon Ominu</td><td>F</td><td>9</td><td>3.0</td><td>79.3</td><td>10.3</td><td>43.9</td><td>0.0</td></tr>
-<tr><td>Yohandry Ortiz</td><td>G</td><td>8</td><td>9.6</td><td>84.2</td><td>30.0</td><td>40.3</td><td>-2.7</td></tr>
-<tr><td>Nick Jones</td><td>G</td><td>6</td><td>7.5</td><td>54.5</td><td>27.5</td><td>39.7</td><td>-4.8</td></tr>
-<tr><td>Eze Nwakamma</td><td>F</td><td>9</td><td>7.7</td><td>128.5</td><td>18.4</td><td>38.6</td><td>1.9</td></tr>
-<tr><td>Enzo Boudouma</td><td>F</td><td>4</td><td>7.8</td><td>81.2</td><td>19.1</td><td>26.4</td><td>-1.2</td></tr>
-<tr><td>Walter Campbell</td><td>F</td><td>8</td><td>1.6</td><td>103.8</td><td>8.5</td><td>19.4</td><td>0.0</td></tr>
-<tr><td>Alan Shi</td><td>F</td><td>5</td><td>2.4</td><td>66.8</td><td>17.4</td><td>13.6</td><td>-0.2</td></tr>
-<tr><td>Sam Parson</td><td>G</td><td>5</td><td>3.6</td><td>85.9</td><td>21.7</td><td>12.8</td><td>0.4</td></tr>
-<tr><td>Kyran Ratliff</td><td>F</td><td>2</td><td>1.0</td><td>100.0</td><td>8.7</td><td>3.1</td><td>0.0</td></tr>
-<tr><td>Jamal Chretien II</td><td>G</td><td>4</td><td>0.0</td><td>0.0</td><td>14.3</td><td>2.8</td><td>-0.9</td></tr>
-<tr><td>Autrail Manning Jr.</td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>13.6</td><td>1.9</td><td>-1.0</td></tr>
-<tr><td>Jonathan Pace</td><td>C</td><td>3</td><td>0.7</td><td>100.0</td><td>19.0</td><td>1.4</td><td>-0.1</td></tr>
+<tr><td>Kahlil Singleton</td><td>G</td><td>10</td><td>17.3</td><td>111.9</td><td>22.8</td><td>80.5</td><td>0.8</td></tr>
+<tr><td>Kedrick Osby</td><td>F</td><td>10</td><td>9.8</td><td>91.3</td><td>18.3</td><td>69.5</td><td>-1.1</td></tr>
+<tr><td>Cham Okey</td><td>G</td><td>10</td><td>7.4</td><td>76.7</td><td>18.5</td><td>62.0</td><td>-2.1</td></tr>
+<tr><td>Nick Jones</td><td>G</td><td>7</td><td>9.4</td><td>64.9</td><td>26.4</td><td>45.8</td><td>-2.8</td></tr>
+<tr><td>Marcus McDonald</td><td>G</td><td>10</td><td>5.2</td><td>68.6</td><td>19.9</td><td>45.2</td><td>-2.3</td></tr>
+<tr><td>Solomon Ominu</td><td>F</td><td>10</td><td>3.0</td><td>77.3</td><td>10.9</td><td>42.2</td><td>-0.3</td></tr>
+<tr><td>Eze Nwakamma</td><td>F</td><td>10</td><td>7.7</td><td>123.3</td><td>18.0</td><td>41.2</td><td>1.6</td></tr>
+<tr><td>Yohandry Ortiz</td><td>G</td><td>9</td><td>9.0</td><td>82.4</td><td>30.1</td><td>38.8</td><td>-2.8</td></tr>
+<tr><td>Walter Campbell</td><td>F</td><td>9</td><td>2.7</td><td>128.2</td><td>9.0</td><td>24.8</td><td>0.6</td></tr>
+<tr><td>Enzo Boudouma</td><td>F</td><td>4</td><td>7.8</td><td>81.2</td><td>19.1</td><td>23.8</td><td>-1.2</td></tr>
+<tr><td>Alan Shi</td><td>F</td><td>6</td><td>2.0</td><td>63.3</td><td>18.0</td><td>12.5</td><td>-0.3</td></tr>
+<tr><td>Sam Parson</td><td>G</td><td>6</td><td>3.0</td><td>85.9</td><td>21.2</td><td>11.8</td><td>0.3</td></tr>
+<tr><td>Kyran Ratliff</td><td>F</td><td>2</td><td>1.0</td><td>100.0</td><td>8.6</td><td>2.8</td><td>0.0</td></tr>
+<tr><td>Jamal Chretien II</td><td>G</td><td>4</td><td>0.0</td><td>0.0</td><td>14.3</td><td>2.5</td><td>-0.9</td></tr>
+<tr><td>Autrail Manning Jr.</td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>13.6</td><td>1.8</td><td>-1.0</td></tr>
+<tr><td>Jonathan Pace</td><td>C</td><td>3</td><td>0.7</td><td>100.0</td><td>19.0</td><td>1.2</td><td>-0.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -416,12 +421,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Mon 06:30 PM</td><td><a href="texas-a-m-corpus-christi-islanders.html">Texas A&amp;M-CC</a></td><td>H</td><td>Texas A&amp;M-CC -2.6</td><td>46.2%</td><td>+3.5</td><td>+0.9</td><td>2</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

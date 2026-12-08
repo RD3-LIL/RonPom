@@ -196,6 +196,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; margin: 12px 0;
   position: relative; }
+.daily-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.daily-chart h3 { margin: 0 0 8px; }
+.daily-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-tip { position: absolute; background: #1f2328;
   color: #fff; padding: 6px 10px; border-radius: 6px;
   font-size: 13px; white-space: nowrap; pointer-events: none;
@@ -275,15 +279,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Eastern Kentucky Colonels</h1>
 <p class="subtitle">UAC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #287 &middot; AdjO 103.2 (#266) &middot; AdjD 114.4 (#297) &middot; Net -11.1 &middot; AdjT 68.6 (#182) &middot; Luck -0.092 (#265) &middot; SOS 3.2 (#91) &middot; NCSOS 3.2 (#96) &middot; 1-6 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#287</span><span class="hero-net">Net -11.1</span><span class="hero-meta">1-6 (D1) &middot; KP #278 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:27%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">103.2 <span class="sub-rank">#266</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:19%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.4 <span class="sub-rank">#297</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:50%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.6 <span class="sub-rank">#182</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Duje Dujmovic (6.0 PPG, RPR 2.5)<br>Jackson Holt (9.7 PPG, RPR 1.9)<br>Drae Vasser (8.9 PPG, RPR 1.5)</p><p class="hero-line">Last 5: L L L L L &middot; Best win: Kent State Golden Flashes 65-49 (#173) &middot; Worst loss: Bellarmine Knights 76-79 (#277)</p></div>
+<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
+<p>Net rank #284 &middot; AdjO 103.3 (#264) &middot; AdjD 114.3 (#289) &middot; Net -11.1 &middot; AdjT 68.6 (#185) &middot; Luck -0.093 (#266) &middot; SOS 3.3 (#88) &middot; NCSOS 3.3 (#94) &middot; 1-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#284</span><span class="hero-net">Net -11.1</span><span class="hero-meta">1-6 (D1) &middot; KP #278 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:28%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">103.3 <span class="sub-rank">#264</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:21%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.3 <span class="sub-rank">#289</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:49%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.6 <span class="sub-rank">#185</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Duje Dujmovic (6.0 PPG, RPR 2.5)<br>Jackson Holt (9.7 PPG, RPR 1.9)<br>Drae Vasser (8.9 PPG, RPR 1.4)</p><p class="hero-line">Last 5: L L L L L &middot; Best win: Kent State Golden Flashes 65-49 (#173) &middot; Worst loss: Bellarmine Knights 76-79 (#274)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/10</td><td><a href="georgia-tech-yellow-jackets.html">Georgia Tech Yellow Jackets</a></td><td>A</td><td>L</td><td>71-85</td></tr>
 <tr><td>11/16</td><td><a href="kent-state-golden-flashes.html">Kent State Golden Flashes</a></td><td>A</td><td>W</td><td>65-49</td></tr>
@@ -295,19 +299,19 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Josh Lowe</td><td>F</td><td>11</td><td>7.6</td><td>98.4</td><td>14.4</td><td>61.1</td><td>0.8</td></tr>
-<tr><td>Damone King</td><td>G</td><td>11</td><td>12.8</td><td>91.2</td><td>29.4</td><td>54.3</td><td>-0.8</td></tr>
-<tr><td>Austin Ball</td><td>F</td><td>11</td><td>10.6</td><td>99.0</td><td>23.8</td><td>51.1</td><td>0.9</td></tr>
+<tr><td>Josh Lowe</td><td>F</td><td>11</td><td>7.6</td><td>98.4</td><td>14.4</td><td>61.1</td><td>0.7</td></tr>
+<tr><td>Damone King</td><td>G</td><td>11</td><td>13.0</td><td>91.9</td><td>29.6</td><td>54.3</td><td>-0.7</td></tr>
+<tr><td>Austin Ball</td><td>F</td><td>11</td><td>10.6</td><td>99.0</td><td>23.9</td><td>51.1</td><td>1.0</td></tr>
 <tr><td>Shadrak Lasu</td><td>F</td><td>9</td><td>5.3</td><td>65.9</td><td>14.8</td><td>50.7</td><td>-0.6</td></tr>
 <tr><td>Yvens Paul</td><td>F</td><td>11</td><td>6.4</td><td>117.0</td><td>12.3</td><td>50.0</td><td>1.1</td></tr>
 <tr><td>Jackson Holt</td><td>G</td><td>11</td><td>9.7</td><td>135.3</td><td>16.6</td><td>49.1</td><td>1.9</td></tr>
 <tr><td>Justin McCarter</td><td>G</td><td>11</td><td>9.1</td><td>91.1</td><td>24.0</td><td>47.3</td><td>-0.1</td></tr>
 <tr><td>Omer Hamama</td><td>G</td><td>11</td><td>4.7</td><td>71.7</td><td>16.2</td><td>46.1</td><td>-0.6</td></tr>
-<tr><td>Drae Vasser</td><td>G</td><td>8</td><td>8.9</td><td>95.1</td><td>22.0</td><td>35.0</td><td>1.5</td></tr>
-<tr><td>Amari Owens</td><td>G</td><td>9</td><td>7.1</td><td>72.3</td><td>30.4</td><td>30.0</td><td>-1.3</td></tr>
+<tr><td>Drae Vasser</td><td>G</td><td>8</td><td>8.9</td><td>95.1</td><td>22.0</td><td>35.0</td><td>1.4</td></tr>
+<tr><td>Amari Owens</td><td>G</td><td>9</td><td>6.9</td><td>70.8</td><td>29.9</td><td>30.2</td><td>-1.4</td></tr>
 <tr><td>Duje Dujmovic</td><td>F</td><td>5</td><td>6.0</td><td>130.4</td><td>22.2</td><td>10.7</td><td>2.5</td></tr>
-<tr><td>Cade Murphy</td><td>G</td><td>5</td><td>2.8</td><td>100.9</td><td>16.1</td><td>8.9</td><td>0.5</td></tr>
-<tr><td>Bobby Hardison</td><td>G</td><td>4</td><td>1.5</td><td>100.0</td><td>19.4</td><td>3.2</td><td>0.0</td></tr>
+<tr><td>Cade Murphy</td><td>G</td><td>5</td><td>3.2</td><td>107.5</td><td>17.3</td><td>8.9</td><td>0.7</td></tr>
+<tr><td>Bobby Hardison</td><td>G</td><td>4</td><td>1.0</td><td>80.0</td><td>16.2</td><td>3.2</td><td>-0.3</td></tr>
 <tr><td>Mason Miles</td><td>G</td><td>5</td><td>1.6</td><td>136.1</td><td>26.7</td><td>2.3</td><td>0.3</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
@@ -413,7 +417,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

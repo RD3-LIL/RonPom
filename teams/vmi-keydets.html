@@ -196,6 +196,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; margin: 12px 0;
   position: relative; }
+.daily-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.daily-chart h3 { margin: 0 0 8px; }
+.daily-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-tip { position: absolute; background: #1f2328;
   color: #fff; padding: 6px 10px; border-radius: 6px;
   font-size: 13px; white-space: nowrap; pointer-events: none;
@@ -275,15 +279,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>VMI Keydets</h1>
 <p class="subtitle">SoCon &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #302 &middot; AdjO 101.1 (#291) &middot; AdjD 114.8 (#303) &middot; Net -13.7 &middot; AdjT 70.1 (#109) &middot; Luck +0.256 (#19) &middot; SOS -8.5 (#348) &middot; NCSOS -8.8 (#349) &middot; 4-5 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#302</span><span class="hero-net">Net -13.7</span><span class="hero-meta">4-5 (D1) &middot; KP #294 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">101.1 <span class="sub-rank">#291</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:17%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.8 <span class="sub-rank">#303</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:70%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.1 <span class="sub-rank">#109</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>TJ Johnson (16.4 PPG, RPR 3.0)<br>AJ Clark (4.6 PPG, RPR 2.1)<br>Walker Andrews (6.0 PPG, RPR 2.1)</p><p class="hero-line">Last 5: W W L W L &middot; Best win: UNC Greensboro Spartans 83-80 (#295) &middot; Worst loss: SMU Mustangs 70-95 (#60)</p></div>
+<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
+<p>Net rank #303 &middot; AdjO 101.0 (#292) &middot; AdjD 114.8 (#302) &middot; Net -13.7 &middot; AdjT 70.1 (#109) &middot; Luck +0.257 (#20) &middot; SOS -8.5 (#348) &middot; NCSOS -8.9 (#349) &middot; 4-5 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#303</span><span class="hero-net">Net -13.7</span><span class="hero-meta">4-5 (D1) &middot; KP #294 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">101.0 <span class="sub-rank">#292</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:17%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.8 <span class="sub-rank">#302</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:70%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.1 <span class="sub-rank">#109</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>TJ Johnson (15.8 PPG, RPR 2.5)<br>AJ Clark (4.6 PPG, RPR 2.1)<br>Walker Andrews (6.0 PPG, RPR 2.1)</p><p class="hero-line">Last 5: W W L W L &middot; Best win: UNC Greensboro Spartans 83-80 (#295) &middot; Worst loss: SMU Mustangs 70-95 (#60)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/05</td><td><a href="smu-mustangs.html">SMU Mustangs</a></td><td>A</td><td>L</td><td>70-95</td></tr>
 <tr><td>11/07</td><td><a href="utsa-roadrunners.html">UTSA Roadrunners</a></td><td>A</td><td>L</td><td>68-70</td></tr>
@@ -297,21 +301,22 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>TJ Johnson</td><td>F</td><td>11</td><td>16.4</td><td>117.5</td><td>22.2</td><td>75.9</td><td>3.0</td></tr>
-<tr><td>Rickey Bradley Jr.</td><td>G</td><td>11</td><td>16.4</td><td>82.5</td><td>33.5</td><td>71.6</td><td>-2.2</td></tr>
-<tr><td>Trap Johnson</td><td>G</td><td>11</td><td>8.9</td><td>89.0</td><td>18.0</td><td>67.5</td><td>-0.9</td></tr>
-<tr><td>Paulius Narvilas</td><td>F</td><td>11</td><td>7.3</td><td>93.9</td><td>14.8</td><td>63.2</td><td>-1.1</td></tr>
-<tr><td>Alexander Daushvili</td><td>F</td><td>11</td><td>7.5</td><td>85.1</td><td>18.9</td><td>56.1</td><td>-1.1</td></tr>
-<tr><td>Rokas Zilys</td><td>G</td><td>11</td><td>8.6</td><td>108.6</td><td>18.7</td><td>51.6</td><td>-0.1</td></tr>
-<tr><td>Cal Liston</td><td>F</td><td>11</td><td>2.5</td><td>90.0</td><td>10.2</td><td>32.3</td><td>-0.2</td></tr>
-<tr><td>Joao Panzo</td><td>F</td><td>11</td><td>2.7</td><td>74.0</td><td>15.1</td><td>29.5</td><td>-1.0</td></tr>
-<tr><td>AJ Clark</td><td>G</td><td>7</td><td>4.6</td><td>114.9</td><td>14.8</td><td>20.7</td><td>2.1</td></tr>
-<tr><td>Zion Vaamonde</td><td>F</td><td>9</td><td>3.0</td><td>67.2</td><td>22.4</td><td>19.8</td><td>-1.9</td></tr>
-<tr><td>Rodrigas Jucevicius</td><td>G</td><td>6</td><td>2.2</td><td>93.7</td><td>11.8</td><td>13.0</td><td>-0.1</td></tr>
-<tr><td>Dionysis Exarchopoulos</td><td>F</td><td>3</td><td>2.3</td><td>64.3</td><td>18.8</td><td>6.4</td><td>-1.4</td></tr>
-<tr><td>Cazell Henderson-Bradley</td><td>G</td><td>2</td><td>1.0</td><td>66.7</td><td>16.1</td><td>2.0</td><td>-0.3</td></tr>
-<tr><td>Walker Andrews</td><td>G</td><td>1</td><td>6.0</td><td>—</td><td>40.4</td><td>1.4</td><td>2.1</td></tr>
-<tr><td>Mason Lawson</td><td>G</td><td>1</td><td>2.0</td><td>—</td><td>48.4</td><td>0.5</td><td>0.4</td></tr>
+<tr><td>TJ Johnson</td><td>F</td><td>12</td><td>15.8</td><td>111.1</td><td>22.8</td><td>75.0</td><td>2.5</td></tr>
+<tr><td>Trap Johnson</td><td>G</td><td>12</td><td>9.8</td><td>97.4</td><td>18.1</td><td>66.5</td><td>0.0</td></tr>
+<tr><td>Rickey Bradley Jr.</td><td>G</td><td>11</td><td>16.4</td><td>82.5</td><td>33.3</td><td>65.6</td><td>-2.2</td></tr>
+<tr><td>Paulius Narvilas</td><td>F</td><td>12</td><td>7.1</td><td>94.1</td><td>14.8</td><td>61.2</td><td>-1.0</td></tr>
+<tr><td>Alexander Daushvili</td><td>F</td><td>12</td><td>7.9</td><td>88.0</td><td>19.0</td><td>56.9</td><td>-0.7</td></tr>
+<tr><td>Rokas Zilys</td><td>G</td><td>12</td><td>8.5</td><td>107.1</td><td>18.2</td><td>52.5</td><td>0.1</td></tr>
+<tr><td>Cal Liston</td><td>F</td><td>11</td><td>2.5</td><td>90.0</td><td>10.2</td><td>29.6</td><td>-0.2</td></tr>
+<tr><td>Joao Panzo</td><td>F</td><td>12</td><td>2.5</td><td>70.6</td><td>15.5</td><td>27.5</td><td>-1.1</td></tr>
+<tr><td>Zion Vaamonde</td><td>F</td><td>10</td><td>3.9</td><td>79.1</td><td>22.6</td><td>21.9</td><td>-1.1</td></tr>
+<tr><td>AJ Clark</td><td>G</td><td>7</td><td>4.6</td><td>114.9</td><td>14.7</td><td>19.0</td><td>2.1</td></tr>
+<tr><td>Rodrigas Jucevicius</td><td>G</td><td>7</td><td>2.7</td><td>86.8</td><td>12.5</td><td>17.5</td><td>-0.4</td></tr>
+<tr><td>Dionysis Exarchopoulos</td><td>F</td><td>4</td><td>4.0</td><td>75.5</td><td>20.4</td><td>10.4</td><td>-1.2</td></tr>
+<tr><td>Cazell Henderson-Bradley</td><td>G</td><td>3</td><td>2.3</td><td>94.1</td><td>23.8</td><td>3.1</td><td>-0.2</td></tr>
+<tr><td>Mason Lawson</td><td>G</td><td>2</td><td>1.0</td><td>100.0</td><td>12.0</td><td>1.7</td><td>0.3</td></tr>
+<tr><td>Walker Andrews</td><td>G</td><td>1</td><td>6.0</td><td>—</td><td>40.0</td><td>1.2</td><td>2.1</td></tr>
+<tr><td>Branford Edmonds III</td><td>G</td><td>1</td><td>4.0</td><td>—</td><td>45.2</td><td>0.8</td><td>0.5</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -412,7 +417,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

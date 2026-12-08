@@ -196,6 +196,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; margin: 12px 0;
   position: relative; }
+.daily-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.daily-chart h3 { margin: 0 0 8px; }
+.daily-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-tip { position: absolute; background: #1f2328;
   color: #fff; padding: 6px 10px; border-radius: 6px;
   font-size: 13px; white-space: nowrap; pointer-events: none;
@@ -275,15 +279,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>South Dakota Coyotes</h1>
 <p class="subtitle">Summit &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #272 &middot; AdjO 104.4 (#247) &middot; AdjD 114.5 (#299) &middot; Net -10.1 &middot; AdjT 69.2 (#160) &middot; Luck +0.043 (#151) &middot; SOS -5.3 (#303) &middot; NCSOS -5.3 (#307) &middot; 3-7 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#272</span><span class="hero-net">Net -10.1</span><span class="hero-meta">3-7 (D1) &middot; KP #285 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:32%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.4 <span class="sub-rank">#247</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:18%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.5 <span class="sub-rank">#299</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:56%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.2 <span class="sub-rank">#160</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Tyler Netolicky (2.0 PPG, RPR 2.5)<br>Vince Buzelis (14.5 PPG, RPR 1.7)<br>Josh Townley-Thomas (4.0 PPG, RPR 0.3)</p><p class="hero-line">Last 5: W W L W L &middot; Best win: Utah Tech Trailblazers 74-73 (#249) &middot; Worst loss: Northern Kentucky Norse 94-102 (#270)</p></div>
+<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
+<p>Net rank #272 &middot; AdjO 104.3 (#247) &middot; AdjD 114.4 (#294) &middot; Net -10.2 &middot; AdjT 69.2 (#162) &middot; Luck +0.044 (#150) &middot; SOS -5.4 (#306) &middot; NCSOS -5.4 (#309) &middot; 3-7 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#272</span><span class="hero-net">Net -10.2</span><span class="hero-meta">3-7 (D1) &middot; KP #285 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:32%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.3 <span class="sub-rank">#247</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.4 <span class="sub-rank">#294</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:56%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.2 <span class="sub-rank">#162</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Tyler Netolicky (2.0 PPG, RPR 2.5)<br>Vince Buzelis (14.5 PPG, RPR 1.7)<br>Josh Townley-Thomas (4.0 PPG, RPR 0.3)</p><p class="hero-line">Last 5: W W L W L &middot; Best win: Utah Tech Trailblazers 74-73 (#248) &middot; Worst loss: Northern Kentucky Norse 94-102 (#269)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/04</td><td><a href="northern-kentucky-norse.html">Northern Kentucky Norse</a></td><td>H</td><td>L</td><td>94-102</td></tr>
 <tr><td>11/07</td><td><a href="cal-state-fullerton-titans.html">Cal State Fullerton Titans</a></td><td>H</td><td>L</td><td>85-87</td></tr>
@@ -302,7 +306,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>Vince Buzelis</td><td>G</td><td>13</td><td>14.5</td><td>108.7</td><td>24.9</td><td>66.9</td><td>1.7</td></tr>
 <tr><td>Josiah Dotzler</td><td>G</td><td>13</td><td>11.2</td><td>94.2</td><td>23.3</td><td>63.5</td><td>0.3</td></tr>
 <tr><td>Jahni Summers</td><td>G</td><td>13</td><td>12.6</td><td>101.3</td><td>27.4</td><td>56.7</td><td>0.1</td></tr>
-<tr><td>Kajus Kublickas</td><td>G</td><td>12</td><td>10.0</td><td>106.4</td><td>20.8</td><td>52.1</td><td>-0.1</td></tr>
+<tr><td>Kajus Kublickas</td><td>G</td><td>12</td><td>10.0</td><td>106.4</td><td>20.8</td><td>52.1</td><td>-0.2</td></tr>
 <tr><td>Stef van Bussel</td><td>C</td><td>13</td><td>8.5</td><td>95.4</td><td>23.8</td><td>46.5</td><td>-0.8</td></tr>
 <tr><td>Iliam Fevry</td><td>G</td><td>12</td><td>4.5</td><td>89.8</td><td>15.1</td><td>38.3</td><td>0.2</td></tr>
 <tr><td>Josh Townley-Thomas</td><td>F</td><td>13</td><td>4.0</td><td>111.6</td><td>12.9</td><td>34.6</td><td>0.3</td></tr>
@@ -416,11 +420,11 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
 <section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Tue 08:00 PM</td><td><a href="montana-grizzlies.html">Montana</a></td><td>A</td><td>Montana -3.0</td><td>40.1%</td><td>-</td><td>-</td><td>0</td></tr>
+<tr><td>Tue 08:00 PM</td><td><a href="montana-grizzlies.html">Montana</a></td><td>A</td><td>Montana -3.1</td><td>39.9%</td><td>-3.5</td><td>+0.4</td><td>0</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

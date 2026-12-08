@@ -196,6 +196,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 .bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
   padding: 12px 14px; background: #fff; margin: 12px 0;
   position: relative; }
+.daily-chart { border: 1px solid #d0d7de; border-radius: 12px;
+  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.daily-chart h3 { margin: 0 0 8px; }
+.daily-chart svg { display: block; width: 100%; height: auto; }
 .bankroll-tip { position: absolute; background: #1f2328;
   color: #fff; padding: 6px 10px; border-radius: 6px;
   font-size: 13px; white-space: nowrap; pointer-events: none;
@@ -275,15 +279,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Eastern Illinois Panthers</h1>
 <p class="subtitle">OVC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 6 games, built December 7, 2026, 8:41 AM CT · 1,996 events, 1,604 D1 games used</p>
+<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 6 games: 1,996 events, 1,604 D1 games used.</p>
-<p>Net rank #360 &middot; AdjO 97.2 (#331) &middot; AdjD 121.8 (#362) &middot; Net -24.6 &middot; AdjT 66.5 (#307) &middot; Luck -0.069 (#247) &middot; SOS 13.1 (#7) &middot; NCSOS 13.1 (#8) &middot; 0-9 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#360</span><span class="hero-net">Net -24.6</span><span class="hero-meta">0-9 (D1) &middot; KP #359 &middot; Data through Dec 6 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:9%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">97.2 <span class="sub-rank">#331</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:1%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">121.8 <span class="sub-rank">#362</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:16%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.5 <span class="sub-rank">#307</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Tanner Vogel (11.9 PPG, RPR 2.1)<br>Demar Burton (11.2 PPG, RPR 1.2)<br>Shane Sims (2.2 PPG, RPR 0.1)</p><p class="hero-line">Last 5: L L L L L &middot; Worst loss: Notre Dame Fighting Irish 70-94 (#73)</p></div>
+<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
+<p>Net rank #360 &middot; AdjO 97.0 (#332) &middot; AdjD 121.6 (#362) &middot; Net -24.6 &middot; AdjT 66.6 (#305) &middot; Luck -0.069 (#249) &middot; SOS 13.1 (#7) &middot; NCSOS 13.1 (#8) &middot; 0-9 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#360</span><span class="hero-net">Net -24.6</span><span class="hero-meta">0-9 (D1) &middot; KP #359 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:9%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">97.0 <span class="sub-rank">#332</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:1%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">121.6 <span class="sub-rank">#362</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:16%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.6 <span class="sub-rank">#305</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Tanner Vogel (11.9 PPG, RPR 2.0)<br>Demar Burton (13.4 PPG, RPR 1.4)<br>Shane Sims (2.2 PPG, RPR 0.1)</p><p class="hero-line">Last 5: L L L L L &middot; Worst loss: Notre Dame Fighting Irish 70-94 (#72)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="indiana-hoosiers.html">Indiana Hoosiers</a></td><td>A</td><td>L</td><td>57-91</td></tr>
 <tr><td>11/06</td><td><a href="iowa-hawkeyes.html">Iowa Hawkeyes</a></td><td>A</td><td>L</td><td>47-91</td></tr>
@@ -298,18 +302,18 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
 <tr><td>Gavin Welch</td><td>F</td><td>11</td><td>9.7</td><td>88.7</td><td>21.5</td><td>67.7</td><td>-2.5</td></tr>
-<tr><td>Tanner Vogel</td><td>C</td><td>11</td><td>11.9</td><td>108.1</td><td>25.3</td><td>58.0</td><td>2.1</td></tr>
+<tr><td>Tanner Vogel</td><td>C</td><td>11</td><td>11.9</td><td>108.1</td><td>25.1</td><td>58.4</td><td>2.0</td></tr>
 <tr><td>Jalen Calloway</td><td>G</td><td>10</td><td>10.0</td><td>87.5</td><td>24.2</td><td>57.0</td><td>-0.9</td></tr>
 <tr><td>Jayden Wright</td><td>G</td><td>11</td><td>5.5</td><td>92.3</td><td>14.5</td><td>54.1</td><td>-0.6</td></tr>
 <tr><td>Jaden Miller</td><td>G</td><td>9</td><td>3.4</td><td>80.1</td><td>9.9</td><td>47.5</td><td>-0.8</td></tr>
 <tr><td>Markus Blackwell</td><td>G</td><td>11</td><td>4.6</td><td>67.4</td><td>24.7</td><td>37.0</td><td>-2.7</td></tr>
 <tr><td>Daniel Ntambwe</td><td>F</td><td>8</td><td>6.2</td><td>105.5</td><td>15.6</td><td>36.8</td><td>0.0</td></tr>
-<tr><td>Demar Burton</td><td>F</td><td>6</td><td>11.2</td><td>116.6</td><td>23.1</td><td>30.0</td><td>1.2</td></tr>
-<tr><td>Devin Davenport</td><td>G</td><td>10</td><td>2.6</td><td>77.3</td><td>13.9</td><td>29.3</td><td>-1.9</td></tr>
+<tr><td>Demar Burton</td><td>F</td><td>5</td><td>13.4</td><td>116.6</td><td>23.1</td><td>30.0</td><td>1.4</td></tr>
+<tr><td>Devin Davenport</td><td>G</td><td>10</td><td>2.6</td><td>77.3</td><td>14.0</td><td>29.1</td><td>-1.9</td></tr>
 <tr><td>Shia Francis</td><td>G</td><td>10</td><td>4.1</td><td>76.0</td><td>26.1</td><td>25.0</td><td>-1.5</td></tr>
-<tr><td>Andrew Austin</td><td>F</td><td>7</td><td>2.7</td><td>75.4</td><td>15.6</td><td>19.5</td><td>-1.0</td></tr>
+<tr><td>Andrew Austin</td><td>F</td><td>7</td><td>2.7</td><td>75.4</td><td>15.8</td><td>19.3</td><td>-1.0</td></tr>
 <tr><td>Ethan Hillsman</td><td>F</td><td>8</td><td>2.1</td><td>77.4</td><td>16.4</td><td>16.1</td><td>-0.8</td></tr>
-<tr><td>JT Elder</td><td>G</td><td>5</td><td>3.0</td><td>74.3</td><td>21.9</td><td>11.1</td><td>-2.0</td></tr>
+<tr><td>JT Elder</td><td>G</td><td>4</td><td>3.8</td><td>74.3</td><td>21.9</td><td>11.1</td><td>-2.5</td></tr>
 <tr><td>Shane Sims</td><td>G</td><td>6</td><td>2.2</td><td>84.9</td><td>22.6</td><td>8.2</td><td>0.1</td></tr>
 <tr><td>Logan Kurtz</td><td>G</td><td>4</td><td>0.8</td><td>104.2</td><td>13.9</td><td>2.5</td><td>0.0</td></tr>
 </tbody></table></div>
@@ -413,11 +417,11 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
 <section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Wed 05:30 PM</td><td><a href="kansas-city-roos.html">Kansas City</a></td><td>A</td><td>Kansas City -12.7</td><td>20.2%</td><td>-</td><td>-</td><td>0</td></tr>
+<tr><td>Wed 05:30 PM</td><td><a href="kansas-city-roos.html">Kansas City</a></td><td>A</td><td>Kansas City -12.8</td><td>20.2%</td><td>-</td><td>-</td><td>0</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 7, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>
