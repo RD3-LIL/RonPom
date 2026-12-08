@@ -1,0 +1,4 @@
+date,tipoff,home,away,home_short,away_short,neutral_site,margin,spread,home_win_prob,market_spread,edge,market_captured_at,market_coverage,edge_available,trap,trap_score,trap_flags,trap_reasons,trap_favorite
+20261114,,Bradley Braves,George Mason Patriots,Bradley,George Mason,True,-8.145931862601511,George Mason -8.1,0.25553817195549805,,,,0.0,False,False,0,,,
+20261114,,Loyola Maryland Greyhounds,Morgan State Bears,Loyola MD,Morgan St,True,0.13560807511661613,Loyola MD -0.1,0.5431278649641507,,,,0.0,False,False,0,,,
+20261114,,Towson Tigers,UMBC Retrievers,Towson,UMBC,False,9.47755753330338,Towson -9.5,0.8283863084177411,,,,0.0,False,False,0,,,

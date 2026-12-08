@@ -128,3 +128,12 @@ date,tipoff,home,away,home_short,away_short,neutral_site,margin,spread,home_win_
 20261122,2026-11-23T01:00Z,USC Trojans,Louisiana Ragin' Cajuns,USC,Louisiana,False,27.97129828463917,USC -28.0,0.9864770543632643,,,,0.3643410852713178,False,False,1,BIG_WIN,Won last game by 45 vs Tarleton State Texans,USC Trojans
 20261122,2026-11-23T02:30Z,UC San Diego Tritons,Seattle U Redhawks,UC San Diego,Seattle U,True,-1.2958787551693975,Seattle U -1.3,0.4895540062623994,,,,0.3643410852713178,False,False,0,,,
 20261122,2026-11-23T04:59Z,Loyola Chicago Ramblers,San José State Spartans,Loyola Chicago,San José St,True,0.4698831566326278,Loyola Chicago -0.5,0.5546662813031812,,,,0.3643410852713178,False,False,0,,,
+20261120,,Florida State Seminoles,Green Bay Phoenix,Florida St,Green Bay,False,18.420867334574965,Florida St -18.4,0.9486185765241507,,,,0.0,False,False,0,,,
+20261120,,George Washington Revolutionaries,UAB Blazers,G Washington,UAB,True,11.50172945082376,G Washington -11.5,0.8673650612219667,,,,0.0,False,False,0,,,
+20261120,,Middle Tennessee Blue Raiders,Temple Owls,MTSU,Temple,True,-0.21462542929326026,Temple -0.2,0.5300652322417482,,,,0.0,False,False,0,,,
+20261120,,Minnesota Golden Gophers,Oklahoma State Cowboys,Minnesota,Oklahoma St,True,-1.2050390651020013,Oklahoma St -1.2,0.49296150003486605,,,,0.0,False,False,0,,,
+20261120,,Richmond Spiders,Western Kentucky Hilltoppers,Richmond,Western KY,True,1.8521803581655616,Richmond -1.9,0.6059756403058989,,,,0.0,False,False,0,,,
+20261120,,Stephen F. Austin Lumberjacks,Indiana State Sycamores,SF Austin,Indiana St,True,6.370839566189614,SF Austin -6.4,0.751798222954346,,,,0.0,False,False,0,,,
+20261120,,Utah Valley Wolverines,East Carolina Pirates,Utah Valley,East Carolina,True,5.768919608145823,Utah Valley -5.8,0.7345707408447647,,,,0.0,False,False,0,,,
+20261120,,Virginia Tech Hokies,Northwestern Wildcats,Virginia Tech,Northwestern,True,6.7667210320912705,Virginia Tech -6.8,0.7627124063870877,,,,0.0,False,False,0,,,
+20261120,,Western Illinois Leathernecks,UAlbany Great Danes,W Illinois,UAlbany,True,-6.522236961272744,UAlbany -6.5,0.30454752122947937,,,,0.0,False,False,0,,,

@@ -116,3 +116,6 @@ date,tipoff,home,away,home_short,away_short,neutral_site,margin,spread,home_win_
 20261123,2026-11-24T03:00Z,UNLV Rebels,Eastern Washington Eagles,UNLV,E Washington,False,8.465162620787469,UNLV -8.5,0.8026348113368575,,,,0.42735042735042733,False,False,1,BUSY,3 games in the last 7 days,UNLV Rebels
 20261123,2026-11-24T03:00Z,California Golden Bears,Alabama State Hornets,California,Alabama St,False,19.296857138658826,California -19.3,0.9528415248102183,,,,0.42735042735042733,False,False,1,BIG_WIN,Won last game by 32 vs East Texas A&M Lions,California Golden Bears
 20261123,2026-11-24T04:30Z,Arizona Wildcats,Colorado State Rams,Arizona,Colorado St,True,14.692083216000935,Arizona -14.7,0.910880075247112,,,,0.42735042735042733,False,False,1,TOP25,Favorite is ranked #10,Arizona Wildcats
+20261121,,California Baptist Lancers,Loyola Marymount Lions,CA Baptist,LMU,True,-10.213346903305647,LMU -10.2,0.20110505264008952,,,,0.0,False,False,0,,,
+20261121,,Troy Trojans,Valparaiso Beacons,Troy,Valparaiso,True,-2.7364441508487443,Valparaiso -2.7,0.4358882117357727,,,,0.0,False,False,0,,,
+20261121,,UC Irvine Anteaters,San Diego Toreros,UC Irvine,San Diego,True,5.302754500964422,UC Irvine -5.3,0.7207154360127728,,,,0.0,False,False,0,,,
