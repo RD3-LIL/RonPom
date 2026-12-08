@@ -1,0 +1,170 @@
+# Intraday market-lines refresh for College Ratings (RonPom).
+#
+# Added by hand in the GitHub web UI (the Muse GitHub connector
+# cannot push anything under .github/, it returns 403, same as
+# daily-update.yml). See the hand-add steps at the bottom.
+#
+# Why this exists (Dec 8, 2026, Ron): the morning run at 6:30 AM
+# Chicago pulls ESPN scoreboard odds once, and most lines are
+# not posted until hours before tipoff. Result on the live
+# site: 524 of 897 scored games (58.4%) had no morning line,
+# and whole dates scored 0% (Nov 12, Nov 14, Nov 17, Nov 22,
+# Nov 25, Nov 28, Nov 29, Dec 3, Dec 6), because those games
+# were scored from a predictions file dated 1-2 days before
+# the game, when tomorrow's lines were not out yet.
+#
+# What it does, and what it does NOT do:
+# - Re-runs predict.py --days 3 --date TODAY (Chicago date)
+#   twice a day, at noon and at 5:30 PM, overwriting today's
+#   predictions file in place with fresher market lines.
+#   That is the second and third pulls of the day: 6:30 AM
+#   in the daily workflow, then noon and 5:30 PM here
+#   (Dec 8, 2026, Ron: grab spreads at 6:30, noon, and
+#   again after noon). Ratings are NOT
+#   rebuilt (data/games_2026_27.json is restored from cache
+#   as the morning run left it), no games are fetched, no
+#   scoring runs, no site build runs. The next morning's
+#   daily run scores the games and rebuilds the site, using
+#   the latest predictions file before tipoff.
+# - Pushes ONLY data/predictions_YYYY_MM_DD.csv, and only
+#   when the substance changed (games + lines, ignoring
+#   market_captured_at, same canon hash as daily_update.sh).
+#   If nothing changed, it exits without a commit.
+# - Lines captured after tipoff are safe: score_predictions.py
+#   excludes a row whose market line was captured after
+#   tipoff, so a late run never overwrites a good morning
+#   line with a post-tipoff line for scoring. It can only
+#   add a line for a game that has not tipped yet.
+# - Cold cache: this job does NOT bootstrap. If
+#   data/games_2026_27.json is missing after the cache
+#   restore, it fails loudly instead of doing a 4-5 hour
+#   full-season fetch. The daily workflow owns the bootstrap.
+#
+# Schedule (UTC cron, local time shifts with daylight time):
+# - 18:00 UTC and 23:30 UTC. That is noon and 5:30 PM CST
+#   in winter (Chicago UTC-6), and 1:00 PM and 6:30 PM CDT
+#   in summer (Chicago UTC-5).
+#   Most lines are out by noon, and evening games tip
+#   mostly 6-9 PM Chicago, so noon is still before most
+#   tipoffs. The 5:30 PM run catches lines that only
+#   appear in the late afternoon, for 6 PM games just in
+#   time and for 8-10 PM west coast games early. It is
+#   after a few 6 PM tipoffs in summer, but lines captured
+#   after tipoff are excluded from scoring, so that is safe.
+# - No overlap with the daily run at 12:30 UTC (6:30 AM CST).
+# - Concurrency group is separate from ronpom-daily, so an
+#   intraday run never cancels or blocks the daily run.
+#
+# Hand-add steps (GitHub web UI, Ron, same as daily-update.yml):
+# 1. Go to the RonPom repo, Add file, Create new file.
+# 2. Path: .github/workflows/market-lines.yml
+# 3. Paste this whole file, Commit directly to main.
+# 4. Actions tab, Market lines refresh, Run workflow once
+#    to confirm it pushes a predictions file (or exits
+#    "no change" if lines are already complete).
+# Do NOT paste this file through the Muse GitHub connector,
+# it returns 403 for .github/ paths.
+name: Market lines refresh
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ronpom-market-lines
+  cancel-in-progress: false
+
+jobs:
+  refresh-lines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore pipeline state
+        id: state-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/games_2024_25.json
+            data/games_2025_26.json
+            data/games_2026_27.json
+            data/prior_2026_27.json
+            data/teams.json
+          key: ronpom-state-v1-${{ github.run_id }}
+          restore-keys: |
+            ronpom-state-v1-
+
+      - name: Refresh market lines and push if changed
+        run: |
+          set -euo pipefail
+          export TZ=America/Chicago
+          TODAY=$(date +%Y%m%d)
+          PRED_FILE="data/predictions_$(date +%Y_%m_%d).csv"
+          echo "market-lines refresh: $TODAY, file $PRED_FILE"
+          if [ ! -f data/games_2026_27.json ]; then
+            echo "ERROR: data/games_2026_27.json missing after cache restore (cold cache)."
+            echo "This job does not bootstrap; fix the daily workflow state first."
+            exit 1
+          fi
+          canon_hash() {
+            python3 - "$1" <<'PYEOF'
+          import csv, hashlib, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          if not p.exists():
+              print('missing')
+              sys.exit(0)
+          rows = list(csv.DictReader(open(p)))
+          for r in rows:
+              r.pop('market_captured_at', None)
+          canon = '\n'.join(','.join(str(r.get(k, '')) for k in sorted(r)) for r in rows)
+          print(hashlib.sha256(canon.encode()).hexdigest())
+          PYEOF
+          }
+          HASH_BEFORE=$(canon_hash "$PRED_FILE")
+          python3 predict.py --days 3 --date "$TODAY" --out "$PRED_FILE"
+          if [ ! -s "$PRED_FILE" ]; then
+            echo "ERROR: $PRED_FILE is missing or empty; refusing to push"
+            exit 1
+          fi
+          python3 - "$PRED_FILE" "$TODAY" <<'PYEOF'
+          import csv, sys
+          path, today = sys.argv[1], sys.argv[2]
+          rows = list(csv.DictReader(open(path)))
+          n_today = sum(1 for r in rows if r.get('date') == today)
+          n_market = sum(1 for r in rows if r.get('market_spread'))
+          n_today_market = sum(1 for r in rows if r.get('date') == today and r.get('market_spread'))
+          print(f'lines check: {len(rows)} rows, {n_today} for today, {n_market} with a market line, {n_today_market} of today with a line')
+          if not rows:
+              print('ERROR: no upcoming games at all; the ESPN pull probably failed', file=sys.stderr)
+              sys.exit(1)
+          PYEOF
+          HASH_AFTER=$(canon_hash "$PRED_FILE")
+          if [ "$HASH_AFTER" = "$HASH_BEFORE" ]; then
+            echo "no change in games or lines (only the capture timestamp moved), nothing to push"
+            exit 0
+          fi
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add "$PRED_FILE"
+          echo "staged for commit:"
+          git diff --cached --name-only
+          if git diff --cached --quiet; then
+            echo "no changes to commit, nothing pushed"
+            exit 0
+          fi
+          git commit -m "Market lines refresh $TODAY"
+          git push origin main
+          echo "pushed market-lines refresh for $TODAY"
