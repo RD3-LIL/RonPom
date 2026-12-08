@@ -1850,6 +1850,390 @@ def _matchup_team_col(team):
             "record": (w, l)}
 
 
+# Betting data, Dec 8 2026. Display only, the model spread never
+# changes because of it. Loaded from the latest files in
+# data/betting-history/, written 3x a day by the betting-data
+# workflow (Playbook splits, PropLine Pinnacle slim). If no
+# file exists yet, every matchup just shows "No betting data
+# yet", so a build without betting history still works.
+_BETTING_ALIASES = {
+    "kansas city": "umkc", "long island": "liu",
+    "ualbany": "albany", "s dakota st": "south dakota",
+    "n'western st": "northwestern",
+    "miss valley st": "mississippi valley",
+    "uconn": "connecticut",
+}
+_BETTING_CACHE = {}
+
+
+def _betting_norm(s):
+    return (s or "").lower().replace("'", "").replace(".", "")
+
+
+def _betting_token(short):
+    """One token that identifies a team in a book's full name.
+    Aliases first, so Kansas City matches UMKC, LIU matches
+    Long Island, and so on. Otherwise the first word."""
+    s = _betting_norm(short)
+    if s in _BETTING_ALIASES:
+        return _BETTING_ALIASES[s]
+    return s.split()[0] if s.split() else s
+
+
+def _betting_name_matches(short, full):
+    """True if a short name identifies a full team name.
+    Checks the full short string as a substring first, so
+    'st johns' matches "St John's Red Storm", and 'albany'
+    matches 'University at Albany', then falls back to the
+    first token, so 'alabama st' matches 'Alabama State'."""
+    s = _betting_norm(short)
+    f = _betting_norm(full)
+    if not s or not f:
+        return False
+    if s in f:
+        return True
+    tok = _betting_token(short)
+    return tok in f
+
+
+def _load_betting():
+    """Latest Playbook splits list + PropLine slim list.
+    Returns (playbook_list, propline_list, timestamp). Cached."""
+    if _BETTING_CACHE:
+        return (_BETTING_CACHE["pb"], _BETTING_CACHE["pp"],
+                _BETTING_CACHE["ts"])
+    pb, pp, ts = [], [], ""
+    try:
+        pb_files = sorted((DATA / "betting-history" /
+                           "playbook_splits").glob("*.json"))
+        if pb_files:
+            ts = pb_files[-1].stem
+            pb = json.loads(pb_files[-1].read_text()).get("data", []) or []
+    except (OSError, ValueError):
+        pass
+    try:
+        pp_files = sorted((DATA / "betting-history" /
+                           "propline").glob("*.json"))
+        if pp_files:
+            pp = json.loads(pp_files[-1].read_text())
+    except (OSError, ValueError):
+        pass
+    _BETTING_CACHE["pb"], _BETTING_CACHE["pp"] = pb, pp
+    _BETTING_CACHE["ts"] = ts
+    return pb, pp, ts
+
+
+def _betting_for(r):
+    """(playbook_game, propline_event, ts) for one prediction,
+    or (None, None, ts). Matches by short name against the
+    books' full team names, in either home/away order, so
+    neutral-site listings that swap home and away still match."""
+    pb, pp, ts = _load_betting()
+    if not pb:
+        return None, None, ts
+    hs, aws = r.get("home_short", ""), r.get("away_short", "")
+    game = None
+    for g in pb:
+        ht, at = g.get("homeTeamName", ""), g.get("awayTeamName", "")
+        if (_betting_name_matches(hs, ht)
+                and _betting_name_matches(aws, at)):
+            game = g
+            break
+        if (_betting_name_matches(hs, at)
+                and _betting_name_matches(aws, ht)):
+            game = g
+            break
+    ev = None
+    for e in pp:
+        ht, at = e.get("home_team", ""), e.get("away_team", "")
+        if (_betting_name_matches(hs, ht)
+                and _betting_name_matches(aws, at)):
+            ev = e
+            break
+        if (_betting_name_matches(hs, at)
+                and _betting_name_matches(aws, ht)):
+            ev = e
+            break
+    return game, ev, ts
+
+
+def _betting_morning_line(r, game):
+    """Earliest Playbook market line for this game today, so
+    the story can say whether the line is moving towards or
+    away from our model spread. Returns (morning_home_spread,
+    morning_ts) or (None, None). Today is the date on the
+    latest file, so a 6:30 AM grab is the morning baseline
+    and noon / 5:30 PM grabs are the movement."""
+    try:
+        pb, _pp, ts = _load_betting()
+    except Exception:
+        return None, None
+    if not ts:
+        return None, None
+    day = ts[:10]
+    try:
+        files = sorted((DATA / "betting-history" /
+                        "playbook_splits").glob(f"{day}*.json"))
+    except OSError:
+        return None, None
+    if len(files) < 2:
+        return None, None
+    hs, aws = r.get("home_short", ""), r.get("away_short", "")
+    try:
+        first = json.loads(files[0].read_text()).get("data", []) or []
+    except (OSError, ValueError):
+        return None, None
+    for g in first:
+        ht, at = g.get("homeTeamName", ""), g.get("awayTeamName", "")
+        if ((_betting_name_matches(hs, ht)
+                and _betting_name_matches(aws, at))
+                or (_betting_name_matches(hs, at)
+                    and _betting_name_matches(aws, ht))):
+            line = (g.get("lines") or {}).get("spread") or {}
+            if line.get("home") is not None:
+                return float(line["home"]), files[0].stem
+    return None, None
+
+
+def _betting_grade(r, game, ev, bets_h, money_h, pin, model_h, mkt_h, morning):
+    """One grade for the betting data, for our bet only.
+    Our bet is the model side vs the market: whichever team
+    the model likes more than the market does. Score starts
+    at 50, neutral, and moves up when the betting data
+    agrees with that bet, down when it disagrees.
+    Points, all betting data, never the model edge itself:
+    sharp gap on our side: +20 / +10 / -10 / -20
+    Pinnacle closer to the model than the market: +15 / -15
+    line moving towards the model: +15 / -15
+    public crowded on our side (70%+): -10, public heavily
+    against us (30% or less on our side): +10
+    Score is clamped 0 to 100. Letter, centred on 50
+    neutral: 85+ A, 70+ B, 50+ C, 35+ D, below 35 F. F does
+    not mean the model is wrong, it means the betting data
+    is against our bet."""
+    score, reasons = 50, []
+    if model_h is None or mkt_h is None:
+        return score, "C", ["No model vs market gap to grade against."]
+    if abs(model_h - float(mkt_h)) < 1.0:
+        return score, "C", ["Model and market basically agree, "
+                             "so there is no edge to grade."]
+    our_side = "home" if model_h < float(mkt_h) else "away"
+    our_name = r["home_short"] if our_side == "home" else r["away_short"]
+    # Sharp gap, on our side.
+    if bets_h is not None and money_h is not None:
+        gap = money_h - bets_h
+        gap_our = gap if our_side == "home" else -gap
+        if gap_our >= 10:
+            score += 20
+            reasons.append(f"Sharp money is on us, gap +{gap_our:.0f} on {our_name}.")
+        elif gap_our >= 5:
+            score += 10
+            reasons.append(f"Sharp money leans our way, gap +{gap_our:.0f} on {our_name}.")
+        elif gap_our <= -10:
+            score -= 20
+            reasons.append(f"Sharp money is against us, gap {gap_our:+.0f} on {our_name}.")
+        elif gap_our <= -5:
+            score -= 10
+            reasons.append(f"Sharp money leans against us, gap {gap_our:+.0f} on {our_name}.")
+        # Public crowd.
+        public_our = bets_h if our_side == "home" else 100 - bets_h
+        if public_our >= 70:
+            score -= 10
+            reasons.append(f"Public is crowded on us, {public_our:.0f}% of bets, that is usually a bad sign.")
+        elif public_our <= 30:
+            score += 10
+            reasons.append(f"Public is mostly against us, only {public_our:.0f}% of bets on us, so we are contrarian.")
+    # Pinnacle vs model. A move towards us is good, even a
+    # small one: +15 if it is at least 1 point closer, +5 if
+    # it is just a little closer. Only -15 if Pinnacle is
+    # further from us than the market is. Pinnacle sitting
+    # right on the market is 0, not a minus.
+    if pin is not None:
+        d_pin = abs(float(pin) - model_h)
+        d_mkt = abs(float(mkt_h) - model_h)
+        if d_pin < d_mkt - 1.0:
+            score += 15
+            reasons.append("Pinnacle is closer to our spread than the market is.")
+        elif d_pin < d_mkt:
+            score += 5
+            reasons.append("Pinnacle is a little closer to our spread than the market is.")
+        elif d_pin > d_mkt + 0.5:
+            score -= 15
+            reasons.append("Pinnacle is further from us than the market is.")
+    # Line movement, morning to now.
+    if morning is not None:
+        if abs(float(mkt_h) - model_h) < abs(float(morning) - model_h) - 0.5:
+            score += 15
+            reasons.append("The line is moving towards our spread.")
+        elif abs(float(mkt_h) - model_h) > abs(float(morning) - model_h) + 0.5:
+            score -= 15
+            reasons.append("The line is moving away from our spread.")
+    score = max(0, min(100, score))
+    letter = ("A" if score >= 85 else "B" if score >= 70
+              else "C" if score >= 50 else "D" if score >= 35
+              else "F")
+    if not reasons:
+        reasons = ["No clear signal, the betting data is neutral "
+                   "for our bet."]
+    return score, letter, reasons
+
+
+def _betting_html(r):
+    """Betting panel, condensed to an overarching signal plus
+    small quick bullets. Each bullet is one line, with a
+    green check if it is good for our prediction, a red X
+    if it is bad, and a grey dot if it is neutral. No
+    paragraphs, no bars, no reasons list. The summary card
+    above already has the grade and the three lines."""
+    game, ev, ts = _betting_for(r)
+    if not game:
+        return ("<p><strong>Betting data:</strong> No betting "
+                "data yet for this game.</p>")
+    sp = (game.get("splits") or {}).get("spread") or {}
+    bets_h = (sp.get("bets") or {}).get("homePercent")
+    money_h = (sp.get("money") or {}).get("homePercent")
+    line = (game.get("lines") or {}).get("spread") or {}
+    home, away = r["home_short"], r["away_short"]
+    try:
+        model_h = -float(r["margin"]) if r.get("margin") else None
+    except (TypeError, ValueError):
+        model_h = None
+    mkt_h = line.get("home")
+    pin = None
+    if ev:
+        books = ev.get("books") or {}
+        if "pinnacle" in books:
+            pin = books["pinnacle"].get("spread_home")
+            if (pin is not None
+                    and _betting_name_matches(away, ev.get("home_team", ""))
+                    and not _betting_name_matches(home, ev.get("home_team", ""))):
+                pin = -pin
+    morning, _mts = _betting_morning_line(r, game)
+    score, _letter, _reasons = _betting_grade(
+        r, game, ev, bets_h, money_h, pin, model_h, mkt_h, morning)
+    # Overarching signal, at the top.
+    if score >= 70:
+        signal = ("<div style=\"background:#d9f2e2;color:#14532d;"
+                  "border-radius:8px;padding:8px 10px;font-weight:700\">"
+                  "Betting data makes us more confident</div>")
+    elif score >= 50:
+        signal = ("<div style=\"background:#f0f0f0;color:#333;"
+                  "border-radius:8px;padding:8px 10px;font-weight:700\">"
+                  "Betting data does not change our confidence much</div>")
+    else:
+        signal = ("<div style=\"background:#fde2e2;color:#7a1f1f;"
+                  "border-radius:8px;padding:8px 10px;font-weight:700\">"
+                  "Betting data makes us less confident</div>")
+    def _bullet(kind, text):
+        mark, color = {
+            "good": ("&#10003;", "#2a7a3b"),
+            "bad": ("&#10007;", "#c0392b"),
+            "neutral": ("&#8226;", "#656d76"),
+        }[kind]
+        return (f"<div style=\"padding:3px 0\"><span style=\"color:{color};"
+                f"font-weight:700\">{mark}</span> {text}</div>")
+    bullets = []
+    # Sharp money / public.
+    if bets_h is not None and money_h is not None:
+        gap = money_h - bets_h
+        public_side = home if bets_h >= 50 else away
+        public_pct = max(bets_h, 100 - bets_h)
+        money_on_public = money_h if public_side == home else 100 - money_h
+        _said_not_with_public = False
+        if money_on_public <= public_pct - 10:
+            _said_not_with_public = True
+            bullets.append(_bullet(
+                "good", f"We are not with the public, pros are fading {public_side}."))
+        elif money_on_public >= public_pct + 10:
+            bullets.append(_bullet(
+                "good", f"Pros are backing {public_side}, even heavier than the public."))
+        else:
+            bullets.append(_bullet("neutral", "No sharp split, bets and money agree."))
+        # Public crowd, on our side only. Our side is the
+        # model edge side, same as the grade. 70%+ on us is
+        # bad, 30% or less on us is good, we are not with
+        # the public.
+        if model_h is not None and mkt_h is not None:
+            _our_side = "home" if model_h < float(mkt_h) else "away"
+            _public_our = bets_h if _our_side == "home" else 100 - bets_h
+            if _public_our >= 70:
+                bullets.append(_bullet(
+                    "bad", f"Public is crowded on us, {_public_our:.0f}% of bets."))
+            elif _public_our <= 30 and not _said_not_with_public:
+                bullets.append(_bullet(
+                    "good", f"We are not with the public, only {_public_our:.0f}% of bets on us."))
+    # Pinnacle.
+    if pin is not None and model_h is not None and mkt_h is not None:
+        d_pin = abs(float(pin) - model_h)
+        d_mkt = abs(float(mkt_h) - model_h)
+        if d_pin < d_mkt - 1.0:
+            bullets.append(_bullet("good", "Pinnacle is moving towards our model."))
+        elif d_pin < d_mkt:
+            bullets.append(_bullet("good", "Pinnacle is a little towards our model."))
+        elif d_pin > d_mkt + 0.5:
+            bullets.append(_bullet("bad", "Pinnacle is further from our model than the market."))
+        else:
+            bullets.append(_bullet("neutral", "Pinnacle is with the market."))
+    # Line movement.
+    if morning is not None and mkt_h is not None and model_h is not None:
+        if abs(float(mkt_h) - model_h) < abs(float(morning) - model_h) - 0.5:
+            bullets.append(_bullet("good", "Line moved towards our model."))
+        elif abs(float(mkt_h) - model_h) > abs(float(morning) - model_h) + 0.5:
+            bullets.append(_bullet("bad", "Line moved away from our model."))
+        else:
+            bullets.append(_bullet("neutral", "Line has not moved today."))
+    return signal + "".join(bullets)
+
+
+def _matchup_summary_html(r, pick):
+    """At-a-glance card at the top of a matchup: the grade,
+    and the three numbers that matter, Model / Market /
+    Pinnacle, side by side. One look should give the whole
+    picture, the story and the bars below fill in why."""
+    game, ev, _ts = _betting_for(r)
+    try:
+        model_h = -float(r["margin"]) if r.get("margin") else None
+    except (TypeError, ValueError):
+        model_h = None
+    mkt_h = None
+    pin = None
+    if game:
+        mkt_h = (game.get("lines") or {}).get("spread", {}).get("home")
+    if ev:
+        books = ev.get("books") or {}
+        if "pinnacle" in books:
+            pin = books["pinnacle"].get("spread_home")
+            if (pin is not None
+                    and _betting_name_matches(r.get("away_short", ""), ev.get("home_team", ""))
+                    and not _betting_name_matches(r.get("home_short", ""), ev.get("home_team", ""))):
+                pin = -pin
+    morning, _ = _betting_morning_line(r, game) if game else (None, None)
+    bets_h = money_h = None
+    if game:
+        sp = (game.get("splits") or {}).get("spread") or {}
+        bets_h = (sp.get("bets") or {}).get("homePercent")
+        money_h = (sp.get("money") or {}).get("homePercent")
+    score, letter, _reasons = _betting_grade(
+        r, game, ev, bets_h, money_h, pin, model_h, mkt_h, morning)
+
+    def _cell(label, val, sub):
+        v = f"{val:+.1f}" if val is not None else "-"
+        return (f"<div class=\"line-cell\"><div class=\"line-label\">"
+                f"{label}</div><div class=\"line-value\">{v}</div>"
+                f"<div class=\"line-sub\">{sub}</div></div>")
+    fav = r["home_short"] if (model_h or 0) < 0 else r["away_short"]
+    cells = (
+        _cell("Model", model_h, f"{html.escape(fav)} by {abs(model_h):.1f}" if model_h is not None else "")
+        + _cell("Market", float(mkt_h) if mkt_h is not None else None, "Playbook line")
+        + _cell("Pinnacle", float(pin) if pin is not None else None, "Sharp book"))
+    return (f"<div class=\"matchup-summary\">"
+            f"<div class=\"grade-badge\"><div class=\"grade-letter\">"
+            f"{letter}</div><div class=\"grade-score\">{score} / 100"
+            f"</div><div class=\"grade-score\">Betting grade</div></div>"
+            f"<div class=\"line-grid\">{cells}</div></div>"
+            f"<p>{pick}</p>")
+
+
 def _matchup_detail(r):
     """Expandable detail panel for one prediction row, from
     data already on file. Rendered into a hidden row under
@@ -1914,8 +2298,8 @@ def _matchup_detail(r):
     # is well inside the model's usual miss, and the reader
     # should see that next to the pick, not only in the
     # backtest section.
-    pick += (" Typical model margin error is about 10 points, "
-             "so an edge smaller than that is within the noise.")
+    pick_note = (" Typical model margin error is about 10 points, "
+                 "so an edge smaller than that is within the noise.")
     tip = fmt_tipoff(r["tipoff"], r["date"])
     neutral = (" &middot; neutral site"
                if r.get("neutral_site") == "True" else "")
@@ -1928,6 +2312,7 @@ def _matchup_detail(r):
                      "underdogs covered 47.4% in the 2025-26 "
                      "backtest (76 games), below the 52.4% "
                      "breakeven.</p>")
+    summary = _matchup_summary_html(r, pick)
     return (f"<div class=\"matchup-detail\">"
             f"<p class=\"matchup-head\">"
             f"<a href=\"teams/{team_slug(away)}.html\">"
@@ -1935,9 +2320,56 @@ def _matchup_detail(r):
             f"<a href=\"teams/{team_slug(home)}.html\">"
             f"{html.escape(r['home_short'])}</a>"
             f" &middot; {tip}{neutral}</p>"
-            f"<p>{pick}</p>"
+            f"{summary}"
+            f"<p class=\"note\">{pick_note}</p>"
+            f"<p><a href=\"matchups/{_matchup_slug(r)}.html\">Open this matchup on its own page &rarr;</a></p>"
+            f"{_betting_html(r)}"
             f"<p class=\"note\">{_live_edge_text()}</p>"
-            f"{side}{clash_html}{trap_html}</div>")
+            f"<details><summary>Team details: ratings, key players, recent form</summary>"
+            f"{side}{clash_html}</details>"
+            f"{trap_html}</div>")
+
+
+def _matchup_slug(r):
+    """Stable URL slug for one matchup page:
+    20261208-illinois-at-minnesota.html"""
+    return (f"{r['date']}-{team_slug(r['away_short'])}-at-"
+            f"{team_slug(r['home_short'])}")
+
+
+def _build_matchup_pages(rows):
+    """One standalone page per upcoming matchup, under
+    matchups/. Same content as the expandable panel on
+    Predictions (model pick, betting data, team comparison),
+    so a matchup can be linked and shared on its own.
+    Display only for betting, the model pick does not change.
+    Old matchup pages are left in place, a new date just adds
+    new files, so a shared link keeps working."""
+    outdir = HERE / "matchups"
+    outdir.mkdir(exist_ok=True)
+    nav_only = (f"<h1>College Ratings</h1>\n"
+                f"<p class=\"datestamp\">{DATASTAMP}</p>\n"
+                f"{_nav_html(prefix='../')}")
+    n = 0
+    for r in rows:
+        slug = _matchup_slug(r)
+        title = (f"{r['away_short']} at {r['home_short']} "
+                 f"{_fmt_date(r['date'])}")
+        body = (nav_only
+                + f"<p><a href=\"../predictions.html\">&larr; "
+                  "Back to Predictions</a></p>"
+                + _matchup_detail(r)
+                + "<p class=\"note\">Betting data is display "
+                  "only. Public money, the sharp gap, and the "
+                  "Pinnacle line do not change the model pick "
+                  "above. They are here so you can see what the "
+                  "market thinks, next to what the model thinks, "
+                  "and so we can test, over a lot of games, "
+                  "whether they help predict who covers.</p>")
+        _write_page(f"matchups/{slug}.html", title, body,
+                    logs_seasons=())
+        n += 1
+    print(f"Wrote {n} matchup pages in matchups/")
 
 
 def _spread_backtest_html():
@@ -2319,6 +2751,7 @@ def predictions_section():
                + _spread_backtest_html()
                + "</details></div>")
     out.append("</section>")
+    _build_matchup_pages(rows)
     return "\n".join(out)
 
 
@@ -3514,7 +3947,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
