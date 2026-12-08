@@ -22,8 +22,10 @@
 # what gets today's lines. The no-new-games branch of the
 # hash gate below refreshes the predictions file first and
 # only exits early if it is unchanged too; a fresh line
-# still rebuilds and pushes. No separate manual odds step,
-# no intraday pull: morning-only coverage.
+# still rebuilds and pushes. Intraday pull (Dec 8, 2026,
+# Ron: three times a day): .github/workflows/market-lines.yml
+# re-runs predict.py at noon and 5:30 PM Chicago and pushes
+# only the predictions file when lines changed.
 # The sync record lists exactly the paths in the manifest, so
 # it never lies about what a push contained.
 #

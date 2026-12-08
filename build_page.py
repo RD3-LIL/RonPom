@@ -1460,16 +1460,25 @@ def _spread_banner_html():
     All numbers recomputed from
     data/prediction_scores.csv, with the breakeven next to them,
     so 54% is never read as a proven edge on its own.
+    Dec 8, 2026, Ron: include games with no morning line,
+    using the DraftKings close from the game summary. The
+    banner and chart use effective_cover, morning line when
+    we have one, close line when we do not, falling back to
+    edge_cover for old scores files without that column.
+    Paper portfolio stays morning-only.
     """
     if not SCORES_CSV.exists():
         return ""
     rows = read_csv(SCORES_CSV)
     if not rows:
         return ""
-    all_spread = [r for r in rows if r.get("edge_cover") != ""]
+    def _cover(r):
+        v = r.get("effective_cover")
+        return v if v not in (None, "") else r.get("edge_cover")
+    all_spread = [r for r in rows if _cover(r) not in (None, "")]
     if not all_spread:
         return ""
-    all_wins = sum(int(r["edge_cover"]) for r in all_spread)
+    all_wins = sum(int(_cover(r)) for r in all_spread)
     all_rate = all_wins / len(all_spread)
     # Last 7 scored days, same universe: latest game_date with
     # a line, minus 6 days, inclusive. Scores lag the calendar,
@@ -1480,7 +1489,7 @@ def _spread_banner_html():
     start_ds = start_dt.strftime("%Y%m%d")
     recent = [r for r in all_spread
               if start_ds <= r["game_date"] <= latest]
-    recent_wins = sum(int(r["edge_cover"]) for r in recent)
+    recent_wins = sum(int(_cover(r)) for r in recent)
     recent_rate = (recent_wins / len(recent)) if recent else None
     sig = _edge_significance(all_rate, len(all_spread))
     sig_txt = ("not significant yet"
@@ -1508,7 +1517,8 @@ def _spread_banner_html():
         "</div>"
         "<p class=\"note\">All spread picks means the "
         "final score landed on our side of the Vegas line, "
-        "on every game with a line. "
+        "on every game with a line, morning line when we have "
+        "one, DraftKings close when we do not. "
         "You need 52.4% to break even, and "
         f"{all_rate:.1%} on {len(all_spread)} games "
         f"is {sig_txt}. No proven edge yet. The last 7 days "
@@ -1534,13 +1544,16 @@ def _daily_spread_chart_html():
     if not SCORES_CSV.exists():
         return ""
     rows = read_csv(SCORES_CSV)
-    spread = [r for r in rows if r.get("edge_cover") != ""]
+    def _cover(r):
+        v = r.get("effective_cover")
+        return v if v not in (None, "") else r.get("edge_cover")
+    spread = [r for r in rows if _cover(r) not in (None, "")]
     if not spread:
         return ""
     by_day = {}
     for r in spread:
         by_day.setdefault(r["game_date"], []).append(
-            int(r["edge_cover"]))
+            int(_cover(r)))
     days = sorted(by_day)
     if len(days) < 2:
         return ""
@@ -1556,7 +1569,7 @@ def _daily_spread_chart_html():
         w = [r for r in spread
              if start_ds <= r["game_date"] <= d]
         rolling.append(
-            sum(int(r["edge_cover"]) for r in w) / len(w))
+            sum(int(_cover(r)) for r in w) / len(w))
     n = len(days)
     x0, x1, y0, y1 = 46.0, 592.0, 14.0, 212.0
     ymax = 0.80
@@ -1618,7 +1631,7 @@ def _daily_spread_chart_html():
                   - timedelta(days=6)).strftime("%Y%m%d")
     last_window = [r for r in spread
                    if last_start <= r["game_date"] <= days[-1]]
-    last_wins = sum(int(r["edge_cover"]) for r in last_window)
+    last_wins = sum(int(_cover(r)) for r in last_window)
     return (
         "<div class=\"daily-chart\"><h3>Spread picks by day</h3>"
         + svg +

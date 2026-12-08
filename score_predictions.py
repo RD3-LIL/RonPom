@@ -50,6 +50,20 @@ Metrics per scored row:
   edge_cover: 1 when the actual margin lands on the model's
     side of the market line, 0 when it lands the other way,
     blank when there is no market line or no edge.
+  Close-line backfill (Dec 8, 2026, Ron): when the morning
+    scoreboard line is blank, score_row() also reads the
+    game's pickcenter spread from data/games_2026_27.json,
+    the DraftKings close, and writes close_spread,
+    close_edge and close_cover. effective_cover and
+    effective_edge are the morning line when we have one and
+    the close line when we do not, so the overall spread
+    record can include games with no morning line without
+    overwriting the morning line. market_spread, edge and
+    edge_cover are unchanged, so the paper portfolio, which
+    filters on market_spread, stays morning-only. The close
+    usually moved a point or two from the morning line, and
+    usually in the smart direction, so a close score is a
+    little tougher than a morning score.
   trap_dog_covers / trap_dog_wins: only for trap games, the
     underdog covering the market line and winning outright.
 
@@ -84,6 +98,8 @@ SCORE_FIELDS = [
     "correct_pick", "brier", "logloss", "model_abs_err",
     "market_abs_err", "edge_cover", "trap_dog_covers",
     "trap_dog_wins",
+    "close_spread", "close_edge", "close_cover",
+    "effective_cover", "effective_edge", "effective_source",
 ]
 # 5.33-era win/loss baseline, fit 2024-25 / predict 2025-26
 # (comparisons/home_court_2026-11-20.md). The 4.69-era
@@ -287,6 +303,30 @@ def score_row(pred, pred_file, pred_date, game):
         market_abs = abs(implied - actual)
         if edge is not None and edge != 0:
             edge_cover = 1 if (actual - implied) * edge > 0 else 0
+    # Close-line backfill, Dec 8, 2026: the game's pickcenter
+    # spread from the games file is the DraftKings close. It
+    # is only used for the effective record, never to replace
+    # the morning line above.
+    close = game.get("spread")
+    close = float(close) if isinstance(close, (int, float)) else None
+    close_edge = None
+    close_cover = None
+    if close is not None:
+        close_edge = margin + close
+        if close_edge != 0:
+            close_cover = 1 if (actual + close) * close_edge > 0 else 0
+    if edge_cover is not None:
+        effective_cover = edge_cover
+        effective_edge = edge
+        effective_source = "morning"
+    elif close_cover is not None:
+        effective_cover = close_cover
+        effective_edge = close_edge
+        effective_source = "close"
+    else:
+        effective_cover = None
+        effective_edge = None
+        effective_source = ""
     is_trap = str(pred.get("trap", "")).strip() in ("True", "true", "1")
     trap_dog_covers = None
     trap_dog_wins = None
@@ -348,6 +388,14 @@ def score_row(pred, pred_file, pred_date, game):
                             else trap_dog_covers),
         "trap_dog_wins": ("" if trap_dog_wins is None
                           else trap_dog_wins),
+        "close_spread": ("" if close is None else close),
+        "close_edge": ("" if close_edge is None else close_edge),
+        "close_cover": ("" if close_cover is None else close_cover),
+        "effective_cover": ("" if effective_cover is None
+                            else effective_cover),
+        "effective_edge": ("" if effective_edge is None
+                           else effective_edge),
+        "effective_source": effective_source,
     }
 
 
@@ -392,6 +440,27 @@ def summarize(rows):
                and r.get("edge_cover") != ""]
         rate, cnt = _rate(sub, "edge_cover")
         out["edge_cover"][t] = {
+            "n": cnt, "rate": rate,
+            "sig": _edge_significance(rate, cnt),
+            "full_season": FULL_SEASON_EDGE[t],
+        }
+    # Effective record: morning line when we have one, close
+    # line when we do not. This is the overall spread record
+    # on the site, Dec 8, 2026.
+    eff_rows = [r for r in rows if r.get("effective_cover") != ""]
+    eff_wins = sum(int(r["effective_cover"]) for r in eff_rows)
+    out["effective_n"] = len(eff_rows)
+    out["effective_wins"] = eff_wins
+    out["effective_rate"] = (eff_wins / len(eff_rows)
+                             if eff_rows else None)
+    out["effective_edge_cover"] = {}
+    for t in (2.0, 3.0, 5.0):
+        sub = [r for r in rows
+               if r.get("effective_edge") not in (None, "")
+               and abs(float(r["effective_edge"])) >= t
+               and r.get("effective_cover") != ""]
+        rate, cnt = _rate(sub, "effective_cover")
+        out["effective_edge_cover"][t] = {
             "n": cnt, "rate": rate,
             "sig": _edge_significance(rate, cnt),
             "full_season": FULL_SEASON_EDGE[t],
@@ -496,6 +565,35 @@ def report_text(summary, n_new, rows=None, excluded=None):
                  "with a mechanism behind it and a recalibrated "
                  "win probability.")
     lines.append("")
+    if s.get("effective_n"):
+        lines.append("## Overall spread record (morning line, "
+                     "close line backfill where morning is missing)")
+        lines.append("")
+        lines.append(f"All spread picks, effective: "
+                     f"{_pct(s.get('effective_rate'))} "
+                     f"({s.get('effective_wins')} of "
+                     f"{s.get('effective_n')} games). Morning line "
+                     "when we have one, DraftKings close from the "
+                     "game summary when we do not. The close "
+                     "usually moved a point or two from the "
+                     "morning line, usually in the smart "
+                     "direction, so this is a little tougher "
+                     "than a morning-only score. Paper portfolio "
+                     "stays morning-only.")
+        lines.append("")
+        lines.append("| Min disagreement | Games | Model cover rate | "
+                     "z vs breakeven | One-sided p | "
+                     "Full-season backtest |")
+        lines.append("| --- | --- | --- | --- | --- | --- |")
+        for t, c in s.get("effective_edge_cover", {}).items():
+            sig = c.get("sig") or {}
+            fs = c.get("full_season") or {}
+            lines.append(f"| {t:.0f} pts | {c['n']} | "
+                         f"{_pct(c['rate'])} | "
+                         f"{sig.get('z', 0):+.2f} | "
+                         f"{sig.get('p_one_sided', 1):.3f} | "
+                         f"{_pct(fs.get('rate'))} (n={fs.get('n')}) |")
+        lines.append("")
     lines.append("## Trap games")
     lines.append("")
     n_ts = s.get("n_trap_scored", 0)

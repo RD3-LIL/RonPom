@@ -53,6 +53,29 @@ def test_score_row_no_market_is_blank():
                   "20261111", _game(80, 70))
     assert r["market_abs_err"] == ""
     assert r["edge_cover"] == ""
+    assert r["effective_cover"] == ""
+
+
+def test_score_row_close_backfill():
+    # No morning line, but the game has a pickcenter close
+    # spread of -5. Model margin 6, actual 10, close implied 5,
+    # so the close pick covers.
+    g = _game(80, 70)
+    g["spread"] = -5.0
+    r = score_row(_pred(market=None), "predictions_2026_11_11.csv",
+                  "20261111", g)
+    assert r["market_spread"] == ""
+    assert r["edge_cover"] == ""
+    assert r["close_spread"] == -5.0
+    assert r["close_cover"] == 1
+    assert r["effective_cover"] == 1
+    assert r["effective_source"] == "close"
+    # Morning line wins when we have one, close is ignored
+    # for the effective record.
+    r2 = score_row(_pred(), "predictions_2026_11_11.csv",
+                   "20261111", g)
+    assert r2["effective_cover"] == 1
+    assert r2["effective_source"] == "morning"
 
 
 def test_score_row_trap_dog():
