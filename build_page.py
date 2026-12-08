@@ -2015,6 +2015,88 @@ def _spread_backtest_html():
             "numbers after.</p>")
 
 
+def _past_games_html():
+    """Past games search (Dec 8, 2026, Ron): search any
+    historical game this season, tap a result to see the
+    final score and how the predictor did vs the spread.
+
+    Data is data/prediction_scores.csv, one row per scored
+    game, embedded as compact JSON and rendered by the
+    Past games JS below, so the page does not grow by a
+    full table row per game. Only the matching results
+    (max 20, latest first) are shown, with a detail card
+    for the tapped game. Market line is the morning line
+    when we have one, the DraftKings close when we do not,
+    labelled as such. No line means no spread result.
+    """
+    if not SCORES_CSV.exists():
+        return ""
+    rows = read_csv(SCORES_CSV)
+    if not rows:
+        return ""
+    rows.sort(key=lambda r: (r["game_date"], r["home"], r["away"]),
+              reverse=True)
+    data = []
+    for r in rows:
+        def _f(key):
+            try:
+                return float(r[key]) if r.get(key) not in (None, "") else None
+            except (TypeError, ValueError):
+                return None
+        # Fall back to the morning edge_cover/edge when the
+        # effective_* columns are not in the scores file yet
+        # (a scores file written before the Dec 8 backfill
+        # code ran). The daily run regenerates it, so this
+        # fallback only matters for a stale local file.
+        eff_edge = _f("effective_edge")
+        if eff_edge is None:
+            eff_edge = _f("edge")
+        eff_cover = (int(r["effective_cover"])
+                     if r.get("effective_cover") not in (None, "")
+                     else int(r["edge_cover"])
+                     if r.get("edge_cover") not in (None, "")
+                     else None)
+        eff_source = (r.get("effective_source") or
+                      ("morning" if r.get("market_spread") not in (None, "")
+                       else "close" if r.get("close_spread") not in (None, "")
+                       else ""))
+        data.append([
+            r.get("game_date", ""),
+            r.get("away", ""), r.get("home", ""),
+            r.get("away_short", "") or r.get("away", ""),
+            r.get("home_short", "") or r.get("home", ""),
+            _f("away_score"), _f("home_score"),
+            _f("margin"), r.get("spread", ""),
+            _f("market_spread"), _f("close_spread"),
+            eff_source,
+            eff_edge,
+            eff_cover,
+            int(r["correct_pick"]) if r.get("correct_pick") not in (None, "") else None,
+            _f("home_win_prob"),
+        ])
+    payload = json.dumps(data, separators=(",", ":"))
+    return (
+        "<h3>Past games</h3>"
+        "<p class=\"lede\">Search any game played so far this "
+        "season. Tap a result to see the final score and how "
+        "we did vs the spread.</p>"
+        "<div class=\"pred-search\">"
+        "<input id=\"past-search\" class=\"filter\" type=\"search\" "
+        "placeholder=\"Search a team, like Illinois or UConn...\" "
+        "aria-label=\"Search past games\">"
+        "<button id=\"past-clear\" type=\"button\">Clear</button>"
+        "<span id=\"past-count\" class=\"note\"></span></div>"
+        "<div id=\"past-results\"></div>"
+        "<div id=\"past-detail\"></div>"
+        "<script id=\"past-games-data\" type=\"application/json\">"
+        f"{payload}</script>"
+        "<p class=\"note\">Morning line when we have one, "
+        "DraftKings close when we do not. A game with no line "
+        "at all has no spread result. Full log in "
+        "<a href=\"data/prediction_scores.csv\">"
+        "prediction_scores.csv</a>.</p>")
+
+
 def predictions_section():
     """Upcoming-game spreads from predict.py, if the file exists.
 
@@ -2193,6 +2275,7 @@ def predictions_section():
                   "too (the middle Vegas line was 16.5 points). "
                   "This is a watch list, games that look odd, not "
                   "a pick.</p>")
+    out.append(_past_games_html())
     out.append("<h3>Trap games</h3>")
     out.append("<p class=\"lede\">A trap is a favorite the market likes "
                "even more than the model does. A watch list, not a "
@@ -3502,6 +3585,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -3868,6 +3955,122 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
     });
   }
   applyPredSearch();
+})();
+// Past games search: data is the compact JSON in
+// #past-games-data, one array per scored game:
+// [date, away, home, away_short, home_short, away_score,
+//  home_score, margin, spread, market_spread, close_spread,
+//  effective_source, effective_edge, effective_cover,
+//  correct_pick, home_win_prob]. Shows the latest 20
+// matches, latest first. Tap a result for a detail card
+// with the final score and the spread verdict in plain
+// words. No line means no spread result.
+(function () {
+  var input = document.getElementById("past-search");
+  var dataEl = document.getElementById("past-games-data");
+  if (!input || !dataEl) return;
+  var games = [];
+  try { games = JSON.parse(dataEl.textContent || "[]"); } catch (e) { games = []; }
+  var results = document.getElementById("past-results");
+  var detail = document.getElementById("past-detail");
+  var count = document.getElementById("past-count");
+  var clearBtn = document.getElementById("past-clear");
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function fmtDate(ds) {
+    return ds.length === 8 ? ds.slice(4, 6) + "/" + ds.slice(6, 8) : ds;
+  }
+  function fmtLine(v) {
+    if (v === null || v === undefined || v === "") return "-";
+    return (v > 0 ? "+" : "") + Number(v).toFixed(1);
+  }
+  function showDetail(g) {
+    var date = g[0], away = g[1], home = g[2];
+    var awayScore = g[5], homeScore = g[6];
+    var actual = homeScore - awayScore;
+    var margin = g[7];
+    var market = g[9], close = g[10], source = g[11];
+    var effEdge = g[12], effCover = g[13], correct = g[14];
+    var line = market !== null && market !== undefined ? market : close;
+    var lineLabel = market !== null && market !== undefined ? "Morning line"
+      : (close !== null && close !== undefined ? "Close line (backfill)" : "No line");
+    var winner = actual > 0 ? home : away;
+    var modelFav = margin > 0 ? home : away;
+    var modelLine = Math.abs(margin).toFixed(1);
+    var html = '<div class="past-detail-card"><h4>'
+      + esc(away) + " " + awayScore + " at " + esc(home) + " " + homeScore
+      + "</h4><p>" + fmtDate(date) + ". Final score. "
+      + esc(winner) + " won by " + Math.abs(actual) + ".</p>"
+      + "<p>Model: " + esc(modelFav) + " by " + modelLine
+      + " (home win " + Math.round(g[15] * 100) + "%).</p>"
+      + "<p>Market: " + lineLabel + " "
+      + (line !== null && line !== undefined ? fmtLine(line) : "-")
+      + (line !== null && line !== undefined
+        ? ", " + (line > 0 ? esc(home) + " getting " : esc(home) + " favored by ")
+          + Math.abs(line).toFixed(1) : "") + ".</p>";
+    if (line === null || line === undefined || effCover === null || effCover === undefined) {
+      html += "<p><strong>Spread:</strong> no market line, so no spread result.</p>";
+    } else {
+      var covered = effCover === 1;
+      var side = effEdge > 0 ? home : away;
+      html += "<p><strong>Spread: " + (covered ? "covered" : "did not cover")
+        + ".</strong> Model liked " + esc(side) + " by "
+        + Math.abs(effEdge).toFixed(1) + " more than the market, and the actual margin "
+        + "landed on " + (covered ? "that side." : "the other side.") + "</p>";
+    }
+    html += "<p><strong>Winner pick:</strong> "
+      + (correct === 1 ? "correct, we picked " + esc(winner) + "."
+        : correct === 0 ? "wrong, we picked " + esc(modelFav) + "."
+        : "unknown.") + "</p></div>";
+    detail.innerHTML = html;
+    detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function render() {
+    var q = input.value.trim().toLowerCase();
+    var matches = games.filter(function (g) {
+      if (q === "") return true;
+      var hay = (g[1] + " " + g[2] + " " + g[3] + " " + g[4] + " " + g[0]).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    var shown = matches.slice(0, 20);
+    if (count) {
+      count.textContent = q === ""
+        ? games.length + " past games, latest 20 shown"
+        : shown.length + " of " + matches.length + " matches";
+    }
+    if (!shown.length) {
+      results.innerHTML = '<p class="note">No past games match that search.</p>';
+      return;
+    }
+    var html = '<div class="table-scroll"><table class="preds"><thead><tr><th>Date</th><th>Matchup</th><th>Final</th><th>Model</th><th>Market</th><th>Spread</th></tr></thead><tbody>';
+    shown.forEach(function (g) {
+      var line = g[9] !== null && g[9] !== undefined ? g[9] : g[10];
+      var spreadTxt = g[13] === 1 ? "Covered" : (g[13] === 0 ? "Missed" : "-");
+      html += '<tr class="pred-row past-row" data-idx="' + games.indexOf(g) + '"><td>'
+        + fmtDate(g[0]) + "</td><td>" + esc(g[3]) + " @ " + esc(g[4]) + "</td><td>"
+        + g[5] + "-" + g[6] + "</td><td>" + esc(g[8] || "") + "</td><td>"
+        + fmtLine(line) + "</td><td>" + spreadTxt + "</td></tr>";
+    });
+    html += "</tbody></table></div>";
+    results.innerHTML = html;
+    results.querySelectorAll("tr.past-row").forEach(function (row) {
+      row.addEventListener("click", function () {
+        showDetail(games[parseInt(row.getAttribute("data-idx"), 10)]);
+      });
+    });
+  }
+  input.addEventListener("input", render);
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      input.value = "";
+      detail.innerHTML = "";
+      render();
+      input.focus();
+    });
+  }
+  render();
 })();
 // Paper Portfolio bankroll chart: switch the top visual
 // between strategies. One line per trail is already in the
