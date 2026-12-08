@@ -1,0 +1,110 @@
+# Betting data collection for College Ratings (RonPom).
+#
+# Added by hand in the GitHub web UI (the Muse GitHub connector
+# cannot push anything under .github/, it returns 403, same as
+# daily-update.yml and market-lines.yml).
+#
+# What it does:
+# - Runs free-odds-test/collect_betting.py 3 times a day, at
+#   6:30 AM, noon, and 5:30 PM Chicago, to build history before
+#   anything goes live on the site.
+# - Playbook splits: 1 call per grab, bet % + money % for spread,
+#   moneyline, total, plus the line. Raw file saved, ~57 KB.
+# - PropLine: 1 call per grab, Pinnacle + DraftKings/FanDuel/
+#   BetMGM main lines only. Raw response is ~39 MB, so it is
+#   NEVER saved raw. Only the slim extract (~50 KB) is saved.
+# - Commits only data/betting-history/playbook_splits/ and
+#   data/betting-history/propline/, and only when a new file
+#   was written. Nothing goes live to the site in this job.
+#
+# Limits, and will we hit them? No, if this stays as written:
+# - Playbook free: 500 requests/month, no card. This job uses
+#   1 call x 3 grabs x 30 days = 90/month, 18% of the limit.
+# - PropLine free: 1,000 requests/day, no card. This job uses
+#   3/day, 0.3% of the limit.
+# - If a limit is hit anyway (401 or 429), the collector logs
+#   it, skips that provider for that grab, does NOT retry in a
+#   loop, does NOT upgrade, and does NOT push bad data. Monthly
+#   limits reset monthly, daily limits reset daily.
+# - No card is on file anywhere, so there is nothing to charge.
+#
+# Secrets (Ron, GitHub web UI, repo Settings > Secrets and
+# variables > Actions > New repository secret):
+# - PLAYBOOK_API_KEY
+# - PROPLINE_API_KEY
+# Keys are never in the repo, never in this file, never printed
+# in logs. The collector reads them only from the environment.
+#
+# Schedule (UTC cron, local time shifts with daylight time):
+# - 12:30, 18:00, 23:30 UTC. That is 6:30 AM, noon, and 5:30 PM
+#   CST in winter (Chicago UTC-6), and 7:30 AM, 1:00 PM, and
+#   6:30 PM CDT in summer (Chicago UTC-5).
+# - Same times as the market-lines grabs, so morning/noon/
+#   evening movement can be compared to the ESPN line.
+#
+# Hand-add steps (GitHub web UI, Ron, same as market-lines.yml):
+# 1. Add the collector first: in the repo, Add file, Create new
+#    file, path free-odds-test/collect_betting.py, paste that
+#    file, Commit directly to main. (Or let Muse push it, it
+#    can push non-.github/ files.)
+# 2. Add the two secrets above.
+# 3. Go to the RonPom repo, Add file, Create new file.
+# 4. Path: .github/workflows/betting-data.yml
+# 5. Paste this whole file, Commit directly to main.
+# 6. Actions tab, Betting data collection, Run workflow once
+#    to confirm it commits two new files (or exits "no change"
+#    if it ran twice in the same minute).
+# Do NOT paste this file through the Muse GitHub connector,
+# it returns 403 for .github/ paths.
+name: Betting data collection
+
+on:
+  schedule:
+    - cron: "30 12 * * *"
+    - cron: "0 18 * * *"
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ronpom-betting-data
+  cancel-in-progress: false
+
+jobs:
+  collect-betting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect Playbook splits and PropLine Pinnacle
+        env:
+          PLAYBOOK_API_KEY: ${{ secrets.PLAYBOOK_API_KEY }}
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+        run: |
+          set -euo pipefail
+          python3 free-odds-test/collect_betting.py
+
+      - name: Commit new betting history if any
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add data/betting-history/playbook_splits data/betting-history/propline
+          echo "staged for commit:"
+          git diff --cached --name-only || true
+          if git diff --cached --quiet; then
+            echo "no new betting files, nothing pushed"
+            exit 0
+          fi
+          git commit -m "Betting data $(date -u +%Y-%m-%dT%H%MZ)"
+          git push origin main
+          echo "pushed betting data"
