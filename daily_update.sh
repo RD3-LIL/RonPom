@@ -421,7 +421,10 @@ _push_git() {
       return 1
     fi
     echo "push attempt $attempt failed, pulling with rebase and retrying"
-    git pull --rebase origin main || { echo "rebase failed, stopping"; return 1; }
+    # Dec 9, 2026 #15 fix: plain rebase refuses when the build leaves
+    # unstaged changes behind (data/players_2026_27.json is gitignored,
+    # so it is never staged). --autostash stashes them, rebases, pops.
+    git pull --rebase --autostash origin main || { echo "rebase failed, stopping"; return 1; }
     sleep 10
     attempt=$((attempt + 1))
   done
