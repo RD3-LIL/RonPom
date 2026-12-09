@@ -1940,6 +1940,10 @@ _BETTING_ALIASES = {
     # "SIU-Edwardsville", our short is "SIUE", and the
     # 3-letter token rule blocks "siue" from matching it.
     "siue": "siu edwardsville",
+    # Dec 9, 2026, validator catch: Playbook lists the away
+    # team as "Fort Wayne Mastodons" with no Purdue, so
+    # "Purdue FW" never matched and the panel hid real data.
+    "purdue fw": "fort wayne",
 }
 _BETTING_CACHE = {}
 
