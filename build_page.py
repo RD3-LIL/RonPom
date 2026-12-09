@@ -1481,9 +1481,18 @@ def _spread_banner_html():
     all_wins = sum(int(_cover(r)) for r in all_spread)
     all_rate = all_wins / len(all_spread)
     # Last 7 scored days, same universe: latest game_date with
-    # a line, minus 6 days, inclusive. Scores lag the calendar,
-    # so anchor at the latest scored date, not today.
-    latest = max(r["game_date"] for r in all_spread)
+    # a line, minus 6 days, inclusive. Dec 9, 2026, Ron: the
+    # anchor must be the latest COMPLETE day, not a partial
+    # today. The 3:32 PM daily build scored 2 early Dec 9
+    # finals, so "latest day" became Dec 9 with n=2 and the
+    # Yesterday card read 50.0%, 1 of 2. Anchor at the latest
+    # scored date before today (Chicago); if there is none,
+    # fall back to the latest overall. Yesterday and Last 7
+    # days both use this anchor.
+    past = {r["game_date"] for r in all_spread
+            if r["game_date"] < TODAY_STR}
+    latest = (max(past) if past
+              else max(r["game_date"] for r in all_spread))
     end_dt = datetime.strptime(latest, "%Y%m%d")
     start_dt = end_dt - timedelta(days=6)
     start_ds = start_dt.strftime("%Y%m%d")
