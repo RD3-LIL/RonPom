@@ -1,0 +1,860 @@
+#!/usr/bin/env python3
+"""Independent post-build validator for the RonPom Predictions page.
+
+Recomputes the page from the raw source files and fails loudly when
+the page disagrees, so a quiet bug never goes live silently.
+
+Why independent: Dec 9, 2026, two bugs shipped that only Ron's eyes
+caught. (1) Neutral-site flip: on Duquesne @ Robert Morris the books
+list Duquesne as home, the code read the Playbook line backwards, so
+the Market tile, the Bets/Money bars, the grade, and the Pinnacle
+bullet were all wrong. (2) Yesterday card: a 3:32 PM build scored
+2 early Dec 9 finals, so "latest scored day" became Dec 9 with n=2
+and the card read 50.0%, 1 of 2. Both were fixed in build_page.py,
+but the fix for a bug in shared code cannot be checked by that same
+code. This script therefore does NOT import build_page.py: it
+re-implements the banner, grade, bullet, and bar rules from scratch
+and compares them against what the built HTML actually says.
+Team-name matching is also independent and strict (every short-name
+token must match in order, initials allowed): the page's loose
+substring/first-token matcher is itself a known bug source, so
+sharing it would let the validator repeat the page's wrong matches.
+
+Usage:
+    python3 validate_predictions.py [--html PATH] [--data DIR]
+                                     [--today YYYYMMDD]
+Defaults: predictions.html and data/ next to this script, today is
+the current Chicago date. Exit 0 only if every check passes,
+exit 1 otherwise. Prints one line per failure, plus a final
+PASS or FAIL summary. Never prints API keys or secrets; there
+are none in these files.
+"""
+
+import argparse
+import csv
+import html as html_lib
+import json
+import re
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+# Team-name matching aliases. Copied from the matching rule's data
+# table (build_page.py _BETTING_ALIASES), plus two the Dec 9
+# live test showed are missing there: "purdue fw" is the Fort
+# Wayne Mastodons, "umass" is Massachusetts. (The page's table
+# has "n'western st" with an apostrophe, which its own
+# normaliser strips before lookup, so that entry is dead there;
+# the key is corrected here.)
+ALIASES = {
+    "kansas city": "umkc", "long island": "liu",
+    "ualbany": "albany", "s dakota st": "south dakota",
+    "n dakota st": "north dakota",
+    "nwestern st": "northwestern",
+    "miss valley st": "mississippi valley",
+    "uconn": "connecticut",
+    "purdue fw": "fort wayne",
+    # Dec 9, 2026 matcher fix (same data as the page's fixed
+    # table; the matching LOGIC here stays independent): the
+    # books spell these out while our shorts abbreviate them.
+    "g washington": "gw",
+    "ul monroe": "louisiana monroe",
+    "ut martin": "martin",
+    "ar pine bluff": "arkansas pine bluff",
+    "etsu": "east tennessee",
+    "fau": "florida atlantic",
+    "lmu": "loyola marymount",
+    "fgcu": "florida gulf coast",
+    "mtsu": "middle tennessee",
+    "umass": "massachusetts",
+}
+# Leading-word abbreviations, expanded to the words the books
+# use. Same data as the page's fixed _BETTING_EXPANSIONS table
+# (plus "umass" and "gw", which the page covers with aliases);
+# the matching logic here is still the strict token-sequence
+# rule below, not the page's substring/token rule.
+TOKEN_EXPAND = {"umass": ["massachusetts"],
+                "gw": ["george", "washington"],
+                "s": ["southern"], "n": ["northern"],
+                "e": ["eastern"], "w": ["western"],
+                "se": ["southeast"], "ne": ["northeast"],
+                "nw": ["northwest"], "sw": ["southwest"],
+                "nc": ["north", "carolina"],
+                "sc": ["south", "carolina"],
+                "sf": ["stephen", "f"],
+                "c": ["central"], "ca": ["cal"],
+                "ga": ["georgia"], "md": ["maryland"],
+                "g": ["george"]}
+
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MONTH_NUM = {m: i + 1 for i, m in enumerate(MONTHS)}
+FULL_MONTHS = ["January", "February", "March", "April", "May", "June",
+               "July", "August", "September", "October", "November",
+               "December"]
+
+
+def fmt_date(ds):
+    """'20261209' -> 'Dec 9'."""
+    return f"{MONTHS[int(ds[4:6]) - 1]} {int(ds[6:8])}"
+
+
+def parse_date_token(text):
+    """'Dec 9' or 'December 9, 2026' -> (year or None, month, day)."""
+    m = re.search(r"([A-Za-z]+)\s+(\d{1,2})(?:,\s*(\d{4}))?", text)
+    if not m:
+        return None
+    name, day, year = m.group(1), int(m.group(2)), m.group(3)
+    if name in MONTH_NUM:
+        month = MONTH_NUM[name]
+    elif name in FULL_MONTHS:
+        month = FULL_MONTHS.index(name) + 1
+    else:
+        return None
+    return (int(year) if year else None, month, day)
+
+
+def raw_tokens(s):
+    """Lowercase word tokens: apostrophes and dots dropped
+    ("St John's" -> "st johns", "A&T" -> "at"), other
+    punctuation becomes a word break ("UT-Arlington" ->
+    "ut arlington")."""
+    s = (s or "").lower().replace("'", "").replace(".", "")
+    s = re.sub(r"[^a-z0-9 ]+", " ", s)
+    return s.split()
+
+
+def name_tokens(s):
+    """Word tokens, with "st", "state", and "saint" collapsed
+    to one token: position cannot tell them apart ("Michigan
+    St Spartans" is State, "Mount St Marys" is Saint), and
+    no two D1 teams differ only on State vs Saint with the
+    same other words. "umass" is Massachusetts."""
+    out = []
+    for t in raw_tokens(s):
+        if t in ("st", "state", "saint"):
+            out.append("st")
+        elif t in TOKEN_EXPAND:
+            out.extend(TOKEN_EXPAND[t])
+        else:
+            out.append(t)
+    return out
+
+
+def _tokens_match(short_toks, full_toks):
+    """True if every short token matches a full token, in order.
+
+    A short token matches a full token when it is equal to it
+    or a prefix of it ("se" matches "southeast", "e" matches
+    "eastern"), or when a two-letter token is the initials of
+    two consecutive full tokens ("sc" matches "south carolina",
+    "nc" matches "north carolina", "sf" matches "stephen f").
+    Every token must match: a single short token on its own is
+    never enough, which is what stops "SE Missouri" from
+    matching the first team name that merely contains "se".
+    """
+    i = 0
+    for t in short_toks:
+        matched = False
+        while i < len(full_toks):
+            f = full_toks[i]
+            if f == t or f.startswith(t):
+                i += 1
+                matched = True
+                break
+            # Book abbreviation the other way round: the book
+            # writes "Chi" where we write "Chicago", "Mich"
+            # where we write "Michigan". A full token of 3 or
+            # more letters that is a prefix of the short token
+            # counts. (2-letter tokens stay out: "st" is
+            # handled by the State/Saint expansion instead.)
+            if len(f) >= 3 and t.startswith(f):
+                i += 1
+                matched = True
+                break
+            if (len(t) == 2 and i + 1 < len(full_toks)
+                    and f[0] == t[0]
+                    and full_toks[i + 1][0] == t[1]):
+                i += 2
+                matched = True
+                break
+            i += 1
+        if not matched:
+            return False
+    return True
+
+
+def name_matches(short, full):
+    """True if a short name identifies a full team name.
+
+    Deliberately NOT the page's rule. The page matches on a
+    substring or the first token alone, which is the bug the
+    Dec 9 audit found: "SE Missouri" matched any name
+    containing "se", "SC State" matched "USC Upstate", and
+    "NC A&T" matched nothing because "nc" is not a substring
+    of "north carolina". This validator uses the strict
+    token rule above, plus the alias table as an alternative,
+    so it catches the page's mis-matches instead of repeating
+    them. (The page's matcher is being fixed separately; once
+    it lands, page and validator should agree.)
+    """
+    s_toks, f_toks = name_tokens(short), name_tokens(full)
+    if not s_toks or not f_toks:
+        return False
+    if " ".join(s_toks) in " ".join(f_toks):
+        return True
+    if _tokens_match(s_toks, f_toks):
+        return True
+    # Phrase alias, looked up on the raw (unexpanded) tokens,
+    # because the table's keys use the "st" spelling.
+    alias = ALIASES.get(" ".join(raw_tokens(short)))
+    if alias and _tokens_match(name_tokens(alias), f_toks):
+        return True
+    return False
+
+
+def flip_playbook(game):
+    """Return a copy of a Playbook game with home/away swapped.
+
+    Neutral-site games are often listed swapped in the books
+    (Dec 9, 2026, Duquesne @ Robert Morris: both books list
+    Duquesne as home). Flipping restores our home perspective:
+    the line changes sign and the home/away bet and money
+    percentages swap. Totals are symmetric and unchanged.
+    """
+    g = json.loads(json.dumps(game))
+    lines = g.get("lines") or {}
+    for key in ("spread", "moneyline"):
+        sub = lines.get(key) or {}
+        if "home" in sub and "away" in sub:
+            sub["home"], sub["away"] = sub["away"], sub["home"]
+    splits = g.get("splits") or {}
+    for sub in splits.values():
+        for part in ("bets", "money"):
+            d = (sub or {}).get(part) or {}
+            if "homePercent" in d and "awayPercent" in d:
+                d["homePercent"], d["awayPercent"] = (
+                    d["awayPercent"], d["homePercent"])
+    g["homeTeamName"], g["awayTeamName"] = (
+        g.get("awayTeamName"), g.get("homeTeamName"))
+    return g
+
+
+def find_playbook(home_short, away_short, games):
+    """(game, flipped) for one prediction row, or (None, False).
+
+    Matches by short name against the book's full team names,
+    in either home/away order.
+    """
+    for g in games:
+        ht, at = g.get("homeTeamName", ""), g.get("awayTeamName", "")
+        if (name_matches(home_short, ht)
+                and name_matches(away_short, at)):
+            return g, False
+        if (name_matches(home_short, at)
+                and name_matches(away_short, ht)):
+            return flip_playbook(g), True
+    return None, False
+
+
+def find_propline(home_short, away_short, events):
+    """PropLine event for one prediction row, or None."""
+    for e in events:
+        ht, at = e.get("home_team", ""), e.get("away_team", "")
+        if ((name_matches(home_short, ht)
+                and name_matches(away_short, at))
+                or (name_matches(home_short, at)
+                    and name_matches(away_short, ht))):
+            return e
+    return None
+
+
+def pinnacle_line(home_short, away_short, event):
+    """Pinnacle home spread, flipped to home perspective when
+    PropLine lists the teams the other way round."""
+    if not event:
+        return None
+    books = event.get("books") or {}
+    if "pinnacle" not in books:
+        return None
+    pin = books["pinnacle"].get("spread_home")
+    if pin is None:
+        return None
+    if (name_matches(away_short, event.get("home_team", ""))
+            and not name_matches(home_short, event.get("home_team", ""))):
+        pin = -pin
+    return pin
+
+
+def grade_score(model_h, mkt_h, bets_h, money_h, pin, morning,
+                home_short, away_short):
+    """Recompute the betting grade from scratch.
+
+    Score starts at 50 neutral. If model and market differ by
+    under 1.0 point the grade is 50 C and nothing else applies.
+    Otherwise our side is the model side vs the market. Sharp
+    gap on our side: +20 at +10 or more, +10 at +5 or more,
+    -20 at -10 or less, -10 at -5 or less. Pinnacle closer to
+    the model than the market by over 1 point: +15, a little
+    closer: +5, further by over 0.5: -15. Line moved towards
+    the model vs the morning line: +15, away: -15, 0.5 point
+    tolerance. Public 70%+ on our side: -10, 30% or less on
+    our side: +10. Letters: A 85+, B 70+, C 50+, D 35+, F below.
+    """
+    if model_h is None or mkt_h is None:
+        return 50, "C"
+    if abs(model_h - float(mkt_h)) < 1.0:
+        return 50, "C"
+    score = 50
+    our_side = "home" if model_h < float(mkt_h) else "away"
+    if bets_h is not None and money_h is not None:
+        gap = money_h - bets_h
+        gap_our = gap if our_side == "home" else -gap
+        if gap_our >= 10:
+            score += 20
+        elif gap_our >= 5:
+            score += 10
+        elif gap_our <= -10:
+            score -= 20
+        elif gap_our <= -5:
+            score -= 10
+        public_our = bets_h if our_side == "home" else 100 - bets_h
+        if public_our >= 70:
+            score -= 10
+        elif public_our <= 30:
+            score += 10
+    if pin is not None:
+        d_pin = abs(float(pin) - model_h)
+        d_mkt = abs(float(mkt_h) - model_h)
+        if d_pin < d_mkt - 1.0:
+            score += 15
+        elif d_pin < d_mkt:
+            score += 5
+        elif d_pin > d_mkt + 0.5:
+            score -= 15
+    if morning is not None:
+        if abs(float(mkt_h) - model_h) < abs(float(morning) - model_h) - 0.5:
+            score += 15
+        elif abs(float(mkt_h) - model_h) > abs(float(morning) - model_h) + 0.5:
+            score -= 15
+    score = max(0, min(100, score))
+    letter = ("A" if score >= 85 else "B" if score >= 70
+              else "C" if score >= 50 else "D" if score >= 35
+              else "F")
+    return score, letter
+
+
+def expected_bullets(model_h, mkt_h, bets_h, money_h, pin, morning,
+                     home_short, away_short):
+    """Recompute the quick bullets: list of (kind, text).
+
+    kind is good/bad/neutral. Same order the page renders:
+    sharp split, public crowd, Pinnacle, line movement.
+    """
+    bullets = []
+    said_not_with_public = False
+    if bets_h is not None and money_h is not None:
+        public_side = home_short if bets_h >= 50 else away_short
+        public_pct = max(bets_h, 100 - bets_h)
+        money_on_public = (money_h if public_side == home_short
+                           else 100 - money_h)
+        if money_on_public <= public_pct - 10:
+            said_not_with_public = True
+            bullets.append(("good", "We are not with the public, pros "
+                            f"are fading {public_side}."))
+        elif money_on_public >= public_pct + 10:
+            bullets.append(("good", f"Pros are backing {public_side}, "
+                            "even heavier than the public."))
+        else:
+            bullets.append(("neutral",
+                            "No sharp split, bets and money agree."))
+        if model_h is not None and mkt_h is not None:
+            our_side = "home" if model_h < float(mkt_h) else "away"
+            public_our = bets_h if our_side == "home" else 100 - bets_h
+            if public_our >= 70:
+                bullets.append(("bad", "Public is crowded on us, "
+                                f"{public_our:.0f}% of bets."))
+            elif public_our <= 30 and not said_not_with_public:
+                bullets.append(("good", "We are not with the public, "
+                                f"only {public_our:.0f}% of bets on us."))
+    if pin is not None and model_h is not None and mkt_h is not None:
+        d_pin = abs(float(pin) - model_h)
+        d_mkt = abs(float(mkt_h) - model_h)
+        if d_pin < d_mkt - 1.0:
+            bullets.append(("good",
+                            "Pinnacle is moving towards our model."))
+        elif d_pin < d_mkt:
+            bullets.append(("good", "Pinnacle is a little towards "
+                            "our model."))
+        elif d_pin > d_mkt + 0.5:
+            bullets.append(("bad", "Pinnacle is further from our model "
+                            "than the market."))
+        else:
+            bullets.append(("neutral", "Pinnacle is with the market."))
+    if morning is not None and mkt_h is not None and model_h is not None:
+        # Dec 9, 2026: the page now prints the move with
+        # numbers, so the expected bullet carries them too.
+        # This verifies the printed numbers, not just the
+        # direction, all in home perspective.
+        _move = (f"({float(morning):+.1f} this morning to "
+                 f"{float(mkt_h):+.1f} now, model {model_h:+.1f}).")
+        if abs(float(mkt_h) - model_h) < abs(float(morning) - model_h) - 0.5:
+            bullets.append(("good",
+                            f"Line moved towards our model {_move}"))
+        elif abs(float(mkt_h) - model_h) > abs(float(morning) - model_h) + 0.5:
+            bullets.append(("bad",
+                            f"Line moved away from our model {_move}"))
+        else:
+            bullets.append(("neutral",
+                            f"Line has not moved today "
+                            f"(still {float(mkt_h):+.1f}, "
+                            f"model {model_h:+.1f})."))
+    return bullets
+
+
+def expected_signal(score):
+    if score >= 70:
+        return "Betting data makes us more confident"
+    if score >= 50:
+        return "Betting data does not change our confidence much"
+    return "Betting data makes us less confident"
+
+
+def render_tipoff(tipoff_iso):
+    """ISO tipoff -> 'Wed 07:30 PM' in Chicago time, as the page shows."""
+    try:
+        dt = datetime.fromisoformat(tipoff_iso.replace("Z", "+00:00"))
+    except (ValueError, TypeError):
+        return None
+    ct = dt.astimezone(ZoneInfo("America/Chicago"))
+    return ct.strftime("%a %I:%M %p")
+
+
+class Validator:
+    def __init__(self, html_path, data_dir, today):
+        self.html_path = Path(html_path)
+        self.data_dir = Path(data_dir)
+        self.today = today  # YYYYMMDD
+        self.failures = []
+
+    def fail(self, msg):
+        self.failures.append(msg)
+        print(f"FAIL: {msg}")
+
+    def load(self):
+        self.html = self.html_path.read_text()
+        self.scores = list(csv.DictReader(
+            open(self.data_dir / "prediction_scores.csv")))
+        pred_files = sorted((self.data_dir).glob("predictions_*.csv"))
+        self.pred_file = pred_files[-1] if pred_files else None
+        self.pred_rows = []
+        if self.pred_file is not None:
+            self.pred_rows = list(csv.DictReader(open(self.pred_file)))
+        pb_dir = self.data_dir / "betting-history" / "playbook_splits"
+        pp_dir = self.data_dir / "betting-history" / "propline"
+        self.pb_files = sorted(pb_dir.glob("*.json")) if pb_dir.exists() else []
+        self.pp_files = sorted(pp_dir.glob("*.json")) if pp_dir.exists() else []
+        self.pb_latest = []
+        self.pp_latest = []
+        self.pb_morning = None  # earliest Playbook list for the latest day
+        if self.pb_files:
+            self.pb_latest = json.loads(
+                self.pb_files[-1].read_text()).get("data", []) or []
+            # Morning line: earliest file on the day of the latest
+            # file, and only when there are at least 2 files that day.
+            day = self.pb_files[-1].stem[:10]
+            day_files = [f for f in self.pb_files
+                         if f.stem.startswith(day)]
+            if len(day_files) >= 2:
+                self.pb_morning = json.loads(
+                    day_files[0].read_text()).get("data", []) or []
+        if self.pp_files:
+            self.pp_latest = json.loads(self.pp_files[-1].read_text())
+            if not isinstance(self.pp_latest, list):
+                self.pp_latest = []
+
+    def check_banner(self):
+        def cover(r):
+            v = r.get("effective_cover")
+            return v if v not in (None, "") else r.get("edge_cover")
+
+        rows = [r for r in self.scores if cover(r) not in (None, "")]
+        if not rows:
+            self.fail("banner: no scored games with a line in "
+                      "prediction_scores.csv")
+            return
+        wins = sum(int(cover(r)) for r in rows)
+        # Anchor: latest scored date strictly before today; fall
+        # back to the latest overall. Yesterday must never be
+        # today, even if early finals were already scored.
+        past = {r["game_date"] for r in rows if r["game_date"] < self.today}
+        anchor = (max(past) if past
+                  else max(r["game_date"] for r in rows))
+        self.anchor = anchor
+        end = datetime.strptime(anchor, "%Y%m%d")
+        start = (end - timedelta(days=6)).strftime("%Y%m%d")
+        recent = [r for r in rows if start <= r["game_date"] <= anchor]
+        recent_wins = sum(int(cover(r)) for r in recent)
+        yday = [r for r in rows if r["game_date"] == anchor]
+        yday_wins = sum(int(cover(r)) for r in yday)
+
+        cards = {}
+        for m in re.finditer(
+                r'<div class="stat-card"><div class="stat-label">'
+                r'([^<]+)</div><div class="stat-value">([^<]+)</div>'
+                r'<div class="stat-sub">([^<]+)</div></div>',
+                self.html):
+            cards[m.group(1).strip()] = (m.group(2).strip(),
+                                          m.group(3).strip())
+
+        # All spread picks.
+        exp_rate = f"{wins / len(rows):.1%}"
+        card = cards.get("All spread picks")
+        if card is None:
+            self.fail("banner: 'All spread picks' card missing")
+        else:
+            if card[0] != exp_rate:
+                self.fail(f"banner: All spread picks rate is {card[0]}, "
+                          f"recomputed {exp_rate}")
+            if card[1] != f"{wins} of {len(rows)} games with a line":
+                self.fail(f"banner: All spread picks sub is "
+                          f"'{card[1]}', recomputed '{wins} of "
+                          f"{len(rows)} games with a line'")
+
+        # Last 7 days.
+        exp_recent = (f"{recent_wins / len(recent):.1%}"
+                      if recent else None)
+        card = cards.get("Last 7 days")
+        if card is None:
+            self.fail("banner: 'Last 7 days' card missing")
+        elif exp_recent is not None:
+            if card[0] != exp_recent:
+                self.fail(f"banner: Last 7 days rate is {card[0]}, "
+                          f"recomputed {exp_recent}")
+            exp_sub = (f"{recent_wins} of {len(recent)} games with a "
+                       f"line, {fmt_date(start)}-{fmt_date(anchor)}")
+            if not card[1].startswith(exp_sub):
+                self.fail(f"banner: Last 7 days sub is '{card[1]}', "
+                          f"recomputed '{exp_sub}...'")
+
+        # Yesterday.
+        yday_label = f"Yesterday, {fmt_date(anchor)}"
+        card = cards.get(yday_label)
+        if card is None:
+            found = [k for k in cards if k.startswith("Yesterday")]
+            self.fail(f"banner: Yesterday card is '{found[0]}' "
+                      f"instead of '{yday_label}'" if found
+                      else f"banner: Yesterday card '{yday_label}' missing")
+        else:
+            exp_y = f"{yday_wins / len(yday):.1%}" if yday else None
+            if exp_y is not None and card[0] != exp_y:
+                self.fail(f"banner: Yesterday rate is {card[0]}, "
+                          f"recomputed {exp_y}")
+            exp_sub = f"{yday_wins} of {len(yday)} games with a line"
+            if card[1] != exp_sub:
+                self.fail(f"banner: Yesterday sub is '{card[1]}', "
+                          f"recomputed '{exp_sub}'")
+        if anchor >= self.today:
+            self.fail(f"banner: anchor date {anchor} is not before "
+                      f"today {self.today}")
+
+    def check_freshness(self):
+        m = re.search(
+            r"Ratings through ([A-Z][a-z]{2}) (\d+) games, built "
+            r"([A-Za-z]+) (\d+), (\d{4}), (\d+):(\d+) (AM|PM) CT",
+            self.html)
+        if not m:
+            self.fail("freshness: could not parse the 'Ratings through "
+                      "... built ...' header line")
+            return
+        rt_month, rt_day = MONTH_NUM[m.group(1)], int(m.group(2))
+        built = parse_date_token(f"{m.group(3)} {m.group(4)}, {m.group(5)}")
+        if built is None:
+            self.fail("freshness: could not parse the build date")
+            return
+        built_ds = f"{built[0]:04d}{built[1]:02d}{built[2]:02d}"
+        if built_ds != self.today:
+            self.fail(f"freshness: page was built {built_ds}, "
+                      f"today is {self.today}")
+        rt_ds = f"{built[0]:04d}{rt_month:02d}{rt_day:02d}"
+        anchor = getattr(self, "anchor", None)
+        if anchor and rt_ds < anchor:
+            self.fail(f"freshness: ratings through {rt_ds} but the "
+                      f"latest complete scored day is {anchor}")
+
+    def parse_panels(self):
+        """Yield dicts for every matchup panel in the page."""
+        parts = self.html.split('<div class="matchup-detail">')
+        panels = []
+        for chunk in parts[1:]:
+            head = re.search(
+                r'<p class="matchup-head"><a href="teams/[^"]+">([^<]+)'
+                r'</a> @ <a href="teams/[^"]+">([^<]+)</a> &middot; '
+                r'([^<]+)</p>', chunk)
+            if not head:
+                self.fail("panel: matchup-detail block without a "
+                          "parseable matchup head")
+                continue
+            away_short, home_short = (html_lib.unescape(head.group(1)),
+                                      html_lib.unescape(head.group(2)))
+            tipoff = head.group(3).strip()
+            grade = re.search(
+                r'<div class="grade-letter">([A-F])</div>'
+                r'<div class="grade-score">(\d+) / 100</div>', chunk)
+            cells = {}
+            for cm in re.finditer(
+                    r'<div class="line-label">([^<]+)</div>'
+                    r'<div class="line-value">([^<]+)</div>'
+                    r'<div class="line-sub">([^<]*)</div>', chunk):
+                cells[cm.group(1).strip()] = (
+                    cm.group(2).strip(), cm.group(3).strip())
+            pick = re.search(
+                r"<p><strong>Model has ([^<]+) by ([0-9.]+)\.</strong> "
+                r"Model gives ([^<]+) a (\d+)% chance to win\.(.*?)</p>",
+                chunk)
+            no_betting = ("No betting data yet for this game." in chunk)
+            signal = None
+            for text in ("Betting data makes us more confident",
+                         "Betting data does not change our confidence much",
+                         "Betting data makes us less confident"):
+                if text in chunk:
+                    signal = text
+                    break
+            bars = {}
+            for bm in re.finditer(
+                    r'<span style="width:48px;font-weight:700">'
+                    r'(Bets|Money)</span>.*?<b>(\d+)%</b><span>on '
+                    r'([^<]+)</span>', chunk, re.DOTALL):
+                bars[bm.group(1)] = (int(bm.group(2)),
+                                      html_lib.unescape(bm.group(3)))
+            bullets = []
+            for um in re.finditer(
+                    r'<div style="padding:3px 0"><span style="color:'
+                    r'#[0-9a-f]+;font-weight:700">(&#10003;|&#10007;|'
+                    r'&#8226;)</span> ([^<]+)</div>', chunk):
+                kind = {"&#10003;": "good", "&#10007;": "bad",
+                        "&#8226;": "neutral"}[um.group(1)]
+                bullets.append((kind, html_lib.unescape(um.group(2)).strip()))
+            panels.append({
+                "away_short": away_short, "home_short": home_short,
+                "tipoff": tipoff, "grade": grade,
+                "cells": cells, "pick": pick, "no_betting": no_betting,
+                "signal": signal, "bars": bars, "bullets": bullets,
+            })
+        return panels
+
+    def match_pred_row(self, panel):
+        """Find the predictions CSV row for a panel."""
+        cands = []
+        for r in self.pred_rows:
+            if (r.get("away_short") == panel["away_short"]
+                    and r.get("home_short") == panel["home_short"]):
+                cands.append(r)
+        if not cands:
+            return None
+        for r in cands:
+            if render_tipoff(r.get("tipoff", "")) == panel["tipoff"]:
+                return r
+        if len(cands) == 1:
+            return cands[0]
+        return None
+
+    def check_panels(self):
+        panels = self.parse_panels()
+        if not panels:
+            self.fail("panels: no matchup panels found in predictions.html")
+            return
+        print(f"panels: {len(panels)} matchup panels to check")
+        for panel in panels:
+            name = (f"{panel['away_short']} @ {panel['home_short']} "
+                    f"({panel['tipoff']})")
+            row = self.match_pred_row(panel)
+            if row is None:
+                self.fail(f"{name}: no matching row in "
+                          f"{self.pred_file.name if self.pred_file else 'predictions file'}")
+                continue
+            self.check_pick_text(panel, row, name)
+            self.check_betting(panel, row, name)
+
+    def check_pick_text(self, panel, row, name):
+        pick = panel["pick"]
+        if pick is None:
+            self.fail(f"{name}: pick paragraph not parseable")
+            return
+        try:
+            margin = float(row["margin"])
+            fav = row["home"] if margin >= 0 else row["away"]
+            win_pct = int(round(float(row["home_win_prob"]) * 100))
+        except (KeyError, TypeError, ValueError):
+            self.fail(f"{name}: predictions row missing margin / "
+                      f"home_win_prob")
+            return
+        if (html_lib.unescape(pick.group(1)) != fav
+                or abs(float(pick.group(2)) - abs(margin)) > 0.051):
+            self.fail(f"{name}: pick says model has "
+                      f"{pick.group(1)} by {pick.group(2)}, row says "
+                      f"{fav} by {abs(margin):.1f}")
+        if (html_lib.unescape(pick.group(3)) != row["home"]
+                or int(pick.group(4)) != win_pct):
+            self.fail(f"{name}: pick says {pick.group(3)} "
+                      f"{pick.group(4)}% to win, row says {row['home']} "
+                      f"{win_pct}%")
+        tail = pick.group(5) or ""
+        if row.get("market_spread"):
+            mm = -float(row["market_spread"])
+            m_fav = row["home"] if mm >= 0 else row["away"]
+            m = re.search(r"Market has ([^<]+) by ([0-9.]+)\.", tail)
+            if not m or html_lib.unescape(m.group(1)) != m_fav \
+                    or abs(float(m.group(2)) - abs(mm)) > 0.051:
+                self.fail(f"{name}: pick market text is "
+                          f"'{tail.strip()[:80]}', row says market has "
+                          f"{m_fav} by {abs(mm):.1f}")
+            if row.get("edge"):
+                edge = float(row["edge"])
+                e_team = row["home"] if edge >= 0 else row["away"]
+                e = re.search(r"Edge ([0-9.]+) to ([^<]+)\.", tail)
+                if not e or html_lib.unescape(e.group(2)) != e_team \
+                        or abs(float(e.group(1)) - abs(edge)) > 0.051:
+                    self.fail(f"{name}: pick edge text is "
+                              f"'{tail.strip()[:80]}', row says edge "
+                              f"{abs(edge):.1f} to {e_team}")
+
+    def check_betting(self, panel, row, name):
+        hs, aws = panel["home_short"], panel["away_short"]
+        try:
+            model_h = -float(row["margin"]) if row.get("margin") else None
+        except (TypeError, ValueError):
+            model_h = None
+        game, _flipped = find_playbook(hs, aws, self.pb_latest)
+        event = find_propline(hs, aws, self.pp_latest)
+        in_pb = game is not None
+        in_pp = event is not None
+
+        if panel["no_betting"]:
+            if in_pb:
+                self.fail(f"{name}: panel shows 'No betting data yet' "
+                          f"but the game is in the latest Playbook file")
+            elif in_pp:
+                # PropLine-only is by design, not a bug: the
+                # panel is driven by the Playbook file, and
+                # PropLine lists games up to 4 days out while
+                # Playbook only covers today and tomorrow. A
+                # Friday panel with no Playbook line yet is
+                # expected to show no betting data. Not a
+                # failure, just noted.
+                print(f"INFO: {name}: panel shows 'No betting data "
+                      f"yet'; game is in the latest PropLine file "
+                      f"only (no Playbook line yet)")
+            return
+        if not in_pb:
+            self.fail(f"{name}: panel shows betting data but the game "
+                      f"is not in the latest Playbook file, cannot "
+                      f"recompute it")
+            return
+
+        sp = (game.get("splits") or {}).get("spread") or {}
+        bets_h = (sp.get("bets") or {}).get("homePercent")
+        money_h = (sp.get("money") or {}).get("homePercent")
+        line = (game.get("lines") or {}).get("spread") or {}
+        mkt_h = line.get("home")
+        pin = pinnacle_line(hs, aws, event)
+        morning = None
+        if self.pb_morning is not None:
+            mgame, _f = find_playbook(hs, aws, self.pb_morning)
+            if mgame:
+                mline = (mgame.get("lines") or {}).get("spread") or {}
+                if mline.get("home") is not None:
+                    morning = float(mline["home"])
+
+        # Grade and line cells.
+        score, letter = grade_score(model_h, mkt_h, bets_h, money_h,
+                                    pin, morning, hs, aws)
+        if panel["grade"] is None:
+            self.fail(f"{name}: grade badge not parseable")
+        else:
+            if panel["grade"].group(1) != letter:
+                self.fail(f"{name}: grade letter is "
+                          f"{panel['grade'].group(1)}, recomputed {letter}")
+            if int(panel["grade"].group(2)) != score:
+                self.fail(f"{name}: grade score is "
+                          f"{panel['grade'].group(2)}, recomputed {score}")
+        for label, value in (("Model", model_h), ("Market", mkt_h),
+                             ("Pinnacle", pin)):
+            cell = panel["cells"].get(label)
+            if cell is None:
+                self.fail(f"{name}: {label} cell missing")
+                continue
+            shown = cell[0]
+            if value is None:
+                if shown != "-":
+                    self.fail(f"{name}: {label} cell shows {shown}, "
+                              f"recomputed no line")
+            else:
+                try:
+                    shown_f = float(shown)
+                except ValueError:
+                    self.fail(f"{name}: {label} cell shows '{shown}', "
+                              f"recomputed {value:+.1f}")
+                    continue
+                if abs(shown_f - value) > 0.051:
+                    self.fail(f"{name}: {label} cell shows {shown}, "
+                              f"recomputed {value:+.1f}")
+
+        # Signal.
+        exp_signal = expected_signal(score)
+        if panel["signal"] != exp_signal:
+            self.fail(f"{name}: signal is '{panel['signal']}', "
+                      f"recomputed '{exp_signal}' (score {score})")
+
+        # Bars.
+        for label, pct_h in (("Bets", bets_h), ("Money", money_h)):
+            bar = panel["bars"].get(label)
+            if pct_h is None:
+                if bar is not None:
+                    self.fail(f"{name}: {label} bar shown but no "
+                              f"{label.lower()} splits in the data")
+                continue
+            exp_share = int(pct_h) if pct_h >= 50 else int(100 - pct_h)
+            exp_side = hs if pct_h >= 50 else aws
+            if bar is None:
+                self.fail(f"{name}: {label} bar missing, recomputed "
+                          f"{exp_share}% on {exp_side}")
+            elif bar[0] != exp_share or bar[1] != exp_side:
+                self.fail(f"{name}: {label} bar shows {bar[0]}% on "
+                          f"{bar[1]}, recomputed {exp_share}% on {exp_side}")
+
+        # Bullets.
+        exp_bullets = expected_bullets(model_h, mkt_h, bets_h, money_h,
+                                       pin, morning, hs, aws)
+        if panel["bullets"] != exp_bullets:
+            self.fail(f"{name}: bullets are {panel['bullets']}, "
+                      f"recomputed {exp_bullets}")
+
+    def run(self):
+        self.load()
+        self.check_banner()
+        self.check_freshness()
+        self.check_panels()
+        if self.failures:
+            print(f"VALIDATE FAIL: {len(self.failures)} failure(s)")
+            return 1
+        print("VALIDATE PASS")
+        return 0
+
+
+def main(argv=None):
+    here = Path(__file__).resolve().parent
+    today_ct = datetime.now(ZoneInfo("America/Chicago")).strftime("%Y%m%d")
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--html", default=str(here / "predictions.html"))
+    ap.add_argument("--data", default=str(here / "data"))
+    ap.add_argument("--today", default=today_ct,
+                    help="Chicago date YYYYMMDD, default today")
+    args = ap.parse_args(argv)
+    v = Validator(args.html, args.data, args.today)
+    return v.run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

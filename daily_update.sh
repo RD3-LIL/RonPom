@@ -793,6 +793,17 @@ else
   python3 build_shot_profiles.py || exit 1
 fi
 
+# Dec 9, 2026, Ron: auto-check after every build, before any
+# push. validate_predictions.py recomputes predictions.html
+# from the raw files (banner, grades, bars, bullets,
+# freshness) without importing build_page.py, so it cannot
+# share its bugs. A failure stops the run here, so a bad
+# build never goes live.
+python3 validate_predictions.py || {
+  echo "predictions validation failed, stopping without pushing"
+  exit 1
+}
+
 if [ "$NO_PUSH" -eq 1 ]; then
   echo "push skipped (--no-push), files rebuilt locally"
   exit 0
