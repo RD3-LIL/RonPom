@@ -303,7 +303,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:43 AM CT · 2,072 events, 1,661 D1 games used</p>
+<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:56 AM CT · 2,072 events, 1,661 D1 games used</p>
 <nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="how-to-read"><h2>How to read this</h2>
     <p><strong>Getting around</strong>: the bar at the top links to
     Ratings (the 2026-27 table), Players (player leaders and every
@@ -700,10 +700,19 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
         : g[18] === "less" ? "Betting data made us less confident."
         : "Betting data did not change our confidence much.";
       html += "<p><strong>Betting data:</strong> grade " + esc(g[17]) + " (" + g[16] + "/100). " + sig + "</p>";
+      var betsH = g[19], moneyH = g[20];
+      if (betsH !== null && moneyH !== null) {
+        function barRow(label, pctH, color) {
+          var side = pctH >= 50 ? g[4] : g[3];
+          var share = pctH >= 50 ? pctH : 100 - pctH;
+          return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:48px;font-weight:700">' + label + '</span><div style="flex:1;height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + share.toFixed(0) + '%;background:' + color + '"></div></div><b>' + share.toFixed(0) + '%</b><span>on ' + esc(side) + '</span></div>';
+        }
+        html += '<div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px;padding:10px;margin:8px 0">' + barRow('Bets', betsH, '#c0392b') + barRow('Money', moneyH, '#2a7a3b') + '<p style="color:#656d76;font-size:13px;margin:6px 0 0">Spread splits, not moneyline.</p></div>';
+      }
       var bHtml = "";
       var modelH = -margin;
       var mktH = line;
-      var betsH = g[19], moneyH = g[20], pinV = g[21], mornV = g[22];
+      var pinV = g[21], mornV = g[22];
       function bullet(kind, text) {
         var mark = kind === "good" ? "✓" : kind === "bad" ? "✗" : "•";
         var col = kind === "good" ? "#2a7a3b" : kind === "bad" ? "#c0392b" : "#656d76";
