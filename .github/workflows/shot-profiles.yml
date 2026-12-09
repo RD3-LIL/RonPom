@@ -1,0 +1,209 @@
+# Shot profiles refresh for College Ratings (RonPom).
+#
+# Added by hand in the GitHub web UI (the Muse GitHub connector
+# cannot push anything under .github/, it returns 403, same as
+# daily-update.yml and market-lines.yml). See the hand-add steps
+# at the bottom.
+#
+# Why this exists (Dec 8, 2026, Ron): the Shot Profiles page was
+# stuck through Dec 2 games, while the ratings were through Dec 7.
+# The daily workflow skips build_shot_profiles.py on Actions
+# because data/mined/ (772 MB) is not on the runner, and the
+# builder itself had a hardcoded local path
+# (BASE = Path("/home/hatch/workspace/kenpom-clone")), so it
+# could not run on a runner at all. That BASE line is fixed in
+# the repo copy to Path(__file__).resolve().parent, push that
+# fix first, before adding this workflow, or the build step
+# below fails with FileNotFoundError.
+#
+# What it does:
+# - Restores the same pipeline state as daily-update.yml
+#   (data/raw/summary, games and players files). That cache
+#   already holds the raw ESPN summaries through the morning
+#   run, so mining needs no ESPN fetch.
+# - Restores the mined files from a separate cache
+#   (ronpom-mined-v1-...): shots_2025_26, shots_2026_27,
+#   plays_2025_26, plays_2026_27, about 770 MB total.
+#   On a cold mined cache it mines 2025-26 too, otherwise it
+#   keeps the 2025-26 files from cache and only re-mines
+#   2026-27.
+# - Re-mines 2026-27 every run: mine_raw.py then mine_shots.py,
+#   both --season 2026-27. Measured locally Dec 8, 2026:
+#   about 33 seconds and 29 seconds for 1,996 games, so the
+#   full re-mine is cheap, no incremental mining needed.
+#   mine_shots.py rewrites shots_2026_27.jsonl in full.
+# - Runs build_shot_profiles.py, which writes
+#   shot-profiles.html and data/shot_charts_2026_27.json.
+# - Pushes ONLY those two files, and only when they changed.
+#   If nothing changed, it exits without a commit.
+#
+# Schedule (UTC cron, local time shifts with daylight time):
+# - 15:00 UTC. That is 9:00 AM CST in winter, 10:00 AM CDT in
+#   summer. The daily run is 12:30 UTC and takes 15-30 minutes
+#   warm, so 15:00 UTC runs after it, with the fresh raw
+#   summaries and games files in the state cache. Moved from
+#   14:00 UTC on Dec 9, 2026, after a delayed daily run
+#   overlapped it.
+# - No overlap with market-lines at 18:00 and 23:30 UTC.
+# - Concurrency group is shared (ronpom-push) with Daily
+#   update, Betting data, and Market lines, so GitHub queues
+#   pushes to main instead of running them in parallel.
+#   Dec 9, 2026 push race fix.
+#
+# Cold cache: this job does NOT bootstrap the full-season
+# fetch. If data/games_2026_27.json is missing after the
+# cache restore, it fails loudly. The daily workflow owns
+# the bootstrap.
+#
+# Hand-add steps (GitHub web UI, Ron, same as daily-update.yml):
+# 1. Push the build_shot_profiles.py BASE fix first (Muse
+#    push, needs your approval tap). Do not add this workflow
+#    until that fix is live on main.
+# 2. Go to the RonPom repo, Add file, Create new file.
+# 3. Path: .github/workflows/shot-profiles.yml
+# 4. Paste this whole file, Commit directly to main.
+# 5. Actions tab, Shot profiles refresh, Run workflow once
+#    to confirm it pushes an updated shot-profiles.html
+#    (or exits "no change" if it is already current).
+# Do NOT paste this file through the Muse GitHub connector,
+# it returns 403 for .github/ paths.
+name: Shot profiles refresh
+
+on:
+  schedule:
+    # Dec 9, 2026 push race fix: was 14:00 UTC (8:00 AM CST),
+    # too close to a delayed Daily update. Now 15:00 UTC
+    # (9:00 AM CST, 10:00 AM CDT), giving Daily update room.
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  # Dec 9, 2026 push race fix: shared with Daily update,
+  # Betting data, and Market lines, so GitHub queues pushes
+  # to main instead of running them in parallel.
+  group: ronpom-push
+  cancel-in-progress: false
+
+jobs:
+  refresh-shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore pipeline state
+        id: state-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/parsed
+            data/fetch_state.json
+            data/games_2024_25.json
+            data/games_2025_26.json
+            data/games_2026_27.json
+            data/players_2025_26.json
+            data/players_2026_27.json
+            data/teams.json
+            data/raw/summary
+          key: ronpom-state-v1-${{ github.run_id }}
+          restore-keys: |
+            ronpom-state-v1-
+
+      - name: Restore mined shot data
+        id: mined-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/mined/shots_2025_26.jsonl
+            data/mined/shots_2026_27.jsonl
+            data/mined/plays_2025_26.jsonl
+            data/mined/plays_2026_27.jsonl
+          key: ronpom-mined-v1-${{ github.run_id }}
+          restore-keys: |
+            ronpom-mined-v1-
+
+      - name: Mine shots and rebuild shot profiles
+        run: |
+          set -euo pipefail
+          export TZ=America/Chicago
+          TODAY=$(date +%Y%m%d)
+          echo "shot-profiles refresh: $TODAY"
+          if [ ! -f data/games_2026_27.json ]; then
+            echo "ERROR: data/games_2026_27.json missing after cache restore (cold cache)."
+            echo "This job does not bootstrap; fix the daily workflow state first."
+            exit 1
+          fi
+          if [ ! -f data/raw/summary ]; then
+            echo "ERROR: data/raw/summary missing after cache restore."
+            exit 1
+          fi
+          # 2025-26 is a full season and never changes. Mine it only
+          # when the mined cache missed, otherwise keep the cached files.
+          if [ ! -f data/mined/shots_2025_26.jsonl ] || [ ! -f data/mined/plays_2025_26.jsonl ]; then
+            echo "Cold mined cache: mining 2025-26 shots and plays."
+            python3 mine_raw.py --season 2025-26
+            python3 mine_shots.py --season 2025-26
+          fi
+          # 2026-27 is re-mined in full every run. It is cheap
+          # (about 1 minute for ~2,000 games) and mine_shots.py
+          # rewrites the season file, so there is no stale tail.
+          python3 mine_raw.py --season 2026-27
+          python3 mine_shots.py --season 2026-27
+          python3 mine_shots.py --validate
+          python3 build_shot_profiles.py
+          grep -o "2026-27 through [^<]*" shot-profiles.html | head -1
+
+      - name: Save mined shot data
+        # Only on success: a failed mine must not save a
+        # half-written season file, or the next run would
+        # restore it and build from partial data.
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/mined/shots_2025_26.jsonl
+            data/mined/shots_2026_27.jsonl
+            data/mined/plays_2025_26.jsonl
+            data/mined/plays_2026_27.jsonl
+          key: ronpom-mined-v1-${{ github.run_id }}
+
+      - name: Push if changed
+        run: |
+          set -euo pipefail
+          TODAY=$(date +%Y%m%d)
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add shot-profiles.html data/shot_charts_2026_27.json
+          echo "staged for commit:"
+          git diff --cached --name-only
+          if git diff --cached --quiet; then
+            echo "no changes to shot profiles, nothing pushed"
+            exit 0
+          fi
+          git commit -m "Shot profiles refresh $TODAY"
+          # Dec 9, 2026 push race fix: pull with rebase and
+          # retry up to 3 times instead of failing on a
+          # rejected push.
+          attempt=1
+          while [ $attempt -le 3 ]; do
+            if git push origin main; then
+              break
+            fi
+            if [ $attempt -eq 3 ]; then
+              echo "git push failed after 3 attempts"
+              exit 1
+            fi
+            echo "push attempt $attempt failed, pulling with rebase and retrying"
+            git pull --rebase origin main || exit 1
+            sleep 10
+            attempt=$((attempt + 1))
+          done
+          echo "pushed shot profiles refresh for $TODAY"
