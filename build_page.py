@@ -2379,12 +2379,19 @@ def _matchup_detail(r):
                 f"<p class=\"hero-line\"><strong>Key players:</strong><br>{plist}</p>"
                 f"<p class=\"hero-line\"><strong>Recent form:</strong> "
                 f"{form or '-'} (last 5)</p></div>")
-        side = (chart + "<div class=\"matchup-cols\">" + "".join(cols)
+        # Dec 9, 2026, Ron: the Net bars belong out in the
+        # open on each matchup, not hidden inside Team
+        # details. Chart is now rendered in the main panel,
+        # below the betting bars, so you can see at a glance
+        # which team is better at what. Team details keeps
+        # only key players and recent form.
+        side = ("<div class=\"matchup-cols\">" + "".join(cols)
                 + "</div>")
         clash = _clash_lines(away, home, aranks, hranks)
         clash_html = ("<p>" + "<br>".join(clash) + "</p>"
                       if clash else "")
     else:
+        chart = ""
         side, clash_html = "", ""
     # The pick, in plain English.
     margin = float(r["margin"]) if r.get("margin") else 0.0
@@ -2433,10 +2440,10 @@ def _matchup_detail(r):
             f" &middot; {tip}{neutral}</p>"
             f"{summary}"
             f"<p class=\"note\">{pick_note}</p>"
-            f"<p><a href=\"matchups/{_matchup_slug(r)}.html\">Open this matchup on its own page &rarr;</a></p>"
             f"{_betting_html(r)}"
+            f"{chart}"
             f"<p class=\"note\">{_live_edge_text()}</p>"
-            f"<details><summary>Team details: ratings, key players, recent form</summary>"
+            f"<details><summary>Team details: key players, recent form</summary>"
             f"{side}{clash_html}</details>"
             f"{trap_html}</div>")
 
@@ -2904,7 +2911,13 @@ def predictions_section():
                + _spread_backtest_html()
                + "</details></div>")
     out.append("</section>")
-    _build_matchup_pages(rows)
+    # Dec 9, 2026, Ron: standalone matchup pages are removed.
+    # The "Open this matchup on its own page" link did not
+    # work, the matchups/*.html files were built on the
+    # runner but never pushed, so they 404'd. The expandable
+    # panel on Predictions is the matchup view now, with the
+    # betting bars and the Net bars in it. _build_matchup_pages
+    # is left defined but no longer called.
     return "\n".join(out)
 
 
