@@ -88,7 +88,10 @@ permissions:
   contents: write
 
 concurrency:
-  group: ronpom-market-lines
+  # Dec 9, 2026 push race fix: shared with Daily update,
+  # Betting data, and Shot profiles, so GitHub queues pushes
+  # to main instead of running them in parallel.
+  group: ronpom-push
   cancel-in-progress: false
 
 jobs:
@@ -184,5 +187,21 @@ jobs:
             exit 0
           fi
           git commit -m "Market lines refresh $TODAY"
-          git push origin main
+          # Dec 9, 2026 push race fix: pull with rebase and
+          # retry up to 3 times instead of failing on a
+          # rejected push.
+          attempt=1
+          while [ $attempt -le 3 ]; do
+            if git push origin main; then
+              break
+            fi
+            if [ $attempt -eq 3 ]; then
+              echo "git push failed after 3 attempts"
+              exit 1
+            fi
+            echo "push attempt $attempt failed, pulling with rebase and retrying"
+            git pull --rebase origin main || exit 1
+            sleep 10
+            attempt=$((attempt + 1))
+          done
           echo "pushed market-lines refresh for $TODAY"
