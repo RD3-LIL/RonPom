@@ -1564,7 +1564,11 @@ def _daily_spread_chart_html():
     breakeven. Inline SVG, no chart library, same pattern as
     the bankroll chart. Y runs 0% to 80% so the daily swing
     is readable. Days with no line are skipped, not plotted
-    as zero.
+    as zero. Dec 9, 2026, Ron: three series, three colors,
+    plus a legend. Daily dots are blue, the 7-day line is
+    green, breakeven is red dashed. Before this the dots and
+    the 7-day line were both green, and the caption still
+    said "blue dots".
     """
     if not SCORES_CSV.exists():
         return ""
@@ -1621,7 +1625,7 @@ def _daily_spread_chart_html():
     dots = ""
     for i, (d, v, cnt, wins) in enumerate(daily):
         dots += (f"<circle cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" "
-                 "r=\"4\" fill=\"#7ee787\">"
+                 "r=\"4\" fill=\"#6ea8fe\">"
                  f"<title>{_fmt_date(d)}: {v:.1%}, "
                  f"{wins} of {cnt} games</title></circle>")
     mid = n // 2
@@ -1646,7 +1650,7 @@ def _daily_spread_chart_html():
         "font-size=\"11\" fill=\"#ff6b5e\" "
         "text-anchor=\"end\">Breakeven 52.4%</text>"
         f"<polyline points=\"{daily_pts}\" fill=\"none\" "
-        "stroke=\"#7ee787\" stroke-width=\"1.5\" opacity=\"0.6\"/>"
+        "stroke=\"#6ea8fe\" stroke-width=\"1.5\" opacity=\"0.6\"/>"
         f"<polyline points=\"{roll_pts}\" fill=\"none\" "
         "stroke=\"#2fd673\" stroke-width=\"2.5\"/>"
         + dots + xlabels + "</svg>")
@@ -1657,9 +1661,22 @@ def _daily_spread_chart_html():
     last_window = [r for r in spread
                    if last_start <= r["game_date"] <= days[-1]]
     last_wins = sum(int(_cover(r)) for r in last_window)
+    legend = (
+        "<div style=\"display:flex;flex-wrap:wrap;gap:16px;"
+        "font-size:12px;color:#9aa7b4;margin:2px 0 8px\">"
+        "<span><span style=\"display:inline-block;width:10px;"
+        "height:10px;border-radius:50%;background:#6ea8fe;"
+        "margin-right:5px\"></span>Each day</span>"
+        "<span><span style=\"display:inline-block;width:18px;"
+        "height:3px;background:#2fd673;vertical-align:middle;"
+        "margin-right:5px\"></span>Trailing 7-day average</span>"
+        "<span><span style=\"display:inline-block;width:18px;"
+        "border-top:2px dashed #ff6b5e;vertical-align:middle;"
+        "margin-right:5px\"></span>Breakeven 52.4%</span>"
+        "</div>")
     return (
         "<div class=\"daily-chart\"><h3>Spread picks by day</h3>"
-        + svg +
+        + legend + svg +
         "<p class=\"note\">Blue dots are each day, with the "
         "number of games in the tooltip. The green line is the "
         "trailing 7-day average, the same measure as the Last "
@@ -1884,41 +1901,135 @@ def _matchup_team_col(team):
 _BETTING_ALIASES = {
     "kansas city": "umkc", "long island": "liu",
     "ualbany": "albany", "s dakota st": "south dakota",
+    "n dakota st": "north dakota",
     "n'western st": "northwestern",
     "miss valley st": "mississippi valley",
     "uconn": "connecticut",
+    # Dec 9, 2026, matcher fix: Playbook lists George
+    # Washington as "GW Revolutionaries", PropLine as
+    # "George Washington". The "g" expansion covers the
+    # PropLine spelling, this alias covers the Playbook one.
+    "g washington": "gw",
+    # Precautionary, Dec 9, 2026: no UL Monroe game in the
+    # Dec 8 or Dec 9 book files to check against, but
+    # PropLine-style names spell it out, so if a book lists
+    # "Louisiana Monroe Warhawks" this still matches. The
+    # raw substring already matches "UL Monroe Warhawks".
+    "ul monroe": "louisiana monroe",
+    # Dec 9, 2026, same matcher fix, found by testing the
+    # fix against the Dec 9 noon files: the books spell
+    # these out while our shorts abbreviate them, and the
+    # 3-letter token rule blocks the short fallback.
+    # Verified in the Dec 8/9 book files: "Massachusetts
+    # Minutemen" (UMass), "Tenn-Martin Skyhawks" and
+    # "Tennessee-Martin" (UT Martin), "Arkansas-Pine Bluff
+    # Golden Lions" (AR-Pine Bluff), "East Tennessee St
+    # Buccaneers" (ETSU), "Florida Atlantic Owls" (FAU),
+    # "Loyola Marymount" (LMU). FGCU and MTSU are
+    # precautionary, no game in the Dec 8/9 files to check,
+    # same pattern as UL Monroe above.
+    "umass": "massachusetts",
+    "ut martin": "martin",
+    "ar pine bluff": "arkansas pine bluff",
+    "etsu": "east tennessee",
+    "fau": "florida atlantic",
+    "lmu": "loyola marymount",
+    "fgcu": "florida gulf coast",
+    "mtsu": "middle tennessee",
+    # Dec 9, 2026, validator catch: the books list
+    # "SIU-Edwardsville", our short is "SIUE", and the
+    # 3-letter token rule blocks "siue" from matching it.
+    "siue": "siu edwardsville",
 }
 _BETTING_CACHE = {}
 
+# Leading-word abbreviations in our short names, expanded to
+# the words the books use. Dec 9, 2026: "nc" is not a
+# substring of "North Carolina A&T Aggies" and "sf" is not a
+# substring of "Stephen F. Austin Lumberjacks", so those games
+# showed "No betting data yet" while real data existed.
+# First word only.
+_BETTING_EXPANSIONS = {
+    "s": "southern", "n": "northern", "e": "eastern",
+    "w": "western", "se": "southeast", "ne": "northeast",
+    "nw": "northwest", "sw": "southwest",
+    "nc": "north carolina", "sc": "south carolina",
+    "sf": "stephen f",
+    # Added Dec 9, 2026, same matcher fix: the 3-letter
+    # token rule would otherwise break these. "c" is only
+    # ever Central (Arkansas, Connecticut, Michigan),
+    # "ca" only Cal Baptist, "ga" only Georgia Southern
+    # (and Georgia State, same expansion), "md" only
+    # Maryland Eastern Shore, "g" only George Washington.
+    # Verified against the Dec 8 book files: "Georgia
+    # Southern Eagles", "Maryland Eastern Shore Hawks",
+    # "Cal Baptist Lancers" / "California Baptist".
+    "c": "central", "ca": "cal", "ga": "georgia",
+    "md": "maryland", "g": "george",
+}
+
 
 def _betting_norm(s):
-    return (s or "").lower().replace("'", "").replace(".", "")
+    return " ".join(
+        (s or "").lower().replace("'", "").replace(".", "")
+        .replace("-", " ").split())
+
+
+def _betting_expand(short):
+    """Expand a leading directional/initial abbreviation in
+    the short name to the words the books use, first word
+    only. Aliases are not expanded here: _betting_token
+    checks them first on the raw name."""
+    words = _betting_norm(short).split()
+    if words and words[0] in _BETTING_EXPANSIONS:
+        words[0:1] = _BETTING_EXPANSIONS[words[0]].split()
+    return " ".join(words)
 
 
 def _betting_token(short):
     """One token that identifies a team in a book's full name.
     Aliases first, so Kansas City matches UMKC, LIU matches
-    Long Island, and so on. Otherwise the first word."""
+    Long Island, and so on. Otherwise the first word of the
+    expanded name, so 'se missouri' gives 'southeast' and
+    'sf austin' gives 'stephen'."""
     s = _betting_norm(short)
     if s in _BETTING_ALIASES:
         return _BETTING_ALIASES[s]
-    return s.split()[0] if s.split() else s
+    words = _betting_expand(short).split()
+    return words[0] if words else s
 
 
 def _betting_name_matches(short, full):
     """True if a short name identifies a full team name.
     Checks the full short string as a substring first, so
     'st johns' matches "St John's Red Storm", and 'albany'
-    matches 'University at Albany', then falls back to the
-    first token, so 'alabama st' matches 'Alabama State'."""
+    matches 'University at Albany', then the expanded form,
+    so 'nc a&t' matches "North Carolina A&T Aggies", then
+    falls back to the first token, so 'alabama st' matches
+    'Alabama State'. The token must be at least 3 letters:
+    Dec 9, 2026, 1- and 2-letter tokens ('s', 'se', 'sc',
+    'n', 'e') matched almost any team name, so the matcher
+    grabbed the first loosely matching game in file order
+    and put Western Michigan vs Massachusetts data on the
+    SE Missouri @ S Illinois panel."""
     s = _betting_norm(short)
     f = _betting_norm(full)
     if not s or not f:
         return False
     if s in f:
         return True
+    expanded = _betting_expand(short)
+    if expanded != s and expanded in f:
+        return True
+    # Aliases are curated mappings, so they are trusted
+    # even when short: "g washington" -> "gw" has to match
+    # "GW Revolutionaries", and a 2-letter alias is not the
+    # blind 1-letter fallback that caused the Dec 9, 2026
+    # false positives.
+    if s in _BETTING_ALIASES and _BETTING_ALIASES[s] in f:
+        return True
     tok = _betting_token(short)
-    return tok in f
+    return len(tok) >= 3 and tok in f
 
 
 def _betting_flip_playbook(game):
@@ -2358,14 +2469,25 @@ def _betting_html(r):
             bullets.append(_bullet("bad", "Pinnacle is further from our model than the market."))
         else:
             bullets.append(_bullet("neutral", "Pinnacle is with the market."))
-    # Line movement.
+    # Line movement, with the numbers, all in home
+    # perspective, same as the Market tile. Dec 9, 2026,
+    # Ron: show the move, not just the direction. The
+    # thresholds and the grade are untouched, only the
+    # bullet text carries the numbers now.
     if morning is not None and mkt_h is not None and model_h is not None:
+        _move = (f"({float(morning):+.1f} this morning to "
+                 f"{float(mkt_h):+.1f} now, model {model_h:+.1f}).")
         if abs(float(mkt_h) - model_h) < abs(float(morning) - model_h) - 0.5:
-            bullets.append(_bullet("good", "Line moved towards our model."))
+            bullets.append(_bullet(
+                "good", f"Line moved towards our model {_move}"))
         elif abs(float(mkt_h) - model_h) > abs(float(morning) - model_h) + 0.5:
-            bullets.append(_bullet("bad", "Line moved away from our model."))
+            bullets.append(_bullet(
+                "bad", f"Line moved away from our model {_move}"))
         else:
-            bullets.append(_bullet("neutral", "Line has not moved today."))
+            bullets.append(_bullet(
+                "neutral",
+                f"Line has not moved today (still {float(mkt_h):+.1f}, "
+                f"model {model_h:+.1f})."))
     return signal + bars + "".join(bullets)
 
 
@@ -4773,9 +4895,15 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
           else bHtml += bullet("neutral", "Pinnacle was with the market.");
         }
         if (mornV !== null && mornV !== undefined) {
-          if (Math.abs(mktH - modelH) < Math.abs(mornV - modelH) - 0.5) bHtml += bullet("good", "Line moved towards our model.");
-          else if (Math.abs(mktH - modelH) > Math.abs(mornV - modelH) + 0.5) bHtml += bullet("bad", "Line moved away from our model.");
-          else bHtml += bullet("neutral", "Line did not move that day.");
+          // Same numbers as the upcoming panels, Dec 9, 2026.
+          // mktH here is the verdict line (morning line, or
+          // close backfill), mornV the earliest Playbook line
+          // that day, so the parenthetical names them as
+          // such rather than "now".
+          var moveTxt = " (that morning " + fmtLine(mornV) + ", line " + fmtLine(mktH) + ", model " + fmtLine(modelH) + ").";
+          if (Math.abs(mktH - modelH) < Math.abs(mornV - modelH) - 0.5) bHtml += bullet("good", "Line moved towards our model" + moveTxt);
+          else if (Math.abs(mktH - modelH) > Math.abs(mornV - modelH) + 0.5) bHtml += bullet("bad", "Line moved away from our model" + moveTxt);
+          else bHtml += bullet("neutral", "Line did not move that day (still " + fmtLine(mktH) + ", model " + fmtLine(modelH) + ").");
         }
       }
       html += bHtml;
