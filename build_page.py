@@ -1584,9 +1584,9 @@ def _daily_spread_chart_html():
     for gv in (0.0, 0.2, 0.4, 0.6, 0.8):
         grid += (f"<line x1=\"{x0:.1f}\" y1=\"{_y(gv):.1f}\" "
                  f"x2=\"{x1:.1f}\" y2=\"{_y(gv):.1f}\" "
-                 "stroke=\"#eaeef2\"/>"
+                 "stroke=\"#232b36\"/>"
                  f"<text x=\"4\" y=\"{_y(gv) + 4:.1f}\" "
-                 "font-size=\"11\" fill=\"#656d76\">"
+                 "font-size=\"11\" fill=\"#9aa7b4\">"
                  f"{gv:.0%}</text>")
     be_y = _y(0.524)
     daily_pts = " ".join(f"{_x(i):.1f},{_y(v):.1f}"
@@ -1596,7 +1596,7 @@ def _daily_spread_chart_html():
     dots = ""
     for i, (d, v, cnt, wins) in enumerate(daily):
         dots += (f"<circle cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" "
-                 "r=\"4\" fill=\"#0969da\">"
+                 "r=\"4\" fill=\"#7ee787\">"
                  f"<title>{_fmt_date(d)}: {v:.1%}, "
                  f"{wins} of {cnt} games</title></circle>")
     mid = n // 2
@@ -1605,7 +1605,7 @@ def _daily_spread_chart_html():
         anchor = ("start" if i == 0 else
                   "end" if i == n - 1 else "middle")
         xlabels += (f"<text x=\"{_x(i):.1f}\" y=\"{y1 + 16:.1f}\" "
-                    f"font-size=\"11\" fill=\"#656d76\" "
+                    f"font-size=\"11\" fill=\"#9aa7b4\" "
                     f"text-anchor=\"{anchor}\">"
                     f"{_fmt_date(days[i])}</text>")
     svg = (
@@ -1615,15 +1615,15 @@ def _daily_spread_chart_html():
         "breakeven line\">"
         + grid +
         f"<line x1=\"{x0:.1f}\" y1=\"{be_y:.1f}\" "
-        f"x2=\"{x1:.1f}\" y2=\"{be_y:.1f}\" stroke=\"#b42318\" "
+        f"x2=\"{x1:.1f}\" y2=\"{be_y:.1f}\" stroke=\"#ff6b5e\" "
         "stroke-dasharray=\"5 4\"/>"
         f"<text x=\"{x1:.1f}\" y=\"{be_y - 5:.1f}\" "
-        "font-size=\"11\" fill=\"#b42318\" "
+        "font-size=\"11\" fill=\"#ff6b5e\" "
         "text-anchor=\"end\">Breakeven 52.4%</text>"
         f"<polyline points=\"{daily_pts}\" fill=\"none\" "
-        "stroke=\"#0969da\" stroke-width=\"1.5\" opacity=\"0.6\"/>"
+        "stroke=\"#7ee787\" stroke-width=\"1.5\" opacity=\"0.6\"/>"
         f"<polyline points=\"{roll_pts}\" fill=\"none\" "
-        "stroke=\"#1a7f37\" stroke-width=\"2.5\"/>"
+        "stroke=\"#2fd673\" stroke-width=\"2.5\"/>"
         + dots + xlabels + "</svg>")
     lo = min(v for _, v, _, _ in daily)
     hi = max(v for _, v, _, _ in daily)
@@ -2174,17 +2174,17 @@ def _betting_bars_html(bets_h, money_h, home, away):
             f"<div style=\"display:flex;align-items:center;gap:10px;"
             f"margin:6px 0\"><span style=\"width:48px;font-weight:700\">"
             f"{label}</span><div style=\"flex:1;height:10px;background:"
-            f"#e5e7eb;border-radius:6px;overflow:hidden\"><div style=\""
+            f"#232b36;border-radius:6px;overflow:hidden\"><div style=\""
             f"height:100%;width:{share:.0f}%;background:{color}\"></div>"
             f"</div><b>{share:.0f}%</b><span>on {html.escape(side)}"
             f"</span></div>")
 
     return (
-        f"<div style=\"background:#f6f8fa;border:1px solid #d0d7de;"
+        f"<div style=\"background:#11161d;border:1px solid #232b36;"
         f"border-radius:8px;padding:10px;margin:8px 0\">"
-        f"{_row('Bets', bets_h, '#c0392b')}"
-        f"{_row('Money', money_h, '#2a7a3b')}"
-        f"<p style=\"color:#656d76;font-size:13px;margin:6px 0 0\">"
+        f"{_row('Bets', bets_h, '#ff6b5e')}"
+        f"{_row('Money', money_h, '#2fd673')}"
+        f"<p style=\"color:#9aa7b4;font-size:13px;margin:6px 0 0\">"
         f"Spread splits, not moneyline.</p></div>")
 
 
@@ -2223,22 +2223,22 @@ def _betting_html(r):
         r, game, ev, bets_h, money_h, pin, model_h, mkt_h, morning)
     # Overarching signal, at the top.
     if score >= 70:
-        signal = ("<div style=\"background:#d9f2e2;color:#14532d;"
+        signal = ("<div style=\"background:#0f2a1a;color:#7ee787;"
                   "border-radius:8px;padding:8px 10px;font-weight:700\">"
                   "Betting data makes us more confident</div>")
     elif score >= 50:
-        signal = ("<div style=\"background:#f0f0f0;color:#333;"
+        signal = ("<div style=\"background:#232b36;color:#e8ecf1;"
                   "border-radius:8px;padding:8px 10px;font-weight:700\">"
                   "Betting data does not change our confidence much</div>")
     else:
-        signal = ("<div style=\"background:#fde2e2;color:#7a1f1f;"
+        signal = ("<div style=\"background:#2a1215;color:#ff6b5e;"
                   "border-radius:8px;padding:8px 10px;font-weight:700\">"
                   "Betting data makes us less confident</div>")
     def _bullet(kind, text):
         mark, color = {
-            "good": ("&#10003;", "#2a7a3b"),
-            "bad": ("&#10007;", "#c0392b"),
-            "neutral": ("&#8226;", "#656d76"),
+            "good": ("&#10003;", "#2fd673"),
+            "bad": ("&#10007;", "#ff6b5e"),
+            "neutral": ("&#8226;", "#9aa7b4"),
         }[kind]
         return (f"<div style=\"padding:3px 0\"><span style=\"color:{color};"
                 f"font-weight:700\">{mark}</span> {text}</div>")
@@ -3051,13 +3051,13 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
     # a small move look big. The 2% trail peaks near
     # $1,542 and dips near $776, so that sets the range.
     trail_values = [values]
-    trail_colors = ["#0969da"]
+    trail_colors = ["#7ee787"]
     if trails:
         trail_values = [
             [1000.0] + [nr[5] for nr in t_rows]
             for _, _, t_rows, _ in trails]
-        trail_colors = ["#0969da", "#1a7f37", "#8250df",
-                        "#b42318", "#bf8700"]
+        trail_colors = ["#7ee787", "#2fd673", "#8250df",
+                        "#ff6b5e", "#bf8700"]
     all_values = [v for vs in trail_values for v in vs]
     ymin = int((min(all_values) - 15) // 10 * 10)
     ymax = int((max(all_values) + 15) // 10 * 10) + 10
@@ -3100,7 +3100,7 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
                 f"<circle class=\"bankroll-dot\" data-date=\"{d}\" "
                 f"data-trail=\"{t_idx}\" data-tip=\"{tip}\" "
                 f"cx=\"{_x(i + 1):.1f}\" cy=\"{_y(v):.1f}\" r=\"5\" "
-                f"fill=\"{color}\" stroke=\"#fff\" "
+                f"fill=\"{color}\" stroke=\"#0b0e13\" "
                 "stroke-width=\"1\">"
                 f"<title>{tip}</title></circle>")
         return "".join(parts)
@@ -3125,7 +3125,7 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
             f"<text class=\"trail-end\" data-trail=\"{t_idx}\" "
             f"x=\"{_x(n - 1):.1f}\" "
             f"y=\"{_y(t_values[-1]) - 10:.1f}\" font-size=\"13\" "
-            "font-weight=\"700\" fill=\"#1f2328\" "
+            "font-weight=\"700\" fill=\"#e8ecf1\" "
             f"text-anchor=\"end\"{shown}>"
             f"{_money(t_values[-1])}</text>")
     base_y = _y(1000.0)
@@ -3133,15 +3133,15 @@ def _bankroll_chart_html(night_rows, bal, profit, bets, wins,
         "<svg viewBox=\"0 0 600 200\" role=\"img\" ",
         f"aria-label=\"Bankroll by night, {_money(values[0])} to {_money(values[-1])}\">",
         f"<line x1=\"{x0}\" y1=\"{base_y:.1f}\" x2=\"{x1}\" y2=\"{base_y:.1f}\" stroke=\"#8b949e\" stroke-dasharray=\"4 4\"/>",
-        f"<text x=\"4\" y=\"{base_y + 4:.1f}\" font-size=\"11\" fill=\"#656d76\">$1,000</text>",
-        f"<text x=\"4\" y=\"{y0 + 4:.1f}\" font-size=\"11\" fill=\"#656d76\">${ymax:,}</text>",
-        f"<text x=\"4\" y=\"{y1:.1f}\" font-size=\"11\" fill=\"#656d76\">${ymin:,}</text>",
+        f"<text x=\"4\" y=\"{base_y + 4:.1f}\" font-size=\"11\" fill=\"#9aa7b4\">$1,000</text>",
+        f"<text x=\"4\" y=\"{y0 + 4:.1f}\" font-size=\"11\" fill=\"#9aa7b4\">${ymax:,}</text>",
+        f"<text x=\"4\" y=\"{y1:.1f}\" font-size=\"11\" fill=\"#9aa7b4\">${ymin:,}</text>",
         "".join(lines),
-        f"<circle cx=\"{_x(0):.1f}\" cy=\"{_y(1000.0):.1f}\" r=\"3\" fill=\"#0969da\"/>",
+        f"<circle cx=\"{_x(0):.1f}\" cy=\"{_y(1000.0):.1f}\" r=\"3\" fill=\"#7ee787\"/>",
         "".join(dot_groups),
         "".join(end_texts),
-        f"<text x=\"{_x(0):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" fill=\"#656d76\">{labels[0]}</text>",
-        f"<text x=\"{_x(n - 1):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" fill=\"#656d76\" text-anchor=\"end\">{labels[-1]}</text>",
+        f"<text x=\"{_x(0):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" fill=\"#9aa7b4\">{labels[0]}</text>",
+        f"<text x=\"{_x(n - 1):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" fill=\"#9aa7b4\" text-anchor=\"end\">{labels[-1]}</text>",
         "</svg>",
     ]
     svg = "".join(svg_parts)
@@ -4050,31 +4050,34 @@ def build_team_pages():
 
 CSS = """
 body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-  max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #1f2328;
-  line-height: 1.5; }
+  max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #e8ecf1;
+  background: #0b0e13; color-scheme: dark; line-height: 1.5; }
+/* Dec 9, 2026, Ron: dark theme, black background like the
+   dark snapshot card. Links are green, muted text is grey. */
+a { color: #7ee787; }
 h1 { font-size: 2em; margin-bottom: 0; }
-h2 { border-bottom: 1px solid #d0d7de; padding-bottom: 6px; margin-top: 40px; }
+h2 { border-bottom: 1px solid #232b36; padding-bottom: 6px; margin-top: 40px; }
 h3 { margin-top: 28px; }
-.subtitle { color: #656d76; margin-top: 4px; }
+.subtitle { color: #9aa7b4; margin-top: 4px; }
 table { border-collapse: collapse; width: 100%; margin: 12px 0; }
-th, td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: left; }
-th { background: #f6f8fa; }
+th, td { border: 1px solid #232b36; padding: 6px 10px; text-align: left; }
+th { background: #11161d; }
 /* Dec 4, 2026 homepage makeover: the nav is one sticky row at
    every width, horizontally scrollable on phones instead of
    wrapping to 3-4 lines and pushing the content down. It stays
    sticky because it is now a fixed single height (about 44px),
    so it can no longer cover a table header the way the old
    wrapping nav did. */
-nav.topnav { position: sticky; top: 0; z-index: 20; background: #fff;
-  border-bottom: 1px solid #d0d7de; padding: 6px 0; display: flex;
+nav.topnav { position: sticky; top: 0; z-index: 20; background: #11161d;
+  border-bottom: 1px solid #232b36; padding: 6px 0; display: flex;
   gap: 6px; flex-wrap: nowrap; overflow-x: auto;
   scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 nav.topnav::-webkit-scrollbar { display: none; }
-nav.topnav a { padding: 7px 12px; border-radius: 999px; color: #0969da;
+nav.topnav a { padding: 7px 12px; border-radius: 999px; color: #7ee787;
   text-decoration: none; font-weight: 600; font-size: 14px;
   white-space: nowrap; flex-shrink: 0; border: 1px solid transparent; }
-nav.topnav a:hover { background: #eaeef2; }
-nav.topnav a:active { background: #dbeafe; border-color: #0969da; }
+nav.topnav a:hover { background: #232b36; }
+nav.topnav a:active { background: #0f2a1a; border-color: #7ee787; }
 section, div[id] { scroll-margin-top: 60px; }
 table.ratings { font-size: 13px; }
 table.ratings th, table.ratings td { padding: 3px 8px; }
@@ -4089,49 +4092,49 @@ table.ratings thead th { cursor: pointer;
    Phones and mid widths were already unstuck for the same
    bug. A fixed top cannot work at every width because the
    nav wraps, so the header now scrolls with the table. */
-table.ratings thead th:hover { background: #eaeef2; }
+table.ratings thead th:hover { background: #232b36; }
 table.ratings thead th.sorted-asc::after { content: " \\25B2"; }
 table.ratings thead th.sorted-desc::after { content: " \\25BC"; }
-table.ratings tbody tr:nth-child(even) td { background: #f6f8fa; }
+table.ratings tbody tr:nth-child(even) td { background: #11161d; }
 table.ratings tbody tr.team { cursor: pointer; }
-table.ratings tbody tr.team:hover td { background: #eef4ff; }
+table.ratings tbody tr.team:hover td { background: #16202e; }
 table.ratings td:nth-child(n+5) { text-align: right; font-variant-numeric: tabular-nums; }
 table.ratings td.kp { text-align: right; font-variant-numeric: tabular-nums; }
 table.ratings th:nth-child(2) { text-align: right; }
 table.ratings td.net { font-weight: 700; }
 table.ratings td .sub-rank { display: block; font-size: 10px;
-  line-height: 1.1; color: #656d76; font-weight: 400; }
-tr.ill td { background: #fff8e6 !important; font-weight: 600; }
-.prov-tag { font-size: 12px; font-weight: 700; color: #7a4a00;
-  background: #fff1cc; border: 1px solid #e3b341; border-radius: 999px;
+  line-height: 1.1; color: #9aa7b4; font-weight: 400; }
+tr.ill td { background: #2a2113 !important; font-weight: 600; }
+.prov-tag { font-size: 12px; font-weight: 700; color: #ffd479;
+  background: #2a2113; border: 1px solid #e3b341; border-radius: 999px;
   padding: 2px 8px; vertical-align: middle; margin-left: 8px;
   white-space: nowrap; }
 .home-flag { display: block; font-size: 10px; line-height: 1.2;
-  font-weight: 600; color: #7a4a00; white-space: nowrap; }
-tr.trap-row td { background: #fff8e6; }
+  font-weight: 600; color: #ffd479; white-space: nowrap; }
+tr.trap-row td { background: #2a2113; }
 table.preds tbody tr.pred-row { cursor: pointer; }
-table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
-tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
+table.preds tbody tr.pred-row:hover td { background: #16202e; }
+tr.pred-detail td { background: #11161d; padding: 12px 14px;
   cursor: default; }
 .matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
 .matchup-summary { display: flex; gap: 16px; align-items: stretch;
-  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  background: #11161d; border: 1px solid #232b36; border-radius: 10px;
   padding: 12px 14px; margin: 8px 0; }
-.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #232b36;
   padding-right: 14px; }
 .grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
-.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.grade-badge .grade-score { font-size: 12px; color: #9aa7b4; }
 .line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
 .line-cell .line-label { font-size: 11px; text-transform: uppercase;
-  letter-spacing: .04em; color: #656d76; }
+  letter-spacing: .04em; color: #9aa7b4; }
 .line-cell .line-value { font-size: 18px; font-weight: 700; }
-.line-cell .line-sub { font-size: 12px; color: #656d76; }
-.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.line-cell .line-sub { font-size: 12px; color: #9aa7b4; }
+.story-box { background: #11161d; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
 .matchup-detail details { margin-top: 12px; }
 .matchup-detail summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 600px) {
   .matchup-summary { flex-direction: column; }
-  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+  .grade-badge { border-right: none; border-bottom: 1px solid #232b36;
     padding-bottom: 8px; text-align: left; }
   .line-grid { grid-template-columns: repeat(3, 1fr); }
 }
@@ -4150,33 +4153,33 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
 }
 .matchup-team { font-weight: 700; margin: 0 0 2px; }
 .matchup-detail p { margin: 8px 0; }
-.hero { border: 1px solid #d0d7de; border-radius: 8px;
-  padding: 14px 16px; margin: 12px 0 20px; background: #f6f8fa; }
+.hero { border: 1px solid #232b36; border-radius: 8px;
+  padding: 14px 16px; margin: 12px 0 20px; background: #11161d; }
 .hero-top { display: flex; flex-wrap: wrap; gap: 6px 16px;
   align-items: baseline; }
 .hero-rank { font-size: 2em; font-weight: 700; line-height: 1.1; }
 .hero-net { font-size: 1.6em; font-weight: 700; line-height: 1.1; }
-.hero-meta { color: #656d76; font-size: 14px; }
+.hero-meta { color: #9aa7b4; font-size: 14px; }
 .hero-line { margin: 10px 0 0; line-height: 1.9; }
 .hbar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
 .hbar-label { width: 44px; font-weight: 600; font-size: 13px;
   flex-shrink: 0; }
 .hbar-track { position: relative; flex: 1; height: 14px;
-  background: #eaeef2; border-radius: 7px; margin-top: 14px; }
+  background: #232b36; border-radius: 7px; margin-top: 14px; }
 .hbar-fill { position: absolute; left: 0; top: 0; bottom: 0;
-  border-radius: 7px; background: #0969da; z-index: 1; }
+  border-radius: 7px; background: #6ea8fe; z-index: 1; }
 .hbar-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
-  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+  width: 2px; margin-left: -1px; background: #e8ecf1; z-index: 2; }
 .hbar-avg-label { position: absolute; left: 50%; top: -14px;
   transform: translateX(-50%); font-size: 10px; font-weight: 700;
-  color: #1f2328; white-space: nowrap; z-index: 2; }
+  color: #e8ecf1; white-space: nowrap; z-index: 2; }
 .hbar-val { width: 104px; text-align: right; font-size: 13px;
   font-variant-numeric: tabular-nums; flex-shrink: 0; }
-.hbar-legend { font-size: 12px; color: #656d76; margin: 2px 0 0; }
+.hbar-legend { font-size: 12px; color: #9aa7b4; margin: 2px 0 0; }
 .cmp-legend { font-size: 13px; margin: 8px 0 2px; }
 .cmp-legend .dot { display: inline-block; width: 12px; height: 12px;
   border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
-.dot-away { background: #0969da; }
+.dot-away { background: #6ea8fe; }
 .dot-home { background: #d97706; }
 .cmp-row { display: flex; align-items: center;
   gap: 4px 6px; margin: 6px 0; }
@@ -4187,25 +4190,25 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
 .cmp-val-away { text-align: right; }
 .cmp-val-home { text-align: left; }
 .cmp-track { position: relative; flex: 1; min-width: 110px;
-  height: 16px; background: #eaeef2; border-radius: 7px;
+  height: 16px; background: #232b36; border-radius: 7px;
   margin-top: 14px; }
 .cmp-net { position: absolute; top: 1px; bottom: 1px;
   border-radius: 6px; z-index: 1; }
-.cmp-net.cmp-away { background: #0969da; }
+.cmp-net.cmp-away { background: #6ea8fe; }
 .cmp-net.cmp-home { background: #d97706; }
 .cmp-avg { position: absolute; left: 50%; top: -3px; bottom: -3px;
-  width: 2px; margin-left: -1px; background: #1f2328; z-index: 2; }
+  width: 2px; margin-left: -1px; background: #e8ecf1; z-index: 2; }
 .cmp-avg-label { position: absolute; left: 50%; top: -14px;
   transform: translateX(-50%); font-size: 10px; font-weight: 700;
-  color: #1f2328; white-space: nowrap; z-index: 2; }
+  color: #e8ecf1; white-space: nowrap; z-index: 2; }
 .pred-search { display: flex; flex-wrap: wrap; gap: 8px;
   align-items: center; margin: 12px 0 4px; }
 .pred-search input.filter { flex: 1; min-width: 200px; }
 .pred-search button { padding: 6px 14px; font-size: 14px;
-  border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
+  border: 1px solid #232b36; border-radius: 6px; background: #11161d;
   cursor: pointer; }
-.pred-search button:hover { background: #eaeef2; }
-.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+.pred-search button:hover { background: #232b36; }
+.past-detail-card { background: #11161d; border: 1px solid #232b36;
   border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
 .past-detail-card h4 { margin: 0 0 6px; }
 .past-detail-card p { margin: 6px 0; }
@@ -4215,22 +4218,22 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
    across on desktop. Bigger tap targets, a short description,
    and an arrow so each card reads as a place to go. */
 .hub-intro { font-size: 13px; font-weight: 700; letter-spacing: .04em;
-  text-transform: uppercase; color: #656d76; margin: 16px 0 8px; }
+  text-transform: uppercase; color: #9aa7b4; margin: 16px 0 8px; }
 .hub-cards { display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px; margin: 0 0 8px; }
 a.hub-card { display: flex; flex-direction: column; min-height: 96px;
-  border: 1px solid #d0d7de; border-radius: 12px; padding: 14px;
-  text-decoration: none; color: #1f2328; background: #fff;
+  border: 1px solid #232b36; border-radius: 12px; padding: 14px;
+  text-decoration: none; color: #e8ecf1; background: #11161d;
   box-shadow: 0 1px 2px rgba(31, 35, 40, .06); }
-a.hub-card:hover { background: #eef4ff; border-color: #0969da; }
-a.hub-card:active { background: #dbeafe; }
+a.hub-card:hover { background: #16202e; border-color: #7ee787; }
+a.hub-card:active { background: #0f2a1a; }
 a.hub-card strong { display: block; font-size: 17px; line-height: 1.25;
-  color: #0969da; margin-bottom: 4px; }
+  color: #7ee787; margin-bottom: 4px; }
 a.hub-card span.hub-desc { font-size: 13px; line-height: 1.4;
-  color: #656d76; }
+  color: #9aa7b4; }
 a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
-  font-size: 13px; font-weight: 700; color: #0969da; }
+  font-size: 13px; font-weight: 700; color: #7ee787; }
 @media (min-width: 700px) {
   .hub-cards { grid-template-columns: repeat(3, 1fr); gap: 12px; }
   a.hub-card { min-height: 110px; }
@@ -4244,60 +4247,60 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
    The long explanations live in a Notes section at the bottom.
    .lede is that one line. .stat-cards is the row of big numbers
    on the Paper Portfolio page, with the bankroll chart under it. */
-.lede { font-size: 15px; color: #1f2328; margin: 6px 0 12px; }
-.lede-note { font-size: 14px; color: #7a4a00; margin: -6px 0 12px; }
+.lede { font-size: 15px; color: #e8ecf1; margin: 6px 0 12px; }
+.lede-note { font-size: 14px; color: #ffd479; margin: -6px 0 12px; }
 .stat-cards { display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 10px; margin: 12px 0; }
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
-.stat-card { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; }
+.stat-card { border: 1px solid #232b36; border-radius: 12px;
+  padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
   letter-spacing: .04em; text-transform: uppercase;
-  color: #656d76; }
+  color: #9aa7b4; }
 .stat-card .stat-value { font-size: 26px; font-weight: 700;
   line-height: 1.2; margin-top: 2px;
   font-variant-numeric: tabular-nums; }
-.stat-card .stat-sub { font-size: 13px; color: #656d76; }
-.stat-card .stat-value.down { color: #b42318; }
-.stat-card .stat-value.up { color: #1a7f37; }
-.bankroll-chart { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; margin: 12px 0;
+.stat-card .stat-sub { font-size: 13px; color: #9aa7b4; }
+.stat-card .stat-value.down { color: #ff6b5e; }
+.stat-card .stat-value.up { color: #2fd673; }
+.bankroll-chart { border: 1px solid #232b36; border-radius: 12px;
+  padding: 12px 14px; background: #11161d; margin: 12px 0;
   position: relative; }
-.daily-chart { border: 1px solid #d0d7de; border-radius: 12px;
-  padding: 12px 14px; background: #fff; margin: 12px 0; }
+.daily-chart { border: 1px solid #232b36; border-radius: 12px;
+  padding: 12px 14px; background: #11161d; margin: 12px 0; }
 .daily-chart h3 { margin: 0 0 8px; }
 .daily-chart svg { display: block; width: 100%; height: auto; }
-.bankroll-tip { position: absolute; background: #1f2328;
-  color: #fff; padding: 6px 10px; border-radius: 6px;
+.bankroll-tip { position: absolute; background: #e8ecf1;
+  color: #0b0e13; padding: 6px 10px; border-radius: 6px;
   font-size: 13px; white-space: nowrap; pointer-events: none;
   z-index: 10; transform: translate(-50%, -100%);
   box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .bankroll-chart .chart-title { font-size: 13px; font-weight: 700;
-  color: #656d76; margin: 0 0 4px; }
+  color: #9aa7b4; margin: 0 0 4px; }
 .trail-switch { display: flex; flex-wrap: wrap; gap: 4px;
   margin: 0 0 8px; }
 button.trail-tab { padding: 4px 10px; font-size: 13px;
-  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  border: 1px solid #232b36; border-radius: 999px; background: #11161d;
   cursor: pointer; }
-button.trail-tab.active { background: #1f2328; color: #fff;
-  border-color: #1f2328; }
+button.trail-tab.active { background: #e8ecf1; color: #0b0e13;
+  border-color: #e8ecf1; }
 .bankroll-chart svg { display: block; width: 100%; height: auto; }
-.bankroll-chart .chart-hint { font-size: 13px; color: #656d76;
+.bankroll-chart .chart-hint { font-size: 13px; color: #9aa7b4;
   margin: 8px 0 0; }
 .bankroll-dot { cursor: pointer; }
-.bankroll-dot:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.bankroll-dot:focus { outline: 2px solid #7ee787; outline-offset: 2px; }
 .bankroll-night { margin-top: 12px; }
 .bankroll-night h4 { margin: 0 0 6px; font-size: 14px; }
-.bankroll-night td.won { color: #1a7f37; font-weight: 700; }
-.bankroll-night td.lost { color: #b42318; font-weight: 700; }
-.site-notes { margin-top: 28px; border-top: 1px solid #d0d7de;
+.bankroll-night td.won { color: #2fd673; font-weight: 700; }
+.bankroll-night td.lost { color: #ff6b5e; font-weight: 700; }
+.site-notes { margin-top: 28px; border-top: 1px solid #232b36;
   padding-top: 4px; }
 .site-notes summary { cursor: pointer; font-weight: 700;
-  font-size: 15px; padding: 10px 0 4px; color: #1f2328; }
+  font-size: 15px; padding: 10px 0 4px; color: #e8ecf1; }
 .site-notes .subtitle { margin-top: 8px; }
-tr.detail td { background: #fff; padding: 10px 14px; cursor: default; }
+tr.detail td { background: #11161d; padding: 10px 14px; cursor: default; }
 .detail-box { margin-bottom: 8px; }
 table.gamelog { font-size: 13px; width: auto; margin: 0; }
 table.gamelog th, table.gamelog td { padding: 2px 10px; }
@@ -4306,19 +4309,19 @@ table.gamelog td:nth-child(n+3) { text-align: right; }
 table.roster { font-size: 13px; width: auto; margin: 0; }
 table.roster th, table.roster td { padding: 2px 10px; }
 table.roster td:nth-child(n+3) { text-align: right; }
-a.team-link, a.team-page-link { color: #0969da; text-decoration: none; }
+a.team-link, a.team-page-link { color: #7ee787; text-decoration: none; }
 a.team-link:hover, a.team-page-link:hover { text-decoration: underline; }
 .conftabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; }
 button.conf-tab { padding: 3px 9px; font-size: 12px;
-  border: 1px solid #d0d7de; border-radius: 999px; background: #fff;
+  border: 1px solid #232b36; border-radius: 999px; background: #11161d;
   cursor: pointer; }
-button.conf-tab.active { background: #1f2328; color: #fff;
-  border-color: #1f2328; }
+button.conf-tab.active { background: #e8ecf1; color: #0b0e13;
+  border-color: #e8ecf1; }
 table.preds { font-size: 14px; }
 table.preds td:nth-child(n+3) { text-align: right;
   font-variant-numeric: tabular-nums; }
 input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
-  border: 1px solid #d0d7de; border-radius: 6px; margin: 4px 0; }
+  border: 1px solid #232b36; border-radius: 6px; margin: 4px 0; }
 .leaders { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .leaders table { font-size: 15px; }
 .leaders td:nth-child(n+3) { text-align: right; }
@@ -4336,13 +4339,13 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   body { padding-top: 16px; }
   h1 { font-size: 1.7em; }
 }
-.note { color: #656d76; font-size: 14px; }
-.datestamp { color: #656d76; font-size: 14px; margin: 4px 0 0; }
+.note { color: #9aa7b4; font-size: 14px; }
+.datestamp { color: #9aa7b4; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
-.warn { background: #fff8e6; border: 1px solid #e3b341; padding: 10px 14px;
+.warn { background: #2a2113; border: 1px solid #e3b341; padding: 10px 14px;
   border-radius: 6px; }
-footer { margin-top: 48px; color: #656d76; font-size: 14px;
-  border-top: 1px solid #d0d7de; padding-top: 16px; }
+footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
+  border-top: 1px solid #232b36; padding-top: 16px; }
 """
 
 JS = """
@@ -4657,9 +4660,9 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
         function barRow(label, pctH, color) {
           var side = pctH >= 50 ? g[4] : g[3];
           var share = pctH >= 50 ? pctH : 100 - pctH;
-          return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:48px;font-weight:700">' + label + '</span><div style="flex:1;height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + share.toFixed(0) + '%;background:' + color + '"></div></div><b>' + share.toFixed(0) + '%</b><span>on ' + esc(side) + '</span></div>';
+          return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:48px;font-weight:700">' + label + '</span><div style="flex:1;height:10px;background:#232b36;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + share.toFixed(0) + '%;background:' + color + '"></div></div><b>' + share.toFixed(0) + '%</b><span>on ' + esc(side) + '</span></div>';
         }
-        html += '<div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px;padding:10px;margin:8px 0">' + barRow('Bets', betsH, '#c0392b') + barRow('Money', moneyH, '#2a7a3b') + '<p style="color:#656d76;font-size:13px;margin:6px 0 0">Spread splits, not moneyline.</p></div>';
+        html += '<div style="background:#11161d;border:1px solid #232b36;border-radius:8px;padding:10px;margin:8px 0">' + barRow('Bets', betsH, '#ff6b5e') + barRow('Money', moneyH, '#2fd673') + '<p style="color:#9aa7b4;font-size:13px;margin:6px 0 0">Spread splits, not moneyline.</p></div>';
       }
       var bHtml = "";
       var modelH = -margin;
@@ -4667,7 +4670,7 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
       var pinV = g[21], mornV = g[22];
       function bullet(kind, text) {
         var mark = kind === "good" ? "\u2713" : kind === "bad" ? "\u2717" : "\u2022";
-        var col = kind === "good" ? "#2a7a3b" : kind === "bad" ? "#c0392b" : "#656d76";
+        var col = kind === "good" ? "#2fd673" : kind === "bad" ? "#ff6b5e" : "#9aa7b4";
         return '<div style="padding:2px 0"><span style="color:' + col + ';font-weight:700">' + mark + "</span> " + text + "</div>";
       }
       if (betsH !== null && moneyH !== null && mktH !== null && mktH !== undefined) {
