@@ -404,7 +404,28 @@ _push_git() {
     return 0
   fi
   git commit -m "Daily update $today: $games games"
-  git push origin main
+  # Dec 9, 2026 push race fix: Betting data runs at the same
+  # 6:30 AM cron and pushed first, so this push was rejected
+  # and the whole build was discarded. Pull with rebase and
+  # retry, up to 3 attempts, before giving up. The files this
+  # job touches are disjoint from betting history, so a rebase
+  # should be clean.
+  local attempt
+  attempt=1
+  while [ $attempt -le 3 ]; do
+    if git push origin main; then
+      return 0
+    fi
+    if [ $attempt -eq 3 ]; then
+      echo "git push failed after 3 attempts, stopping"
+      return 1
+    fi
+    echo "push attempt $attempt failed, pulling with rebase and retrying"
+    git pull --rebase origin main || { echo "rebase failed, stopping"; return 1; }
+    sleep 10
+    attempt=$((attempt + 1))
+  done
+  return 1
 }
 
 if [ "$PLAN_PUSH" -eq 1 ]; then
