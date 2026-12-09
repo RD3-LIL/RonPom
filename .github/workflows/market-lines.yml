@@ -23,9 +23,16 @@
 #   again after noon). Ratings are NOT
 #   rebuilt (data/games_2026_27.json is restored from cache
 #   as the morning run left it), no games are fetched, no
-#   scoring runs, no site build runs. The next morning's
-#   daily run scores the games and rebuilds the site, using
-#   the latest predictions file before tipoff.
+#   scoring runs. The next morning's
+#   daily run scores the games and rebuilds the whole site,
+#   using the latest predictions file before tipoff.
+# - Dec 9, 2026, Ron: the Predictions page must refresh
+#   whenever new data lands, not only on the 6:30 AM daily
+#   build. So after the lines refresh, this job rebuilds
+#   predictions.html alone (build_page.py --predictions-only,
+#   about 40 seconds) and pushes it when the substance
+#   changed. The Built timestamp changes on every build, so
+#   the comparison ignores the "Built ..." line.
 # - Pushes ONLY data/predictions_YYYY_MM_DD.csv, and only
 #   when the substance changed (games + lines, ignoring
 #   market_captured_at, same canon hash as daily_update.sh).
@@ -200,8 +207,50 @@ jobs:
               exit 1
             fi
             echo "push attempt $attempt failed, pulling with rebase and retrying"
-            git pull --rebase origin main || exit 1
+            git pull --rebase --autostash origin main || exit 1
             sleep 10
             attempt=$((attempt + 1))
           done
           echo "pushed market-lines refresh for $TODAY"
+
+      - name: Rebuild Predictions page and push if changed
+        run: |
+          set -euo pipefail
+          # Dec 9, 2026, Ron: the Predictions page must refresh
+          # whenever new data lands, not only on the 6:30 AM
+          # daily build. Rebuild predictions.html alone (about
+          # 40 seconds) and push it when the substance changed.
+          # The Built timestamp changes on every build, so the
+          # comparison ignores the "Built ..." line. This step
+          # runs even when the lines step found no change, so a
+          # fresh betting grab from the noon run still reaches
+          # the page.
+          if [ ! -f data/games_2026_27.json ]; then
+            echo "WARNING: data/games_2026_27.json missing after cache restore (cold cache), skipping predictions rebuild; daily build will catch up"
+            exit 0
+          fi
+          python3 build_page.py --predictions-only
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git show HEAD:predictions.html > /tmp/pred_before.html 2>/dev/null || touch /tmp/pred_before.html
+          if diff <(grep -vi "built " /tmp/pred_before.html) <(grep -vi "built " predictions.html) > /dev/null; then
+            echo "no substantive change to predictions.html, nothing pushed"
+            exit 0
+          fi
+          git add predictions.html
+          git commit -m "Predictions refresh $(date -u +%Y-%m-%dT%H%MZ)"
+          attempt=1
+          while [ $attempt -le 3 ]; do
+            if git push origin main; then
+              break
+            fi
+            if [ $attempt -eq 3 ]; then
+              echo "git push failed after 3 attempts"
+              exit 1
+            fi
+            echo "push attempt $attempt failed, pulling with rebase and retrying"
+            git pull --rebase --autostash origin main || exit 1
+            sleep 10
+            attempt=$((attempt + 1))
+          done
+          echo "pushed predictions refresh"
