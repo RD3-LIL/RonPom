@@ -60,7 +60,13 @@ name: Betting data collection
 
 on:
   schedule:
-    - cron: "30 12 * * *"
+    # Dec 9, 2026 push race fix: the morning grab was 12:30 UTC,
+    # the same time as Daily update, and it pushed first while
+    # Daily update was still building, so Daily update was
+    # rejected. Morning grab is now 12:00 UTC (6:00 AM CST),
+    # so it finishes before Daily update starts at 12:30 UTC
+    # and the daily build includes the fresh betting data.
+    - cron: "0 12 * * *"
     - cron: "0 18 * * *"
     - cron: "30 23 * * *"
   workflow_dispatch:
@@ -69,7 +75,10 @@ permissions:
   contents: write
 
 concurrency:
-  group: ronpom-betting-data
+  # Dec 9, 2026 push race fix: shared with Daily update,
+  # Market lines, and Shot profiles, so GitHub queues pushes
+  # to main instead of running them in parallel.
+  group: ronpom-push
   cancel-in-progress: false
 
 jobs:
@@ -106,5 +115,21 @@ jobs:
             exit 0
           fi
           git commit -m "Betting data $(date -u +%Y-%m-%dT%H%MZ)"
-          git push origin main
+          # Dec 9, 2026 push race fix: pull with rebase and
+          # retry up to 3 times instead of failing on a
+          # rejected push.
+          attempt=1
+          while [ $attempt -le 3 ]; do
+            if git push origin main; then
+              break
+            fi
+            if [ $attempt -eq 3 ]; then
+              echo "git push failed after 3 attempts"
+              exit 1
+            fi
+            echo "push attempt $attempt failed, pulling with rebase and retrying"
+            git pull --rebase origin main || exit 1
+            sleep 10
+            attempt=$((attempt + 1))
+          done
           echo "pushed betting data"
