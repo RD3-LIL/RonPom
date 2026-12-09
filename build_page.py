@@ -1506,6 +1506,21 @@ def _spread_banner_html():
             f"{len(recent)} games with a line, "
             f"{_fmt_date(start_ds)}-{_fmt_date(latest)}"
             f"{small}</div></div>")
+    # Dec 9, 2026, Ron: a third card, Yesterday, the latest
+    # scored day only, so the banner answers how we did
+    # the day before. One day is a tiny sample, it is just
+    # the most recent result, not a finding.
+    yesterday = [r for r in all_spread if r["game_date"] == latest]
+    yesterday_card = ""
+    if yesterday:
+        y_wins = sum(int(_cover(r)) for r in yesterday)
+        y_rate = y_wins / len(yesterday)
+        yesterday_card = (
+            "<div class=\"stat-card\"><div class=\"stat-label\">"
+            f"Yesterday, {_fmt_date(latest)}</div>"
+            f"<div class=\"stat-value\">{y_rate:.1%}</div>"
+            f"<div class=\"stat-sub\">{y_wins} of "
+            f"{len(yesterday)} games with a line</div></div>")
     return (
         "<div class=\"stat-cards\">"
         "<div class=\"stat-card\"><div class=\"stat-label\">"
@@ -1513,7 +1528,7 @@ def _spread_banner_html():
         f"<div class=\"stat-value\">{all_rate:.1%}</div>"
         f"<div class=\"stat-sub\">{all_wins} of {len(all_spread)} "
         "games with a line</div></div>"
-        + recent_card +
+        + recent_card + yesterday_card +
         "</div>"
         "<p class=\"note\">All spread picks means the "
         "final score landed on our side of the Vegas line, "
@@ -1523,7 +1538,8 @@ def _spread_banner_html():
         f"{all_rate:.1%} on {len(all_spread)} games "
         f"is {sig_txt}. No proven edge yet. The last 7 days "
         "card is the same measure over a small recent sample, "
-        "not a finding on its own.</p>")
+        "and the Yesterday card is just the latest day, one "
+        "day is not a finding on its own.</p>")
 
 
 def _daily_spread_chart_html():
