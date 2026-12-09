@@ -6,8 +6,7 @@
 #
 # What it does:
 # - Runs free-odds-test/collect_betting.py 3 times a day, at
-#   6:30 AM, noon, and 5:30 PM Chicago, to build history before
-#   anything goes live on the site.
+#   6:00 AM, noon, and 5:30 PM Chicago.
 # - Playbook splits: 1 call per grab, bet % + money % for spread,
 #   moneyline, total, plus the line. Raw file saved, ~57 KB.
 # - PropLine: 1 call per grab, Pinnacle + DraftKings/FanDuel/
@@ -15,7 +14,16 @@
 #   NEVER saved raw. Only the slim extract (~50 KB) is saved.
 # - Commits only data/betting-history/playbook_splits/ and
 #   data/betting-history/propline/, and only when a new file
-#   was written. Nothing goes live to the site in this job.
+#   was written.
+# - Dec 9, 2026, Ron: the Predictions page must refresh
+#   whenever new data lands, not only on the 6:30 AM daily
+#   build. So after the betting commit, this job rebuilds
+#   predictions.html alone (build_page.py --predictions-only,
+#   about 40 seconds) and pushes it when the substance
+#   changed. The pipeline state cache is restored first so
+#   the rebuild has the games and players files; if the
+#   cache is cold the rebuild is skipped, the betting data
+#   is already pushed, and the daily build catches up.
 #
 # Limits, and will we hit them? No, if this stays as written:
 # - Playbook free: 500 requests/month, no card. This job uses
@@ -36,8 +44,8 @@
 # in logs. The collector reads them only from the environment.
 #
 # Schedule (UTC cron, local time shifts with daylight time):
-# - 12:30, 18:00, 23:30 UTC. That is 6:30 AM, noon, and 5:30 PM
-#   CST in winter (Chicago UTC-6), and 7:30 AM, 1:00 PM, and
+# - 12:00, 18:00, 23:30 UTC. That is 6:00 AM, noon, and 5:30 PM
+#   CST in winter (Chicago UTC-6), and 7:00 AM, 1:00 PM, and
 #   6:30 PM CDT in summer (Chicago UTC-5).
 # - Same times as the market-lines grabs, so morning/noon/
 #   evening movement can be compared to the ESPN line.
@@ -84,7 +92,7 @@ concurrency:
 jobs:
   collect-betting:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4
@@ -93,6 +101,28 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Restore pipeline state
+        id: state-cache
+        uses: actions/cache/restore@v4
+        with:
+          # Same full list as daily-update.yml and
+          # market-lines.yml, so the predictions rebuild below
+          # has the games and players files. Dec 8, 2026 fix:
+          # restoring only the small files came back empty.
+          path: |
+            data/parsed
+            data/fetch_state.json
+            data/games_2024_25.json
+            data/games_2025_26.json
+            data/games_2026_27.json
+            data/players_2025_26.json
+            data/players_2026_27.json
+            data/teams.json
+            data/raw/summary
+          key: ronpom-state-v1-${{ github.run_id }}
+          restore-keys: |
+            ronpom-state-v1-
 
       - name: Collect Playbook splits and PropLine Pinnacle
         env:
@@ -128,8 +158,47 @@ jobs:
               exit 1
             fi
             echo "push attempt $attempt failed, pulling with rebase and retrying"
-            git pull --rebase origin main || exit 1
+            git pull --rebase --autostash origin main || exit 1
             sleep 10
             attempt=$((attempt + 1))
           done
           echo "pushed betting data"
+
+      - name: Rebuild Predictions page and push if changed
+        run: |
+          set -euo pipefail
+          # Dec 9, 2026, Ron: the Predictions page must refresh
+          # whenever new data lands, not only on the 6:30 AM
+          # daily build. Rebuild predictions.html alone (about
+          # 40 seconds) and push it when the substance changed.
+          # The Built timestamp changes on every build, so the
+          # comparison ignores the "Built ..." line.
+          if [ ! -f data/games_2026_27.json ]; then
+            echo "WARNING: data/games_2026_27.json missing after cache restore (cold cache), skipping predictions rebuild; daily build will catch up"
+            exit 0
+          fi
+          python3 build_page.py --predictions-only
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git show HEAD:predictions.html > /tmp/pred_before.html 2>/dev/null || touch /tmp/pred_before.html
+          if diff <(grep -vi "built " /tmp/pred_before.html) <(grep -vi "built " predictions.html) > /dev/null; then
+            echo "no substantive change to predictions.html, nothing pushed"
+            exit 0
+          fi
+          git add predictions.html
+          git commit -m "Predictions refresh $(date -u +%Y-%m-%dT%H%MZ)"
+          attempt=1
+          while [ $attempt -le 3 ]; do
+            if git push origin main; then
+              break
+            fi
+            if [ $attempt -eq 3 ]; then
+              echo "git push failed after 3 attempts"
+              exit 1
+            fi
+            echo "push attempt $attempt failed, pulling with rebase and retrying"
+            git pull --rebase --autostash origin main || exit 1
+            sleep 10
+            attempt=$((attempt + 1))
+          done
+          echo "pushed predictions refresh"
