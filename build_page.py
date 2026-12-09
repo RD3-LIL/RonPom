@@ -5258,6 +5258,24 @@ def main():
     logs for the seasons it shows. Guarded so importing this
     module does not rebuild the whole site.
     """
+    if "--predictions-only" in sys.argv:
+        # Dec 9, 2026, Ron: the Predictions page must refresh
+        # whenever new data lands (betting grabs, market lines),
+        # not only on the 6:30 AM daily build. The intraday
+        # workflows call this instead of the full build.
+        # season_section fills LOGS / LOG_IDX / TEAM_SEASONS,
+        # which the matchup detail panels need for recent form
+        # and key players, so it runs first even though its
+        # ratings table is discarded here.
+        season_section("2026-27", CONF_BY_ID)
+        predictions = predictions_section()
+        nav_only = (f"<h1>College Ratings</h1>\n"
+                    f"<p class=\"datestamp\">{DATASTAMP}</p>\n"
+                    f"{_nav_html()}")
+        _write_page("predictions.html", "Predictions",
+                    nav_only + predictions,
+                    logs_seasons=())
+        return 0
     sections = {s: season_section(s, CONF_BY_ID)
                 for s in DISPLAY_SEASONS}
     top_players = top_players_section()
