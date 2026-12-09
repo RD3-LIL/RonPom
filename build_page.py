@@ -1912,6 +1912,43 @@ def _betting_name_matches(short, full):
     return tok in f
 
 
+def _betting_flip_playbook(game):
+    """Flip a Playbook game listed with home/away swapped back
+    to the prediction row's home perspective. Neutral-site
+    games are often listed that way in the books: Dec 9, 2026,
+    Duquesne @ Robert Morris, both Playbook and PropLine list
+    Duquesne as home, even though Robert Morris is the home
+    team in our data. Without this flip the site reads the
+    market line backwards (the Market tile showed -9.5 for a
+    game the market had Duquesne by 9.5), the Bets and Money
+    bars name the wrong side, and the grade compares Pinnacle
+    against a flipped market, so it claimed Pinnacle was
+    moving towards our model when it was further away than
+    the market. Returns a copy with home/away swapped in the
+    lines and the splits; totals are symmetric and unchanged.
+    PropLine events are NOT flipped here: the Pinnacle line
+    is flipped where it is read (_betting_html,
+    _matchup_summary_html, _betting_pinnacle), because the
+    slim file stores only ml_home and a swap would lose it."""
+    import copy as _copy
+    g = _copy.deepcopy(game)
+    lines = g.get("lines") or {}
+    for _key in ("spread", "moneyline"):
+        _sub = lines.get(_key) or {}
+        if "home" in _sub and "away" in _sub:
+            _sub["home"], _sub["away"] = _sub["away"], _sub["home"]
+    splits = g.get("splits") or {}
+    for _sub in splits.values():
+        for _part in ("bets", "money"):
+            _d = (_sub or {}).get(_part) or {}
+            if "homePercent" in _d and "awayPercent" in _d:
+                _d["homePercent"], _d["awayPercent"] = (
+                    _d["awayPercent"], _d["homePercent"])
+    _ht, _at = g.get("homeTeamName"), g.get("awayTeamName")
+    g["homeTeamName"], g["awayTeamName"] = _at, _ht
+    return g
+
+
 def _load_betting():
     """Latest Playbook splits list + PropLine slim list.
     Returns (playbook_list, propline_list, timestamp). Cached."""
@@ -1957,7 +1994,9 @@ def _betting_for(r):
             break
         if (_betting_name_matches(hs, at)
                 and _betting_name_matches(aws, ht)):
-            game = g
+            # Book lists the game swapped (neutral site):
+            # flip it back to our home perspective.
+            game = _betting_flip_playbook(g)
             break
     ev = None
     for e in pp:
@@ -2001,13 +2040,18 @@ def _betting_morning_line(r, game):
         return None, None
     for g in first:
         ht, at = g.get("homeTeamName", ""), g.get("awayTeamName", "")
-        if ((_betting_name_matches(hs, ht)
-                and _betting_name_matches(aws, at))
-                or (_betting_name_matches(hs, at)
-                    and _betting_name_matches(aws, ht))):
+        if (_betting_name_matches(hs, ht)
+                and _betting_name_matches(aws, at)):
             line = (g.get("lines") or {}).get("spread") or {}
             if line.get("home") is not None:
                 return float(line["home"]), files[0].stem
+        if (_betting_name_matches(hs, at)
+                and _betting_name_matches(aws, ht)):
+            # Book lists the game swapped (neutral site):
+            # the morning line flips sign with it.
+            line = (g.get("lines") or {}).get("spread") or {}
+            if line.get("home") is not None:
+                return -float(line["home"]), files[0].stem
     return None, None
 
 
@@ -2051,11 +2095,15 @@ def _betting_for_lists(r, pb, pp):
     game = None
     for g in pb:
         ht, at = g.get("homeTeamName", ""), g.get("awayTeamName", "")
-        if ((_betting_name_matches(hs, ht)
-                and _betting_name_matches(aws, at))
-                or (_betting_name_matches(hs, at)
-                    and _betting_name_matches(aws, ht))):
+        if (_betting_name_matches(hs, ht)
+                and _betting_name_matches(aws, at)):
             game = g
+            break
+        if (_betting_name_matches(hs, at)
+                and _betting_name_matches(aws, ht)):
+            # Book lists the game swapped (neutral site):
+            # flip it back to our home perspective.
+            game = _betting_flip_playbook(g)
             break
     ev = None
     for e in pp:
