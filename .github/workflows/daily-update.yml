@@ -92,7 +92,15 @@ permissions:
   contents: write
 
 concurrency:
-  group: ronpom-daily
+  # Dec 9, 2026 push race fix: Daily update, Betting data,
+  # Market lines, and Shot profiles all push to main. They
+  # used separate concurrency groups, so they ran in parallel
+  # and raced to push. Betting data won the race on Dec 9 and
+  # Daily update was rejected. All four now share this one
+  # group, so GitHub queues them instead of running them
+  # at the same time. cancel-in-progress stays false, so a
+  # queued run waits instead of cancelling the running one.
+  group: ronpom-push
   cancel-in-progress: false
 
 jobs:
