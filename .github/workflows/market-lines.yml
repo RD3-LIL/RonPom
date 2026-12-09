@@ -213,30 +213,49 @@ jobs:
           done
           echo "pushed market-lines refresh for $TODAY"
 
-      - name: Rebuild Predictions page and push if changed
+      - name: Rebuild Predictions page
+        id: rebuild-predictions
         run: |
           set -euo pipefail
           # Dec 9, 2026, Ron: the Predictions page must refresh
           # whenever new data lands, not only on the 6:30 AM
           # daily build. Rebuild predictions.html alone (about
-          # 40 seconds) and push it when the substance changed.
+          # 40 seconds). This step only builds and reports
+          # whether the substance changed; the next step
+          # validates the rebuilt page and pushes it, so a bad
+          # build never goes live. This step runs even when the
+          # lines step found no change, so a fresh betting grab
+          # from the noon run still reaches the page.
           # The Built timestamp changes on every build, so the
-          # comparison ignores the "Built ..." line. This step
-          # runs even when the lines step found no change, so a
-          # fresh betting grab from the noon run still reaches
-          # the page.
+          # comparison ignores the "Built ..." line.
           if [ ! -f data/games_2026_27.json ]; then
             echo "WARNING: data/games_2026_27.json missing after cache restore (cold cache), skipping predictions rebuild; daily build will catch up"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           python3 build_page.py --predictions-only
-          git config user.name "github-actions"
-          git config user.email "github-actions@github.com"
           git show HEAD:predictions.html > /tmp/pred_before.html 2>/dev/null || touch /tmp/pred_before.html
           if diff <(grep -vi "built " /tmp/pred_before.html) <(grep -vi "built " predictions.html) > /dev/null; then
-            echo "no substantive change to predictions.html, nothing pushed"
+            echo "no substantive change to predictions.html, nothing to validate or push"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Validate Predictions page and push if changed
+        if: steps.rebuild-predictions.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          # Dec 9, 2026, Ron: auto-check after every build.
+          # validate_predictions.py recomputes predictions.html
+          # from the raw files (banner, grades, bars, bullets,
+          # freshness) without importing build_page.py, so it
+          # cannot share its bugs. A failure here fails the run
+          # BEFORE anything is pushed: the market lines above
+          # already landed, the page just does not go live wrong.
+          python3 validate_predictions.py
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
           git add predictions.html
           git commit -m "Predictions refresh $(date -u +%Y-%m-%dT%H%MZ)"
           attempt=1
