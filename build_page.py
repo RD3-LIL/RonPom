@@ -2155,13 +2155,46 @@ def _betting_grade(r, game, ev, bets_h, money_h, pin, model_h, mkt_h, morning):
     return score, letter, reasons
 
 
+def _betting_bars_html(bets_h, money_h, home, away):
+    """Two bars, Bets % and Money %, spread splits only.
+    Dec 9, 2026, Ron asked for them back: they were in the
+    dark snapshot preview, but the live panel shipped
+    without them. Each bar shows the share on the side
+    with the most bets or money, so a 62% bar means 62% of
+    bets, or money, is on that team. Returns "" when there
+    are no splits for the game."""
+    if bets_h is None or money_h is None:
+        return ""
+
+    def _row(label, pct_h, color):
+        pct = float(pct_h)
+        side = home if pct >= 50 else away
+        share = pct if pct >= 50 else 100 - pct
+        return (
+            f"<div style=\"display:flex;align-items:center;gap:10px;"
+            f"margin:6px 0\"><span style=\"width:48px;font-weight:700\">"
+            f"{label}</span><div style=\"flex:1;height:10px;background:"
+            f"#e5e7eb;border-radius:6px;overflow:hidden\"><div style=\""
+            f"height:100%;width:{share:.0f}%;background:{color}\"></div>"
+            f"</div><b>{share:.0f}%</b><span>on {html.escape(side)}"
+            f"</span></div>")
+
+    return (
+        f"<div style=\"background:#f6f8fa;border:1px solid #d0d7de;"
+        f"border-radius:8px;padding:10px;margin:8px 0\">"
+        f"{_row('Bets', bets_h, '#c0392b')}"
+        f"{_row('Money', money_h, '#2a7a3b')}"
+        f"<p style=\"color:#656d76;font-size:13px;margin:6px 0 0\">"
+        f"Spread splits, not moneyline.</p></div>")
+
+
 def _betting_html(r):
-    """Betting panel, condensed to an overarching signal plus
-    small quick bullets. Each bullet is one line, with a
-    green check if it is good for our prediction, a red X
-    if it is bad, and a grey dot if it is neutral. No
-    paragraphs, no bars, no reasons list. The summary card
-    above already has the grade and the three lines."""
+    """Betting panel: an overarching signal, then the Bets
+    and Money bars, then small quick bullets. Each bullet
+    is one line, with a green check if it is good for our
+    prediction, a red X if it is bad, and a grey dot if it
+    is neutral. No paragraphs, no reasons list. The summary
+    card above already has the grade and the three lines."""
     game, ev, ts = _betting_for(r)
     if not game:
         return ("<p><strong>Betting data:</strong> No betting "
@@ -2209,6 +2242,7 @@ def _betting_html(r):
         }[kind]
         return (f"<div style=\"padding:3px 0\"><span style=\"color:{color};"
                 f"font-weight:700\">{mark}</span> {text}</div>")
+    bars = _betting_bars_html(bets_h, money_h, home, away)
     bullets = []
     # Sharp money / public.
     if bets_h is not None and money_h is not None:
@@ -2259,7 +2293,7 @@ def _betting_html(r):
             bullets.append(_bullet("bad", "Line moved away from our model."))
         else:
             bullets.append(_bullet("neutral", "Line has not moved today."))
-    return signal + "".join(bullets)
+    return signal + bars + "".join(bullets)
 
 
 def _matchup_summary_html(r, pick):
@@ -4605,10 +4639,19 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
         : g[18] === "less" ? "Betting data made us less confident."
         : "Betting data did not change our confidence much.";
       html += "<p><strong>Betting data:</strong> grade " + esc(g[17]) + " (" + g[16] + "/100). " + sig + "</p>";
+      var betsH = g[19], moneyH = g[20];
+      if (betsH !== null && moneyH !== null) {
+        function barRow(label, pctH, color) {
+          var side = pctH >= 50 ? g[4] : g[3];
+          var share = pctH >= 50 ? pctH : 100 - pctH;
+          return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:48px;font-weight:700">' + label + '</span><div style="flex:1;height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + share.toFixed(0) + '%;background:' + color + '"></div></div><b>' + share.toFixed(0) + '%</b><span>on ' + esc(side) + '</span></div>';
+        }
+        html += '<div style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px;padding:10px;margin:8px 0">' + barRow('Bets', betsH, '#c0392b') + barRow('Money', moneyH, '#2a7a3b') + '<p style="color:#656d76;font-size:13px;margin:6px 0 0">Spread splits, not moneyline.</p></div>';
+      }
       var bHtml = "";
       var modelH = -margin;
       var mktH = line;
-      var betsH = g[19], moneyH = g[20], pinV = g[21], mornV = g[22];
+      var pinV = g[21], mornV = g[22];
       function bullet(kind, text) {
         var mark = kind === "good" ? "\u2713" : kind === "bad" ? "\u2717" : "\u2022";
         var col = kind === "good" ? "#2a7a3b" : kind === "bad" ? "#c0392b" : "#656d76";
