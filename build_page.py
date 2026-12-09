@@ -1995,6 +1995,83 @@ def _betting_morning_line(r, game):
     return None, None
 
 
+_BETTING_DAY_CACHE = {}
+
+def _betting_day(day):
+    """Betting snapshots for one game date, for the past-games
+    log. day is YYYYMMDD. Returns (latest Playbook list,
+    latest PropLine list, earliest Playbook list that day).
+    Betting collection started Dec 8, 2026, so earlier dates
+    return empty lists. Cached per date."""
+    if day in _BETTING_DAY_CACHE:
+        return _BETTING_DAY_CACHE[day]
+    iso = f"{day[:4]}-{day[4:6]}-{day[6:8]}"
+    pb_last, pp_last, pb_first = [], [], []
+    try:
+        files = sorted((DATA / "betting-history" /
+                        "playbook_splits").glob(f"{iso}*.json"))
+        if files:
+            pb_first = json.loads(files[0].read_text()).get("data", []) or []
+            pb_last = json.loads(files[-1].read_text()).get("data", []) or []
+    except (OSError, ValueError):
+        pass
+    try:
+        pp_files = sorted((DATA / "betting-history" /
+                           "propline").glob(f"{iso}*.json"))
+        if pp_files:
+            pp_last = json.loads(pp_files[-1].read_text())
+    except (OSError, ValueError):
+        pass
+    out = (pb_last, pp_last, pb_first)
+    _BETTING_DAY_CACHE[day] = out
+    return out
+
+
+def _betting_for_lists(r, pb, pp):
+    """Same team matching as _betting_for, but against the
+    lists passed in, so a past game can use that day's
+    snapshots instead of the latest ones."""
+    hs, aws = r.get("home_short", ""), r.get("away_short", "")
+    game = None
+    for g in pb:
+        ht, at = g.get("homeTeamName", ""), g.get("awayTeamName", "")
+        if ((_betting_name_matches(hs, ht)
+                and _betting_name_matches(aws, at))
+                or (_betting_name_matches(hs, at)
+                    and _betting_name_matches(aws, ht))):
+            game = g
+            break
+    ev = None
+    for e in pp:
+        ht, at = e.get("home_team", ""), e.get("away_team", "")
+        if ((_betting_name_matches(hs, ht)
+                and _betting_name_matches(aws, at))
+                or (_betting_name_matches(hs, at)
+                    and _betting_name_matches(aws, ht))):
+            ev = e
+            break
+    return game, ev
+
+
+def _betting_pinnacle(r, ev):
+    """Pinnacle home spread for one game, flipped to home
+    perspective when PropLine lists the teams the other
+    way round. None when there is no Pinnacle line."""
+    if not ev:
+        return None
+    books = ev.get("books") or {}
+    if "pinnacle" not in books:
+        return None
+    pin = books["pinnacle"].get("spread_home")
+    if pin is None:
+        return None
+    home, away = r.get("home_short", ""), r.get("away_short", "")
+    if (_betting_name_matches(away, ev.get("home_team", ""))
+            and not _betting_name_matches(home, ev.get("home_team", ""))):
+        pin = -pin
+    return pin
+
+
 def _betting_grade(r, game, ev, bets_h, money_h, pin, model_h, mkt_h, morning):
     """One grade for the betting data, for our bet only.
     Our bet is the model side vs the market: whichever team
@@ -2506,12 +2583,54 @@ def _past_games_html():
             int(r["correct_pick"]) if r.get("correct_pick") not in (None, "") else None,
             _f("home_win_prob"),
         ])
+        # Betting log: attach that day's betting data to the
+        # scored game, so the past-games search is also a
+        # searchable log of every bet with its betting data.
+        # Collection started Dec 8, 2026, so earlier games
+        # have no betting data and keep nulls here.
+        bet = [None, None, None, None, None, None, None]
+        gdate = r.get("game_date", "")
+        if gdate >= "20261208":
+            pb_day, pp_day, pb_first = _betting_day(gdate)
+            prow = {"home_short": r.get("home_short", "") or r.get("home", ""),
+                    "away_short": r.get("away_short", "") or r.get("away", ""),
+                    "margin": r.get("margin", "")}
+            game_b, ev_b = _betting_for_lists(prow, pb_day, pp_day)
+            if game_b:
+                sp_b = (game_b.get("splits") or {}).get("spread") or {}
+                bets_b = (sp_b.get("bets") or {}).get("homePercent")
+                money_b = (sp_b.get("money") or {}).get("homePercent")
+                line_b = (game_b.get("lines") or {}).get("spread") or {}
+                mkt_b = line_b.get("home")
+                pin_b = _betting_pinnacle(prow, ev_b)
+                try:
+                    model_b = -float(r["margin"]) if r.get("margin") else None
+                except (TypeError, ValueError):
+                    model_b = None
+                morning_b = None
+                if len(pb_first) and pb_day is not pb_first:
+                    g2, _e2 = _betting_for_lists(prow, pb_first, [])
+                    if g2:
+                        ml = (g2.get("lines") or {}).get("spread") or {}
+                        if ml.get("home") is not None:
+                            morning_b = float(ml["home"])
+                score_b, letter_b, _rs = _betting_grade(
+                    prow, game_b, ev_b, bets_b, money_b, pin_b,
+                    model_b, mkt_b, morning_b)
+                signal_b = ("more" if score_b >= 70 else
+                            "less" if score_b < 50 else "same")
+                bet = [score_b, letter_b, signal_b, bets_b, money_b,
+                       pin_b, morning_b]
+        data[-1].extend(bet)
     payload = json.dumps(data, separators=(",", ":"))
     return (
         "<h3>Past games</h3>"
         "<p class=\"lede\">Search any game played so far this "
         "season. Tap a result to see the final score and how "
-        "we did vs the spread.</p>"
+        "we did vs the spread. Games from Dec 8 onward also "
+        "show the betting data for that game, grade, public "
+        "money, Pinnacle, and line movement, so this is the "
+        "log of every bet with its betting data attached.</p>"
         "<div class=\"pred-search\">"
         "<input id=\"past-search\" class=\"filter\" type=\"search\" "
         "placeholder=\"Search a team, like Illinois or UConn...\" "
@@ -4415,7 +4534,10 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
 // [date, away, home, away_short, home_short, away_score,
 //  home_score, margin, spread, market_spread, close_spread,
 //  effective_source, effective_edge, effective_cover,
-//  correct_pick, home_win_prob]. Shows the latest 20
+//  correct_pick, home_win_prob, bet_score, bet_letter,
+//  bet_signal, bet_bets_h, bet_money_h, bet_pin,
+//  bet_morning]. bet_* are null for games before Dec 8,
+//  2026, when betting collection started. Shows the latest 20
 // matches, latest first. Tap a result for a detail card
 // with the final score and the spread verdict in plain
 // words. No line means no spread result.
@@ -4477,7 +4599,58 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
     html += "<p><strong>Winner pick:</strong> "
       + (correct === 1 ? "correct, we picked " + esc(winner) + "."
         : correct === 0 ? "wrong, we picked " + esc(modelFav) + "."
-        : "unknown.") + "</p></div>";
+        : "unknown.") + "</p>";
+    if (g[16] !== null && g[16] !== undefined) {
+      var sig = g[18] === "more" ? "Betting data made us more confident."
+        : g[18] === "less" ? "Betting data made us less confident."
+        : "Betting data did not change our confidence much.";
+      html += "<p><strong>Betting data:</strong> grade " + esc(g[17]) + " (" + g[16] + "/100). " + sig + "</p>";
+      var bHtml = "";
+      var modelH = -margin;
+      var mktH = line;
+      var betsH = g[19], moneyH = g[20], pinV = g[21], mornV = g[22];
+      function bullet(kind, text) {
+        var mark = kind === "good" ? "\u2713" : kind === "bad" ? "\u2717" : "\u2022";
+        var col = kind === "good" ? "#2a7a3b" : kind === "bad" ? "#c0392b" : "#656d76";
+        return '<div style="padding:2px 0"><span style="color:' + col + ';font-weight:700">' + mark + "</span> " + text + "</div>";
+      }
+      if (betsH !== null && moneyH !== null && mktH !== null && mktH !== undefined) {
+        var gapH = moneyH - betsH;
+        var ourSide = modelH < mktH ? "home" : "away";
+        var publicOur = ourSide === "home" ? betsH : 100 - betsH;
+        var publicSide = betsH >= 50 ? home : away;
+        var publicPct = Math.max(betsH, 100 - betsH);
+        var moneyOnPublic = publicSide === home ? moneyH : 100 - moneyH;
+        if (moneyOnPublic <= publicPct - 10) {
+          bHtml += bullet("good", "We were not with the public, pros were fading " + esc(publicSide) + ".");
+        } else if (moneyOnPublic >= publicPct + 10) {
+          bHtml += bullet("good", "Pros were backing " + esc(publicSide) + ", even heavier than the public.");
+        } else {
+          bHtml += bullet("neutral", "No sharp split, bets and money agreed.");
+        }
+        if (publicOur >= 70) {
+          bHtml += bullet("bad", "Public was crowded on us, " + publicOur.toFixed(0) + "% of bets.");
+        } else if (publicOur <= 30) {
+          bHtml += bullet("good", "We were not with the public, only " + publicOur.toFixed(0) + "% of bets on us.");
+        }
+        if (pinV !== null && pinV !== undefined) {
+          var dPin = Math.abs(pinV - modelH), dMkt = Math.abs(mktH - modelH);
+          if (dPin < dMkt - 1) bHtml += bullet("good", "Pinnacle was moving towards our model.");
+          else if (dPin < dMkt) bHtml += bullet("good", "Pinnacle was a little towards our model.");
+          else if (dPin > dMkt + 0.5) bHtml += bullet("bad", "Pinnacle was further from our model than the market.");
+          else bHtml += bullet("neutral", "Pinnacle was with the market.");
+        }
+        if (mornV !== null && mornV !== undefined) {
+          if (Math.abs(mktH - modelH) < Math.abs(mornV - modelH) - 0.5) bHtml += bullet("good", "Line moved towards our model.");
+          else if (Math.abs(mktH - modelH) > Math.abs(mornV - modelH) + 0.5) bHtml += bullet("bad", "Line moved away from our model.");
+          else bHtml += bullet("neutral", "Line did not move that day.");
+        }
+      }
+      html += bHtml;
+    } else {
+      html += "<p><strong>Betting data:</strong> none, betting collection started Dec 8, 2026.</p>";
+    }
+    html += "</div>";
     detail.innerHTML = html;
     detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -4498,14 +4671,15 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
       results.innerHTML = '<p class="note">No past games match that search.</p>';
       return;
     }
-    var html = '<div class="table-scroll"><table class="preds"><thead><tr><th>Date</th><th>Matchup</th><th>Final</th><th>Model</th><th>Market</th><th>Spread</th></tr></thead><tbody>';
+    var html = '<div class="table-scroll"><table class="preds"><thead><tr><th>Date</th><th>Matchup</th><th>Final</th><th>Model</th><th>Market</th><th>Spread</th><th>Betting</th></tr></thead><tbody>';
     shown.forEach(function (g) {
       var line = g[9] !== null && g[9] !== undefined ? g[9] : g[10];
       var spreadTxt = g[13] === 1 ? "Covered" : (g[13] === 0 ? "Missed" : "-");
       html += '<tr class="pred-row past-row" data-idx="' + games.indexOf(g) + '"><td>'
         + fmtDate(g[0]) + "</td><td>" + esc(g[3]) + " @ " + esc(g[4]) + "</td><td>"
         + g[5] + "-" + g[6] + "</td><td>" + esc(g[8] || "") + "</td><td>"
-        + fmtLine(line) + "</td><td>" + spreadTxt + "</td></tr>";
+        + fmtLine(line) + "</td><td>" + spreadTxt + "</td><td>"
+        + (g[16] !== null && g[16] !== undefined ? esc(g[17]) + " " + g[16] : "-") + "</td></tr>";
     });
     html += "</tbody></table></div>";
     results.innerHTML = html;
