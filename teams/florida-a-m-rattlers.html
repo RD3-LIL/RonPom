@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -279,15 +304,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Florida A&amp;M Rattlers</h1>
 <p class="subtitle">SWAC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
+<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:43 AM CT · 2,072 events, 1,661 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
-<p>Net rank #363 &middot; AdjO 88.1 (#364) &middot; AdjD 117.1 (#331) &middot; Net -29.0 &middot; AdjT 71.1 (#70) &middot; Luck -0.037 (#224) &middot; SOS -3.3 (#265) &middot; NCSOS -3.3 (#271) &middot; 0-9 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#363</span><span class="hero-net">Net -29.0</span><span class="hero-meta">0-9 (D1) &middot; KP #364 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:0%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">88.1 <span class="sub-rank">#364</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:9%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">117.1 <span class="sub-rank">#331</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:81%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">71.1 <span class="sub-rank">#70</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Alex Montes (7.4 PPG, RPR 0.5)<br>Joel Mokweza (1.5 PPG, RPR -0.6)<br>Ben Ndour (4.0 PPG, RPR -0.8)</p><p class="hero-line">Last 5: L L L L L &middot; Worst loss: Florida State Seminoles 69-113 (#47)</p></div>
+<p class="datestamp">Data through Dec 8 games: 2,072 events, 1,661 D1 games used.</p>
+<p>Net rank #363 &middot; AdjO 88.0 (#364) &middot; AdjD 117.3 (#331) &middot; Net -29.2 &middot; AdjT 71.1 (#68) &middot; Luck -0.036 (#222) &middot; SOS -3.7 (#270) &middot; NCSOS -3.7 (#271) &middot; 0-9 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#363</span><span class="hero-net">Net -29.2</span><span class="hero-meta">0-9 (D1) &middot; KP #364 &middot; Data through Dec 8 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:0%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">88.0 <span class="sub-rank">#364</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:9%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">117.3 <span class="sub-rank">#331</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:82%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">71.1 <span class="sub-rank">#68</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Alex Montes (7.4 PPG, RPR 0.5)<br>Joel Mokweza (1.5 PPG, RPR -0.6)<br>Ben Ndour (4.0 PPG, RPR -0.8)</p><p class="hero-line">Last 5: L L L L L &middot; Worst loss: Florida State Seminoles 69-113 (#47)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="florida-state-seminoles.html">Florida State Seminoles</a></td><td>N</td><td>L</td><td>69-113</td></tr>
 <tr><td>11/09</td><td><a href="uab-blazers.html">UAB Blazers</a></td><td>A</td><td>L</td><td>64-92</td></tr>
@@ -307,7 +332,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>Jayden Joseph</td><td>G</td><td>9</td><td>3.8</td><td>54.7</td><td>17.9</td><td>42.0</td><td>-3.9</td></tr>
 <tr><td>Ralph Martino Jr.</td><td>G</td><td>9</td><td>4.9</td><td>72.0</td><td>18.4</td><td>40.0</td><td>-2.3</td></tr>
 <tr><td>Chandler Davis</td><td>G</td><td>10</td><td>3.7</td><td>66.5</td><td>17.6</td><td>38.0</td><td>-1.9</td></tr>
-<tr><td>Antonio Baker Jr.</td><td>G</td><td>4</td><td>12.5</td><td>87.3</td><td>20.2</td><td>34.2</td><td>-2.0</td></tr>
+<tr><td>Antonio Baker Jr.</td><td>G</td><td>4</td><td>12.5</td><td>87.3</td><td>20.2</td><td>34.2</td><td>-1.9</td></tr>
 <tr><td>Assane Mbaye</td><td>C</td><td>10</td><td>1.0</td><td>33.2</td><td>11.5</td><td>31.8</td><td>-2.7</td></tr>
 <tr><td>Tuscan Onuoha</td><td>F</td><td>10</td><td>1.7</td><td>50.7</td><td>16.2</td><td>25.0</td><td>-1.8</td></tr>
 <tr><td>Alex Montes</td><td>G</td><td>5</td><td>7.4</td><td>95.2</td><td>18.9</td><td>24.8</td><td>0.5</td></tr>
@@ -412,7 +437,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 9, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

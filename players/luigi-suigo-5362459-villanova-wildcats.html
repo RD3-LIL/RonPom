@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -319,13 +344,13 @@ table.gamelog { font-size: 13px; }
 <h1>Luigi Suigo</h1>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 <p class="subtitle"><a href="../teams/villanova-wildcats.html">Villanova Wildcats</a>
-&middot; Data through December 7, 2026 (2016 events, 1618 D1 games used)</p>
+&middot; Data through December 8, 2026 (2072 events, 1661 D1 games used)</p>
 <div class="profile-head"><img src="https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5362459.png" alt="Luigi Suigo headshot"><div><div class="bio">C &middot; #19 &middot; 8 GP, 8 GS</div>
-<p>Team Net rank #71 &middot; 26.0 MPG, 57.8% of team minutes</p>
+<p>Team Net rank #73 &middot; 26.0 MPG, 57.8% of team minutes</p>
 <p class="note">Height, weight, and class year are not in the roster data for this player, so they are not shown here.</p></div></div>
 
 <h2>At a glance</h2>
-<div class="stat-grid"><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Our single-number rating for how much a player helps his team, centered so an average player scores about 0 and a star about +3 to +8.">RPR</span></div><div class="value">5.52</div><div class="rank">#14 of 2291 in the NCAA</div><div class="rank-bar"><span style="width:99%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per game.">PPG</span></div><div class="value">14.8</div><div class="rank">#323 of 5227 in the NCAA</div><div class="rank-bar"><span style="width:94%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Rebounds grabbed per game.">RPG</span></div><div class="value">9.2</div><div class="rank">#22 of 5227 in the NCAA</div><div class="rank-bar"><span style="width:100%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Assists per game.">APG</span></div><div class="value">2.6</div><div class="rank">#600 of 5227 in the NCAA</div><div class="rank-bar"><span style="width:89%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points the player produces per 100 possessions he uses, using the simplified formula with no assist credit.">ORtg (approx)</span></div><div class="value">113.3</div><div class="rank">#329 of 2291 in the NCAA</div><div class="rank-bar"><span style="width:86%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per shooting attempt, counting twos, threes, and free throws together.">TS%</span></div><div class="value">67.0%</div><div class="rank">#238 of 2291 in the NCAA</div><div class="rank-bar"><span style="width:90%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Steals per game.">SPG</span></div><div class="value">0.6</div><div class="rank">#2058 of 5227 in the NCAA</div><div class="rank-bar"><span style="width:61%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Blocks per game.">BPG</span></div><div class="value">2.6</div><div class="rank">#13 of 5227 in the NCAA</div><div class="rank-bar"><span style="width:100%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Extra points per game from threes and free throws above league average.">SHARP</span></div><div class="value">-0.11</div><div class="rank">#1356 of 1876 in the NCAA</div><div class="rank-bar"><span style="width:28%"></span></div></div></div>
+<div class="stat-grid"><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Our single-number rating for how much a player helps his team, centered so an average player scores about 0 and a star about +3 to +8.">RPR</span></div><div class="value">5.52</div><div class="rank">#13 of 2279 in the NCAA</div><div class="rank-bar"><span style="width:99%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per game.">PPG</span></div><div class="value">14.8</div><div class="rank">#317 of 5236 in the NCAA</div><div class="rank-bar"><span style="width:94%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Rebounds grabbed per game.">RPG</span></div><div class="value">9.2</div><div class="rank">#25 of 5236 in the NCAA</div><div class="rank-bar"><span style="width:100%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Assists per game.">APG</span></div><div class="value">2.6</div><div class="rank">#604 of 5236 in the NCAA</div><div class="rank-bar"><span style="width:88%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points the player produces per 100 possessions he uses, using the simplified formula with no assist credit.">ORtg (approx)</span></div><div class="value">113.3</div><div class="rank">#314 of 2279 in the NCAA</div><div class="rank-bar"><span style="width:86%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per shooting attempt, counting twos, threes, and free throws together.">TS%</span></div><div class="value">67.0%</div><div class="rank">#237 of 2279 in the NCAA</div><div class="rank-bar"><span style="width:90%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Steals per game.">SPG</span></div><div class="value">0.6</div><div class="rank">#2074 of 5236 in the NCAA</div><div class="rank-bar"><span style="width:60%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Blocks per game.">BPG</span></div><div class="value">2.6</div><div class="rank">#13 of 5236 in the NCAA</div><div class="rank-bar"><span style="width:100%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Extra points per game from threes and free throws above league average.">SHARP</span></div><div class="value">-0.11</div><div class="rank">#1360 of 1880 in the NCAA</div><div class="rank-bar"><span style="width:28%"></span></div></div></div>
 <p class="note">RPR is our own single-number rating, v1.2 centered so an average player scores about 0 and a star about +3 to +8, not KenPom's proprietary kPOY. ORtg (approx) is the simplified approximation (points per 100 possessions used, no assist credit), so it underrates playmakers; read it with %Poss. RPR, ORtg, and TS% ranks are among qualified D1 players (min 2 games, 40% of team minutes); other ranks are among all D1 players with a value for that stat; the bar shows the percentile (100% is best in the country).</p>
 
 <h2>RPR breakdown</h2>
@@ -342,10 +367,10 @@ table.gamelog { font-size: 13px; }
 <p class="note">50-78 FG, 4-13 3P, 14-23 FT. 208 minutes in 8 games. College games are 40 minutes, so per 40 is the standard rate here, not per 36.</p>
 
 <h2>Shooting</h2>
-<div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Share of all field goal attempts made.">FG%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:64.1%"></span><span class="shoot-league" style="left:45.2%"></span></span><span>64.1% (league 45.2%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Share of three point attempts made.">3P%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:30.8%"></span><span class="shoot-league" style="left:33.5%"></span></span><span>30.8% (league 33.5%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Share of free throw attempts made.">FT%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:60.9%"></span><span class="shoot-league" style="left:70.9%"></span></span><span>60.9% (league 70.9%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Field goal percentage adjusted so a three counts more than a two, since it is worth more points.">eFG%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:66.7%"></span><span class="shoot-league" style="left:52.1%"></span></span><span>66.7% (league 52.1%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Points scored per shooting attempt, counting twos, threes, and free throws together.">TS%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:67.0%"></span><span class="shoot-league" style="left:55.9%"></span></span><span>67.0% (league 55.9%)</span></div>
+<div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Share of all field goal attempts made.">FG%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:64.1%"></span><span class="shoot-league" style="left:45.2%"></span></span><span>64.1% (league 45.2%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Share of three point attempts made.">3P%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:30.8%"></span><span class="shoot-league" style="left:33.5%"></span></span><span>30.8% (league 33.5%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Share of free throw attempts made.">FT%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:60.9%"></span><span class="shoot-league" style="left:70.8%"></span></span><span>60.9% (league 70.8%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Field goal percentage adjusted so a three counts more than a two, since it is worth more points.">eFG%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:66.7%"></span><span class="shoot-league" style="left:52.1%"></span></span><span>66.7% (league 52.1%)</span></div><div class="shoot-row"><span><span class="tip" tabindex="0" data-tip="Points scored per shooting attempt, counting twos, threes, and free throws together.">TS%</span></span><span class="shoot-track"><span class="shoot-fill" style="width:67.0%"></span><span class="shoot-league" style="left:55.9%"></span></span><span>67.0% (league 55.9%)</span></div>
 <p class="note">Bars are the player's rate; the grey tick is the league average.</p>
 <div class="comp-chart"><div class="comp-row"><span><span class="tip" tabindex="0" data-tip="Extra points per game from threes and free throws above league average.">SHARP</span></span><span class="comp-track"><span class="comp-center"></span><span class="comp-fill neg" style="width:2.1%"></span></span><span class="comp-value">-0.11</span></div></div>
-<p>SHARP <strong>-0.11</strong>. SHARP counts threes and free throws only, not midrange or layups, and it is points per game added above league average by shooting. Luigi Suigo shoots 30.8% from three on 1.6 attempts per game and 60.9% from the line, against league averages of 33.5% from three and 70.9% from the line.</p>
+<p>SHARP <strong>-0.11</strong>. SHARP counts threes and free throws only, not midrange or layups, and it is points per game added above league average by shooting. Luigi Suigo shoots 30.8% from three on 1.6 attempts per game and 60.9% from the line, against league averages of 33.5% from three and 70.8% from the line.</p>
 
 <h2>Where the points come from</h2>
 <div class="stacked"><span class="stack-2s" style="width:78.0%"></span><span class="stack-3s" style="width:10.2%"></span><span class="stack-ft" style="width:11.9%"></span></div>
@@ -358,7 +383,7 @@ table.gamelog { font-size: 13px; }
 <tr><td>Per game</td><td>0.6</td><td>2.6</td><td>3.2</td><td>6.8</td><td>2.6</td></tr>
 <tr><td>Per 40</td><td>1.0</td><td>4.0</td><td>5.0</td><td>10.4</td><td>4.0</td></tr>
 </tbody></table>
-<p>STL 0.6 per game (#2058 of 5227 in the NCAA) &middot; BLK 2.6 per game (#13 of 5227) &middot; STL+BLK 3.2 per game (#28 of 5227) &middot; DREB 6.8 per game (#16 of 5227).</p>
+<p>STL 0.6 per game (#2074 of 5236 in the NCAA) &middot; BLK 2.6 per game (#13 of 5236) &middot; STL+BLK 3.2 per game (#28 of 5236) &middot; DREB 6.8 per game (#17 of 5236).</p>
 <div class="shoot-row"><span>STL /40</span><span class="shoot-track"><span class="shoot-fill" style="width:32.1%"></span><span class="shoot-league" style="left:49.1%"></span></span><span>1.0 (league 1.5)</span></div><div class="shoot-row"><span>BLK /40</span><span class="shoot-track"><span class="shoot-fill" style="width:100.0%"></span><span class="shoot-league" style="left:23.3%"></span></span><span>4.0 (league 0.7)</span></div><div class="shoot-row"><span>DREB /40</span><span class="shoot-track"><span class="shoot-fill" style="width:86.5%"></span><span class="shoot-league" style="left:38.4%"></span></span><span>10.4 (league 4.6)</span></div>
 <p class="note">Bars are the player's per-40 rate; the grey tick is the league per-40 average. In the v1.2 RPR this defense is worth +1.84 points (STL+BLK above the league per-40 rate, scaled by minutes played) and rebounding adds +1.24.</p>
 <p class="note">Box-score defense only. Steals, blocks, defensive boards and fouls are what the ESPN box scores carry; there is no DRtg, opponent shooting or tracking in this data, so none is shown or invented.</p>
@@ -367,19 +392,19 @@ table.gamelog { font-size: 13px; }
 <p>AST/TO ratio 1.31 &middot; REB per 40 14.2 (OREB 3.8, DREB 10.4). Full defensive line is in the Defense section above.</p>
 
 <h2>Consistency and trending</h2>
-<p>Points per game std dev 8.2 (CV 0.56) &middot; 1 game with 20+ points, 1 with 30+ &middot; Last 7 days: 20.0 PPG in 2 games, trend 5.2 PPG vs season (14.8 PPG).</p>
+<p>Points per game std dev 8.2 (CV 0.56) &middot; 1 game with 20+ points, 1 with 30+ &middot; Last 7 days: - (fewer than 2 games in the last 7 days).</p>
 
 <h2>Game log</h2>
 <div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th><th>MIN</th><th>FG</th><th>PTS</th><th>REB</th><th>AST</th><th>TO</th><th>STL</th><th>BLK</th></tr></thead><tbody><tr><td>12/05</td><td>Saint Joseph&#x27;s Hawks</td><td>N</td><td>W</td><td>74-68</td><td>27</td><td>3-5</td><td>8</td><td>7</td><td>2</td><td>2</td><td>1</td><td>4</td></tr><tr><td>12/01</td><td>Temple Owls</td><td>A</td><td>W</td><td>82-76</td><td>25</td><td>12-14</td><td>32</td><td>9</td><td>1</td><td>2</td><td>0</td><td>1</td></tr><tr><td>11/27</td><td>Kansas Jayhawks</td><td>A</td><td>L</td><td>50-65</td><td>30</td><td>5-13</td><td>13</td><td>8</td><td>1</td><td>5</td><td>1</td><td>3</td></tr><tr><td>11/24</td><td>Coppin State Eagles</td><td>H</td><td>W</td><td>70-52</td><td>23</td><td>7-10</td><td>15</td><td>12</td><td>4</td><td>4</td><td>0</td><td>5</td></tr><tr><td>11/21</td><td>Michigan Wolverines</td><td>H</td><td>W</td><td>79-73</td><td>24</td><td>4-7</td><td>9</td><td>6</td><td>1</td><td>1</td><td>0</td><td>2</td></tr><tr><td>11/17</td><td>Pittsburgh Panthers</td><td>A</td><td>L</td><td>61-81</td><td>22</td><td>3-8</td><td>6</td><td>5</td><td>2</td><td>0</td><td>0</td><td>0</td></tr><tr><td>11/10</td><td>La Salle Explorers</td><td>H</td><td>W</td><td>80-59</td><td>31</td><td>8-12</td><td>19</td><td>12</td><td>5</td><td>0</td><td>1</td><td>2</td></tr><tr><td>11/06</td><td>Holy Cross Crusaders</td><td>H</td><td>W</td><td>95-66</td><td>26</td><td>8-9</td><td>16</td><td>15</td><td>5</td><td>2</td><td>2</td><td>4</td></tr></tbody></table></div>
 <p class="note">Most recent first. FG is made-attempted.</p>
 
 <h2>Teammates on the Villanova Wildcats</h2>
-<ul><li>Tyler Perkins (G, 13.8 PPG, RPR -2.17)</li><li>Devin Royal (F, 13.4 PPG, RPR 1.26)</li><li>Jake Fiegen (G, 11.8 PPG, RPR 1.31)</li><li>Elijah Crawford (G, 6.2 PPG, RPR -1.64)</li><li>Kwame Evans Jr. (F, 9.6 PPG, RPR 0.84)</li><li>Adam Oumiddoch (G, 4.5 PPG, RPR -1.17)</li><li>Darryl Simmons II (G, 3.4 PPG, RPR -1.86)</li><li>Nico Onyekwere (C, 2.6 PPG, RPR 1.81)</li><li>Carter Fisk (G, 2.4 PPG, RPR -0.69)</li><li>Wade Chiddick (G, 1.5 PPG, RPR -0.01)</li><li>Abdou Samb (F, 0.0 PPG, RPR -0.08)</li><li>Brady Muller (G, 0.0 PPG, RPR -0.21)</li></ul><p class="note">Teammates without a link have no profile page: profiles exist for players on top-25 teams, in the top 150 by RPR, and in the qualified top 25 by RPR.</p>
+<ul><li>Tyler Perkins (G, 13.8 PPG, RPR -2.16)</li><li>Devin Royal (F, 13.4 PPG, RPR 1.26)</li><li>Jake Fiegen (G, 11.8 PPG, RPR 1.31)</li><li>Elijah Crawford (G, 6.2 PPG, RPR -1.64)</li><li>Kwame Evans Jr. (F, 9.6 PPG, RPR 0.84)</li><li>Adam Oumiddoch (G, 4.5 PPG, RPR -1.17)</li><li>Darryl Simmons II (G, 3.4 PPG, RPR -1.86)</li><li>Nico Onyekwere (C, 2.6 PPG, RPR 1.81)</li><li>Carter Fisk (G, 2.4 PPG, RPR -0.69)</li><li>Wade Chiddick (G, 1.5 PPG, RPR -0.01)</li><li>Abdou Samb (F, 0.0 PPG, RPR -0.08)</li><li>Brady Muller (G, 0.0 PPG, RPR -0.21)</li></ul><p class="note">Teammates without a link have no profile page: profiles exist for players on top-25 teams, in the top 150 by RPR, and in the qualified top 25 by RPR.</p>
 
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Data through December 7, 2026
-(2016 events, 1618 D1 games used). Built December 8, 2026. Not affiliated with KenPom.</p>
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Data through December 8, 2026
+(2072 events, 1661 D1 games used). Built December 9, 2026. Not affiliated with KenPom.</p>
 </footer>
 </body>
 </html>

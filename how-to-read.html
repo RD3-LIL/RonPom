@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -278,7 +303,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
+<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:43 AM CT · 2,072 events, 1,661 D1 games used</p>
 <nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="how-to-read"><h2>How to read this</h2>
     <p><strong>Getting around</strong>: the bar at the top links to
     Ratings (the 2026-27 table), Players (player leaders and every
@@ -313,7 +338,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
     only a few games played, the table is still mostly prior plus a few
     blowouts, so teams whose roster turned over sit far from KP, and
     newcomers with no last-season rating at all start from the league
-    average alone. Largest gaps right now: Missouri State Bears ours #242 vs KP #319; Northern Illinois Huskies ours #210 vs KP #153; Belmont Bruins ours #122 vs KP #178; Eastern Washington Eagles ours #283 vs KP #227; Marist Red Foxes ours #265 vs KP #318; Alabama State Hornets ours #343 vs KP #292; Montana Grizzlies ours #281 vs KP #231. One game can also explain a gap on its
+    average alone. Largest gaps right now: Missouri State Bears ours #237 vs KP #319; Idaho Vandals ours #185 vs KP #250; UTSA Roadrunners ours #317 vs KP #257; Belmont Bruins ours #120 vs KP #178; Northern Illinois Huskies ours #211 vs KP #153; Alabama State Hornets ours #348 vs KP #292; Montana Grizzlies ours #287 vs KP #231. One game can also explain a gap on its
     own: Missouri State's Nov 30 loss to Lindenwood is excluded from
     our GP, W-L, and Net because ESPN published a final score but no
     box score, while KP includes it, which is part of why KP has
@@ -363,7 +388,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
     backtest says it predicts worse.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 9, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 <script>var GAME_LOGS = {};</script>
@@ -598,6 +623,177 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
     });
   }
   applyPredSearch();
+})();
+// Past games search: data is the compact JSON in
+// #past-games-data, one array per scored game:
+// [date, away, home, away_short, home_short, away_score,
+//  home_score, margin, spread, market_spread, close_spread,
+//  effective_source, effective_edge, effective_cover,
+//  correct_pick, home_win_prob, bet_score, bet_letter,
+//  bet_signal, bet_bets_h, bet_money_h, bet_pin,
+//  bet_morning]. bet_* are null for games before Dec 8,
+//  2026, when betting collection started. Shows the latest 20
+// matches, latest first. Tap a result for a detail card
+// with the final score and the spread verdict in plain
+// words. No line means no spread result.
+(function () {
+  var input = document.getElementById("past-search");
+  var dataEl = document.getElementById("past-games-data");
+  if (!input || !dataEl) return;
+  var games = [];
+  try { games = JSON.parse(dataEl.textContent || "[]"); } catch (e) { games = []; }
+  var results = document.getElementById("past-results");
+  var detail = document.getElementById("past-detail");
+  var count = document.getElementById("past-count");
+  var clearBtn = document.getElementById("past-clear");
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function fmtDate(ds) {
+    return ds.length === 8 ? ds.slice(4, 6) + "/" + ds.slice(6, 8) : ds;
+  }
+  function fmtLine(v) {
+    if (v === null || v === undefined || v === "") return "-";
+    return (v > 0 ? "+" : "") + Number(v).toFixed(1);
+  }
+  function showDetail(g) {
+    var date = g[0], away = g[1], home = g[2];
+    var awayScore = g[5], homeScore = g[6];
+    var actual = homeScore - awayScore;
+    var margin = g[7];
+    var market = g[9], close = g[10], source = g[11];
+    var effEdge = g[12], effCover = g[13], correct = g[14];
+    var line = market !== null && market !== undefined ? market : close;
+    var lineLabel = market !== null && market !== undefined ? "Morning line"
+      : (close !== null && close !== undefined ? "Close line (backfill)" : "No line");
+    var winner = actual > 0 ? home : away;
+    var modelFav = margin > 0 ? home : away;
+    var modelLine = Math.abs(margin).toFixed(1);
+    var html = '<div class="past-detail-card"><h4>'
+      + esc(away) + " " + awayScore + " at " + esc(home) + " " + homeScore
+      + "</h4><p>" + fmtDate(date) + ". Final score. "
+      + esc(winner) + " won by " + Math.abs(actual) + ".</p>"
+      + "<p>Model: " + esc(modelFav) + " by " + modelLine
+      + " (home win " + Math.round(g[15] * 100) + "%).</p>"
+      + "<p>Market: " + lineLabel + " "
+      + (line !== null && line !== undefined ? fmtLine(line) : "-")
+      + (line !== null && line !== undefined
+        ? ", " + (line > 0 ? esc(home) + " getting " : esc(home) + " favored by ")
+          + Math.abs(line).toFixed(1) : "") + ".</p>";
+    if (line === null || line === undefined || effCover === null || effCover === undefined) {
+      html += "<p><strong>Spread:</strong> no market line, so no spread result.</p>";
+    } else {
+      var covered = effCover === 1;
+      var side = effEdge > 0 ? home : away;
+      html += "<p><strong>Spread: " + (covered ? "covered" : "did not cover")
+        + ".</strong> Model liked " + esc(side) + " by "
+        + Math.abs(effEdge).toFixed(1) + " more than the market, and the actual margin "
+        + "landed on " + (covered ? "that side." : "the other side.") + "</p>";
+    }
+    html += "<p><strong>Winner pick:</strong> "
+      + (correct === 1 ? "correct, we picked " + esc(winner) + "."
+        : correct === 0 ? "wrong, we picked " + esc(modelFav) + "."
+        : "unknown.") + "</p>";
+    if (g[16] !== null && g[16] !== undefined) {
+      var sig = g[18] === "more" ? "Betting data made us more confident."
+        : g[18] === "less" ? "Betting data made us less confident."
+        : "Betting data did not change our confidence much.";
+      html += "<p><strong>Betting data:</strong> grade " + esc(g[17]) + " (" + g[16] + "/100). " + sig + "</p>";
+      var bHtml = "";
+      var modelH = -margin;
+      var mktH = line;
+      var betsH = g[19], moneyH = g[20], pinV = g[21], mornV = g[22];
+      function bullet(kind, text) {
+        var mark = kind === "good" ? "✓" : kind === "bad" ? "✗" : "•";
+        var col = kind === "good" ? "#2a7a3b" : kind === "bad" ? "#c0392b" : "#656d76";
+        return '<div style="padding:2px 0"><span style="color:' + col + ';font-weight:700">' + mark + "</span> " + text + "</div>";
+      }
+      if (betsH !== null && moneyH !== null && mktH !== null && mktH !== undefined) {
+        var gapH = moneyH - betsH;
+        var ourSide = modelH < mktH ? "home" : "away";
+        var publicOur = ourSide === "home" ? betsH : 100 - betsH;
+        var publicSide = betsH >= 50 ? home : away;
+        var publicPct = Math.max(betsH, 100 - betsH);
+        var moneyOnPublic = publicSide === home ? moneyH : 100 - moneyH;
+        if (moneyOnPublic <= publicPct - 10) {
+          bHtml += bullet("good", "We were not with the public, pros were fading " + esc(publicSide) + ".");
+        } else if (moneyOnPublic >= publicPct + 10) {
+          bHtml += bullet("good", "Pros were backing " + esc(publicSide) + ", even heavier than the public.");
+        } else {
+          bHtml += bullet("neutral", "No sharp split, bets and money agreed.");
+        }
+        if (publicOur >= 70) {
+          bHtml += bullet("bad", "Public was crowded on us, " + publicOur.toFixed(0) + "% of bets.");
+        } else if (publicOur <= 30) {
+          bHtml += bullet("good", "We were not with the public, only " + publicOur.toFixed(0) + "% of bets on us.");
+        }
+        if (pinV !== null && pinV !== undefined) {
+          var dPin = Math.abs(pinV - modelH), dMkt = Math.abs(mktH - modelH);
+          if (dPin < dMkt - 1) bHtml += bullet("good", "Pinnacle was moving towards our model.");
+          else if (dPin < dMkt) bHtml += bullet("good", "Pinnacle was a little towards our model.");
+          else if (dPin > dMkt + 0.5) bHtml += bullet("bad", "Pinnacle was further from our model than the market.");
+          else bHtml += bullet("neutral", "Pinnacle was with the market.");
+        }
+        if (mornV !== null && mornV !== undefined) {
+          if (Math.abs(mktH - modelH) < Math.abs(mornV - modelH) - 0.5) bHtml += bullet("good", "Line moved towards our model.");
+          else if (Math.abs(mktH - modelH) > Math.abs(mornV - modelH) + 0.5) bHtml += bullet("bad", "Line moved away from our model.");
+          else bHtml += bullet("neutral", "Line did not move that day.");
+        }
+      }
+      html += bHtml;
+    } else {
+      html += "<p><strong>Betting data:</strong> none, betting collection started Dec 8, 2026.</p>";
+    }
+    html += "</div>";
+    detail.innerHTML = html;
+    detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function render() {
+    var q = input.value.trim().toLowerCase();
+    var matches = games.filter(function (g) {
+      if (q === "") return true;
+      var hay = (g[1] + " " + g[2] + " " + g[3] + " " + g[4] + " " + g[0]).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    var shown = matches.slice(0, 20);
+    if (count) {
+      count.textContent = q === ""
+        ? games.length + " past games, latest 20 shown"
+        : shown.length + " of " + matches.length + " matches";
+    }
+    if (!shown.length) {
+      results.innerHTML = '<p class="note">No past games match that search.</p>';
+      return;
+    }
+    var html = '<div class="table-scroll"><table class="preds"><thead><tr><th>Date</th><th>Matchup</th><th>Final</th><th>Model</th><th>Market</th><th>Spread</th><th>Betting</th></tr></thead><tbody>';
+    shown.forEach(function (g) {
+      var line = g[9] !== null && g[9] !== undefined ? g[9] : g[10];
+      var spreadTxt = g[13] === 1 ? "Covered" : (g[13] === 0 ? "Missed" : "-");
+      html += '<tr class="pred-row past-row" data-idx="' + games.indexOf(g) + '"><td>'
+        + fmtDate(g[0]) + "</td><td>" + esc(g[3]) + " @ " + esc(g[4]) + "</td><td>"
+        + g[5] + "-" + g[6] + "</td><td>" + esc(g[8] || "") + "</td><td>"
+        + fmtLine(line) + "</td><td>" + spreadTxt + "</td><td>"
+        + (g[16] !== null && g[16] !== undefined ? esc(g[17]) + " " + g[16] : "-") + "</td></tr>";
+    });
+    html += "</tbody></table></div>";
+    results.innerHTML = html;
+    results.querySelectorAll("tr.past-row").forEach(function (row) {
+      row.addEventListener("click", function () {
+        showDetail(games[parseInt(row.getAttribute("data-idx"), 10)]);
+      });
+    });
+  }
+  input.addEventListener("input", render);
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      input.value = "";
+      detail.innerHTML = "";
+      render();
+      input.focus();
+    });
+  }
+  render();
 })();
 // Paper Portfolio bankroll chart: switch the top visual
 // between strategies. One line per trail is already in the

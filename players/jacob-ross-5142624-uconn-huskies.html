@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -319,13 +344,13 @@ table.gamelog { font-size: 13px; }
 <h1>Jacob Ross</h1>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 <p class="subtitle"><a href="../teams/uconn-huskies.html">UConn Huskies</a>
-&middot; Data through December 7, 2026 (2016 events, 1618 D1 games used)</p>
+&middot; Data through December 8, 2026 (2072 events, 1661 D1 games used)</p>
 <div class="profile-head"><img src="https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5142624.png" alt="Jacob Ross headshot"><div><div class="bio">F &middot; #13 &middot; 5 GP, 0 GS</div>
-<p>Team Net rank #11 &middot; 2.0 MPG, 3.1% of team minutes</p>
+<p>Team Net rank #11 &middot; 2.0 MPG, 2.8% of team minutes</p>
 <p class="note">Height, weight, and class year are not in the roster data for this player, so they are not shown here.</p></div></div>
-<p class="warn">Small sample: 5 games, 3.1% of team minutes. RPR, ORtg, and TS% ranks on this page are among qualified players only (min 2 games, 40% of team minutes), so a hot few games cannot rank high there; the other ranks are among every D1 player who appeared this season, so a hot few games can rank high. The leaderboards on the main page use a 40% minutes floor for exactly this reason.</p>
+<p class="warn">Small sample: 5 games, 2.8% of team minutes. RPR, ORtg, and TS% ranks on this page are among qualified players only (min 2 games, 40% of team minutes), so a hot few games cannot rank high there; the other ranks are among every D1 player who appeared this season, so a hot few games can rank high. The leaderboards on the main page use a 40% minutes floor for exactly this reason.</p>
 <h2>At a glance</h2>
-<div class="stat-grid"><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Our single-number rating for how much a player helps his team, centered so an average player scores about 0 and a star about +3 to +8.">RPR</span></div><div class="value">-0.09</div><div class="rank">Unranked</div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per game.">PPG</span></div><div class="value">0.4</div><div class="rank">#4799 of 5227 in the NCAA</div><div class="rank-bar"><span style="width:8%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Rebounds grabbed per game.">RPG</span></div><div class="value">0.4</div><div class="rank">#4717 of 5227 in the NCAA</div><div class="rank-bar"><span style="width:10%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Assists per game.">APG</span></div><div class="value">0.0</div><div class="rank">#4434 of 5227 in the NCAA</div><div class="rank-bar"><span style="width:15%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points the player produces per 100 possessions he uses, using the simplified formula with no assist credit.">ORtg (approx)</span></div><div class="value">100.0</div><div class="rank">Unranked</div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per shooting attempt, counting twos, threes, and free throws together.">TS%</span></div><div class="value">50.0%</div><div class="rank">Unranked</div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Steals per game.">SPG</span></div><div class="value">0.0</div><div class="rank">#4218 of 5227 in the NCAA</div><div class="rank-bar"><span style="width:19%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Blocks per game.">BPG</span></div><div class="value">0.0</div><div class="rank">#3220 of 5227 in the NCAA</div><div class="rank-bar"><span style="width:38%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Extra points per game from threes and free throws above league average.">SHARP</span></div><div class="value">-</div><div class="rank">No value in this data</div></div></div>
+<div class="stat-grid"><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Our single-number rating for how much a player helps his team, centered so an average player scores about 0 and a star about +3 to +8.">RPR</span></div><div class="value">-0.09</div><div class="rank">Unranked</div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per game.">PPG</span></div><div class="value">0.4</div><div class="rank">#4820 of 5236 in the NCAA</div><div class="rank-bar"><span style="width:8%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Rebounds grabbed per game.">RPG</span></div><div class="value">0.4</div><div class="rank">#4728 of 5236 in the NCAA</div><div class="rank-bar"><span style="width:10%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Assists per game.">APG</span></div><div class="value">0.0</div><div class="rank">#4456 of 5236 in the NCAA</div><div class="rank-bar"><span style="width:15%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points the player produces per 100 possessions he uses, using the simplified formula with no assist credit.">ORtg (approx)</span></div><div class="value">100.0</div><div class="rank">Unranked</div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Points scored per shooting attempt, counting twos, threes, and free throws together.">TS%</span></div><div class="value">50.0%</div><div class="rank">Unranked</div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Steals per game.">SPG</span></div><div class="value">0.0</div><div class="rank">#4247 of 5236 in the NCAA</div><div class="rank-bar"><span style="width:19%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Blocks per game.">BPG</span></div><div class="value">0.0</div><div class="rank">#3247 of 5236 in the NCAA</div><div class="rank-bar"><span style="width:38%"></span></div></div><div class="stat-card"><div class="label"><span class="tip" tabindex="0" data-tip="Extra points per game from threes and free throws above league average.">SHARP</span></div><div class="value">-</div><div class="rank">No value in this data</div></div></div>
 <p class="note">RPR is our own single-number rating, v1.2 centered so an average player scores about 0 and a star about +3 to +8, not KenPom's proprietary kPOY. ORtg (approx) is the simplified approximation (points per 100 possessions used, no assist credit), so it underrates playmakers; read it with %Poss. RPR, ORtg, and TS% ranks are among qualified D1 players (min 2 games, 40% of team minutes); other ranks are among all D1 players with a value for that stat; the bar shows the percentile (100% is best in the country).</p>
 
 <h2>RPR breakdown</h2>
@@ -358,7 +383,7 @@ table.gamelog { font-size: 13px; }
 <tr><td>Per game</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.2</td><td>0.2</td></tr>
 <tr><td>Per 40</td><td>0.0</td><td>0.0</td><td>0.0</td><td>4.0</td><td>4.0</td></tr>
 </tbody></table>
-<p>STL 0.0 per game (#4218 of 5227 in the NCAA) &middot; BLK 0.0 per game (#3220 of 5227) &middot; STL+BLK 0.0 per game (#4475 of 5227) &middot; DREB 0.2 per game (#4717 of 5227).</p>
+<p>STL 0.0 per game (#4247 of 5236 in the NCAA) &middot; BLK 0.0 per game (#3247 of 5236) &middot; STL+BLK 0.0 per game (#4502 of 5236) &middot; DREB 0.2 per game (#4739 of 5236).</p>
 <div class="shoot-row"><span>STL /40</span><span class="shoot-track"><span class="shoot-fill" style="width:0.0%"></span><span class="shoot-league" style="left:49.1%"></span></span><span>0.0 (league 1.5)</span></div><div class="shoot-row"><span>BLK /40</span><span class="shoot-track"><span class="shoot-fill" style="width:0.0%"></span><span class="shoot-league" style="left:23.3%"></span></span><span>0.0 (league 0.7)</span></div><div class="shoot-row"><span>DREB /40</span><span class="shoot-track"><span class="shoot-fill" style="width:33.3%"></span><span class="shoot-league" style="left:38.4%"></span></span><span>4.0 (league 4.6)</span></div>
 <p class="note">Bars are the player's per-40 rate; the grey tick is the league per-40 average. In the v1.2 RPR this defense is worth -0.11 points (STL+BLK above the league per-40 rate, scaled by minutes played) and rebounding adds +0.02.</p>
 <p class="note">Box-score defense only. Steals, blocks, defensive boards and fouls are what the ESPN box scores carry; there is no DRtg, opponent shooting or tracking in this data, so none is shown or invented.</p>
@@ -374,12 +399,12 @@ table.gamelog { font-size: 13px; }
 <p class="note">Most recent first. FG is made-attempted.</p>
 
 <h2>Teammates on the UConn Huskies</h2>
-<ul><li><a href="silas-demary-jr-5054083-uconn-huskies.html">Silas Demary Jr. (G, 14.5 PPG, RPR 2.91)</a></li><li><a href="jayden-ross-4895753-uconn-huskies.html">Jayden Ross (F, 9.6 PPG, RPR 0.12)</a></li><li><a href="colben-landrew-5292585-uconn-huskies.html">Colben Landrew (F, 10.2 PPG, RPR 0.59)</a></li><li><a href="braylon-mullins-5196916-uconn-huskies.html">Braylon Mullins (G, 17.6 PPG, RPR 0.39)</a></li><li><a href="najai-hines-5292602-uconn-huskies.html">Na&#x27;jai Hines (C, 12.1 PPG, RPR 4.66)</a></li><li><a href="junior-county-5210821-uconn-huskies.html">Junior County (G, 4.1 PPG, RPR -0.73)</a></li><li><a href="oskar-giltay-5312293-uconn-huskies.html">Oskar Giltay (C, 3.4 PPG, RPR 0.76)</a></li><li><a href="nils-machowski-5175080-uconn-huskies.html">Nils Machowski (G, 2.0 PPG, RPR -1.20)</a></li><li><a href="nik-khamenia-5144124-uconn-huskies.html">Nik Khamenia (F, 10.7 PPG, RPR 1.23)</a></li><li><a href="egor-amosov-5455875-uconn-huskies.html">Egor Amosov (F, 1.8 PPG, RPR 0.47)</a></li><li><a href="solo-ball-4895737-uconn-huskies.html">Solo Ball (G, 7.5 PPG, RPR -0.63)</a></li><li><a href="jaye-nash-5060718-uconn-huskies.html">Jaye Nash (G, 0.5 PPG, RPR 0.03)</a></li><li><a href="isaiah-shaw-4896885-uconn-huskies.html">Isaiah Shaw (F, 0.0 PPG, RPR -0.13)</a></li><li><a href="elmir-dzafic-5311500-uconn-huskies.html">Elmir Dzafic (C, 0.3 PPG, RPR 0.08)</a></li></ul>
+<ul><li><a href="silas-demary-jr-5054083-uconn-huskies.html">Silas Demary Jr. (G, 14.0 PPG, RPR 2.89)</a></li><li><a href="jayden-ross-4895753-uconn-huskies.html">Jayden Ross (F, 11.3 PPG, RPR 1.00)</a></li><li><a href="colben-landrew-5292585-uconn-huskies.html">Colben Landrew (F, 10.8 PPG, RPR 0.60)</a></li><li><a href="braylon-mullins-5196916-uconn-huskies.html">Braylon Mullins (G, 17.8 PPG, RPR 1.51)</a></li><li><a href="najai-hines-5292602-uconn-huskies.html">Na&#x27;jai Hines (C, 12.1 PPG, RPR 5.16)</a></li><li><a href="junior-county-5210821-uconn-huskies.html">Junior County (G, 3.9 PPG, RPR -0.35)</a></li><li><a href="oskar-giltay-5312293-uconn-huskies.html">Oskar Giltay (C, 3.0 PPG, RPR 0.46)</a></li><li><a href="nils-machowski-5175080-uconn-huskies.html">Nils Machowski (G, 1.8 PPG, RPR -0.98)</a></li><li><a href="nik-khamenia-5144124-uconn-huskies.html">Nik Khamenia (F, 10.7 PPG, RPR 1.23)</a></li><li><a href="egor-amosov-5455875-uconn-huskies.html">Egor Amosov (F, 2.0 PPG, RPR 0.26)</a></li><li><a href="solo-ball-4895737-uconn-huskies.html">Solo Ball (G, 7.5 PPG, RPR -0.62)</a></li><li><a href="jaye-nash-5060718-uconn-huskies.html">Jaye Nash (G, 0.4 PPG, RPR -0.00)</a></li><li><a href="isaiah-shaw-4896885-uconn-huskies.html">Isaiah Shaw (F, 0.0 PPG, RPR -0.13)</a></li><li><a href="elmir-dzafic-5311500-uconn-huskies.html">Elmir Dzafic (C, 0.3 PPG, RPR 0.08)</a></li></ul>
 
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Data through December 7, 2026
-(2016 events, 1618 D1 games used). Built December 8, 2026. Not affiliated with KenPom.</p>
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Data through December 8, 2026
+(2072 events, 1661 D1 games used). Built December 9, 2026. Not affiliated with KenPom.</p>
 </footer>
 </body>
 </html>

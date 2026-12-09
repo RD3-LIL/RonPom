@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -279,15 +304,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Notre Dame Fighting Irish</h1>
 <p class="subtitle">ACC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
+<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:43 AM CT · 2,072 events, 1,661 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
-<p>Net rank #72 &middot; AdjO 119.8 (#35) &middot; AdjD 105.8 (#116) &middot; Net 14.0 &middot; AdjT 68.0 (#233) &middot; Luck -0.107 (#278) &middot; SOS 2.8 (#101) &middot; NCSOS 2.8 (#106) &middot; 7-3 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#72</span><span class="hero-net">Net 14.0</span><span class="hero-meta">7-3 (D1) &middot; KP #54 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:91%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">119.8 <span class="sub-rank">#35</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:68%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.8 <span class="sub-rank">#116</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:36%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.0 <span class="sub-rank">#233</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Strong offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/brady-koehler-5312256-notre-dame-fighting-irish.html">Brady Koehler</a> (16.3 PPG, RPR 5.1)<br>Braeden Smith (13.2 PPG, RPR 2.8)<br>Ethan Roberts (11.6 PPG, RPR 1.6)</p><p class="hero-line">Last 5: W W W L L &middot; Best win: Auburn Tigers 78-73 (#24) &middot; Worst loss: Florida Gators 78-86 (#8)</p></div>
+<p class="datestamp">Data through Dec 8 games: 2,072 events, 1,661 D1 games used.</p>
+<p>Net rank #62 &middot; AdjO 119.8 (#34) &middot; AdjD 104.3 (#101) &middot; Net 15.4 &middot; AdjT 67.7 (#251) &middot; Luck -0.103 (#273) &middot; SOS 1.7 (#132) &middot; NCSOS 1.7 (#134) &middot; 8-3 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#62</span><span class="hero-net">Net 15.4</span><span class="hero-meta">8-3 (D1) &middot; KP #54 &middot; Data through Dec 8 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:91%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">119.8 <span class="sub-rank">#34</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:73%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.3 <span class="sub-rank">#101</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:31%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.7 <span class="sub-rank">#251</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Strong offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/brady-koehler-5312256-notre-dame-fighting-irish.html">Brady Koehler</a> (16.1 PPG, RPR 4.9)<br>Braeden Smith (12.4 PPG, RPR 2.4)<br>Ethan Roberts (11.6 PPG, RPR 1.7)</p><p class="hero-line">Last 5: W W L L W &middot; Best win: Auburn Tigers 78-73 (#23) &middot; Worst loss: Florida Gators 78-86 (#8)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/05</td><td><a href="mercyhurst-lakers.html">Mercyhurst Lakers</a></td><td>H</td><td>W</td><td>83-56</td></tr>
 <tr><td>11/09</td><td><a href="eastern-illinois-panthers.html">Eastern Illinois Panthers</a></td><td>H</td><td>W</td><td>94-70</td></tr>
@@ -299,25 +324,26 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/28</td><td><a href="stonehill-skyhawks.html">Stonehill Skyhawks</a></td><td>H</td><td>W</td><td>70-51</td></tr>
 <tr><td>12/02</td><td><a href="vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td>H</td><td>L</td><td>67-82</td></tr>
 <tr><td>12/05</td><td><a href="tcu-horned-frogs.html">TCU Horned Frogs</a></td><td>H</td><td>L</td><td>73-76</td></tr>
+<tr><td>12/08</td><td><a href="long-island-university-sharks.html">Long Island University Sharks</a></td><td>H</td><td>W</td><td>80-46</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Braeden Smith</td><td>G</td><td>10</td><td>13.2</td><td>107.9</td><td>20.8</td><td>78.2</td><td>2.8</td></tr>
-<tr><td><a href="../players/brady-koehler-5312256-notre-dame-fighting-irish.html">Brady Koehler</a></td><td>F</td><td>10</td><td>16.3</td><td>122.6</td><td>23.1</td><td>76.5</td><td>5.1</td></tr>
-<tr><td>Braeden Shrewsberry</td><td>G</td><td>9</td><td>15.8</td><td>115.1</td><td>23.0</td><td>71.2</td><td>1.5</td></tr>
-<tr><td>Logan Duncomb</td><td>C</td><td>10</td><td>10.6</td><td>107.9</td><td>21.3</td><td>61.2</td><td>1.0</td></tr>
-<tr><td>Ethan Roberts</td><td>G</td><td>10</td><td>11.6</td><td>121.6</td><td>21.1</td><td>60.0</td><td>1.6</td></tr>
-<tr><td>Logan Imes</td><td>G</td><td>10</td><td>6.7</td><td>121.5</td><td>14.7</td><td>49.8</td><td>0.4</td></tr>
-<tr><td>Jonathan Sanderson</td><td>G</td><td>10</td><td>6.7</td><td>95.8</td><td>24.0</td><td>38.8</td><td>-0.1</td></tr>
-<tr><td>Bryce Ruglass Dortch</td><td>F</td><td>10</td><td>1.3</td><td>85.5</td><td>7.3</td><td>27.8</td><td>0.1</td></tr>
-<tr><td>Yoro Diallo</td><td>F</td><td>10</td><td>0.8</td><td>62.7</td><td>10.4</td><td>16.2</td><td>-0.7</td></tr>
-<tr><td>Devin Brown</td><td>G</td><td>6</td><td>1.5</td><td>91.1</td><td>11.9</td><td>11.0</td><td>0.0</td></tr>
-<tr><td>Tommy Ahneman</td><td>C</td><td>2</td><td>4.5</td><td>123.0</td><td>17.7</td><td>5.5</td><td>1.4</td></tr>
-<tr><td>Gan-Erdene Solongo</td><td>C</td><td>6</td><td>0.7</td><td>163.9</td><td>8.1</td><td>4.0</td><td>0.2</td></tr>
-<tr><td>Nick Shrewsberry</td><td>G</td><td>5</td><td>0.0</td><td>0.0</td><td>31.0</td><td>3.0</td><td>-1.3</td></tr>
-<tr><td>Luke Devine</td><td>F</td><td>2</td><td>1.0</td><td>100.0</td><td>26.6</td><td>1.0</td><td>0.2</td></tr>
-<tr><td>Brady Stevens</td><td>G</td><td>2</td><td>1.0</td><td>106.4</td><td>25.0</td><td>1.0</td><td>-0.1</td></tr>
-<tr><td>Jake Burow</td><td>G</td><td>2</td><td>0.0</td><td>0.0</td><td>13.3</td><td>1.0</td><td>-0.6</td></tr>
+<tr><td>Braeden Smith</td><td>G</td><td>11</td><td>12.4</td><td>106.2</td><td>20.3</td><td>75.9</td><td>2.4</td></tr>
+<tr><td><a href="../players/brady-koehler-5312256-notre-dame-fighting-irish.html">Brady Koehler</a></td><td>F</td><td>11</td><td>16.1</td><td>121.6</td><td>23.4</td><td>75.0</td><td>4.9</td></tr>
+<tr><td>Braeden Shrewsberry</td><td>G</td><td>10</td><td>15.7</td><td>115.3</td><td>23.3</td><td>70.5</td><td>1.6</td></tr>
+<tr><td>Logan Duncomb</td><td>C</td><td>11</td><td>10.6</td><td>106.3</td><td>21.7</td><td>60.7</td><td>0.7</td></tr>
+<tr><td>Ethan Roberts</td><td>G</td><td>11</td><td>11.6</td><td>121.8</td><td>21.3</td><td>59.5</td><td>1.7</td></tr>
+<tr><td>Logan Imes</td><td>G</td><td>11</td><td>6.5</td><td>119.7</td><td>14.6</td><td>49.5</td><td>0.5</td></tr>
+<tr><td>Jonathan Sanderson</td><td>G</td><td>11</td><td>7.1</td><td>97.2</td><td>24.9</td><td>38.9</td><td>0.1</td></tr>
+<tr><td>Bryce Ruglass Dortch</td><td>F</td><td>11</td><td>1.4</td><td>93.7</td><td>7.1</td><td>28.9</td><td>0.2</td></tr>
+<tr><td>Yoro Diallo</td><td>F</td><td>11</td><td>0.7</td><td>54.2</td><td>10.3</td><td>17.3</td><td>-0.7</td></tr>
+<tr><td>Devin Brown</td><td>G</td><td>7</td><td>1.3</td><td>75.8</td><td>10.9</td><td>13.2</td><td>-0.4</td></tr>
+<tr><td>Tommy Ahneman</td><td>C</td><td>2</td><td>4.5</td><td>123.0</td><td>17.6</td><td>5.0</td><td>1.4</td></tr>
+<tr><td>Gan-Erdene Solongo</td><td>C</td><td>7</td><td>0.9</td><td>174.4</td><td>10.1</td><td>4.1</td><td>0.5</td></tr>
+<tr><td>Nick Shrewsberry</td><td>G</td><td>5</td><td>0.0</td><td>0.0</td><td>30.9</td><td>2.7</td><td>-1.3</td></tr>
+<tr><td>Brady Stevens</td><td>G</td><td>3</td><td>1.3</td><td>144.9</td><td>24.4</td><td>1.4</td><td>0.2</td></tr>
+<tr><td>Luke Devine</td><td>F</td><td>3</td><td>0.7</td><td>100.0</td><td>21.2</td><td>1.1</td><td>0.1</td></tr>
+<tr><td>Jake Burow</td><td>G</td><td>3</td><td>0.7</td><td>100.0</td><td>21.2</td><td>1.1</td><td>0.0</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -423,12 +449,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Tue 06:00 PM</td><td><a href="long-island-university-sharks.html">Long Island</a></td><td>H</td><td>Notre Dame -20.3</td><td>89.4%</td><td>-25.5</td><td>-5.2</td><td>1</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 9, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

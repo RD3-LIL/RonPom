@@ -6,64 +6,64 @@
     {
       "rank": 1,
       "team": "Illinois Fighting Illini",
-      "net": 43.9
+      "net": 43.4
     },
     {
       "rank": 2,
       "team": "Houston Cougars",
-      "net": 37.1
+      "net": 36.7
     },
     {
       "rank": 3,
       "team": "Duke Blue Devils",
-      "net": 34.1
+      "net": 34.0
     },
     {
       "rank": 4,
       "team": "Vanderbilt Commodores",
-      "net": 32.1
+      "net": 32.3
     },
     {
       "rank": 5,
       "team": "Kansas Jayhawks",
-      "net": 30.9
+      "net": 31.0
     },
     {
       "rank": 6,
       "team": "St. John's Red Storm",
-      "net": 30.4
+      "net": 30.0
     },
     {
       "rank": 7,
       "team": "Arizona Wildcats",
-      "net": 29.7
+      "net": 29.8
     },
     {
       "rank": 8,
       "team": "Florida Gators",
-      "net": 29.6
+      "net": 29.7
     },
     {
       "rank": 9,
       "team": "Utah State Aggies",
-      "net": 29.0
+      "net": 29.1
     },
     {
       "rank": 10,
       "team": "Miami Hurricanes",
-      "net": 28.8
+      "net": 29.0
     }
   ],
   "cap20_top10": [
     {
       "rank": 1,
       "team": "Houston Cougars",
-      "net": 29.3
+      "net": 29.1
     },
     {
       "rank": 2,
       "team": "Illinois Fighting Illini",
-      "net": 27.0
+      "net": 27.4
     },
     {
       "rank": 3,
@@ -77,23 +77,23 @@
     },
     {
       "rank": 5,
+      "team": "Duke Blue Devils",
+      "net": 24.6
+    },
+    {
+      "rank": 6,
       "team": "Vanderbilt Commodores",
       "net": 24.5
     },
     {
-      "rank": 6,
+      "rank": 7,
       "team": "Florida Gators",
       "net": 24.5
     },
     {
-      "rank": 7,
-      "team": "Duke Blue Devils",
-      "net": 24.3
-    },
-    {
       "rank": 8,
       "team": "St. John's Red Storm",
-      "net": 23.7
+      "net": 23.1
     },
     {
       "rank": 9,

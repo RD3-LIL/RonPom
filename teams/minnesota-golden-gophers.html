@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -279,15 +304,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Minnesota Golden Gophers</h1>
 <p class="subtitle">Big Ten &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
+<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:43 AM CT · 2,072 events, 1,661 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
-<p>Net rank #55 &middot; AdjO 115.7 (#68) &middot; AdjD 99.6 (#45) &middot; Net 16.1 &middot; AdjT 65.6 (#339) &middot; Luck -0.070 (#251) &middot; SOS 4.0 (#78) &middot; NCSOS 1.2 (#148) &middot; 7-2 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#55</span><span class="hero-net">Net 16.1</span><span class="hero-meta">7-2 (D1) &middot; KP #35 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:82%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">115.7 <span class="sub-rank">#68</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:88%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">99.6 <span class="sub-rank">#45</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:7%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">65.6 <span class="sub-rank">#339</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, strong defense, plays slow.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Winters Grady (4.5 PPG, RPR 3.9)<br>Jaylen Crocker-Johnson (15.9 PPG, RPR 3.1)<br>Nolen Anderson (3.0 PPG, RPR 2.3)</p><p class="hero-line">Last 5: W W W L L &middot; Best win: Utah Utes 77-62 (#128) &middot; Worst loss: California Golden Bears 54-66 (#74)</p></div>
+<p class="datestamp">Data through Dec 8 games: 2,072 events, 1,661 D1 games used.</p>
+<p>Net rank #56 &middot; AdjO 116.1 (#66) &middot; AdjD 99.5 (#43) &middot; Net 16.5 &middot; AdjT 65.6 (#340) &middot; Luck -0.154 (#314) &middot; SOS 8.0 (#30) &middot; NCSOS 1.3 (#144) &middot; 7-3 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#56</span><span class="hero-net">Net 16.5</span><span class="hero-meta">7-3 (D1) &middot; KP #35 &middot; Data through Dec 8 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:82%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">116.1 <span class="sub-rank">#66</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:88%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">99.5 <span class="sub-rank">#43</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:7%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">65.6 <span class="sub-rank">#340</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, strong defense, plays slow, unlucky so far, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Winters Grady (4.5 PPG, RPR 3.9)<br>Jaylen Crocker-Johnson (15.5 PPG, RPR 2.9)<br>Cade Tyson (13.0 PPG, RPR 2.7)</p><p class="hero-line">Last 5: W W L L L &middot; Best win: Utah Utes 77-62 (#129) &middot; Worst loss: California Golden Bears 54-66 (#76)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="north-dakota-fighting-hawks.html">North Dakota Fighting Hawks</a></td><td>H</td><td>W</td><td>85-50</td></tr>
 <tr><td>11/06</td><td><a href="st-thomas-tommies.html">St. Thomas Tommies</a></td><td>H</td><td>W</td><td>76-62</td></tr>
@@ -298,24 +323,25 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/22</td><td><a href="utah-utes.html">Utah Utes</a></td><td>N</td><td>W</td><td>77-62</td></tr>
 <tr><td>11/28</td><td><a href="california-golden-bears.html">California Golden Bears</a></td><td>N</td><td>L</td><td>54-66</td></tr>
 <tr><td>12/02</td><td><a href="michigan-state-spartans.html">Michigan State Spartans</a></td><td>A</td><td>L</td><td>67-81</td></tr>
+<tr><td>12/08</td><td><a href="illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td>H</td><td>L</td><td>77-91</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Isaac Asuma</td><td>G</td><td>9</td><td>14.7</td><td>103.6</td><td>22.7</td><td>82.8</td><td>1.7</td></tr>
-<tr><td>Kyan Evans</td><td>G</td><td>9</td><td>12.6</td><td>87.6</td><td>23.1</td><td>82.5</td><td>0.1</td></tr>
-<tr><td>Jaylen Crocker-Johnson</td><td>F</td><td>9</td><td>15.9</td><td>123.4</td><td>24.2</td><td>70.8</td><td>3.1</td></tr>
-<tr><td>Bobby Durkin</td><td>F</td><td>9</td><td>9.0</td><td>108.4</td><td>16.1</td><td>68.6</td><td>0.4</td></tr>
-<tr><td>Grayson Grove</td><td>F</td><td>9</td><td>6.8</td><td>101.4</td><td>16.7</td><td>53.3</td><td>0.3</td></tr>
-<tr><td>Nolan Groves</td><td>G</td><td>9</td><td>3.9</td><td>86.1</td><td>14.2</td><td>42.2</td><td>-0.4</td></tr>
-<tr><td>Malick Kordel</td><td>C</td><td>9</td><td>6.3</td><td>105.5</td><td>22.3</td><td>35.8</td><td>0.9</td></tr>
-<tr><td>Kai Shinholster</td><td>G</td><td>5</td><td>6.4</td><td>117.1</td><td>16.3</td><td>24.7</td><td>1.6</td></tr>
-<tr><td>Malachi Palmer</td><td>G</td><td>8</td><td>1.5</td><td>71.1</td><td>13.0</td><td>19.2</td><td>-0.9</td></tr>
-<tr><td>Nolen Anderson</td><td>F</td><td>3</td><td>3.0</td><td>139.8</td><td>14.3</td><td>6.7</td><td>2.3</td></tr>
-<tr><td>Cade Tyson</td><td>G</td><td>1</td><td>6.0</td><td>—</td><td>12.6</td><td>6.4</td><td>1.2</td></tr>
-<tr><td>Cedric Tomes</td><td>G</td><td>4</td><td>1.2</td><td>85.0</td><td>19.5</td><td>4.4</td><td>-0.3</td></tr>
-<tr><td>Winters Grady</td><td>G</td><td>2</td><td>4.5</td><td>300.0</td><td>31.9</td><td>1.4</td><td>3.9</td></tr>
-<tr><td>Max Lorenson</td><td>G</td><td>2</td><td>1.0</td><td>200.0</td><td>26.6</td><td>0.6</td><td>0.4</td></tr>
-<tr><td>Blake Nixon Jr.</td><td>G</td><td>2</td><td>0.0</td><td>0.0</td><td>26.6</td><td>0.6</td><td>-0.8</td></tr>
+<tr><td>Isaac Asuma</td><td>G</td><td>10</td><td>13.9</td><td>100.1</td><td>22.9</td><td>80.8</td><td>1.2</td></tr>
+<tr><td>Kyan Evans</td><td>G</td><td>10</td><td>13.4</td><td>94.4</td><td>23.6</td><td>80.0</td><td>0.9</td></tr>
+<tr><td>Jaylen Crocker-Johnson</td><td>F</td><td>10</td><td>15.5</td><td>121.2</td><td>23.7</td><td>71.8</td><td>2.9</td></tr>
+<tr><td>Bobby Durkin</td><td>F</td><td>10</td><td>8.4</td><td>108.1</td><td>15.6</td><td>66.5</td><td>0.5</td></tr>
+<tr><td>Grayson Grove</td><td>F</td><td>10</td><td>6.5</td><td>96.2</td><td>17.1</td><td>52.8</td><td>0.0</td></tr>
+<tr><td>Nolan Groves</td><td>G</td><td>9</td><td>3.9</td><td>86.1</td><td>14.2</td><td>38.0</td><td>-0.4</td></tr>
+<tr><td>Malick Kordel</td><td>C</td><td>10</td><td>5.7</td><td>105.5</td><td>20.8</td><td>34.5</td><td>0.8</td></tr>
+<tr><td>Kai Shinholster</td><td>G</td><td>6</td><td>6.2</td><td>101.9</td><td>15.7</td><td>30.8</td><td>0.6</td></tr>
+<tr><td>Malachi Palmer</td><td>G</td><td>8</td><td>1.5</td><td>71.1</td><td>13.0</td><td>17.2</td><td>-0.9</td></tr>
+<tr><td>Cade Tyson</td><td>G</td><td>2</td><td>13.0</td><td>128.0</td><td>19.7</td><td>13.8</td><td>2.7</td></tr>
+<tr><td>Nolen Anderson</td><td>F</td><td>4</td><td>3.5</td><td>134.1</td><td>17.9</td><td>7.8</td><td>2.3</td></tr>
+<tr><td>Cedric Tomes</td><td>G</td><td>4</td><td>1.2</td><td>85.0</td><td>19.6</td><td>4.0</td><td>-0.3</td></tr>
+<tr><td>Winters Grady</td><td>G</td><td>2</td><td>4.5</td><td>300.0</td><td>31.9</td><td>1.2</td><td>3.9</td></tr>
+<tr><td>Max Lorenson</td><td>G</td><td>2</td><td>1.0</td><td>200.0</td><td>26.6</td><td>0.5</td><td>0.4</td></tr>
+<tr><td>Blake Nixon Jr.</td><td>G</td><td>2</td><td>0.0</td><td>0.0</td><td>26.6</td><td>0.5</td><td>-0.8</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -419,12 +445,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Tue 06:00 PM</td><td><a href="illinois-fighting-illini.html">Illinois</a></td><td>H</td><td>Illinois -15.7</td><td>18.7%</td><td>+11.5</td><td>-4.2</td><td>3</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 9, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

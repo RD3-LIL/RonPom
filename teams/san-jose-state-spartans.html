@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -279,15 +304,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>San José State Spartans</h1>
 <p class="subtitle">Mountain West &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
+<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:43 AM CT · 2,072 events, 1,661 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
-<p>Net rank #172 &middot; AdjO 112.6 (#107) &middot; AdjD 114.1 (#283) &middot; Net -1.5 &middot; AdjT 68.0 (#233) &middot; Luck +0.093 (#110) &middot; SOS -3.0 (#261) &middot; NCSOS -3.0 (#267) &middot; 5-4 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#172</span><span class="hero-net">Net -1.5</span><span class="hero-meta">5-4 (D1) &middot; KP #137 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:71%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">112.6 <span class="sub-rank">#107</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:23%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.1 <span class="sub-rank">#283</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:36%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.0 <span class="sub-rank">#233</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Joey Chammaa (18.8 PPG, RPR 3.1)<br>Mekhi Mason (19.3 PPG, RPR 3.0)<br>Robert Vaihola (9.1 PPG, RPR 1.0)</p><p class="hero-line">Last 5: W L W W L &middot; Best win: Utah Valley Wolverines 81-66 (#124) &middot; Worst loss: Seattle U Redhawks 62-73 (#96)</p></div>
+<p class="datestamp">Data through Dec 8 games: 2,072 events, 1,661 D1 games used.</p>
+<p>Net rank #168 &middot; AdjO 112.7 (#108) &middot; AdjD 114.0 (#283) &middot; Net -1.3 &middot; AdjT 68.0 (#228) &middot; Luck +0.132 (#85) &middot; SOS -3.9 (#275) &middot; NCSOS -3.9 (#277) &middot; 6-4 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#168</span><span class="hero-net">Net -1.3</span><span class="hero-meta">6-4 (D1) &middot; KP #137 &middot; Data through Dec 8 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:71%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">112.7 <span class="sub-rank">#108</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:23%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.0 <span class="sub-rank">#283</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:38%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.0 <span class="sub-rank">#228</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Joey Chammaa (18.9 PPG, RPR 3.0)<br>Mekhi Mason (19.1 PPG, RPR 2.6)<br>Robert Vaihola (9.2 PPG, RPR 1.3)</p><p class="hero-line">Last 5: L W W L W &middot; Best win: Utah Valley Wolverines 81-66 (#125) &middot; Worst loss: Seattle U Redhawks 62-73 (#96)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="utsa-roadrunners.html">UTSA Roadrunners</a></td><td>H</td><td>W</td><td>95-74</td></tr>
 <tr><td>11/07</td><td><a href="uc-irvine-anteaters.html">UC Irvine Anteaters</a></td><td>A</td><td>L</td><td>79-91</td></tr>
@@ -298,20 +323,22 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/23</td><td><a href="uc-san-diego-tritons.html">UC San Diego Tritons</a></td><td>N</td><td>W</td><td>88-79</td></tr>
 <tr><td>11/28</td><td><a href="utah-valley-wolverines.html">Utah Valley Wolverines</a></td><td>A</td><td>W</td><td>81-66</td></tr>
 <tr><td>12/05</td><td><a href="seattle-u-redhawks.html">Seattle U Redhawks</a></td><td>H</td><td>L</td><td>62-73</td></tr>
+<tr><td>12/08</td><td><a href="long-beach-state-beach.html">Long Beach State Beach</a></td><td>H</td><td>W</td><td>80-71</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Joey Chammaa</td><td>G</td><td>9</td><td>18.8</td><td>120.3</td><td>23.6</td><td>83.6</td><td>3.1</td></tr>
-<tr><td>Mekhi Mason</td><td>G</td><td>9</td><td>19.3</td><td>116.3</td><td>25.9</td><td>81.1</td><td>3.0</td></tr>
-<tr><td>JaVaughn Hannah</td><td>G</td><td>9</td><td>7.8</td><td>88.7</td><td>14.6</td><td>75.8</td><td>-1.3</td></tr>
-<tr><td>Robert Vaihola</td><td>F</td><td>9</td><td>9.1</td><td>98.4</td><td>17.3</td><td>67.5</td><td>1.0</td></tr>
-<tr><td>KJ Martin Jr.</td><td>F</td><td>9</td><td>6.1</td><td>90.9</td><td>17.0</td><td>50.0</td><td>0.2</td></tr>
-<tr><td>Mookie Cook</td><td>F</td><td>8</td><td>5.9</td><td>85.3</td><td>18.0</td><td>43.1</td><td>-1.2</td></tr>
-<tr><td>Oliver Kullamae</td><td>G</td><td>9</td><td>2.7</td><td>80.6</td><td>10.4</td><td>40.0</td><td>-0.5</td></tr>
-<tr><td>Zine Eddine Bedri</td><td>F</td><td>9</td><td>8.2</td><td>90.1</td><td>34.3</td><td>33.6</td><td>-1.1</td></tr>
-<tr><td>Pasha Goodarzi</td><td>G</td><td>2</td><td>8.5</td><td>106.2</td><td>16.9</td><td>13.3</td><td>-0.1</td></tr>
-<tr><td>Rokiem Green</td><td>G</td><td>6</td><td>0.5</td><td>33.3</td><td>12.6</td><td>10.0</td><td>-1.3</td></tr>
-<tr><td>Brayden Barrett</td><td>G</td><td>4</td><td>0.0</td><td>0.0</td><td>5.6</td><td>2.5</td><td>-0.5</td></tr>
+<tr><td>Joey Chammaa</td><td>G</td><td>10</td><td>18.9</td><td>120.5</td><td>23.9</td><td>83.5</td><td>3.0</td></tr>
+<tr><td>Mekhi Mason</td><td>G</td><td>10</td><td>19.1</td><td>113.5</td><td>26.2</td><td>81.8</td><td>2.6</td></tr>
+<tr><td>JaVaughn Hannah</td><td>G</td><td>9</td><td>7.8</td><td>88.7</td><td>14.7</td><td>68.2</td><td>-1.3</td></tr>
+<tr><td>Robert Vaihola</td><td>F</td><td>10</td><td>9.2</td><td>99.8</td><td>17.4</td><td>67.5</td><td>1.3</td></tr>
+<tr><td>KJ Martin Jr.</td><td>F</td><td>10</td><td>6.2</td><td>92.8</td><td>17.2</td><td>49.5</td><td>0.3</td></tr>
+<tr><td>Mookie Cook</td><td>F</td><td>9</td><td>6.3</td><td>90.4</td><td>18.0</td><td>44.5</td><td>-0.9</td></tr>
+<tr><td>Oliver Kullamae</td><td>G</td><td>10</td><td>2.7</td><td>77.7</td><td>10.2</td><td>43.5</td><td>-0.8</td></tr>
+<tr><td>Zine Eddine Bedri</td><td>F</td><td>10</td><td>8.3</td><td>93.1</td><td>33.9</td><td>33.5</td><td>-0.8</td></tr>
+<tr><td>Rokiem Green</td><td>G</td><td>7</td><td>1.0</td><td>54.3</td><td>12.6</td><td>13.0</td><td>-1.3</td></tr>
+<tr><td>Pasha Goodarzi</td><td>G</td><td>2</td><td>8.5</td><td>106.2</td><td>17.0</td><td>12.0</td><td>-0.1</td></tr>
+<tr><td>Brayden Barrett</td><td>G</td><td>5</td><td>0.0</td><td>0.0</td><td>3.9</td><td>3.2</td><td>-0.4</td></tr>
+<tr><td>Cade Krueger</td><td>G</td><td>1</td><td>0.0</td><td>—</td><td>—</td><td>0.2</td><td>-0.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -419,12 +446,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Tue 09:00 PM</td><td><a href="long-beach-state-beach.html">Long Beach St</a></td><td>H</td><td>San José St -7.2</td><td>69.5%</td><td>-9.5</td><td>-2.3</td><td>0</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 9, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

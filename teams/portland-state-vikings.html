@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -279,15 +304,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Portland State Vikings</h1>
 <p class="subtitle">Big Sky &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
+<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:43 AM CT · 2,072 events, 1,661 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
-<p>Net rank #158 &middot; AdjO 107.6 (#181) &middot; AdjD 107.9 (#149) &middot; Net -0.3 &middot; AdjT 69.6 (#131) &middot; Luck +0.064 (#128) &middot; SOS 2.1 (#122) &middot; NCSOS 5.0 (#68) &middot; 5-4 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#158</span><span class="hero-net">Net -0.3</span><span class="hero-meta">5-4 (D1) &middot; KP #173 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:51%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.6 <span class="sub-rank">#181</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:59%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.9 <span class="sub-rank">#149</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:64%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.6 <span class="sub-rank">#131</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/jaquay-randolph-5321954-portland-state-vikings.html">Jaquay Randolph</a> (15.8 PPG, RPR 3.9)<br>Antonio Pusateri (5.1 PPG, RPR 2.4)<br>Dennis Johnson III (10.0 PPG, RPR 2.0)</p><p class="hero-line">Last 5: L W W W W &middot; Best win: Southern Illinois Salukis 85-80 (#132) &middot; Worst loss: Seattle U Redhawks 60-79 (#96)</p></div>
+<p class="datestamp">Data through Dec 8 games: 2,072 events, 1,661 D1 games used.</p>
+<p>Net rank #156 &middot; AdjO 107.6 (#181) &middot; AdjD 107.8 (#147) &middot; Net -0.2 &middot; AdjT 69.5 (#137) &middot; Luck +0.062 (#136) &middot; SOS 2.2 (#116) &middot; NCSOS 4.9 (#70) &middot; 5-4 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#156</span><span class="hero-net">Net -0.2</span><span class="hero-meta">5-4 (D1) &middot; KP #173 &middot; Data through Dec 8 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:51%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.6 <span class="sub-rank">#181</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.8 <span class="sub-rank">#147</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:63%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.5 <span class="sub-rank">#137</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/jaquay-randolph-5321954-portland-state-vikings.html">Jaquay Randolph</a> (15.3 PPG, RPR 4.1)<br>Antonio Pusateri (5.2 PPG, RPR 2.5)<br>Dennis Johnson III (10.0 PPG, RPR 2.1)</p><p class="hero-line">Last 5: L W W W W &middot; Best win: Southern Illinois Salukis 85-80 (#132) &middot; Worst loss: Seattle U Redhawks 60-79 (#96)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/07</td><td><a href="seattle-u-redhawks.html">Seattle U Redhawks</a></td><td>A</td><td>L</td><td>60-79</td></tr>
 <tr><td>11/11</td><td><a href="colorado-state-rams.html">Colorado State Rams</a></td><td>A</td><td>L</td><td>71-87</td></tr>
@@ -301,21 +326,21 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td><a href="../players/jaquay-randolph-5321954-portland-state-vikings.html">Jaquay Randolph</a></td><td>F</td><td>10</td><td>15.8</td><td>108.5</td><td>20.6</td><td>74.8</td><td>3.9</td></tr>
-<tr><td>Yaroslav Nikonov</td><td>G</td><td>10</td><td>16.6</td><td>89.2</td><td>26.5</td><td>74.1</td><td>-2.0</td></tr>
-<tr><td>Dennis Johnson III</td><td>G</td><td>11</td><td>10.0</td><td>106.5</td><td>16.6</td><td>65.9</td><td>2.0</td></tr>
-<tr><td>KC Ibekwe</td><td>C</td><td>11</td><td>7.5</td><td>99.6</td><td>20.0</td><td>44.1</td><td>-0.2</td></tr>
-<tr><td>Luke Kearney</td><td>F</td><td>11</td><td>7.4</td><td>120.0</td><td>17.7</td><td>40.2</td><td>0.4</td></tr>
-<tr><td>Emil Skytta</td><td>G</td><td>11</td><td>4.1</td><td>75.4</td><td>15.8</td><td>40.0</td><td>-1.3</td></tr>
-<tr><td>Koren Johnson</td><td>G</td><td>5</td><td>14.8</td><td>75.4</td><td>34.3</td><td>30.2</td><td>-3.0</td></tr>
-<tr><td>Nehemiah Pollard</td><td>G</td><td>10</td><td>5.8</td><td>120.3</td><td>17.7</td><td>28.9</td><td>1.7</td></tr>
-<tr><td>Trevor Frank</td><td>G</td><td>9</td><td>4.4</td><td>105.0</td><td>19.2</td><td>20.9</td><td>1.0</td></tr>
-<tr><td>Gantas Krianauskas</td><td>G</td><td>6</td><td>4.0</td><td>84.2</td><td>14.7</td><td>20.5</td><td>-0.8</td></tr>
-<tr><td>Charles Chukwu</td><td>F</td><td>9</td><td>2.3</td><td>119.9</td><td>9.2</td><td>20.2</td><td>0.6</td></tr>
-<tr><td>Antonio Pusateri</td><td>F</td><td>8</td><td>5.1</td><td>139.5</td><td>17.1</td><td>18.2</td><td>2.4</td></tr>
-<tr><td>Alexandros Skliros</td><td>F</td><td>6</td><td>2.2</td><td>90.3</td><td>14.0</td><td>10.9</td><td>-0.3</td></tr>
-<tr><td>Colt Ness</td><td>G</td><td>4</td><td>2.8</td><td>88.4</td><td>22.3</td><td>5.9</td><td>0.1</td></tr>
-<tr><td>Francesco Corato</td><td>F</td><td>4</td><td>1.8</td><td>143.4</td><td>10.8</td><td>4.8</td><td>0.7</td></tr>
+<tr><td>Yaroslav Nikonov</td><td>G</td><td>11</td><td>16.1</td><td>91.2</td><td>25.8</td><td>72.5</td><td>-1.3</td></tr>
+<tr><td><a href="../players/jaquay-randolph-5321954-portland-state-vikings.html">Jaquay Randolph</a></td><td>F</td><td>11</td><td>15.3</td><td>108.8</td><td>20.7</td><td>72.1</td><td>4.1</td></tr>
+<tr><td>Dennis Johnson III</td><td>G</td><td>12</td><td>10.0</td><td>109.4</td><td>16.5</td><td>64.0</td><td>2.1</td></tr>
+<tr><td>KC Ibekwe</td><td>C</td><td>12</td><td>8.6</td><td>104.7</td><td>21.8</td><td>43.5</td><td>0.5</td></tr>
+<tr><td>Luke Kearney</td><td>F</td><td>12</td><td>7.5</td><td>116.1</td><td>18.4</td><td>40.6</td><td>0.3</td></tr>
+<tr><td>Emil Skytta</td><td>G</td><td>12</td><td>3.9</td><td>74.9</td><td>15.4</td><td>39.4</td><td>-1.3</td></tr>
+<tr><td>Koren Johnson</td><td>G</td><td>6</td><td>14.2</td><td>76.2</td><td>32.1</td><td>33.5</td><td>-2.1</td></tr>
+<tr><td>Nehemiah Pollard</td><td>G</td><td>11</td><td>5.5</td><td>117.1</td><td>17.9</td><td>28.1</td><td>1.6</td></tr>
+<tr><td>Gantas Krianauskas</td><td>G</td><td>7</td><td>3.4</td><td>76.1</td><td>14.5</td><td>21.0</td><td>-1.2</td></tr>
+<tr><td>Charles Chukwu</td><td>F</td><td>10</td><td>2.6</td><td>124.0</td><td>9.7</td><td>20.8</td><td>0.6</td></tr>
+<tr><td>Trevor Frank</td><td>G</td><td>10</td><td>4.6</td><td>114.8</td><td>18.7</td><td>20.6</td><td>1.6</td></tr>
+<tr><td>Antonio Pusateri</td><td>F</td><td>9</td><td>5.2</td><td>143.1</td><td>16.7</td><td>19.0</td><td>2.5</td></tr>
+<tr><td>Alexandros Skliros</td><td>F</td><td>7</td><td>2.7</td><td>98.5</td><td>15.4</td><td>12.1</td><td>-0.2</td></tr>
+<tr><td>Colt Ness</td><td>G</td><td>5</td><td>2.6</td><td>88.1</td><td>21.4</td><td>6.7</td><td>0.1</td></tr>
+<tr><td>Francesco Corato</td><td>F</td><td>5</td><td>1.6</td><td>103.1</td><td>13.3</td><td>5.6</td><td>0.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -416,7 +441,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 9, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

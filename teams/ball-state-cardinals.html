@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -279,15 +304,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Ball State Cardinals</h1>
 <p class="subtitle">MAC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
+<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:43 AM CT · 2,072 events, 1,661 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
-<p>Net rank #279 &middot; AdjO 99.0 (#312) &middot; AdjD 109.8 (#191) &middot; Net -10.8 &middot; AdjT 66.7 (#303) &middot; Luck +0.053 (#141) &middot; SOS 0.6 (#163) &middot; NCSOS 0.1 (#183) &middot; 2-5 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#279</span><span class="hero-net">Net -10.8</span><span class="hero-meta">2-5 (D1) &middot; KP #253 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:15%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">99.0 <span class="sub-rank">#312</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:48%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.8 <span class="sub-rank">#191</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:17%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.7 <span class="sub-rank">#303</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Javion Guy-King (14.2 PPG, RPR 2.1)<br>Joey Hart (4.2 PPG, RPR 0.2)<br>Babatunde Durodola (4.8 PPG, RPR 0.0)</p><p class="hero-line">Last 5: L L W L W &middot; Best win: Eastern Michigan Eagles 87-83 (#206) &middot; Worst loss: SMU Mustangs 65-90 (#60)</p></div>
+<p class="datestamp">Data through Dec 8 games: 2,072 events, 1,661 D1 games used.</p>
+<p>Net rank #281 &middot; AdjO 98.8 (#314) &middot; AdjD 109.9 (#195) &middot; Net -11.2 &middot; AdjT 66.9 (#291) &middot; Luck +0.024 (#177) &middot; SOS 0.1 (#173) &middot; NCSOS -0.4 (#193) &middot; 2-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#281</span><span class="hero-net">Net -11.2</span><span class="hero-meta">2-6 (D1) &middot; KP #253 &middot; Data through Dec 8 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:14%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">98.8 <span class="sub-rank">#314</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:47%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.9 <span class="sub-rank">#195</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.9 <span class="sub-rank">#291</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Javion Guy-King (12.6 PPG, RPR 0.6)<br>Joey Hart (4.2 PPG, RPR 0.2)<br>Trey Lewis (13.9 PPG, RPR 0.1)</p><p class="hero-line">Last 5: L W L W L &middot; Best win: Eastern Michigan Eagles 87-83 (#205) &middot; Worst loss: SMU Mustangs 65-90 (#48)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="georgia-southern-eagles.html">Georgia Southern Eagles</a></td><td>A</td><td>L</td><td>55-67</td></tr>
 <tr><td>11/06</td><td><a href="indiana-state-sycamores.html">Indiana State Sycamores</a></td><td>H</td><td>L</td><td>66-69</td></tr>
@@ -296,21 +321,22 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/28</td><td><a href="southern-indiana-screaming-eagles.html">Southern Indiana Screaming Eagles</a></td><td>A</td><td>W</td><td>62-60</td></tr>
 <tr><td>12/02</td><td><a href="akron-zips.html">Akron Zips</a></td><td>A</td><td>L</td><td>53-71</td></tr>
 <tr><td>12/05</td><td><a href="eastern-michigan-eagles.html">Eastern Michigan Eagles</a></td><td>H</td><td>W</td><td>87-83</td></tr>
+<tr><td>12/08</td><td><a href="evansville-purple-aces.html">Evansville Purple Aces</a></td><td>H</td><td>L</td><td>67-76</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Sean Blake</td><td>G</td><td>9</td><td>16.1</td><td>81.8</td><td>33.2</td><td>75.8</td><td>-3.1</td></tr>
-<tr><td>Mason Jones</td><td>F</td><td>9</td><td>3.8</td><td>55.1</td><td>11.6</td><td>75.6</td><td>-2.6</td></tr>
-<tr><td>Trey Lewis</td><td>G</td><td>9</td><td>13.4</td><td>105.0</td><td>23.2</td><td>70.8</td><td>-0.4</td></tr>
-<tr><td>Jaden Smith</td><td>C</td><td>8</td><td>3.0</td><td>84.6</td><td>9.0</td><td>45.0</td><td>-0.5</td></tr>
-<tr><td>Kamden McGilveary</td><td>G</td><td>9</td><td>5.4</td><td>106.7</td><td>14.7</td><td>44.4</td><td>-0.1</td></tr>
-<tr><td>K&#x27;Jei Parker</td><td>G</td><td>7</td><td>9.0</td><td>77.9</td><td>27.8</td><td>41.4</td><td>-2.7</td></tr>
-<tr><td>Javion Guy-King</td><td>G</td><td>6</td><td>14.2</td><td>117.9</td><td>25.3</td><td>40.6</td><td>2.1</td></tr>
-<tr><td>Joey Hart</td><td>G</td><td>8</td><td>4.2</td><td>106.4</td><td>14.6</td><td>31.1</td><td>0.2</td></tr>
-<tr><td>Kai McGrew</td><td>F</td><td>9</td><td>2.3</td><td>86.5</td><td>11.8</td><td>29.2</td><td>-0.2</td></tr>
-<tr><td>Jazz Henderson Jr.</td><td>G</td><td>9</td><td>2.7</td><td>69.9</td><td>20.2</td><td>24.2</td><td>-1.2</td></tr>
-<tr><td>Aaron Fine</td><td>G</td><td>8</td><td>2.9</td><td>87.1</td><td>18.5</td><td>20.3</td><td>-0.2</td></tr>
-<tr><td>Babatunde Durodola</td><td>F</td><td>4</td><td>4.8</td><td>95.6</td><td>18.2</td><td>15.6</td><td>0.0</td></tr>
+<tr><td>Sean Blake</td><td>G</td><td>10</td><td>15.7</td><td>81.4</td><td>32.7</td><td>76.0</td><td>-3.3</td></tr>
+<tr><td>Mason Jones</td><td>F</td><td>10</td><td>3.9</td><td>55.9</td><td>12.3</td><td>73.2</td><td>-2.6</td></tr>
+<tr><td>Trey Lewis</td><td>G</td><td>10</td><td>13.9</td><td>108.5</td><td>22.9</td><td>72.0</td><td>0.1</td></tr>
+<tr><td>Jaden Smith</td><td>C</td><td>9</td><td>3.1</td><td>86.5</td><td>8.8</td><td>47.5</td><td>-0.4</td></tr>
+<tr><td>Kamden McGilveary</td><td>G</td><td>10</td><td>5.3</td><td>102.1</td><td>14.6</td><td>45.8</td><td>-0.2</td></tr>
+<tr><td>Javion Guy-King</td><td>G</td><td>7</td><td>12.6</td><td>105.9</td><td>24.2</td><td>44.2</td><td>0.6</td></tr>
+<tr><td>K&#x27;Jei Parker</td><td>G</td><td>8</td><td>10.2</td><td>86.4</td><td>27.9</td><td>43.8</td><td>-1.6</td></tr>
+<tr><td>Joey Hart</td><td>G</td><td>8</td><td>4.2</td><td>106.4</td><td>14.7</td><td>28.0</td><td>0.2</td></tr>
+<tr><td>Kai McGrew</td><td>F</td><td>10</td><td>2.1</td><td>86.5</td><td>11.6</td><td>27.0</td><td>-0.2</td></tr>
+<tr><td>Jazz Henderson Jr.</td><td>G</td><td>9</td><td>2.7</td><td>69.9</td><td>20.3</td><td>21.8</td><td>-1.2</td></tr>
+<tr><td>Aaron Fine</td><td>G</td><td>9</td><td>2.8</td><td>91.2</td><td>18.3</td><td>19.2</td><td>-0.1</td></tr>
+<tr><td>Babatunde Durodola</td><td>F</td><td>4</td><td>4.8</td><td>95.6</td><td>18.3</td><td>14.0</td><td>0.0</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -409,12 +435,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Tue 06:00 PM</td><td><a href="evansville-purple-aces.html">Evansville</a></td><td>H</td><td>Ball State -0.5</td><td>53.9%</td><td>-2.5</td><td>-2.0</td><td>0</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 9, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

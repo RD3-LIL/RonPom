@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -279,15 +304,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>South Dakota Coyotes</h1>
 <p class="subtitle">Summit &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
+<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:43 AM CT · 2,072 events, 1,661 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
-<p>Net rank #272 &middot; AdjO 104.3 (#247) &middot; AdjD 114.4 (#294) &middot; Net -10.2 &middot; AdjT 69.2 (#162) &middot; Luck +0.044 (#150) &middot; SOS -5.4 (#306) &middot; NCSOS -5.4 (#309) &middot; 3-7 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#272</span><span class="hero-net">Net -10.2</span><span class="hero-meta">3-7 (D1) &middot; KP #285 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:32%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.3 <span class="sub-rank">#247</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.4 <span class="sub-rank">#294</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:56%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.2 <span class="sub-rank">#162</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Tyler Netolicky (2.0 PPG, RPR 2.5)<br>Vince Buzelis (14.5 PPG, RPR 1.7)<br>Josh Townley-Thomas (4.0 PPG, RPR 0.3)</p><p class="hero-line">Last 5: W W L W L &middot; Best win: Utah Tech Trailblazers 74-73 (#248) &middot; Worst loss: Northern Kentucky Norse 94-102 (#269)</p></div>
+<p class="datestamp">Data through Dec 8 games: 2,072 events, 1,661 D1 games used.</p>
+<p>Net rank #261 &middot; AdjO 104.3 (#245) &middot; AdjD 113.9 (#282) &middot; Net -9.6 &middot; AdjT 68.7 (#178) &middot; Luck +0.097 (#107) &middot; SOS -5.8 (#317) &middot; NCSOS -5.8 (#320) &middot; 4-7 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#261</span><span class="hero-net">Net -9.6</span><span class="hero-meta">4-7 (D1) &middot; KP #285 &middot; Data through Dec 8 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:33%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.3 <span class="sub-rank">#245</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:23%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">113.9 <span class="sub-rank">#282</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:51%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.7 <span class="sub-rank">#178</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Tyler Netolicky (2.0 PPG, RPR 2.5)<br>Vince Buzelis (14.2 PPG, RPR 1.4)<br>Josiah Dotzler (11.1 PPG, RPR 0.5)</p><p class="hero-line">Last 5: W L W L W &middot; Best win: Utah Tech Trailblazers 74-73 (#245) &middot; Worst loss: Northern Kentucky Norse 94-102 (#268)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/04</td><td><a href="northern-kentucky-norse.html">Northern Kentucky Norse</a></td><td>H</td><td>L</td><td>94-102</td></tr>
 <tr><td>11/07</td><td><a href="cal-state-fullerton-titans.html">Cal State Fullerton Titans</a></td><td>H</td><td>L</td><td>85-87</td></tr>
@@ -299,24 +324,25 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/30</td><td><a href="montana-state-bobcats.html">Montana State Bobcats</a></td><td>H</td><td>L</td><td>72-84</td></tr>
 <tr><td>12/03</td><td><a href="north-florida-ospreys.html">North Florida Ospreys</a></td><td>A</td><td>W</td><td>78-67</td></tr>
 <tr><td>12/05</td><td><a href="san-francisco-dons.html">San Francisco Dons</a></td><td>A</td><td>L</td><td>58-79</td></tr>
+<tr><td>12/08</td><td><a href="montana-grizzlies.html">Montana Grizzlies</a></td><td>A</td><td>W</td><td>65-58</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Cade Kelderman</td><td>G</td><td>13</td><td>6.4</td><td>80.6</td><td>13.7</td><td>72.3</td><td>-2.6</td></tr>
-<tr><td>Vince Buzelis</td><td>G</td><td>13</td><td>14.5</td><td>108.7</td><td>24.9</td><td>66.9</td><td>1.7</td></tr>
-<tr><td>Josiah Dotzler</td><td>G</td><td>13</td><td>11.2</td><td>94.2</td><td>23.3</td><td>63.5</td><td>0.3</td></tr>
-<tr><td>Jahni Summers</td><td>G</td><td>13</td><td>12.6</td><td>101.3</td><td>27.4</td><td>56.7</td><td>0.1</td></tr>
-<tr><td>Kajus Kublickas</td><td>G</td><td>12</td><td>10.0</td><td>106.4</td><td>20.8</td><td>52.1</td><td>-0.2</td></tr>
-<tr><td>Stef van Bussel</td><td>C</td><td>13</td><td>8.5</td><td>95.4</td><td>23.8</td><td>46.5</td><td>-0.8</td></tr>
-<tr><td>Iliam Fevry</td><td>G</td><td>12</td><td>4.5</td><td>89.8</td><td>15.1</td><td>38.3</td><td>0.2</td></tr>
-<tr><td>Josh Townley-Thomas</td><td>F</td><td>13</td><td>4.0</td><td>111.6</td><td>12.9</td><td>34.6</td><td>0.3</td></tr>
-<tr><td>Ethan Kizer</td><td>F</td><td>12</td><td>3.3</td><td>92.9</td><td>16.3</td><td>25.4</td><td>-0.3</td></tr>
-<tr><td>Jake Brack</td><td>F</td><td>10</td><td>2.2</td><td>116.0</td><td>10.0</td><td>18.3</td><td>-0.4</td></tr>
-<tr><td>Michael Nee</td><td>G</td><td>7</td><td>1.7</td><td>60.4</td><td>17.1</td><td>11.2</td><td>-1.6</td></tr>
-<tr><td>Brandon Domsch</td><td>F</td><td>6</td><td>1.0</td><td>123.0</td><td>9.4</td><td>5.0</td><td>0.3</td></tr>
-<tr><td>Marvin Richard III</td><td>G</td><td>6</td><td>2.2</td><td>75.6</td><td>34.3</td><td>4.8</td><td>-0.5</td></tr>
-<tr><td>Melo Sanchez</td><td>G</td><td>3</td><td>1.7</td><td>100.0</td><td>13.9</td><td>3.5</td><td>-0.1</td></tr>
-<tr><td>Tyler Netolicky</td><td>F</td><td>1</td><td>2.0</td><td>—</td><td>10.0</td><td>1.0</td><td>2.5</td></tr>
+<tr><td>Cade Kelderman</td><td>G</td><td>14</td><td>6.7</td><td>85.6</td><td>13.4</td><td>73.4</td><td>-2.2</td></tr>
+<tr><td>Vince Buzelis</td><td>G</td><td>14</td><td>14.2</td><td>106.5</td><td>24.8</td><td>67.5</td><td>1.4</td></tr>
+<tr><td>Josiah Dotzler</td><td>G</td><td>14</td><td>11.1</td><td>95.8</td><td>22.8</td><td>64.1</td><td>0.5</td></tr>
+<tr><td>Jahni Summers</td><td>G</td><td>14</td><td>12.6</td><td>98.2</td><td>28.1</td><td>57.1</td><td>-0.4</td></tr>
+<tr><td>Kajus Kublickas</td><td>G</td><td>13</td><td>9.4</td><td>104.5</td><td>20.8</td><td>50.4</td><td>-0.3</td></tr>
+<tr><td>Stef van Bussel</td><td>C</td><td>14</td><td>8.0</td><td>94.7</td><td>23.4</td><td>45.4</td><td>-0.9</td></tr>
+<tr><td>Iliam Fevry</td><td>G</td><td>13</td><td>4.8</td><td>89.9</td><td>15.6</td><td>40.2</td><td>0.2</td></tr>
+<tr><td>Josh Townley-Thomas</td><td>F</td><td>14</td><td>4.1</td><td>105.1</td><td>13.1</td><td>37.1</td><td>0.2</td></tr>
+<tr><td>Ethan Kizer</td><td>F</td><td>13</td><td>3.3</td><td>93.3</td><td>17.4</td><td>23.8</td><td>-0.4</td></tr>
+<tr><td>Jake Brack</td><td>F</td><td>10</td><td>2.2</td><td>116.0</td><td>10.0</td><td>17.0</td><td>-0.4</td></tr>
+<tr><td>Michael Nee</td><td>G</td><td>8</td><td>1.5</td><td>60.4</td><td>16.4</td><td>10.9</td><td>-1.4</td></tr>
+<tr><td>Brandon Domsch</td><td>F</td><td>6</td><td>1.0</td><td>123.0</td><td>9.4</td><td>4.6</td><td>0.3</td></tr>
+<tr><td>Marvin Richard III</td><td>G</td><td>6</td><td>2.2</td><td>75.6</td><td>34.5</td><td>4.5</td><td>-0.5</td></tr>
+<tr><td>Melo Sanchez</td><td>G</td><td>3</td><td>1.7</td><td>100.0</td><td>13.9</td><td>3.2</td><td>-0.1</td></tr>
+<tr><td>Tyler Netolicky</td><td>F</td><td>1</td><td>2.0</td><td>—</td><td>10.0</td><td>0.9</td><td>2.5</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -419,12 +445,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Tue 08:00 PM</td><td><a href="montana-grizzlies.html">Montana</a></td><td>A</td><td>Montana -3.1</td><td>39.9%</td><td>-3.5</td><td>+0.4</td><td>0</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 9, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

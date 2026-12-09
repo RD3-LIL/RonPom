@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -279,15 +304,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Fairfield Stags</h1>
 <p class="subtitle">Metro &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
+<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:43 AM CT · 2,072 events, 1,661 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
-<p>Net rank #239 &middot; AdjO 100.9 (#293) &middot; AdjD 108.5 (#164) &middot; Net -7.5 &middot; AdjT 68.2 (#213) &middot; Luck +0.362 (#4) &middot; SOS -9.9 (#355) &middot; NCSOS -9.7 (#355) &middot; 6-3 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#239</span><span class="hero-net">Net -7.5</span><span class="hero-meta">6-3 (D1) &middot; KP #241 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">100.9 <span class="sub-rank">#293</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:55%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">108.5 <span class="sub-rank">#164</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:42%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.2 <span class="sub-rank">#213</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Declan Wucherpfennig (16.8 PPG, RPR 1.5)<br>Peyton Smith (8.6 PPG, RPR 1.3)<br>Joe Ganton (1.0 PPG, RPR 0.5)</p><p class="hero-line">Last 5: W W W W L &middot; Best win: Long Island University Sharks 74-71 (#266) &middot; Worst loss: Wisconsin Badgers 42-89 (#66)</p></div>
+<p class="datestamp">Data through Dec 8 games: 2,072 events, 1,661 D1 games used.</p>
+<p>Net rank #264 &middot; AdjO 100.0 (#301) &middot; AdjD 109.8 (#192) &middot; Net -9.7 &middot; AdjT 68.5 (#189) &middot; Luck +0.344 (#4) &middot; SOS -7.8 (#339) &middot; NCSOS -7.2 (#337) &middot; 6-4 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#264</span><span class="hero-net">Net -9.7</span><span class="hero-meta">6-4 (D1) &middot; KP #241 &middot; Data through Dec 8 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:18%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">100.0 <span class="sub-rank">#301</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:48%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.8 <span class="sub-rank">#192</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:48%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.5 <span class="sub-rank">#189</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Declan Wucherpfennig (16.8 PPG, RPR 1.5)<br>Peyton Smith (8.6 PPG, RPR 0.9)<br>Joe Ganton (1.0 PPG, RPR 0.5)</p><p class="hero-line">Last 5: W W W L L &middot; Best win: Long Island University Sharks 74-71 (#285) &middot; Worst loss: Providence Friars 56-93 (#75)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/05</td><td><a href="vermont-catamounts.html">Vermont Catamounts</a></td><td>H</td><td>L</td><td>67-79</td></tr>
 <tr><td>11/08</td><td><a href="bryant-bulldogs.html">Bryant Bulldogs</a></td><td>A</td><td>W</td><td>68-59</td></tr>
@@ -298,26 +323,27 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>11/29</td><td><a href="central-connecticut-blue-devils.html">Central Connecticut Blue Devils</a></td><td>H</td><td>W</td><td>71-46</td></tr>
 <tr><td>12/04</td><td><a href="manhattan-jaspers.html">Manhattan Jaspers</a></td><td>H</td><td>W</td><td>81-70</td></tr>
 <tr><td>12/06</td><td><a href="merrimack-warriors.html">Merrimack Warriors</a></td><td>A</td><td>L</td><td>60-67</td></tr>
+<tr><td>12/08</td><td><a href="providence-friars.html">Providence Friars</a></td><td>A</td><td>L</td><td>56-93</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Declan Wucherpfennig</td><td>G</td><td>9</td><td>16.8</td><td>101.9</td><td>25.4</td><td>73.2</td><td>1.5</td></tr>
-<tr><td>Jah Hatchett</td><td>G</td><td>10</td><td>7.2</td><td>74.4</td><td>17.7</td><td>68.8</td><td>-2.4</td></tr>
-<tr><td>Tony Williams</td><td>G</td><td>10</td><td>10.6</td><td>91.5</td><td>21.9</td><td>66.5</td><td>-1.0</td></tr>
-<tr><td>Halon Rawlins</td><td>G</td><td>10</td><td>5.9</td><td>76.4</td><td>17.0</td><td>57.0</td><td>-1.1</td></tr>
-<tr><td>Peyton Smith</td><td>F</td><td>10</td><td>8.6</td><td>100.7</td><td>23.4</td><td>45.8</td><td>1.3</td></tr>
-<tr><td>Qadir Martin</td><td>F</td><td>10</td><td>3.3</td><td>109.0</td><td>10.2</td><td>37.2</td><td>0.1</td></tr>
-<tr><td>Cole Edelen</td><td>G</td><td>9</td><td>7.6</td><td>97.2</td><td>24.2</td><td>36.2</td><td>-0.2</td></tr>
-<tr><td>Jaden Brown</td><td>G</td><td>8</td><td>6.1</td><td>87.9</td><td>22.7</td><td>30.8</td><td>-0.9</td></tr>
-<tr><td>Eric Mejia</td><td>G</td><td>8</td><td>3.1</td><td>60.9</td><td>18.1</td><td>28.5</td><td>-2.7</td></tr>
-<tr><td>Isaac Munkadi</td><td>F</td><td>9</td><td>1.8</td><td>69.7</td><td>13.7</td><td>21.0</td><td>-0.5</td></tr>
-<tr><td>Nasir Rodriguez</td><td>G</td><td>5</td><td>2.6</td><td>55.0</td><td>22.0</td><td>13.5</td><td>-2.3</td></tr>
-<tr><td>Brayden Jones</td><td>F</td><td>9</td><td>0.4</td><td>82.0</td><td>6.6</td><td>9.2</td><td>-0.1</td></tr>
-<tr><td>Marko Radunovic</td><td>F</td><td>5</td><td>0.8</td><td>42.9</td><td>21.3</td><td>5.5</td><td>-1.2</td></tr>
-<tr><td>Oesoemana Sacko</td><td>F</td><td>5</td><td>0.8</td><td>60.2</td><td>19.6</td><td>4.2</td><td>-0.9</td></tr>
-<tr><td>Noah Best</td><td>G</td><td>2</td><td>0.0</td><td>0.0</td><td>20.1</td><td>1.2</td><td>-0.3</td></tr>
-<tr><td>Joe Ganton</td><td>G</td><td>2</td><td>1.0</td><td>200.0</td><td>16.7</td><td>0.8</td><td>0.5</td></tr>
-<tr><td>Tanner Ostop</td><td>G</td><td>1</td><td>2.0</td><td>—</td><td>47.2</td><td>0.5</td><td>0.0</td></tr>
+<tr><td>Jah Hatchett</td><td>G</td><td>11</td><td>8.3</td><td>78.8</td><td>18.8</td><td>70.2</td><td>-2.4</td></tr>
+<tr><td>Tony Williams</td><td>G</td><td>11</td><td>10.4</td><td>87.9</td><td>22.1</td><td>67.5</td><td>-1.4</td></tr>
+<tr><td>Declan Wucherpfennig</td><td>G</td><td>9</td><td>16.8</td><td>101.9</td><td>25.4</td><td>66.6</td><td>1.5</td></tr>
+<tr><td>Halon Rawlins</td><td>G</td><td>11</td><td>5.5</td><td>73.3</td><td>17.2</td><td>55.2</td><td>-1.6</td></tr>
+<tr><td>Peyton Smith</td><td>F</td><td>11</td><td>8.6</td><td>98.6</td><td>22.6</td><td>48.6</td><td>0.9</td></tr>
+<tr><td>Qadir Martin</td><td>F</td><td>11</td><td>3.6</td><td>110.3</td><td>10.5</td><td>39.3</td><td>0.4</td></tr>
+<tr><td>Cole Edelen</td><td>G</td><td>9</td><td>7.6</td><td>97.2</td><td>24.3</td><td>33.0</td><td>-0.2</td></tr>
+<tr><td>Eric Mejia</td><td>G</td><td>9</td><td>3.7</td><td>68.0</td><td>18.5</td><td>30.0</td><td>-2.3</td></tr>
+<tr><td>Jaden Brown</td><td>G</td><td>8</td><td>6.1</td><td>87.9</td><td>22.8</td><td>28.0</td><td>-0.9</td></tr>
+<tr><td>Isaac Munkadi</td><td>F</td><td>9</td><td>1.8</td><td>69.7</td><td>13.7</td><td>19.1</td><td>-0.5</td></tr>
+<tr><td>Nasir Rodriguez</td><td>G</td><td>6</td><td>2.3</td><td>47.4</td><td>22.5</td><td>15.0</td><td>-2.7</td></tr>
+<tr><td>Brayden Jones</td><td>F</td><td>10</td><td>0.4</td><td>68.0</td><td>6.4</td><td>10.5</td><td>-0.3</td></tr>
+<tr><td>Marko Radunovic</td><td>F</td><td>6</td><td>0.8</td><td>41.4</td><td>19.0</td><td>7.3</td><td>-1.4</td></tr>
+<tr><td>Oesoemana Sacko</td><td>F</td><td>6</td><td>0.7</td><td>52.4</td><td>16.7</td><td>5.2</td><td>-0.9</td></tr>
+<tr><td>Noah Best</td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>11.5</td><td>3.4</td><td>-1.1</td></tr>
+<tr><td>Joe Ganton</td><td>G</td><td>2</td><td>1.0</td><td>200.0</td><td>16.8</td><td>0.7</td><td>0.5</td></tr>
+<tr><td>Tanner Ostop</td><td>G</td><td>1</td><td>2.0</td><td>—</td><td>47.3</td><td>0.5</td><td>0.0</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -422,12 +448,9 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Tue 06:00 PM</td><td><a href="providence-friars.html">Providence</a></td><td>A</td><td>Providence -17.3</td><td>13.8%</td><td>-23.5</td><td>+6.2</td><td>1</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 9, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>

@@ -69,7 +69,28 @@ table.preds tbody tr.pred-row { cursor: pointer; }
 table.preds tbody tr.pred-row:hover td { background: #eef4ff; }
 tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   cursor: default; }
-.matchup-head { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.matchup-head { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.matchup-summary { display: flex; gap: 16px; align-items: stretch;
+  background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+  padding: 12px 14px; margin: 8px 0; }
+.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #eee;
+  padding-right: 14px; }
+.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
+.grade-badge .grade-score { font-size: 12px; color: #656d76; }
+.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-cell .line-label { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; color: #656d76; }
+.line-cell .line-value { font-size: 18px; font-weight: 700; }
+.line-cell .line-sub { font-size: 12px; color: #656d76; }
+.story-box { background: #f6f8fa; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.matchup-detail details { margin-top: 12px; }
+.matchup-detail summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) {
+  .matchup-summary { flex-direction: column; }
+  .grade-badge { border-right: none; border-bottom: 1px solid #eee;
+    padding-bottom: 8px; text-align: left; }
+  .line-grid { grid-template-columns: repeat(3, 1fr); }
+}
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
    without a cap it lays out at the table's width and runs off
@@ -140,6 +161,10 @@ tr.pred-detail td { background: #f6f8fa; padding: 12px 14px;
   border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
   cursor: pointer; }
 .pred-search button:hover { background: #eaeef2; }
+.past-detail-card { background: #f6f8fa; border: 1px solid #d0d7de;
+  border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.past-detail-card h4 { margin: 0 0 6px; }
+.past-detail-card p { margin: 6px 0; }
 /* Dec 4, 2026 homepage makeover: the hub cards are the first
    thing on the home page, two across on phones (the old
    minmax(240px) forced one narrow column on a phone) and three
@@ -279,15 +304,15 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <body>
 <h1>Morehead State Eagles</h1>
 <p class="subtitle">OVC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 7 games, built December 8, 2026, 7:49 AM CT · 2,016 events, 1,618 D1 games used</p>
+<p class="datestamp">Ratings through Dec 8 games, built December 9, 2026, 10:43 AM CT · 2,072 events, 1,661 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 7 games: 2,016 events, 1,618 D1 games used.</p>
-<p>Net rank #323 &middot; AdjO 103.5 (#258) &middot; AdjD 119.4 (#355) &middot; Net -15.9 &middot; AdjT 66.5 (#308) &middot; Luck +0.060 (#134) &middot; SOS -1.9 (#233) &middot; NCSOS -1.9 (#240) &middot; 2-7 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#323</span><span class="hero-net">Net -15.9</span><span class="hero-meta">2-7 (D1) &middot; KP #325 &middot; Data through Dec 7 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:29%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">103.5 <span class="sub-rank">#258</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:3%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">119.4 <span class="sub-rank">#355</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:16%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.5 <span class="sub-rank">#308</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/clayton-parker-5314330-morehead-state-eagles.html">Clayton Parker</a> (19.2 PPG, RPR 4.4)<br>Kenyata Carbon (5.9 PPG, RPR 1.4)<br>Dalman Alexander (6.8 PPG, RPR 0.1)</p><p class="hero-line">Last 5: L L L L W &middot; Best win: IU Indianapolis Jaguars 79-75 (#268) &middot; Worst loss: Bellarmine Knights 51-58 (#274)</p></div>
+<p class="datestamp">Data through Dec 8 games: 2,072 events, 1,661 D1 games used.</p>
+<p>Net rank #321 &middot; AdjO 103.5 (#258) &middot; AdjD 119.4 (#356) &middot; Net -15.9 &middot; AdjT 66.3 (#315) &middot; Luck +0.061 (#137) &middot; SOS -1.9 (#231) &middot; NCSOS -1.9 (#236) &middot; 2-7 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#321</span><span class="hero-net">Net -15.9</span><span class="hero-meta">2-7 (D1) &middot; KP #325 &middot; Data through Dec 8 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:29%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">103.5 <span class="sub-rank">#258</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:2%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">119.4 <span class="sub-rank">#356</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:14%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.3 <span class="sub-rank">#315</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/clayton-parker-5314330-morehead-state-eagles.html">Clayton Parker</a> (19.2 PPG, RPR 4.5)<br>Kenyata Carbon (5.9 PPG, RPR 1.4)<br>Dalman Alexander (6.8 PPG, RPR 0.1)</p><p class="hero-line">Last 5: L L L L W &middot; Best win: Presbyterian Blue Hose 69-60 (#273) &middot; Worst loss: Louisville Cardinals 57-107 (#27)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="western-kentucky-hilltoppers.html">Western Kentucky Hilltoppers</a></td><td>A</td><td>L</td><td>58-83</td></tr>
 <tr><td>11/07</td><td><a href="louisville-cardinals.html">Louisville Cardinals</a></td><td>A</td><td>L</td><td>57-107</td></tr>
@@ -302,7 +327,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
 <tr><td>Chase Dawson</td><td>G</td><td>11</td><td>10.9</td><td>86.1</td><td>21.4</td><td>75.7</td><td>-2.7</td></tr>
-<tr><td><a href="../players/clayton-parker-5314330-morehead-state-eagles.html">Clayton Parker</a></td><td>F</td><td>11</td><td>19.2</td><td>121.8</td><td>27.8</td><td>72.5</td><td>4.4</td></tr>
+<tr><td><a href="../players/clayton-parker-5314330-morehead-state-eagles.html">Clayton Parker</a></td><td>F</td><td>11</td><td>19.2</td><td>121.8</td><td>27.8</td><td>72.5</td><td>4.5</td></tr>
 <tr><td>Vince Dawson III</td><td>G</td><td>11</td><td>7.1</td><td>104.2</td><td>13.1</td><td>66.4</td><td>-0.6</td></tr>
 <tr><td>Dalman Alexander</td><td>F</td><td>11</td><td>6.8</td><td>90.3</td><td>17.9</td><td>53.9</td><td>0.1</td></tr>
 <tr><td>Kenyata Carbon</td><td>G</td><td>9</td><td>5.9</td><td>91.4</td><td>17.9</td><td>37.7</td><td>1.4</td></tr>
@@ -313,7 +338,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 <tr><td>Tayvion Tangiora</td><td>F</td><td>9</td><td>4.2</td><td>89.4</td><td>16.0</td><td>30.9</td><td>-0.9</td></tr>
 <tr><td>Jarvis Wright</td><td>G</td><td>6</td><td>2.0</td><td>63.2</td><td>16.5</td><td>13.4</td><td>-0.5</td></tr>
 <tr><td>Jaden Priester</td><td>F</td><td>8</td><td>1.9</td><td>83.9</td><td>15.8</td><td>13.2</td><td>-0.6</td></tr>
-<tr><td>Jace Winkleman</td><td>G</td><td>6</td><td>1.3</td><td>114.3</td><td>23.9</td><td>3.4</td><td>0.0</td></tr>
+<tr><td>Jace Winkleman</td><td>G</td><td>6</td><td>1.3</td><td>114.3</td><td>23.9</td><td>3.4</td><td>0.1</td></tr>
 <tr><td>Malik Gillespie</td><td>G</td><td>4</td><td>0.5</td><td>40.0</td><td>21.3</td><td>2.7</td><td>-0.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
@@ -419,7 +444,7 @@ footer { margin-top: 48px; color: #656d76; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 8, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 9, 2026.
 Not affiliated with KenPom.</p>
 </footer>
 </body>
