@@ -86,6 +86,7 @@ on:
   # loaded: disabling now would stop daily updates.
   schedule:
     - cron: "30 12 * * *"
+    - cron: "0 14 * * *"
   workflow_dispatch:
 
 permissions:
