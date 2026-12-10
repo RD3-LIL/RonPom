@@ -12,7 +12,11 @@ bullet were all wrong. (2) Yesterday card: a 3:32 PM build scored
 2 early Dec 9 finals, so "latest scored day" became Dec 9 with n=2
 and the card read 50.0%, 1 of 2. Both were fixed in build_page.py,
 but the fix for a bug in shared code cannot be checked by that same
-code. This script therefore does NOT import build_page.py: it
+code. Dec 10, 2026: the Yesterday fix itself was incomplete,
+"latest scored date before today" flipped to Dec 9 again on an
+intraday rebuild before the daily update scored it, so the
+anchor is now the latest COMPLETE scored day (see check_banner).
+This script therefore does NOT import build_page.py: it
 re-implements the banner, grade, bullet, and bar rules from scratch
 and compares them against what the built HTML actually says.
 Team-name matching is also independent and strict (every short-name
@@ -452,6 +456,25 @@ class Validator:
         self.pred_rows = []
         if self.pred_file is not None:
             self.pred_rows = list(csv.DictReader(open(self.pred_file)))
+        # Dec 10, 2026: distinct games predicted per date, from
+        # every predictions file dated on or before that date.
+        # Independent recomputation of the page's completeness
+        # rule (see check_banner): a scored day is complete
+        # only when most of its predicted games are scored.
+        self.pred_counts = {}
+        _by_date = {}
+        for _pf in pred_files:
+            _m = re.search(r"(\d{4})_(\d{2})_(\d{2})", _pf.name)
+            if not _m:
+                continue
+            _pd = "".join(_m.groups())
+            for _r in csv.DictReader(open(_pf)):
+                _gd = _r.get("date", "")
+                if not _gd or _pd > _gd:
+                    continue
+                _by_date.setdefault(_gd, set()).add(
+                    (_r.get("home", ""), _r.get("away", "")))
+        self.pred_counts = {d: len(s) for d, s in _by_date.items()}
         pb_dir = self.data_dir / "betting-history" / "playbook_splits"
         pp_dir = self.data_dir / "betting-history" / "propline"
         self.pb_files = sorted(pb_dir.glob("*.json")) if pb_dir.exists() else []
@@ -486,11 +509,32 @@ class Validator:
                       "prediction_scores.csv")
             return
         wins = sum(int(cover(r)) for r in rows)
-        # Anchor: latest scored date strictly before today; fall
-        # back to the latest overall. Yesterday must never be
-        # today, even if early finals were already scored.
+        # Anchor: latest COMPLETE scored date strictly before
+        # today; fall back to the latest overall. Dec 9, 2026
+        # fixed "never today". Dec 10, 2026 showed that was
+        # not enough: an intraday rebuild before the daily
+        # update scored Dec 9 flipped the anchor to the 2
+        # early Dec 9 finals (1 of 2). A date is complete
+        # when it is at least 2 days old, or when at least
+        # 90% of its predicted games are scored with a line.
+        _counts = {}
+        for _r in rows:
+            _counts[_r["game_date"]] = _counts.get(_r["game_date"], 0) + 1
+        _today_dt = datetime.strptime(self.today, "%Y%m%d")
+        _complete = []
+        for _d in sorted(_counts, reverse=True):
+            if _d >= self.today:
+                continue
+            _d_dt = datetime.strptime(_d, "%Y%m%d")
+            if (_today_dt - _d_dt).days >= 2:
+                _complete.append(_d)
+                continue
+            _p = self.pred_counts.get(_d, 0)
+            if _p == 0 or _counts[_d] >= 0.9 * _p:
+                _complete.append(_d)
         past = {r["game_date"] for r in rows if r["game_date"] < self.today}
-        anchor = (max(past) if past
+        anchor = (max(_complete) if _complete else
+                  max(past) if past
                   else max(r["game_date"] for r in rows))
         self.anchor = anchor
         end = datetime.strptime(anchor, "%Y%m%d")

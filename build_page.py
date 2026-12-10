@@ -1442,6 +1442,86 @@ def _live_calibration_html():
             "</tbody></table></div>")
 
 
+def _predicted_game_counts():
+    """game_date -> distinct games predicted for that date.
+
+    From every data/predictions_*.csv, counting a game once
+    per date, and only from a predictions file dated on or
+    before the game date (a later file is a re-prediction of
+    a later slate, not a forecast of this game). Used to tell
+    a complete scored day from a partial one: Dec 9 was
+    predicted 38 distinct games, so 2 scored rows is 5%,
+    not a day.
+    """
+    by_date = {}
+    for path in sorted(glob.glob(str(DATA / "predictions_*.csv"))):
+        m = re.search(r"(\d{4})_(\d{2})_(\d{2})", Path(path).name)
+        if not m:
+            continue
+        pred_date = "".join(m.groups())
+        try:
+            rows = read_csv(path)
+        except OSError:
+            continue
+        for r in rows:
+            gd = r.get("date", "")
+            if not gd or pred_date > gd:
+                continue
+            by_date.setdefault(gd, set()).add(
+                (r.get("home", ""), r.get("away", "")))
+    return {d: len(s) for d, s in by_date.items()}
+
+
+def _complete_scored_dates(all_spread, today_str):
+    """Scored dates (with a line) that are complete, not partial.
+
+    Dec 10, 2026: the Dec 9 anchor fix (latest scored date
+    before today) was not enough. Intraday rebuilds on the
+    morning of Dec 10 ran before the daily update had scored
+    Dec 9, so the scores file still held only the 2 early
+    Dec 9 finals scored on Dec 9, and the banner flipped to
+    Yesterday Dec 9, 1 of 2, and Last 7 days Dec 3-Dec 9.
+    A date is complete when it is at least 2 days old (by
+    then scoring is final, any missing rows are missing
+    lines, not pending finals), or when at least 90% of the
+    games predicted for it have been scored with a line
+    (Dec 2: 61 of 63, Dec 5: 113 of 114, Dec 8: 43 of 43 all
+    pass; Dec 9 at 2 of 38 does not). A date with no
+    predictions file covering it cannot be judged, so it
+    counts as complete.
+    """
+    counts = {}
+    for r in all_spread:
+        counts[r["game_date"]] = counts.get(r["game_date"], 0) + 1
+    pred = _predicted_game_counts()
+    today_dt = datetime.strptime(today_str, "%Y%m%d")
+    complete = set()
+    for d, n in counts.items():
+        if d >= today_str:
+            continue
+        d_dt = datetime.strptime(d, "%Y%m%d")
+        if (today_dt - d_dt).days >= 2:
+            complete.add(d)
+            continue
+        p = pred.get(d, 0)
+        if p == 0 or n >= 0.9 * p:
+            complete.add(d)
+    return complete
+
+
+def _latest_complete_day(all_spread, today_str):
+    """Latest complete scored date before today, or the latest
+    scored date overall when no date is complete yet."""
+    complete = _complete_scored_dates(all_spread, today_str)
+    past = [d for d in complete if d < today_str]
+    if past:
+        return max(past)
+    all_dates = {r["game_date"] for r in all_spread}
+    past_all = [d for d in all_dates if d < today_str]
+    return (max(past_all) if past_all
+            else max(all_dates) if all_dates else today_str)
+
+
 def _spread_banner_html():
     """Big win-rate stat at the top of Predictions (Dec 5, 2026,
     Ron: show our win rate at choosing the right side of the
@@ -1483,16 +1563,13 @@ def _spread_banner_html():
     # Last 7 scored days, same universe: latest game_date with
     # a line, minus 6 days, inclusive. Dec 9, 2026, Ron: the
     # anchor must be the latest COMPLETE day, not a partial
-    # today. The 3:32 PM daily build scored 2 early Dec 9
-    # finals, so "latest day" became Dec 9 with n=2 and the
-    # Yesterday card read 50.0%, 1 of 2. Anchor at the latest
-    # scored date before today (Chicago); if there is none,
-    # fall back to the latest overall. Yesterday and Last 7
-    # days both use this anchor.
-    past = {r["game_date"] for r in all_spread
-            if r["game_date"] < TODAY_STR}
-    latest = (max(past) if past
-              else max(r["game_date"] for r in all_spread))
+    # today. Dec 10, 2026: "before today" was still not
+    # enough, an intraday rebuild before the daily update
+    # scored Dec 9 flipped the anchor to the 2 early Dec 9
+    # finals. _latest_complete_day skips a partial day (see
+    # _complete_scored_dates), so Yesterday and Last 7 days
+    # both use the latest complete day.
+    latest = _latest_complete_day(all_spread, TODAY_STR)
     end_dt = datetime.strptime(latest, "%Y%m%d")
     start_dt = end_dt - timedelta(days=6)
     start_ds = start_dt.strftime("%Y%m%d")
@@ -1579,8 +1656,15 @@ def _daily_spread_chart_html():
     spread = [r for r in rows if _cover(r) not in (None, "")]
     if not spread:
         return ""
+    # Dec 10, 2026: plot complete days only, same rule as the
+    # banner. A partial day (Dec 9 at 1 of 2) would put a
+    # wrong dot on the chart and drag its trailing 7-day
+    # line away from the Last 7 days card.
+    complete = _complete_scored_dates(spread, TODAY_STR)
     by_day = {}
     for r in spread:
+        if r["game_date"] not in complete:
+            continue
         by_day.setdefault(r["game_date"], []).append(
             int(_cover(r)))
     days = sorted(by_day)
@@ -1596,7 +1680,8 @@ def _daily_spread_chart_html():
         end_dt = datetime.strptime(d, "%Y%m%d")
         start_ds = (end_dt - timedelta(days=6)).strftime("%Y%m%d")
         w = [r for r in spread
-             if start_ds <= r["game_date"] <= d]
+             if r["game_date"] in complete
+             and start_ds <= r["game_date"] <= d]
         rolling.append(
             sum(int(_cover(r)) for r in w) / len(w))
     n = len(days)
