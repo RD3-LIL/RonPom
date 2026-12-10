@@ -76,6 +76,7 @@ ALIASES = {
 # rule below, not the page's substring/token rule.
 TOKEN_EXPAND = {"umass": ["massachusetts"],
                 "gw": ["george", "washington"],
+                "mt": ["mount"],
                 "s": ["southern"], "n": ["northern"],
                 "e": ["eastern"], "w": ["western"],
                 "se": ["southeast"], "ne": ["northeast"],
