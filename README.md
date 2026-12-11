@@ -1,25 +1,37 @@
-# KenPom-like college basketball ratings
+# College Ratings (RonPom)
 
-A real database + Python ratings engine, not a scrape of KenPom.
-No KenPom data, no paywall, no login. Free ESPN box scores only.
+KenPom-style college basketball ratings for all 365 Division I
+teams, built from free ESPN box scores. No KenPom data, no
+paywall, no login. Live site: https://rd3-lil.github.io/RonPom/
 
-Last updated: Nov 23, 2026. Current season: 2026-27, 1,244 events,
-957 D1 games used, 365 teams, 1-8 games per team. Illinois #1,
-Net +39.9 (AdjO 133.1, AdjD 93.2, AdjT 73.9, 6 GP), 2 Houston
-+33.4, 3 Duke +31.5. Daily update
-runs 6:00 AM Chicago time; the site and CSVs update with it.
-Predictions are wired into the daily update too: predict.py
-runs after the ratings rebuild and before the site build, so
-the predictions file is fresh each morning (current file:
-Nov 23). If the file ever lags the ratings, the site labels
-it stale instead of presenting it as current.
-Numbers in this file are regenerated from the build; if a
-number here disagrees with index.html, the index is right.
-Blowout sensitivity: under a 20-point margin cap Illinois
-falls to #4 (Net 25.6) and Houston becomes #1 (28.2). The
-cap is NOT adopted live (backtest: it wins only spread MAE),
-see comparisons/cap_experiment_2026-11-20.md and the
-cap-20 table on the site.
+What is on the site: team ratings (AdjO, AdjD, Net, AdjT, Luck,
+SOS, NCSOS) with Bart Torvik's T-Rank shown for comparison,
+player leaders and profiles (RPR, ORtg, SHARP), predictions for
+the next 3 days with the model spread next to the market line,
+Pinnacle, and Torvik's implied spread, plus betting splits and a
+betting grade, distributions, 3-season best teams, shot
+profiles, and past seasons. Torvik, market, Pinnacle, and
+betting data are display only. They never feed the ratings or
+the picks, and the model has no proven betting edge yet
+(51.4% against the spread on 1,711 scored games through
+Dec 10, 2026, below the 52.4% breakeven).
+
+Last updated: Dec 11, 2026. Ratings through Dec 10 games:
+2,145 events, 1,714 D1 games used, 365 teams, 5-13 games per
+team. Top 5: 1 Illinois Net +43.4, 2 Houston +36.8, 3 Duke
++34.0, 4 Vanderbilt +32.3, 5 Kansas +31.2. The table is still
+provisional at about 10 games per team.
+
+Updates run on GitHub Actions. Ratings rebuild at 6:30 AM
+Chicago time (8:00 AM backup if that run is dropped), and
+Torvik refreshes inside that morning build. Market lines and
+betting splits refresh around noon and 5:30 PM Chicago time.
+GitHub cron can run late. A validator independently recomputes
+the predictions page after each build and stops the push if
+the numbers do not check out.
+
+Numbers in this file are a snapshot. If a number here disagrees
+with the live site, the site is right.
 
 ## Method (current)
 
@@ -96,23 +108,21 @@ JSONs are not, they are about 15 MB per full season.
   2 Houston +34.3, 3 Auburn +32.8. Illinois rank 14, Net +23.3.
 - 2025-26: 5,752 D1 games used, 365 teams. 1 Michigan +37.3,
   2 Duke +36.2, 3 Arizona +33.9. Illinois rank 5, Net +31.1.
-- 2026-27 (current, Nov 23, 2026): 957 D1 games used, 1,244 events,
-  365 teams, 1-8 games per team. League OffEff 107.5, tempo 69.7,
-  solver converged in 36 iterations. 1 Illinois Net +39.9
-  (AdjO 133.1, AdjD 93.2, AdjT 73.9, 6 GP), 2 Houston +33.4,
-  3 Duke +31.5, 4 Michigan +29.4, 5 St. John's +29.1.
-  Early season, and Illinois at rank 1 is still mostly blowouts
-  plus a small sample, not a real claim, even though 2026-27 now
-  uses the real noshrinkw600 preseason prior (see `write_ratings.py`),
-  not the league-average prior the prototype used. The prior
-  value is the team's own last-season rating regressed 0.85
-  toward league; only the prior weight is scaled by returning
-  minutes (Illinois weight 374.6, not 600). `prior.py` is
+- 2026-27 (current, through Dec 10, 2026): 1,714 D1 games used,
+  2,145 events, 365 teams, 5-13 games per team. 1 Illinois
+  Net +43.4 (AdjO 136.8, AdjD 93.4, AdjT 74.4, 10 GP),
+  2 Houston +36.8, 3 Duke +34.0, 4 Vanderbilt +32.3,
+  5 Kansas +31.2. Still provisional at about 10 games per team,
+  even with the noshrinkw600 preseason prior (see
+  `write_ratings.py`). The prior value is the team's own
+  last-season rating regressed 0.85 toward league; only the
+  prior weight is scaled by returning minutes. `prior.py` is
   superseded and is not the live method.
 
 ## Honest limits (read this before trusting the ranking)
 
-1. Early season, 1-8 games per team. The noshrinkw600 preseason
+1. Early season, 5-13 games per team as of Dec 10, 2026.
+   The noshrinkw600 preseason
    prior helps, and KenPom leans on priors early in the season
    for exactly this reason, but the top of the table is still
    mostly blowout noise, not a real ranking. Big early wins are
@@ -149,7 +159,8 @@ KenPom's published numbers as the season fills in.
 `fetch_full.py` pulls three seasons from the free ESPN endpoints
 (scoreboard with groups=50, full summary JSON per game):
 2024-25 (Nov 4, 2024 to Apr 7, 2025), 2025-26 (Nov 3, 2025 to
-Apr 6, 2026), and 2026-27 to date (Nov 2-23, 2026, 1,244 events).
+Apr 6, 2026), and 2026-27 to date (from Nov 2, 2026; 2,145 events through
+Dec 10).
 Raw summaries
 live in `data/raw/summary/{event_id}.json`, parsed games in
 `data/games_2024_25.json`, `data/games_2025_26.json`,
@@ -197,45 +208,31 @@ above about 5 MB). Per-40 can be recomputed from totals and
 minutes, and the headshot URL is deterministic from the ESPN
 athlete id.
 
-Current state (Nov 23, 2026):
+Current state (Dec 11, 2026):
 2024-25: 6,298 events in `data/games_2024_25.json`, 5,759 D1
 games used, 9,812 players in `data/players_2024_25.csv`.
 2025-26: 6,318 events, 5,752 D1 games used, 10,027 players.
-2026-27 to date: 1,244 events in `data/games_2026_27.json`, 957
-D1 games used, 8,229 players in the file (5,072 D1), up to 8 GP.
+2026-27 to date: 2,145 events, 1,714 D1 games used,
+9,542 players in `data/players_2026_27.csv`, up to 13 GP.
 Leaderboards, top-150, SHARP league rates, distributions and
 player-profile ranks are D1 only.
 Re-run `python3 player_profiles.py` to rebuild all three files
 from the raw summaries on disk.
 Tests: `python3 test_player_profiles.py`.
 
-Player profile pages (Nov 23, 2026): `build_player_pages.py`
-writes `players/<slug>.html` for every player on a top-25 team
-plus every player in the top 150 by RPR (465 profiles, 466
-pages with the directory at `players/index.html`), plus the
-directory. The top-150 exception exists so RPR #1 Dior
-Johnson (UCF) has a profile. Each page has the
-headshot and bio, at-a-glance RPR/PPG/RPG/APG/ORtg/TS% with
-ranks among all 8,105 players, season line (totals, per game,
-per 40), shooting bars against the league average, points
-breakdown, the RPR formula, playmaking/defense/rebounding,
-consistency and last-7-days trend, the full game log, and
-teammates. Player names link to their profile from the
-leader tables, the top-150 table, and team rosters, only
-when their team is in the top 25. Top 25 only, not all
-players: all 8,105 would be about 8,000 pages and over
-100 MB, past what the push route can carry. Two honest
-limits, stated on the pages: college RPR is the v1 formula,
-uncentered, so it is not on the same scale as the NBA
-site's RPR v1.2, and there is no component breakdown; and
-height, weight, and class year come from the roster pull
-(run Nov 28, 2026), joined by ESPN athlete_id, with players
-missing from the roster files left blank, never guessed. `daily_update.sh` rebuilds the pages and pushes them in
-batches of about 90 files / 1.7 MB (index + data first, then
-team pages, then player pages, one approval tap per batch,
-each confirmed SHA recorded before the next batch). The
-manifest is now about 840 files / 22 MB, so a single push
-fails with HTTP 413; the script no longer attempts one.
+Player profile pages: `build_player_pages.py` writes
+`players/<slug>.html` for players on top teams plus the top
+players by RPR (476 pages including the directory at
+`players/index.html`, as of Dec 11, 2026), not all 9,542
+players. Each page has the headshot and bio, at-a-glance
+RPR/PPG/RPG/APG/ORtg/TS% with ranks, season line (totals, per
+game, per 40), shooting bars against the league average,
+points breakdown, the RPR v1.2 component breakdown,
+playmaking/defense/rebounding, consistency and last-7-days
+trend, the full game log, and teammates. Height, weight, and
+class year come from the roster pull, joined by ESPN
+athlete_id, with players missing from the roster files left
+blank, never guessed.
 
 Player-stats research, corrected after a Nov 18 fresh-context
 review (Block verdict, 7 blockers fixed): see
@@ -246,9 +243,8 @@ Honest limits: height, weight, and class year come from the
 roster pull (`fetch_rosters.py`, run Nov 28, 2026), joined by
 ESPN athlete_id; players missing from the roster files have
 no bio fields, never a guessed value.
-Early-season numbers are 1-2 game samples, so per-game leaders are
-noise (top 2026-27 scorer at min 2 games and 40% of team minutes
-is Dior Johnson, UCF, 29.0 PPG on 6 games). eFG% and TS% can read over 100% on tiny
+Early-season numbers are still small samples (about 10 games
+per team as of Dec 10, 2026), so per-game leaders can move fast. eFG% and TS% can read over 100% on tiny
 samples when a player scores almost only on threes; that is the
 standard formula, not a bug. One data quirk: athlete id 5325549
 (Jeremiah White) appears for two non-D1 teams in 2025-26 (Paine
@@ -257,22 +253,25 @@ mid-season transfer. Verification: in a 25-game sample of
 2026-27, summed player points matched the parsed team score in
 25 of 25 games, both teams.
 
-## Benchmark rubric (later step, NOT an input)
+## Benchmark comparison (display only, NOT an input)
 
-KenPom's published ratings are the target to get close to, not
-data to train on. Do not scrape his site or paywall as input.
-After our model is built, the check is: take his published
-AdjO, AdjD, AdjT and Net for a given date, for Illinois and a
-small sample of top teams, and measure the gap to ours, then
-tune the prior and the iterative solve until we are close.
-That comparison needs only a handful of hand-recorded numbers
-from his public rankings page on that date, not a scrape.
+Bart Torvik's T-Rank is the live comparison column on the
+ratings page, and his implied spread sits next to the model,
+market, and Pinnacle on Predictions. It comes from his free
+public CSV (`fetch_torvik.py`, refreshed in the morning daily
+build) and is display only: it never feeds our ratings, picks,
+betting grade, or paper portfolio. KenPom is not scraped, not
+used as an input, and no longer shown on the site. The old
+hand-recorded KP column was removed Dec 11, 2026 because it
+could not refresh daily. `rubric.md` keeps the original
+comparison rules.
 
 ## Run it
 
 The real pipeline, in order. Stdlib only, no dependencies.
-`fetch_full.py` and `predict.py` are the only steps that touch
-the network; the rest read local files only.
+The fetch steps (`fetch_full.py`, `predict.py`, `fetch_torvik.py`,
+and the market/betting grabs) touch the network; the rest read
+local files only.
 
 ```
 python3 fetch_full.py --season 2026-27 --start 20261117 --end 20261120
@@ -292,13 +291,14 @@ python3 score_predictions.py
     # score finished predictions into data/prediction_scores.csv
 ```
 
-`daily_update.sh` runs the pipeline every morning at
-6:00 AM Chicago time (fetch the last 3 days, profiles, prior,
-ratings, site), then runs `predict.py --days 3` and
-`score_predictions.py` from the fresh ratings, and pushes the
-rebuilt files to GitHub after one approval tap. If the
-predictions file ever lags the ratings, the site labels it
-stale instead of presenting it as current.
+`daily_update.sh` runs the pipeline every morning on GitHub
+Actions at 6:30 AM Chicago time, with an 8:00 AM backup run
+(fetch recent games, profiles, prior, ratings, Torvik, site,
+predictions, scoring, validation, then push). Market-line and
+betting-data workflows refresh Predictions around noon and
+5:30 PM Chicago time. If the predictions file ever lags the
+ratings, the site labels it stale instead of presenting it as
+current.
 
 Tests: `python3 test_solver.py` (solver and prior checks),
 `python3 test_player_profiles.py`, `python3 test_predict.py`,

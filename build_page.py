@@ -4380,6 +4380,7 @@ def team_page_html(team, slug_by_team, upcoming):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(team)} | College Ratings</title>
+<meta name="description" content="{html.escape(team)} ratings, game log, roster, and upcoming games on College Ratings, a KenPom-style system built from free ESPN box scores.">
 <style>{CSS}</style>
 </head>
 <body>
@@ -5430,13 +5431,22 @@ SKIPPED_NOTE = _skipped_note()
 # One-sentence method summary, used in the home hub About
 # section and in the 2026-27 ratings Notes. It never leads
 # a page, it is the method in one line for anyone who asks.
-SUBTITLE = ("College basketball ratings in the style of KenPom, "
-            "built from free ESPN data. Adjusted offense and "
-            "defense per 100 possessions, solved properly "
-            "(damped Gauss-Seidel), starting from each team's "
-            "own last-season rating, regressed 0.85 toward the "
-            "league average, with the prior weight (not the "
-            "value) scaled by returning minutes.")
+SUBTITLE = ("College Ratings is a KenPom-style rating system for "
+            "all 365 Division I teams, built from free ESPN box "
+            "scores. AdjO, AdjD, Net, and AdjT come from an "
+            "opponent-adjusted solve per 100 possessions, starting "
+            "from each team's last-season rating, regressed 0.85 "
+            "toward the league average, with the prior weight "
+            "(not the value) scaled by returning minutes. "
+            "Predictions compare the model spread with the market, "
+            "Pinnacle, and Torvik's implied spread. Torvik is "
+            "comparison only and never feeds the ratings or picks.")
+
+# Short plain description for search results and link previews.
+SITE_DESCRIPTION = ("KenPom-style college basketball ratings for all "
+                    "365 Division I teams, built from free ESPN box "
+                    "scores, with player ratings and model spreads "
+                    "next to the market, Pinnacle, and Torvik.")
 
 
 # Torvik comparison column, from data/torvik_2026_27.json.
@@ -5652,6 +5662,7 @@ def _write_page(filename, title, body, logs_seasons=()):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | College Ratings</title>
+<meta name="description" content="{SITE_DESCRIPTION}">
 <style>{CSS}</style>
 </head>
 <body>
@@ -5796,11 +5807,11 @@ def main():
                 "full note.</p>")
     cards = [
         ("ratings.html", "Ratings",
-         "All 365 teams, 2026-27. Sort, filter, conference tabs."),
+         "All 365 teams, 2026-27, with Torvik rank for comparison."),
         ("players.html", "Players",
-         "Player leaders and every player with a profile."),
+         "Player leaders by RPR and ORtg, plus every player profile."),
         ("predictions.html", "Predictions",
-         "Spreads for the next 3 days, trap games, full matchups."),
+         "Model spreads vs market, Pinnacle, and Torvik, with past games."),
         # Paper Portfolio card removed Dec 5, 2026 (Ron: keep
         # tracking it, hide it for now). Still built locally.
         ("distributions.html", "Distributions",
@@ -5835,11 +5846,13 @@ def main():
            + prov + SKIPPED_NOTE
            + "<details><summary>About this site</summary>"
            + f"<p class=\"subtitle\">{subtitle}</p>"
-           + "<p class=\"note\">The site is split into pages: the "
-             "2026-27 table lives on Ratings, predictions on "
-             "Predictions, and past seasons on History. Old "
-             "bookmarks to a section of the home page still work, "
-             "they jump to the right page. Full method and limits: "
+           + "<p class=\"note\">Ratings rebuild every morning "
+             "(6:30 AM CT, with an 8:00 AM backup), and Torvik "
+             "refreshes with that build. Market lines and betting "
+             "splits refresh around noon and 5:30 PM CT. GitHub "
+             "can run those jobs late. Market, Pinnacle, and "
+             "betting data are display only, and the model has no "
+             "proven betting edge yet. Full method and limits: "
              "<a href=\"how-to-read.html\">How to read</a>.</p>"
            + "</details></div>"
            + "<script>(function () {"
@@ -5864,6 +5877,7 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>College Ratings</title>
+<meta name="description" content="{SITE_DESCRIPTION}">
 <style>{CSS}</style>
 </head>
 <body>

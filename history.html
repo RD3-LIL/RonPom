@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>History | College Ratings</title>
+<meta name="description" content="KenPom-style college basketball ratings for all 365 Division I teams, built from free ESPN box scores, with player ratings and model spreads next to the market, Pinnacle, and Torvik.">
 <style>
 body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #e8ecf1;
@@ -306,7 +307,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 10 games, built December 11, 2026, 11:21 AM CT · 2,145 events, 1,714 D1 games used</p>
+<p class="datestamp">Ratings through Dec 10 games, built December 11, 2026, 5:28 PM CT · 2,145 events, 1,714 D1 games used</p>
 <nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="season-2025_26"><h2>2025-26</h2><p class="lede">365 teams, best to worst. Higher Net is better. Tap a column to sort, tap a team for its own page.</p><h3>Team ratings</h3><div class="conftabs" data-table="teams-2025_26"><button class="conf-tab active" data-conf="">All</button>
 <button class="conf-tab" data-conf="a-10">A-10</button>
 <button class="conf-tab" data-conf="acc">ACC</button>
@@ -1434,8 +1435,9 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
       + "<p>Market: " + lineLabel + " "
       + (line !== null && line !== undefined ? fmtLine(line) : "-")
       + (line !== null && line !== undefined
-        ? ", " + (line > 0 ? esc(home) + " getting " : esc(home) + " favored by ")
-          + Math.abs(line).toFixed(1) : "") + ".</p>";
+        ? ", " + (Math.abs(line) < 0.05 ? "pick'em"
+          : (line > 0 ? esc(away) : esc(home)) + " favored by "
+            + Math.abs(line).toFixed(1)) : "") + ".</p>";
     if (line === null || line === undefined || effCover === null || effCover === undefined) {
       html += "<p><strong>Spread:</strong> no market line, so no spread result.</p>";
     } else {
@@ -1540,10 +1542,16 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
     shown.forEach(function (g) {
       var line = g[9] !== null && g[9] !== undefined ? g[9] : g[10];
       var spreadTxt = g[13] === 1 ? "Covered" : (g[13] === 0 ? "Missed" : "-");
+      // Explicit favorite, Dec 11, 2026: a bare signed line
+      // does not say who it is for. Line is home perspective
+      // (negative = home favored), so show "Fav -X.X".
+      var marketTxt = (line === null || line === undefined) ? "-"
+        : (Math.abs(line) < 0.05 ? "Pick'em"
+          : esc(line < 0 ? g[4] : g[3]) + " -" + Math.abs(line).toFixed(1));
       html += '<tr class="pred-row past-row" data-idx="' + games.indexOf(g) + '"><td>'
         + fmtDate(g[0]) + "</td><td>" + esc(g[3]) + " @ " + esc(g[4]) + "</td><td>"
         + g[5] + "-" + g[6] + "</td><td>" + esc(g[8] || "") + "</td><td>"
-        + fmtLine(line) + "</td><td>" + spreadTxt + "</td><td>"
+        + marketTxt + "</td><td>" + spreadTxt + "</td><td>"
         + (g[16] !== null && g[16] !== undefined ? esc(g[17]) + " " + g[16] : "-") + "</td></tr>";
     });
     html += "</tbody></table></div>";
