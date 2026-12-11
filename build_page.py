@@ -1988,6 +1988,10 @@ _BETTING_ALIASES = {
     "ualbany": "albany", "s dakota st": "south dakota",
     "n dakota st": "north dakota",
     "n'western st": "northwestern",
+    # Dec 11, 2026: the apostrophe key above can never be
+    # looked up, normalisation strips apostrophes first, so
+    # the corrected spelling the validator uses is added.
+    "nwestern st": "northwestern",
     "miss valley st": "mississippi valley",
     "uconn": "connecticut",
     # Dec 9, 2026, matcher fix: Playbook lists George
@@ -2032,12 +2036,17 @@ _BETTING_ALIASES = {
 }
 _BETTING_CACHE = {}
 
-# Leading-word abbreviations in our short names, expanded to
-# the words the books use. Dec 9, 2026: "nc" is not a
-# substring of "North Carolina A&T Aggies" and "sf" is not a
-# substring of "Stephen F. Austin Lumberjacks", so those games
-# showed "No betting data yet" while real data existed.
-# First word only.
+# Abbreviations in our short names, expanded to the words
+# the books use. Dec 9, 2026: "nc" is not a substring of
+# "North Carolina A&T Aggies" and "sf" is not a substring of
+# "Stephen F. Austin Lumberjacks", so those games showed
+# "No betting data yet" while real data existed.
+# Dec 11, 2026: expansion now applies to every token, on
+# both the short and the book side, matching the validator.
+# "gw", "mt", and "umass" were added then: the validator
+# expands them (GW is George Washington, Mt. is Mount, as
+# in the Dec 9 validator fix), and the page only covered
+# some of those spellings through aliases.
 _BETTING_EXPANSIONS = {
     "s": "southern", "n": "northern", "e": "eastern",
     "w": "western", "se": "southeast", "ne": "northeast",
@@ -2055,6 +2064,8 @@ _BETTING_EXPANSIONS = {
     # "Cal Baptist Lancers" / "California Baptist".
     "c": "central", "ca": "cal", "ga": "georgia",
     "md": "maryland", "g": "george",
+    "gw": "george washington", "mt": "mount",
+    "umass": "massachusetts",
 }
 
 
@@ -2064,61 +2075,121 @@ def _betting_norm(s):
         .replace("-", " ").split())
 
 
+def _betting_raw_tokens(s):
+    """Lowercase word tokens: apostrophes and dots dropped
+    ("St John's" -> "st johns"), other punctuation becomes
+    a word break ("SIU-Edwardsville" -> "siu edwardsville",
+    "NC A&T" -> "nc a t"). Same tokenisation as the
+    validator, Dec 11, 2026."""
+    s = (s or "").lower().replace("'", "").replace(".", "")
+    s = re.sub(r"[^a-z0-9 ]+", " ", s)
+    return s.split()
+
+
+def _betting_name_tokens(s):
+    """Word tokens with "st", "state", and "saint" collapsed
+    to one token (position cannot tell State from Saint, and
+    no two D1 teams differ only on that with the same other
+    words), and abbreviations expanded to the words the
+    books use, on either side of the match."""
+    out = []
+    for t in _betting_raw_tokens(s):
+        if t in ("st", "state", "saint"):
+            out.append("st")
+        elif t in _BETTING_EXPANSIONS:
+            out.extend(_BETTING_EXPANSIONS[t].split())
+        else:
+            out.append(t)
+    return out
+
+
 def _betting_expand(short):
-    """Expand a leading directional/initial abbreviation in
-    the short name to the words the books use, first word
-    only. Aliases are not expanded here: _betting_token
-    checks them first on the raw name."""
-    words = _betting_norm(short).split()
-    if words and words[0] in _BETTING_EXPANSIONS:
-        words[0:1] = _BETTING_EXPANSIONS[words[0]].split()
-    return " ".join(words)
+    """Expanded token form of a short name, for display and
+    debugging. Matching itself uses _betting_name_tokens."""
+    return " ".join(_betting_name_tokens(short))
 
 
-def _betting_token(short):
-    """One token that identifies a team in a book's full name.
-    Aliases first, so Kansas City matches UMKC, LIU matches
-    Long Island, and so on. Otherwise the first word of the
-    expanded name, so 'se missouri' gives 'southeast' and
-    'sf austin' gives 'stephen'."""
-    s = _betting_norm(short)
-    if s in _BETTING_ALIASES:
-        return _BETTING_ALIASES[s]
-    words = _betting_expand(short).split()
-    return words[0] if words else s
+def _betting_tokens_match(short_toks, full_toks):
+    """True if every short token matches a full token, in
+    order. A short token matches a full token when it is
+    equal to it or a prefix of it ("se" matches "southeast"
+    before expansion, "tenn" matches "tennessee"), or when
+    a full token of 3 or more letters is a prefix of the
+    short token (the book writes "Chi" or "Mich" where we
+    write "Chicago" or "Michigan"), or when a two-letter
+    token is the initials of two consecutive full tokens
+    ("sc" matches "south carolina"). Every token must
+    match: one token on its own is never enough."""
+    i = 0
+    for t in short_toks:
+        matched = False
+        while i < len(full_toks):
+            f = full_toks[i]
+            if f == t or f.startswith(t):
+                i += 1
+                matched = True
+                break
+            if len(f) >= 3 and t.startswith(f):
+                i += 1
+                matched = True
+                break
+            if (len(t) == 2 and i + 1 < len(full_toks)
+                    and f[0] == t[0]
+                    and full_toks[i + 1][0] == t[1]):
+                i += 2
+                matched = True
+                break
+            i += 1
+        if not matched:
+            return False
+    return True
 
 
 def _betting_name_matches(short, full):
     """True if a short name identifies a full team name.
-    Checks the full short string as a substring first, so
-    'st johns' matches "St John's Red Storm", and 'albany'
-    matches 'University at Albany', then the expanded form,
-    so 'nc a&t' matches "North Carolina A&T Aggies", then
-    falls back to the first token, so 'alabama st' matches
-    'Alabama State'. The token must be at least 3 letters:
-    Dec 9, 2026, 1- and 2-letter tokens ('s', 'se', 'sc',
-    'n', 'e') matched almost any team name, so the matcher
-    grabbed the first loosely matching game in file order
-    and put Western Michigan vs Massachusetts data on the
-    SE Missouri @ S Illinois panel."""
-    s = _betting_norm(short)
-    f = _betting_norm(full)
-    if not s or not f:
+
+    Dec 11, 2026, Daily update run #25 failure: this used
+    to match on a substring, the expanded form, an alias,
+    or the FIRST TOKEN alone when it was at least 3 letters.
+    That last fallback was the bug. "NC State" expands to
+    "north carolina state", so its first token "north"
+    matched any North team in the book files; "North
+    Florida" matched on "north" and "South Dakota" on
+    "south". The page therefore put another game's
+    Pinnacle line and grade on the UNC Greensboro @ NC
+    State panel, and betting data on North Florida @ South
+    Dakota, a game that was not in the Playbook file at
+    all. The validator's stricter matcher recomputed both
+    panels differently and failed the build, correctly.
+
+    The rule now is the validator's rule in effect: every
+    token of the short name must match a token of the
+    book's full name, in order (equal, prefix, book
+    abbreviation prefix, or two-letter initials), with
+    st/state/saint collapsed, abbreviations expanded, and
+    the curated alias table above trusted as an alternative
+    spelling. Do not re-add a first-token or substring-only
+    fallback: a directional word alone identifies nobody.
+    """
+    s_toks = _betting_name_tokens(short)
+    f_toks = _betting_name_tokens(full)
+    if not s_toks or not f_toks:
         return False
-    if s in f:
+    if " ".join(s_toks) in " ".join(f_toks):
         return True
-    expanded = _betting_expand(short)
-    if expanded != s and expanded in f:
+    if _betting_tokens_match(s_toks, f_toks):
         return True
-    # Aliases are curated mappings, so they are trusted
-    # even when short: "g washington" -> "gw" has to match
-    # "GW Revolutionaries", and a 2-letter alias is not the
-    # blind 1-letter fallback that caused the Dec 9, 2026
-    # false positives.
-    if s in _BETTING_ALIASES and _BETTING_ALIASES[s] in f:
+    # Phrase alias, looked up on the raw (unexpanded)
+    # tokens, because the table's keys use the "st"
+    # spelling. Aliases are curated mappings, so they are
+    # trusted: "purdue fw" is the Fort Wayne Mastodons,
+    # "g washington" is GW, "siue" is SIU-Edwardsville.
+    alias = _BETTING_ALIASES.get(
+        " ".join(_betting_raw_tokens(short)))
+    if alias and _betting_tokens_match(
+            _betting_name_tokens(alias), f_toks):
         return True
-    tok = _betting_token(short)
-    return len(tok) >= 3 and tok in f
+    return False
 
 
 def _betting_flip_playbook(game):
