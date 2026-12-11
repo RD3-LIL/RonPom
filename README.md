@@ -8,8 +8,8 @@ What is on the site: team ratings (AdjO, AdjD, Net, AdjT, Luck,
 SOS, NCSOS) with Bart Torvik's T-Rank shown for comparison,
 player leaders and profiles (RPR, ORtg, SHARP), predictions for
 the next 3 days with the model spread next to the market line,
-Pinnacle, and Torvik's implied spread, plus betting splits and a
-betting grade, distributions, 3-season best teams, shot
+Pinnacle, and Torvik's implied spread, plus the good and bad
+betting data for each pick, distributions, 3-season best teams, shot
 profiles, and past seasons. Torvik, market, Pinnacle, and
 betting data are display only. They never feed the ratings or
 the picks, and the model has no proven betting edge yet
@@ -29,6 +29,14 @@ betting splits refresh around noon and 5:30 PM Chicago time.
 GitHub cron can run late. A validator independently recomputes
 the predictions page after each build and stops the push if
 the numbers do not check out.
+
+Torvik spread tracking started Dec 11, 2026, forward only.
+Each game-day build logs that day's games pregame in
+`data/torvik_spread_log.csv` (our margin, Torvik's implied
+margin, market line), and Predictions shows the head-to-head
+record against the spread, margin error, and winner picks on
+the same scored games and the same line. No backfill: today's
+Torvik ratings already include earlier results.
 
 Numbers in this file are a snapshot. If a number here disagrees
 with the live site, the site is right.
@@ -260,7 +268,7 @@ ratings page, and his implied spread sits next to the model,
 market, and Pinnacle on Predictions. It comes from his free
 public CSV (`fetch_torvik.py`, refreshed in the morning daily
 build) and is display only: it never feeds our ratings, picks,
-betting grade, or paper portfolio. KenPom is not scraped, not
+picks, or paper portfolio. KenPom is not scraped, not
 used as an input, and no longer shown on the site. The old
 hand-recorded KP column was removed Dec 11, 2026 because it
 could not refresh daily. `rubric.md` keeps the original

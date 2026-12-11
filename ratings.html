@@ -77,11 +77,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-summary { display: flex; gap: 16px; align-items: stretch;
   background: #11161d; border: 1px solid #232b36; border-radius: 10px;
   padding: 12px 14px; margin: 8px 0; }
-.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #232b36;
-  padding-right: 14px; }
-.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
-.grade-badge .grade-score { font-size: 12px; color: #9aa7b4; }
-.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1; }
 .line-cell .line-label { font-size: 11px; text-transform: uppercase;
   letter-spacing: .04em; color: #9aa7b4; }
 .line-cell .line-value { font-size: 18px; font-weight: 700; }
@@ -90,10 +86,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-detail details { margin-top: 12px; }
 .matchup-detail summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 600px) {
-  .matchup-summary { flex-direction: column; }
-  .grade-badge { border-right: none; border-bottom: 1px solid #232b36;
-    padding-bottom: 8px; text-align: left; }
-  .line-grid { grid-template-columns: repeat(3, 1fr); }
+  .line-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
@@ -307,7 +300,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 10 games, built December 11, 2026, 5:28 PM CT · 2,145 events, 1,714 D1 games used</p>
+<p class="datestamp">Ratings through Dec 10 games, built December 11, 2026, 5:34 PM CT · 2,145 events, 1,714 D1 games used</p>
 <nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><p class="note">Past seasons live on <a href="history.html">History</a>; player leaders live on <a href="players.html">Players</a>.</p><section id="season-2026_27"><h2>2026-27</h2><p class="lede">365 teams, best to worst. Higher Net is better. Tap a column to sort, tap a team for its own page.</p><p class="lede-note">Provisional: most teams have only about 10 games so far, so the top 25 is a rough sketch.</p><h3>Team ratings <span class="prov-tag">Provisional</span></h3><div class="conftabs" data-table="teams-2026_27"><button class="conf-tab active" data-conf="">All</button>
 <button class="conf-tab" data-conf="a-10">A-10</button>
 <button class="conf-tab" data-conf="acc">ACC</button>
@@ -1022,68 +1015,92 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
       + (correct === 1 ? "correct, we picked " + esc(winner) + "."
         : correct === 0 ? "wrong, we picked " + esc(modelFav) + "."
         : "unknown.") + "</p>";
-    if (g[16] !== null && g[16] !== undefined) {
-      var sig = g[18] === "more" ? "Betting data made us more confident."
-        : g[18] === "less" ? "Betting data made us less confident."
-        : "Betting data did not change our confidence much.";
-      html += "<p><strong>Betting data:</strong> grade " + esc(g[17]) + " (" + g[16] + "/100). " + sig + "</p>";
-      var betsH = g[19], moneyH = g[20];
-      if (betsH !== null && moneyH !== null) {
-        function barRow(label, pctH, color) {
-          var side = pctH >= 50 ? g[4] : g[3];
-          var share = pctH >= 50 ? pctH : 100 - pctH;
-          return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:48px;font-weight:700">' + label + '</span><div style="flex:1;height:10px;background:#232b36;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + share.toFixed(0) + '%;background:' + color + '"></div></div><b>' + share.toFixed(0) + '%</b><span>on ' + esc(side) + '</span></div>';
-        }
+    // Betting data, good and bad laid out, no grade
+    // (Dec 11, 2026, Ron). Payload: g[16] bets %, g[17]
+    // money %, g[18] Pinnacle, g[19] morning line, g[20]
+    // Torvik implied home margin (logged pregame Dec 11+).
+    var betsH = g[16], moneyH = g[17], pinV = g[18], mornV = g[19];
+    var torvikM = g[20];
+    if (torvikM !== null && torvikM !== undefined) {
+      var tvFav = torvikM > 0 ? home : away;
+      var tvTxt = "<p><strong>Torvik implied:</strong> " + esc(tvFav)
+        + " by " + Math.abs(torvikM).toFixed(1) + ".";
+      if (line !== null && line !== undefined && actual + line !== 0) {
+        var tvCovered = ((torvikM + line) > 0) === ((actual + line) > 0);
+        tvTxt += " Torvik's side " + (tvCovered ? "covered" : "did not cover")
+          + " the spread.";
+      }
+      html += tvTxt + "</p>";
+    }
+    if (betsH !== null && betsH !== undefined) {
+      html += "<p><strong>Betting data for our pick:</strong></p>";
+      function barRow(label, pctH, color) {
+        var side = pctH >= 50 ? g[4] : g[3];
+        var share = pctH >= 50 ? pctH : 100 - pctH;
+        return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:48px;font-weight:700">' + label + '</span><div style="flex:1;height:10px;background:#232b36;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + share.toFixed(0) + '%;background:' + color + '"></div></div><b>' + share.toFixed(0) + '%</b><span>on ' + esc(side) + '</span></div>';
+      }
+      if (moneyH !== null && moneyH !== undefined) {
         html += '<div style="background:#11161d;border:1px solid #232b36;border-radius:8px;padding:10px;margin:8px 0">' + barRow('Bets', betsH, '#ff6b5e') + barRow('Money', moneyH, '#2fd673') + '<p style="color:#9aa7b4;font-size:13px;margin:6px 0 0">Spread splits, not moneyline.</p></div>';
       }
-      var bHtml = "";
-      var modelH = -margin;
-      var mktH = line;
-      var pinV = g[21], mornV = g[22];
-      function bullet(kind, text) {
-        var mark = kind === "good" ? "✓" : kind === "bad" ? "✗" : "•";
-        var col = kind === "good" ? "#2fd673" : kind === "bad" ? "#ff6b5e" : "#9aa7b4";
-        return '<div style="padding:2px 0"><span style="color:' + col + ';font-weight:700">' + mark + "</span> " + text + "</div>";
+      var pts = {good: [], bad: [], neutral: []};
+      var modelH = -margin, mktH = line;
+      function favTxt(v) {
+        if (v === null || v === undefined) return "no line";
+        if (Math.abs(v) < 0.05) return "pick'em";
+        return esc(v < 0 ? g[4] : g[3]) + " by " + Math.abs(v).toFixed(1);
       }
-      if (betsH !== null && moneyH !== null && mktH !== null && mktH !== undefined) {
-        var gapH = moneyH - betsH;
+      if (mktH === null || mktH === undefined || Math.abs(modelH - mktH) < 1) {
+        pts.neutral.push("Model and market basically agreed, so there was no clear side to judge the betting data against.");
+      } else {
         var ourSide = modelH < mktH ? "home" : "away";
-        var publicOur = ourSide === "home" ? betsH : 100 - betsH;
-        var publicSide = betsH >= 50 ? home : away;
-        var publicPct = Math.max(betsH, 100 - betsH);
-        var moneyOnPublic = publicSide === home ? moneyH : 100 - moneyH;
-        if (moneyOnPublic <= publicPct - 10) {
-          bHtml += bullet("good", "We were not with the public, pros were fading " + esc(publicSide) + ".");
-        } else if (moneyOnPublic >= publicPct + 10) {
-          bHtml += bullet("good", "Pros were backing " + esc(publicSide) + ", even heavier than the public.");
-        } else {
-          bHtml += bullet("neutral", "No sharp split, bets and money agreed.");
-        }
-        if (publicOur >= 70) {
-          bHtml += bullet("bad", "Public was crowded on us, " + publicOur.toFixed(0) + "% of bets.");
-        } else if (publicOur <= 30) {
-          bHtml += bullet("good", "We were not with the public, only " + publicOur.toFixed(0) + "% of bets on us.");
+        var our = ourSide === "home" ? g[4] : g[3];
+        if (moneyH !== null && moneyH !== undefined) {
+          var betsOur = ourSide === "home" ? betsH : 100 - betsH;
+          var moneyOur = ourSide === "home" ? moneyH : 100 - moneyH;
+          var gap = moneyOur - betsOur;
+          var sharpTxt = "Sharp money: " + moneyOur.toFixed(0) + "% of money vs "
+            + betsOur.toFixed(0) + "% of bets on " + esc(our)
+            + " (gap " + (gap >= 0 ? "+" : "") + gap.toFixed(0) + ").";
+          pts[gap >= 5 ? "good" : gap <= -5 ? "bad" : "neutral"].push(sharpTxt);
+          if (betsOur >= 70) pts.bad.push("Public bets: " + betsOur.toFixed(0) + "% on " + esc(our) + ", crowded on our side.");
+          else if (betsOur <= 30) pts.good.push("Public bets: only " + betsOur.toFixed(0) + "% on " + esc(our) + ", we were not with the public.");
+          else pts.neutral.push("Public bets: " + betsOur.toFixed(0) + "% on " + esc(our) + ", not crowded either way.");
         }
         if (pinV !== null && pinV !== undefined) {
           var dPin = Math.abs(pinV - modelH), dMkt = Math.abs(mktH - modelH);
-          if (dPin < dMkt - 1) bHtml += bullet("good", "Pinnacle was moving towards our model.");
-          else if (dPin < dMkt) bHtml += bullet("good", "Pinnacle was a little towards our model.");
-          else if (dPin > dMkt + 0.5) bHtml += bullet("bad", "Pinnacle was further from our model than the market.");
-          else bHtml += bullet("neutral", "Pinnacle was with the market.");
+          var pinBase = "Pinnacle: " + favTxt(pinV) + ", model " + favTxt(modelH)
+            + ", market " + favTxt(mktH);
+          if (dPin < dMkt - 0.05) pts.good.push(pinBase + ", Pinnacle was closer to our model.");
+          else if (dPin > dMkt + 0.5) pts.bad.push(pinBase + ", Pinnacle was further from our model than the market.");
+          else pts.neutral.push(pinBase + ", Pinnacle was with the market.");
+        } else {
+          pts.neutral.push("Pinnacle: no line that day.");
         }
         if (mornV !== null && mornV !== undefined) {
-          // Same numbers as the upcoming panels, Dec 9, 2026.
-          // mktH here is the verdict line (morning line, or
-          // close backfill), mornV the earliest Playbook line
-          // that day, so the parenthetical names them as
-          // such rather than "now".
-          var moveTxt = " (that morning " + fmtLine(mornV) + ", line " + fmtLine(mktH) + ", model " + fmtLine(modelH) + ").";
-          if (Math.abs(mktH - modelH) < Math.abs(mornV - modelH) - 0.5) bHtml += bullet("good", "Line moved towards our model" + moveTxt);
-          else if (Math.abs(mktH - modelH) > Math.abs(mornV - modelH) + 0.5) bHtml += bullet("bad", "Line moved away from our model" + moveTxt);
-          else bHtml += bullet("neutral", "Line did not move that day (still " + fmtLine(mktH) + ", model " + fmtLine(modelH) + ").");
+          var moveBase = "market was " + favTxt(mornV) + " that morning, line "
+            + favTxt(mktH) + ", model " + favTxt(modelH);
+          if (Math.abs(mktH - modelH) < Math.abs(mornV - modelH) - 0.5)
+            pts.good.push("Line moved toward our model: " + moveBase + ".");
+          else if (Math.abs(mktH - modelH) > Math.abs(mornV - modelH) + 0.5)
+            pts.bad.push("Line moved away from our model: " + moveBase + ".");
+          else pts.neutral.push("Line did not move much that day: " + moveBase + ".");
+        } else {
+          pts.neutral.push("Line move: no morning line to compare.");
         }
       }
-      html += bHtml;
+      [["good", "Good", "#2fd673", "✓"],
+       ["bad", "Bad", "#ff6b5e", "✗"],
+       ["neutral", "Neutral", "#9aa7b4", "•"]].forEach(function (grp) {
+        var kind = grp[0];
+        if (kind === "neutral" && !pts[kind].length) return;
+        html += '<div style="margin-top:8px"><strong style="color:'
+          + grp[2] + '">' + grp[1] + "</strong></div>";
+        var items = pts[kind].length ? pts[kind] : ["None."];
+        items.forEach(function (t) {
+          html += '<div style="padding:2px 0"><span style="color:'
+            + grp[2] + ';font-weight:700">' + grp[3] + "</span> " + t + "</div>";
+        });
+      });
     } else {
       html += "<p><strong>Betting data:</strong> none, betting collection started Dec 8, 2026.</p>";
     }
@@ -1108,7 +1125,7 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
       results.innerHTML = '<p class="note">No past games match that search.</p>';
       return;
     }
-    var html = '<div class="table-scroll"><table class="preds"><thead><tr><th>Date</th><th>Matchup</th><th>Final</th><th>Model</th><th>Market</th><th>Spread</th><th>Betting</th></tr></thead><tbody>';
+    var html = '<div class="table-scroll"><table class="preds"><thead><tr><th>Date</th><th>Matchup</th><th>Final</th><th>Model</th><th>Market</th><th>Spread</th></tr></thead><tbody>';
     shown.forEach(function (g) {
       var line = g[9] !== null && g[9] !== undefined ? g[9] : g[10];
       var spreadTxt = g[13] === 1 ? "Covered" : (g[13] === 0 ? "Missed" : "-");
@@ -1121,8 +1138,7 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
       html += '<tr class="pred-row past-row" data-idx="' + games.indexOf(g) + '"><td>'
         + fmtDate(g[0]) + "</td><td>" + esc(g[3]) + " @ " + esc(g[4]) + "</td><td>"
         + g[5] + "-" + g[6] + "</td><td>" + esc(g[8] || "") + "</td><td>"
-        + marketTxt + "</td><td>" + spreadTxt + "</td><td>"
-        + (g[16] !== null && g[16] !== undefined ? esc(g[17]) + " " + g[16] : "-") + "</td></tr>";
+        + marketTxt + "</td><td>" + spreadTxt + "</td></tr>";
     });
     html += "</tbody></table></div>";
     results.innerHTML = html;

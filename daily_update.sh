@@ -185,7 +185,7 @@ ordered = ["index.html", "ratings.html", "players.html",
            "distributions.html", "3season.html",
            "shot-profiles.html",
            "data/shot_charts_2026_27.json",
-           "data/torvik_2026_27.json",
+           "data/torvik_2026_27.json", "data/torvik_spread_log.csv",
            "data/players_2026_27.csv", "data/ratings_2026_27.csv",
            "data/prior_2026_27.json", "data/cap20_2026_27.json",
            "data/skipped_games.json",
@@ -395,6 +395,7 @@ _push_git() {
     data/sharp_2026_27.json data/sharp_2026_27.csv \
     data/players_2026_27.json data/prior_2026_27.json \
     data/cap20_2026_27.json data/torvik_2026_27.json \
+    data/torvik_spread_log.csv \
     data/shot_charts_2026_27.json data/skipped_games.json \
     "$pred_file" data/prediction_scores.csv \
     FETCH_STATUS.md teams/*.html players/*.html
@@ -805,7 +806,7 @@ fi
 
 # Dec 9, 2026, Ron: auto-check after every build, before any
 # push. validate_predictions.py recomputes predictions.html
-# from the raw files (banner, grades, bars, bullets,
+# from the raw files (banner, bars, bullets, Torvik log,
 # freshness) without importing build_page.py, so it cannot
 # share its bugs. A failure stops the run here, so a bad
 # build never goes live.

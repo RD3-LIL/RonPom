@@ -7,7 +7,7 @@ did not. Source is Torvik's free public CSV (no key, no
 login): https://barttorvik.com/2027_team_results.csv
 
 Display/comparison only. Nothing here feeds our ratings,
-predictions, spread picks, the betting grade, or the paper
+predictions, spread picks, or the paper
 portfolio. The model stays pure, same rule the KP column had.
 
 Fail-soft by design: on any fetch, validation, or mapping
@@ -386,7 +386,7 @@ def main(argv=None):
             "fetched_at_chicago": now.strftime("%b %-d, %Y, %-I:%M %p CT"),
             "note": ("Display/comparison only. Torvik ratings do "
                      "not feed our ratings, predictions, picks, "
-                     "betting grade, or paper portfolio."),
+                     "picks, or paper portfolio."),
             "torvik_rows": len(rows),
             "mapped_count": len(mapped),
             "unmapped_torvik": sorted(unmapped_t),

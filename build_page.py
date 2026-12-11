@@ -1626,7 +1626,8 @@ def _spread_banner_html():
         f"is {sig_txt}. No proven edge yet. The last 7 days "
         "card is the same measure over a small recent sample, "
         "and the Yesterday card is just the latest day, one "
-        "day is not a finding on its own.</p>")
+        "day is not a finding on its own.</p>"
+           + _torvik_tracking_html())
 
 
 def _daily_spread_chart_html():
@@ -2157,7 +2158,7 @@ def _betting_name_matches(short, full):
     matched any North team in the book files; "North
     Florida" matched on "north" and "South Dakota" on
     "south". The page therefore put another game's
-    Pinnacle line and grade on the UNC Greensboro @ NC
+    Pinnacle line and betting points on the UNC Greensboro @ NC
     State panel, and betting data on North Florida @ South
     Dakota, a game that was not in the Playbook file at
     all. The validator's stricter matcher recomputed both
@@ -2202,7 +2203,7 @@ def _betting_flip_playbook(game):
     team in our data. Without this flip the site reads the
     market line backwards (the Market tile showed -9.5 for a
     game the market had Duquesne by 9.5), the Bets and Money
-    bars name the wrong side, and the grade compares Pinnacle
+    bars name the wrong side, and the points compare Pinnacle
     against a flipped market, so it claimed Pinnacle was
     moving towards our model when it was further away than
     the market. Returns a copy with home/away swapped in the
@@ -2417,87 +2418,108 @@ def _betting_pinnacle(r, ev):
     return pin
 
 
-def _betting_grade(r, game, ev, bets_h, money_h, pin, model_h, mkt_h, morning):
-    """One grade for the betting data, for our bet only.
-    Our bet is the model side vs the market: whichever team
-    the model likes more than the market does. Score starts
-    at 50, neutral, and moves up when the betting data
-    agrees with that bet, down when it disagrees.
-    Points, all betting data, never the model edge itself:
-    sharp gap on our side: +20 / +10 / -10 / -20
-    Pinnacle closer to the model than the market: +15 / -15
-    line moving towards the model: +15 / -15
-    public crowded on our side (70%+): -10, public heavily
-    against us (30% or less on our side): +10
-    Score is clamped 0 to 100. Letter, centred on 50
-    neutral: 85+ A, 70+ B, 50+ C, 35+ D, below 35 F. F does
-    not mean the model is wrong, it means the betting data
-    is against our bet."""
-    score, reasons = 50, []
-    if model_h is None or mkt_h is None:
-        return score, "C", ["No model vs market gap to grade against."]
-    if abs(model_h - float(mkt_h)) < 1.0:
-        return score, "C", ["Model and market basically agree, "
-                             "so there is no edge to grade."]
+def _fav_text(val, home, away):
+    """Who a home-perspective spread favors, in plain words.
+    Negative means home favored, positive means away."""
+    if val is None:
+        return "no line"
+    val = float(val)
+    if abs(val) < 0.05:
+        return "pick'em"
+    return f"{home if val < 0 else away} by {abs(val):.1f}"
+
+
+def _betting_points(r, bets_h, money_h, pin, model_h, mkt_h, morning):
+    """All the betting data for our pick, laid out plain.
+
+    Dec 11, 2026, Ron: the betting grade is gone. No score,
+    no letter, no overarching confidence call. Just every
+    signal, grouped good / bad / neutral for our pick (the
+    model side vs the market), with the numbers on each line
+    so he can judge it himself. Signals: sharp money gap,
+    public crowd, Pinnacle vs model and market, and line
+    movement since this morning. Same thresholds the old
+    grade used, only the grouping is left. Display only,
+    never an input to the ratings or picks.
+    Returns (our_name or None, {"good": [...], "bad": [...],
+    "neutral": [...]})."""
+    home, away = r["home_short"], r["away_short"]
+    pts = {"good": [], "bad": [], "neutral": []}
+    if model_h is None or mkt_h is None or abs(model_h - float(mkt_h)) < 1.0:
+        pts["neutral"].append(
+            "Model and market basically agree, so there is no "
+            "clear side to judge the betting data against.")
+        if bets_h is not None and money_h is not None:
+            pts["neutral"].append(
+                f"Bets and money: {max(bets_h, 100 - bets_h):.0f}% "
+                f"of bets and {max(money_h, 100 - money_h):.0f}% "
+                f"of money on "
+                f"{home if bets_h >= 50 else away}.")
+        if pin is not None:
+            pts["neutral"].append(
+                f"Pinnacle: {_fav_text(pin, home, away)}, market "
+                f"{_fav_text(mkt_h, home, away)}.")
+        else:
+            pts["neutral"].append("Pinnacle: no line yet.")
+        if morning is not None and mkt_h is not None:
+            pts["neutral"].append(
+                f"Line move: market was {_fav_text(morning, home, away)} "
+                f"this morning, now {_fav_text(mkt_h, home, away)}.")
+        return None, pts
     our_side = "home" if model_h < float(mkt_h) else "away"
-    our_name = r["home_short"] if our_side == "home" else r["away_short"]
-    # Sharp gap, on our side.
+    our = home if our_side == "home" else away
+    # Sharp money gap and public crowd, on our side.
     if bets_h is not None and money_h is not None:
-        gap = money_h - bets_h
-        gap_our = gap if our_side == "home" else -gap
-        if gap_our >= 10:
-            score += 20
-            reasons.append(f"Sharp money is on us, gap +{gap_our:.0f} on {our_name}.")
-        elif gap_our >= 5:
-            score += 10
-            reasons.append(f"Sharp money leans our way, gap +{gap_our:.0f} on {our_name}.")
-        elif gap_our <= -10:
-            score -= 20
-            reasons.append(f"Sharp money is against us, gap {gap_our:+.0f} on {our_name}.")
-        elif gap_our <= -5:
-            score -= 10
-            reasons.append(f"Sharp money leans against us, gap {gap_our:+.0f} on {our_name}.")
-        # Public crowd.
-        public_our = bets_h if our_side == "home" else 100 - bets_h
-        if public_our >= 70:
-            score -= 10
-            reasons.append(f"Public is crowded on us, {public_our:.0f}% of bets, that is usually a bad sign.")
-        elif public_our <= 30:
-            score += 10
-            reasons.append(f"Public is mostly against us, only {public_our:.0f}% of bets on us, so we are contrarian.")
-    # Pinnacle vs model. A move towards us is good, even a
-    # small one: +15 if it is at least 1 point closer, +5 if
-    # it is just a little closer. Only -15 if Pinnacle is
-    # further from us than the market is. Pinnacle sitting
-    # right on the market is 0, not a minus.
+        bets_our = bets_h if our_side == "home" else 100 - bets_h
+        money_our = money_h if our_side == "home" else 100 - money_h
+        gap = money_our - bets_our
+        txt = (f"Sharp money: {money_our:.0f}% of money vs "
+               f"{bets_our:.0f}% of bets on {our} (gap {gap:+.0f}).")
+        pts["good" if gap >= 5 else "bad" if gap <= -5
+            else "neutral"].append(txt)
+        if bets_our >= 70:
+            pts["bad"].append(
+                f"Public bets: {bets_our:.0f}% on {our}, crowded "
+                f"on our side.")
+        elif bets_our <= 30:
+            pts["good"].append(
+                f"Public bets: only {bets_our:.0f}% on {our}, "
+                f"we are not with the public.")
+        else:
+            pts["neutral"].append(
+                f"Public bets: {bets_our:.0f}% on {our}, not "
+                f"crowded either way.")
+    else:
+        pts["neutral"].append("Bets and money: no splits yet.")
+    # Pinnacle vs model and market.
     if pin is not None:
         d_pin = abs(float(pin) - model_h)
         d_mkt = abs(float(mkt_h) - model_h)
-        if d_pin < d_mkt - 1.0:
-            score += 15
-            reasons.append("Pinnacle is closer to our spread than the market is.")
-        elif d_pin < d_mkt:
-            score += 5
-            reasons.append("Pinnacle is a little closer to our spread than the market is.")
+        base = (f"Pinnacle: {_fav_text(pin, home, away)}, model "
+                f"{_fav_text(model_h, home, away)}, market "
+                f"{_fav_text(mkt_h, home, away)}")
+        if d_pin < d_mkt - 0.05:
+            pts["good"].append(base + ", Pinnacle is closer to our model.")
         elif d_pin > d_mkt + 0.5:
-            score -= 15
-            reasons.append("Pinnacle is further from us than the market is.")
+            pts["bad"].append(base + ", Pinnacle is further from our model than the market.")
+        else:
+            pts["neutral"].append(base + ", Pinnacle is with the market.")
+    else:
+        pts["neutral"].append("Pinnacle: no line yet.")
     # Line movement, morning to now.
     if morning is not None:
+        base = (f"market was {_fav_text(morning, home, away)} "
+                f"this morning, now {_fav_text(mkt_h, home, away)}, "
+                f"model {_fav_text(model_h, home, away)}")
         if abs(float(mkt_h) - model_h) < abs(float(morning) - model_h) - 0.5:
-            score += 15
-            reasons.append("The line is moving towards our spread.")
+            pts["good"].append(f"Line moved toward our model: {base}.")
         elif abs(float(mkt_h) - model_h) > abs(float(morning) - model_h) + 0.5:
-            score -= 15
-            reasons.append("The line is moving away from our spread.")
-    score = max(0, min(100, score))
-    letter = ("A" if score >= 85 else "B" if score >= 70
-              else "C" if score >= 50 else "D" if score >= 35
-              else "F")
-    if not reasons:
-        reasons = ["No clear signal, the betting data is neutral "
-                   "for our bet."]
-    return score, letter, reasons
+            pts["bad"].append(f"Line moved away from our model: {base}.")
+        else:
+            pts["neutral"].append(f"Line has not moved much today: {base}.")
+    else:
+        pts["neutral"].append("Line move: no morning line to compare.")
+    return our, pts
 
 
 def _betting_bars_html(bets_h, money_h, home, away):
@@ -2534,12 +2556,11 @@ def _betting_bars_html(bets_h, money_h, home, away):
 
 
 def _betting_html(r):
-    """Betting panel: an overarching signal, then the Bets
-    and Money bars, then small quick bullets. Each bullet
-    is one line, with a green check if it is good for our
-    prediction, a red X if it is bad, and a grey dot if it
-    is neutral. No paragraphs, no reasons list. The summary
-    card above already has the grade and the three lines."""
+    """Betting panel: Bets and Money bars, then all the good
+    and bad betting data for our pick, grouped, with the
+    numbers. No grade and no confidence call (Dec 11, 2026,
+    Ron). Neutral points are shown too, so nothing is hidden
+    by the grouping."""
     game, ev, ts = _betting_for(r)
     if not game:
         return ("<p><strong>Betting data:</strong> No betting "
@@ -2554,31 +2575,10 @@ def _betting_html(r):
     except (TypeError, ValueError):
         model_h = None
     mkt_h = line.get("home")
-    pin = None
-    if ev:
-        books = ev.get("books") or {}
-        if "pinnacle" in books:
-            pin = books["pinnacle"].get("spread_home")
-            if (pin is not None
-                    and _betting_name_matches(away, ev.get("home_team", ""))
-                    and not _betting_name_matches(home, ev.get("home_team", ""))):
-                pin = -pin
+    pin = _betting_pinnacle(r, ev)
     morning, _mts = _betting_morning_line(r, game)
-    score, _letter, _reasons = _betting_grade(
-        r, game, ev, bets_h, money_h, pin, model_h, mkt_h, morning)
-    # Overarching signal, at the top.
-    if score >= 70:
-        signal = ("<div style=\"background:#0f2a1a;color:#7ee787;"
-                  "border-radius:8px;padding:8px 10px;font-weight:700\">"
-                  "Betting data makes us more confident</div>")
-    elif score >= 50:
-        signal = ("<div style=\"background:#232b36;color:#e8ecf1;"
-                  "border-radius:8px;padding:8px 10px;font-weight:700\">"
-                  "Betting data does not change our confidence much</div>")
-    else:
-        signal = ("<div style=\"background:#2a1215;color:#ff6b5e;"
-                  "border-radius:8px;padding:8px 10px;font-weight:700\">"
-                  "Betting data makes us less confident</div>")
+    our, pts = _betting_points(r, bets_h, money_h, pin,
+                               model_h, mkt_h, morning)
     def _bullet(kind, text):
         mark, color = {
             "good": ("&#10003;", "#2fd673"),
@@ -2586,78 +2586,30 @@ def _betting_html(r):
             "neutral": ("&#8226;", "#9aa7b4"),
         }[kind]
         return (f"<div style=\"padding:3px 0\"><span style=\"color:{color};"
-                f"font-weight:700\">{mark}</span> {text}</div>")
+                f"font-weight:700\">{mark}</span> {html.escape(text)}</div>")
     bars = _betting_bars_html(bets_h, money_h, home, away)
-    bullets = []
-    # Sharp money / public.
-    if bets_h is not None and money_h is not None:
-        gap = money_h - bets_h
-        public_side = home if bets_h >= 50 else away
-        public_pct = max(bets_h, 100 - bets_h)
-        money_on_public = money_h if public_side == home else 100 - money_h
-        _said_not_with_public = False
-        if money_on_public <= public_pct - 10:
-            _said_not_with_public = True
-            bullets.append(_bullet(
-                "good", f"We are not with the public, pros are fading {public_side}."))
-        elif money_on_public >= public_pct + 10:
-            bullets.append(_bullet(
-                "good", f"Pros are backing {public_side}, even heavier than the public."))
+    head = (f"<p><strong>Betting data for our pick ({html.escape(our)}):</strong></p>"
+            if our else "<p><strong>Betting data:</strong></p>")
+    out = [head, bars]
+    for kind, label, color in (("good", "Good", "#2fd673"),
+                               ("bad", "Bad", "#ff6b5e"),
+                               ("neutral", "Neutral", "#9aa7b4")):
+        if kind == "neutral" and not pts[kind]:
+            continue
+        out.append(f"<div style=\"margin-top:8px\"><strong "
+                   f"style=\"color:{color}\">{label}</strong></div>")
+        if pts[kind]:
+            out.extend(_bullet(kind, t) for t in pts[kind])
         else:
-            bullets.append(_bullet("neutral", "No sharp split, bets and money agree."))
-        # Public crowd, on our side only. Our side is the
-        # model edge side, same as the grade. 70%+ on us is
-        # bad, 30% or less on us is good, we are not with
-        # the public.
-        if model_h is not None and mkt_h is not None:
-            _our_side = "home" if model_h < float(mkt_h) else "away"
-            _public_our = bets_h if _our_side == "home" else 100 - bets_h
-            if _public_our >= 70:
-                bullets.append(_bullet(
-                    "bad", f"Public is crowded on us, {_public_our:.0f}% of bets."))
-            elif _public_our <= 30 and not _said_not_with_public:
-                bullets.append(_bullet(
-                    "good", f"We are not with the public, only {_public_our:.0f}% of bets on us."))
-    # Pinnacle.
-    if pin is not None and model_h is not None and mkt_h is not None:
-        d_pin = abs(float(pin) - model_h)
-        d_mkt = abs(float(mkt_h) - model_h)
-        if d_pin < d_mkt - 1.0:
-            bullets.append(_bullet("good", "Pinnacle is moving towards our model."))
-        elif d_pin < d_mkt:
-            bullets.append(_bullet("good", "Pinnacle is a little towards our model."))
-        elif d_pin > d_mkt + 0.5:
-            bullets.append(_bullet("bad", "Pinnacle is further from our model than the market."))
-        else:
-            bullets.append(_bullet("neutral", "Pinnacle is with the market."))
-    # Line movement, with the numbers, all in home
-    # perspective, same as the Market tile. Dec 9, 2026,
-    # Ron: show the move, not just the direction. The
-    # thresholds and the grade are untouched, only the
-    # bullet text carries the numbers now.
-    if morning is not None and mkt_h is not None and model_h is not None:
-        _move = (f"({float(morning):+.1f} this morning to "
-                 f"{float(mkt_h):+.1f} now, model {model_h:+.1f}).")
-        if abs(float(mkt_h) - model_h) < abs(float(morning) - model_h) - 0.5:
-            bullets.append(_bullet(
-                "good", f"Line moved towards our model {_move}"))
-        elif abs(float(mkt_h) - model_h) > abs(float(morning) - model_h) + 0.5:
-            bullets.append(_bullet(
-                "bad", f"Line moved away from our model {_move}"))
-        else:
-            bullets.append(_bullet(
-                "neutral",
-                f"Line has not moved today (still {float(mkt_h):+.1f}, "
-                f"model {model_h:+.1f})."))
-    return signal + bars + "".join(bullets)
+            out.append(_bullet(kind, "None."))
+    return "".join(out)
 
 
 def _matchup_summary_html(r, pick):
-    """At-a-glance card at the top of a matchup: the grade,
-    and the numbers that matter, Model / Market / Pinnacle /
-    Torvik, side by side. One look should give the whole
-    picture, the story and the bars below fill in why.
-    Torvik is display only, it never changes the grade."""
+    """At-a-glance card at the top of a matchup: Model /
+    Market / Pinnacle / Torvik, side by side. The good and
+    bad betting data below fills in why. Torvik is display
+    only."""
     game, ev, _ts = _betting_for(r)
     try:
         model_h = -float(r["margin"]) if r.get("margin") else None
@@ -2675,14 +2627,6 @@ def _matchup_summary_html(r, pick):
                     and _betting_name_matches(r.get("away_short", ""), ev.get("home_team", ""))
                     and not _betting_name_matches(r.get("home_short", ""), ev.get("home_team", ""))):
                 pin = -pin
-    morning, _ = _betting_morning_line(r, game) if game else (None, None)
-    bets_h = money_h = None
-    if game:
-        sp = (game.get("splits") or {}).get("spread") or {}
-        bets_h = (sp.get("bets") or {}).get("homePercent")
-        money_h = (sp.get("money") or {}).get("homePercent")
-    score, letter, _reasons = _betting_grade(
-        r, game, ev, bets_h, money_h, pin, model_h, mkt_h, morning)
 
     def _cell(label, val, sub):
         v = f"{val:+.1f}" if val is not None else "-"
@@ -2716,9 +2660,6 @@ def _matchup_summary_html(r, pick):
         + _cell("Pinnacle", pin_v, _sub(pin_v, "sharp book"))
         + _cell("Torvik", tv_h, _sub(tv_h, missing="No Torvik data")))
     return (f"<div class=\"matchup-summary\">"
-            f"<div class=\"grade-badge\"><div class=\"grade-letter\">"
-            f"{letter}</div><div class=\"grade-score\">{score} / 100"
-            f"</div><div class=\"grade-score\">Betting grade</div></div>"
             f"<div class=\"line-grid\">{cells}</div></div>"
             f"<p>{pick}</p>")
 
@@ -2974,6 +2915,8 @@ def _past_games_html():
         return ""
     rows.sort(key=lambda r: (r["game_date"], r["home"], r["away"]),
               reverse=True)
+    torvik_by_game = {(r["game_date"], r["home"], r["away"]): r
+                      for r in _torvik_log_rows()}
     data = []
     for r in rows:
         def _f(key):
@@ -3017,7 +2960,7 @@ def _past_games_html():
         # searchable log of every bet with its betting data.
         # Collection started Dec 8, 2026, so earlier games
         # have no betting data and keep nulls here.
-        bet = [None, None, None, None, None, None, None]
+        bet = [None, None, None, None, None]
         gdate = r.get("game_date", "")
         if gdate >= "20261208":
             pb_day, pp_day, pb_first = _betting_day(gdate)
@@ -3043,13 +2986,14 @@ def _past_games_html():
                         ml = (g2.get("lines") or {}).get("spread") or {}
                         if ml.get("home") is not None:
                             morning_b = float(ml["home"])
-                score_b, letter_b, _rs = _betting_grade(
-                    prow, game_b, ev_b, bets_b, money_b, pin_b,
-                    model_b, mkt_b, morning_b)
-                signal_b = ("more" if score_b >= 70 else
-                            "less" if score_b < 50 else "same")
-                bet = [score_b, letter_b, signal_b, bets_b, money_b,
-                       pin_b, morning_b]
+                bet = [bets_b, money_b, pin_b, morning_b, None]
+        _tv_row = torvik_by_game.get(
+            (gdate, r.get("home", ""), r.get("away", "")))
+        if _tv_row:
+            try:
+                bet[4] = float(_tv_row["torvik_margin"])
+            except (KeyError, TypeError, ValueError):
+                pass
         data[-1].extend(bet)
     payload = json.dumps(data, separators=(",", ":"))
     return (
@@ -3057,8 +3001,8 @@ def _past_games_html():
         "<p class=\"lede\">Search any game played so far this "
         "season. Tap a result to see the final score and how "
         "we did vs the spread. Games from Dec 8 onward also "
-        "show the betting data for that game, grade, public "
-        "money, Pinnacle, and line movement, so this is the "
+        "show the good and bad betting data for that game, "
+        "public money, Pinnacle, and line movement, so this is the "
         "log of every bet with its betting data attached.</p>"
         "<div class=\"pred-search\">"
         "<input id=\"past-search\" class=\"filter\" type=\"search\" "
@@ -3090,6 +3034,7 @@ def predictions_section():
     (76 games), below the 52.4% breakeven, so this is a watch
     list, not a pick.
     """
+    _snapshot_torvik_log()
     if PREDICTIONS_CSV is None or not PREDICTIONS_CSV.exists():
         return ("<section id=\"predictions\"><h2>Predictions</h2>"
                 "<p>Upcoming-game spreads come from predict.py, which "
@@ -4509,11 +4454,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-summary { display: flex; gap: 16px; align-items: stretch;
   background: #11161d; border: 1px solid #232b36; border-radius: 10px;
   padding: 12px 14px; margin: 8px 0; }
-.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #232b36;
-  padding-right: 14px; }
-.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
-.grade-badge .grade-score { font-size: 12px; color: #9aa7b4; }
-.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1; }
 .line-cell .line-label { font-size: 11px; text-transform: uppercase;
   letter-spacing: .04em; color: #9aa7b4; }
 .line-cell .line-value { font-size: 18px; font-weight: 700; }
@@ -4522,10 +4463,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-detail details { margin-top: 12px; }
 .matchup-detail summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 600px) {
-  .matchup-summary { flex-direction: column; }
-  .grade-badge { border-right: none; border-bottom: 1px solid #232b36;
-    padding-bottom: 8px; text-align: left; }
-  .line-grid { grid-template-columns: repeat(3, 1fr); }
+  .line-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
@@ -5040,68 +4978,92 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
       + (correct === 1 ? "correct, we picked " + esc(winner) + "."
         : correct === 0 ? "wrong, we picked " + esc(modelFav) + "."
         : "unknown.") + "</p>";
-    if (g[16] !== null && g[16] !== undefined) {
-      var sig = g[18] === "more" ? "Betting data made us more confident."
-        : g[18] === "less" ? "Betting data made us less confident."
-        : "Betting data did not change our confidence much.";
-      html += "<p><strong>Betting data:</strong> grade " + esc(g[17]) + " (" + g[16] + "/100). " + sig + "</p>";
-      var betsH = g[19], moneyH = g[20];
-      if (betsH !== null && moneyH !== null) {
-        function barRow(label, pctH, color) {
-          var side = pctH >= 50 ? g[4] : g[3];
-          var share = pctH >= 50 ? pctH : 100 - pctH;
-          return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:48px;font-weight:700">' + label + '</span><div style="flex:1;height:10px;background:#232b36;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + share.toFixed(0) + '%;background:' + color + '"></div></div><b>' + share.toFixed(0) + '%</b><span>on ' + esc(side) + '</span></div>';
-        }
+    // Betting data, good and bad laid out, no grade
+    // (Dec 11, 2026, Ron). Payload: g[16] bets %, g[17]
+    // money %, g[18] Pinnacle, g[19] morning line, g[20]
+    // Torvik implied home margin (logged pregame Dec 11+).
+    var betsH = g[16], moneyH = g[17], pinV = g[18], mornV = g[19];
+    var torvikM = g[20];
+    if (torvikM !== null && torvikM !== undefined) {
+      var tvFav = torvikM > 0 ? home : away;
+      var tvTxt = "<p><strong>Torvik implied:</strong> " + esc(tvFav)
+        + " by " + Math.abs(torvikM).toFixed(1) + ".";
+      if (line !== null && line !== undefined && actual + line !== 0) {
+        var tvCovered = ((torvikM + line) > 0) === ((actual + line) > 0);
+        tvTxt += " Torvik's side " + (tvCovered ? "covered" : "did not cover")
+          + " the spread.";
+      }
+      html += tvTxt + "</p>";
+    }
+    if (betsH !== null && betsH !== undefined) {
+      html += "<p><strong>Betting data for our pick:</strong></p>";
+      function barRow(label, pctH, color) {
+        var side = pctH >= 50 ? g[4] : g[3];
+        var share = pctH >= 50 ? pctH : 100 - pctH;
+        return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:48px;font-weight:700">' + label + '</span><div style="flex:1;height:10px;background:#232b36;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + share.toFixed(0) + '%;background:' + color + '"></div></div><b>' + share.toFixed(0) + '%</b><span>on ' + esc(side) + '</span></div>';
+      }
+      if (moneyH !== null && moneyH !== undefined) {
         html += '<div style="background:#11161d;border:1px solid #232b36;border-radius:8px;padding:10px;margin:8px 0">' + barRow('Bets', betsH, '#ff6b5e') + barRow('Money', moneyH, '#2fd673') + '<p style="color:#9aa7b4;font-size:13px;margin:6px 0 0">Spread splits, not moneyline.</p></div>';
       }
-      var bHtml = "";
-      var modelH = -margin;
-      var mktH = line;
-      var pinV = g[21], mornV = g[22];
-      function bullet(kind, text) {
-        var mark = kind === "good" ? "\u2713" : kind === "bad" ? "\u2717" : "\u2022";
-        var col = kind === "good" ? "#2fd673" : kind === "bad" ? "#ff6b5e" : "#9aa7b4";
-        return '<div style="padding:2px 0"><span style="color:' + col + ';font-weight:700">' + mark + "</span> " + text + "</div>";
+      var pts = {good: [], bad: [], neutral: []};
+      var modelH = -margin, mktH = line;
+      function favTxt(v) {
+        if (v === null || v === undefined) return "no line";
+        if (Math.abs(v) < 0.05) return "pick'em";
+        return esc(v < 0 ? g[4] : g[3]) + " by " + Math.abs(v).toFixed(1);
       }
-      if (betsH !== null && moneyH !== null && mktH !== null && mktH !== undefined) {
-        var gapH = moneyH - betsH;
+      if (mktH === null || mktH === undefined || Math.abs(modelH - mktH) < 1) {
+        pts.neutral.push("Model and market basically agreed, so there was no clear side to judge the betting data against.");
+      } else {
         var ourSide = modelH < mktH ? "home" : "away";
-        var publicOur = ourSide === "home" ? betsH : 100 - betsH;
-        var publicSide = betsH >= 50 ? home : away;
-        var publicPct = Math.max(betsH, 100 - betsH);
-        var moneyOnPublic = publicSide === home ? moneyH : 100 - moneyH;
-        if (moneyOnPublic <= publicPct - 10) {
-          bHtml += bullet("good", "We were not with the public, pros were fading " + esc(publicSide) + ".");
-        } else if (moneyOnPublic >= publicPct + 10) {
-          bHtml += bullet("good", "Pros were backing " + esc(publicSide) + ", even heavier than the public.");
-        } else {
-          bHtml += bullet("neutral", "No sharp split, bets and money agreed.");
-        }
-        if (publicOur >= 70) {
-          bHtml += bullet("bad", "Public was crowded on us, " + publicOur.toFixed(0) + "% of bets.");
-        } else if (publicOur <= 30) {
-          bHtml += bullet("good", "We were not with the public, only " + publicOur.toFixed(0) + "% of bets on us.");
+        var our = ourSide === "home" ? g[4] : g[3];
+        if (moneyH !== null && moneyH !== undefined) {
+          var betsOur = ourSide === "home" ? betsH : 100 - betsH;
+          var moneyOur = ourSide === "home" ? moneyH : 100 - moneyH;
+          var gap = moneyOur - betsOur;
+          var sharpTxt = "Sharp money: " + moneyOur.toFixed(0) + "% of money vs "
+            + betsOur.toFixed(0) + "% of bets on " + esc(our)
+            + " (gap " + (gap >= 0 ? "+" : "") + gap.toFixed(0) + ").";
+          pts[gap >= 5 ? "good" : gap <= -5 ? "bad" : "neutral"].push(sharpTxt);
+          if (betsOur >= 70) pts.bad.push("Public bets: " + betsOur.toFixed(0) + "% on " + esc(our) + ", crowded on our side.");
+          else if (betsOur <= 30) pts.good.push("Public bets: only " + betsOur.toFixed(0) + "% on " + esc(our) + ", we were not with the public.");
+          else pts.neutral.push("Public bets: " + betsOur.toFixed(0) + "% on " + esc(our) + ", not crowded either way.");
         }
         if (pinV !== null && pinV !== undefined) {
           var dPin = Math.abs(pinV - modelH), dMkt = Math.abs(mktH - modelH);
-          if (dPin < dMkt - 1) bHtml += bullet("good", "Pinnacle was moving towards our model.");
-          else if (dPin < dMkt) bHtml += bullet("good", "Pinnacle was a little towards our model.");
-          else if (dPin > dMkt + 0.5) bHtml += bullet("bad", "Pinnacle was further from our model than the market.");
-          else bHtml += bullet("neutral", "Pinnacle was with the market.");
+          var pinBase = "Pinnacle: " + favTxt(pinV) + ", model " + favTxt(modelH)
+            + ", market " + favTxt(mktH);
+          if (dPin < dMkt - 0.05) pts.good.push(pinBase + ", Pinnacle was closer to our model.");
+          else if (dPin > dMkt + 0.5) pts.bad.push(pinBase + ", Pinnacle was further from our model than the market.");
+          else pts.neutral.push(pinBase + ", Pinnacle was with the market.");
+        } else {
+          pts.neutral.push("Pinnacle: no line that day.");
         }
         if (mornV !== null && mornV !== undefined) {
-          // Same numbers as the upcoming panels, Dec 9, 2026.
-          // mktH here is the verdict line (morning line, or
-          // close backfill), mornV the earliest Playbook line
-          // that day, so the parenthetical names them as
-          // such rather than "now".
-          var moveTxt = " (that morning " + fmtLine(mornV) + ", line " + fmtLine(mktH) + ", model " + fmtLine(modelH) + ").";
-          if (Math.abs(mktH - modelH) < Math.abs(mornV - modelH) - 0.5) bHtml += bullet("good", "Line moved towards our model" + moveTxt);
-          else if (Math.abs(mktH - modelH) > Math.abs(mornV - modelH) + 0.5) bHtml += bullet("bad", "Line moved away from our model" + moveTxt);
-          else bHtml += bullet("neutral", "Line did not move that day (still " + fmtLine(mktH) + ", model " + fmtLine(modelH) + ").");
+          var moveBase = "market was " + favTxt(mornV) + " that morning, line "
+            + favTxt(mktH) + ", model " + favTxt(modelH);
+          if (Math.abs(mktH - modelH) < Math.abs(mornV - modelH) - 0.5)
+            pts.good.push("Line moved toward our model: " + moveBase + ".");
+          else if (Math.abs(mktH - modelH) > Math.abs(mornV - modelH) + 0.5)
+            pts.bad.push("Line moved away from our model: " + moveBase + ".");
+          else pts.neutral.push("Line did not move much that day: " + moveBase + ".");
+        } else {
+          pts.neutral.push("Line move: no morning line to compare.");
         }
       }
-      html += bHtml;
+      [["good", "Good", "#2fd673", "\u2713"],
+       ["bad", "Bad", "#ff6b5e", "\u2717"],
+       ["neutral", "Neutral", "#9aa7b4", "\u2022"]].forEach(function (grp) {
+        var kind = grp[0];
+        if (kind === "neutral" && !pts[kind].length) return;
+        html += '<div style="margin-top:8px"><strong style="color:'
+          + grp[2] + '">' + grp[1] + "</strong></div>";
+        var items = pts[kind].length ? pts[kind] : ["None."];
+        items.forEach(function (t) {
+          html += '<div style="padding:2px 0"><span style="color:'
+            + grp[2] + ';font-weight:700">' + grp[3] + "</span> " + t + "</div>";
+        });
+      });
     } else {
       html += "<p><strong>Betting data:</strong> none, betting collection started Dec 8, 2026.</p>";
     }
@@ -5126,7 +5088,7 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
       results.innerHTML = '<p class="note">No past games match that search.</p>';
       return;
     }
-    var html = '<div class="table-scroll"><table class="preds"><thead><tr><th>Date</th><th>Matchup</th><th>Final</th><th>Model</th><th>Market</th><th>Spread</th><th>Betting</th></tr></thead><tbody>';
+    var html = '<div class="table-scroll"><table class="preds"><thead><tr><th>Date</th><th>Matchup</th><th>Final</th><th>Model</th><th>Market</th><th>Spread</th></tr></thead><tbody>';
     shown.forEach(function (g) {
       var line = g[9] !== null && g[9] !== undefined ? g[9] : g[10];
       var spreadTxt = g[13] === 1 ? "Covered" : (g[13] === 0 ? "Missed" : "-");
@@ -5139,8 +5101,7 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
       html += '<tr class="pred-row past-row" data-idx="' + games.indexOf(g) + '"><td>'
         + fmtDate(g[0]) + "</td><td>" + esc(g[3]) + " @ " + esc(g[4]) + "</td><td>"
         + g[5] + "-" + g[6] + "</td><td>" + esc(g[8] || "") + "</td><td>"
-        + marketTxt + "</td><td>" + spreadTxt + "</td><td>"
-        + (g[16] !== null && g[16] !== undefined ? esc(g[17]) + " " + g[16] : "-") + "</td></tr>";
+        + marketTxt + "</td><td>" + spreadTxt + "</td></tr>";
     });
     html += "</tbody></table></div>";
     results.innerHTML = html;
@@ -5457,7 +5418,7 @@ SITE_DESCRIPTION = ("KenPom-style college basketball ratings for all "
 # only reads it from disk, never refetches, so intraday
 # Predictions rebuilds use the committed file. Display and
 # comparison only: Torvik never feeds our ratings, picks,
-# betting grade, or paper portfolio. Empty when the file is
+# picks, or paper portfolio. Empty when the file is
 # absent, so a build without it still works and shows dashes.
 # The old data/kenpom_2026_27.json stays in the repo for
 # history; it is no longer displayed.
@@ -5491,7 +5452,7 @@ def _torvik_implied_margin(home, away, neutral):
     per-100 margin is net_home - net_away + home court,
     scaled by expected possessions (average AdjT) / 100.
     Torvik net is adjoe - adjde from the stored JSON.
-    Display only; never an input to our spread or grade."""
+    Display only; never an input to our spread or picks."""
     h = TORVIK_MAP.get(home)
     a = TORVIK_MAP.get(away)
     if not h or not a:
@@ -5503,6 +5464,181 @@ def _torvik_implied_margin(home, away, neutral):
     except (KeyError, TypeError, ValueError):
         return None
     return per_100 * poss / 100.0
+
+
+# Torvik spread tracking, forward only from Dec 11, 2026.
+# Ron wants to see if his model beats Torvik's implied
+# spread. Each game-day build snapshots that day's games
+# before tipoff into data/torvik_spread_log.csv: our margin,
+# Torvik's implied margin, and the market line, all pregame.
+# First snapshot wins, a row is never rewritten. No backfill
+# for earlier games: today's Torvik ratings already include
+# those results, so scoring them would be lookahead. The
+# head-to-head record is computed at build time by joining
+# the log to prediction_scores.csv finals, same games and
+# same line for both sides.
+TORVIK_LOG = DATA / "torvik_spread_log.csv"
+TORVIK_LOG_FIELDS = ["game_date", "tipoff", "home", "away",
+                     "home_short", "away_short", "neutral_site",
+                     "model_margin", "torvik_margin",
+                     "market_spread", "captured_at",
+                     "torvik_fetched_at"]
+
+
+def _torvik_log_rows():
+    if not TORVIK_LOG.exists():
+        return []
+    try:
+        return read_csv(TORVIK_LOG)
+    except OSError:
+        return []
+
+
+def _snapshot_torvik_log():
+    """Log today's not-yet-tipped games, pregame. Idempotent:
+    games already in the log are left exactly as first seen."""
+    if not TORVIK_MAP or PREDICTIONS_CSV is None:
+        return
+    try:
+        rows = read_csv(PREDICTIONS_CSV)
+    except OSError:
+        return
+    existing = _torvik_log_rows()
+    seen = {(r["game_date"], r["home"], r["away"]) for r in existing}
+    now = datetime.now(ZoneInfo("America/Chicago"))
+    added = []
+    for r in rows:
+        if r.get("date") != TODAY_STR:
+            continue
+        key = (r["date"], r["home"], r["away"])
+        if key in seen:
+            continue
+        # Pregame only: skip anything that already tipped.
+        try:
+            tip = datetime.strptime(
+                r["tipoff"], "%Y-%m-%dT%H:%MZ").replace(
+                    tzinfo=ZoneInfo("UTC"))
+            if tip <= now:
+                continue
+        except (KeyError, ValueError):
+            pass
+        tv = _torvik_implied_margin(
+            r["home"], r["away"], r.get("neutral_site") == "True")
+        if tv is None:
+            continue
+        added.append({
+            "game_date": r["date"], "tipoff": r.get("tipoff", ""),
+            "home": r["home"], "away": r["away"],
+            "home_short": r.get("home_short", ""),
+            "away_short": r.get("away_short", ""),
+            "neutral_site": r.get("neutral_site", ""),
+            "model_margin": r.get("margin", ""),
+            "torvik_margin": f"{tv:.4f}",
+            "market_spread": r.get("market_spread", ""),
+            "captured_at": now.isoformat(timespec="seconds"),
+            "torvik_fetched_at": TORVIK_META.get("fetched_at") or "",
+        })
+    if not added:
+        return
+    all_rows = sorted(existing + added,
+                      key=lambda r: (r["game_date"], r["tipoff"],
+                                     r["home"]))
+    with open(TORVIK_LOG, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=TORVIK_LOG_FIELDS)
+        w.writeheader()
+        for r in all_rows:
+            w.writerow({k: r.get(k, "") for k in TORVIK_LOG_FIELDS})
+    print(f"Torvik log: added {len(added)} games for {TODAY_STR}, "
+          f"{len(all_rows)} total")
+
+
+def _torvik_tracking():
+    """Head-to-head numbers: us vs Torvik, same scored games,
+    same line. Returns a dict, or None with no log yet."""
+    log = _torvik_log_rows()
+    if not log:
+        return None
+    scores = {}
+    if SCORES_CSV.exists():
+        for r in read_csv(SCORES_CSV):
+            scores[(r.get("game_date"), r.get("home"),
+                    r.get("away"))] = r
+    n = ats_n = tv_wins = model_wins = 0
+    tv_mae = model_mae = 0.0
+    tv_winner = model_winner = 0
+    for r in log:
+        sc = scores.get((r["game_date"], r["home"], r["away"]))
+        if not sc or not sc.get("actual_home_margin"):
+            continue
+        actual = float(sc["actual_home_margin"])
+        model_m = float(r["model_margin"])
+        tv_m = float(r["torvik_margin"])
+        n += 1
+        tv_mae += abs(tv_m - actual)
+        model_mae += abs(model_m - actual)
+        if actual != 0:
+            tv_winner += int((tv_m > 0) == (actual > 0))
+            model_winner += int((model_m > 0) == (actual > 0))
+        line = r.get("market_spread") or sc.get("market_spread") \
+            or sc.get("close_spread")
+        if line in (None, ""):
+            continue
+        line = float(line)
+        if actual + line == 0:
+            continue  # push, counts for neither side
+        ats_n += 1
+        covered_home = (actual + line) > 0
+        tv_wins += int(((tv_m + line) > 0) == covered_home)
+        model_wins += int(((model_m + line) > 0) == covered_home)
+    return {"logged": len(log), "scored": n, "ats_n": ats_n,
+            "tv_wins": tv_wins, "model_wins": model_wins,
+            "tv_mae": tv_mae / n if n else None,
+            "model_mae": model_mae / n if n else None,
+            "tv_winner": tv_winner, "model_winner": model_winner,
+            "since": min(r["game_date"] for r in log)}
+
+
+def _torvik_tracking_html():
+    """Us vs Torvik card for Predictions. Forward tracking
+    only, so early on this mostly says how many games are
+    logged and that the first results are coming."""
+    t = _torvik_tracking()
+    if not t:
+        return ""
+    since = _fmt_date(t["since"])
+    attrs = (f'data-torvik-logged="{t["logged"]}" '
+             f'data-torvik-scored="{t["scored"]}" '
+             f'data-torvik-ats-n="{t["ats_n"]}" '
+             f'data-torvik-ats-wins="{t["tv_wins"]}" '
+             f'data-model-ats-wins="{t["model_wins"]}"')
+    if not t["scored"]:
+        body = (f"Tracking started {since}. {t['logged']} games "
+                f"logged pregame so far, none scored yet. First "
+                f"results land after those games finish. No "
+                f"backfill for earlier games: today's Torvik "
+                f"ratings already include those results, so "
+                f"scoring them would be cheating.")
+    else:
+        def _pct(w, n):
+            return f"{w}/{n} ({w / n:.1%})" if n else "-"
+        body = (
+            f"Same {t['scored']} scored games since {since}, "
+            f"same market line for both. Against the spread: "
+            f"<strong>us {_pct(t['model_wins'], t['ats_n'])}</strong>, "
+            f"<strong>Torvik {_pct(t['tv_wins'], t['ats_n'])}</strong> "
+            f"(52.4% breaks even). Margin error, lower is better: "
+            f"us {t['model_mae']:.2f} points, Torvik "
+            f"{t['tv_mae']:.2f}. Picked the winner: us "
+            f"{_pct(t['model_winner'], t['scored'])}, Torvik "
+            f"{_pct(t['tv_winner'], t['scored'])}. "
+            f"{t['logged']} games logged pregame in total. "
+            + ("Small sample, not a finding yet."
+               if t["scored"] < 100 else ""))
+    return (f"<div class=\"stat-cards\"><div class=\"stat-card\" "
+            f"{attrs}><div class=\"stat-label\">Us vs Torvik</div>"
+            f"<p class=\"note\" style=\"margin:6px 0 0\">{body} "
+            f"Full log: <a href=\"data/torvik_spread_log.csv\">"
+            f"torvik_spread_log.csv</a>.</p></div></div>")
 
 
 def _torvik_gap_lines(n=7):
@@ -5629,6 +5765,20 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     Roster ORtg is blank for players with fewer than 2 games:
     a 1-game ORtg (for example 227.3 on 6 minutes) is a cameo,
     not a rate.</p>
+    <p><strong>Betting data</strong>: each matchup lays out the
+    good and bad betting data for our pick, with the numbers:
+    sharp money (money % vs bets % on our side), public crowd,
+    Pinnacle vs our model and the market, and line movement
+    since the morning. There is no grade and no single
+    confidence call, judge the points yourself. It is display
+    only and never changes our ratings or picks.
+    <strong>Us vs Torvik</strong>: since Dec 11, 2026 we log
+    Torvik's implied spread pregame every game day and score
+    it against the same market line as our model, so the
+    Predictions card shows who is actually better against the
+    spread, on margin error, and on picking winners. Forward
+    only, no backfill, because today's Torvik ratings already
+    include earlier results.</p>
     <p><strong>Honest limits</strong>: 2026-27 is {gp_min} to {gp_max} games
     per team (median {gp_med}), so its order is mostly noise. The 2024-25 and 2025-26
     seasons are full seasons. The ratings are also home-schedule-biased

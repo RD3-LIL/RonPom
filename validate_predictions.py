@@ -7,7 +7,7 @@ the page disagrees, so a quiet bug never goes live silently.
 Why independent: Dec 9, 2026, two bugs shipped that only Ron's eyes
 caught. (1) Neutral-site flip: on Duquesne @ Robert Morris the books
 list Duquesne as home, the code read the Playbook line backwards, so
-the Market tile, the Bets/Money bars, the grade, and the Pinnacle
+the Market tile, the Bets/Money bars, and the Pinnacle
 bullet were all wrong. (2) Yesterday card: a 3:32 PM build scored
 2 early Dec 9 finals, so "latest scored day" became Dec 9 with n=2
 and the card read 50.0%, 1 of 2. Both were fixed in build_page.py,
@@ -17,7 +17,7 @@ code. Dec 10, 2026: the Yesterday fix itself was incomplete,
 intraday rebuild before the daily update scored it, so the
 anchor is now the latest COMPLETE scored day (see check_banner).
 This script therefore does NOT import build_page.py: it
-re-implements the banner, grade, bullet, and bar rules from scratch
+re-implements the banner, bullet, bar, and Torvik-tracking rules from scratch
 and compares them against what the built HTML actually says.
 Team-name matching is also independent and strict (every short-name
 token must match in order, initials allowed): the page's loose
@@ -292,138 +292,101 @@ def pinnacle_line(home_short, away_short, event):
     return pin
 
 
-def grade_score(model_h, mkt_h, bets_h, money_h, pin, morning,
-                home_short, away_short):
-    """Recompute the betting grade from scratch.
-
-    Score starts at 50 neutral. If model and market differ by
-    under 1.0 point the grade is 50 C and nothing else applies.
-    Otherwise our side is the model side vs the market. Sharp
-    gap on our side: +20 at +10 or more, +10 at +5 or more,
-    -20 at -10 or less, -10 at -5 or less. Pinnacle closer to
-    the model than the market by over 1 point: +15, a little
-    closer: +5, further by over 0.5: -15. Line moved towards
-    the model vs the morning line: +15, away: -15, 0.5 point
-    tolerance. Public 70%+ on our side: -10, 30% or less on
-    our side: +10. Letters: A 85+, B 70+, C 50+, D 35+, F below.
-    """
-    if model_h is None or mkt_h is None:
-        return 50, "C"
-    if abs(model_h - float(mkt_h)) < 1.0:
-        return 50, "C"
-    score = 50
-    our_side = "home" if model_h < float(mkt_h) else "away"
-    if bets_h is not None and money_h is not None:
-        gap = money_h - bets_h
-        gap_our = gap if our_side == "home" else -gap
-        if gap_our >= 10:
-            score += 20
-        elif gap_our >= 5:
-            score += 10
-        elif gap_our <= -10:
-            score -= 20
-        elif gap_our <= -5:
-            score -= 10
-        public_our = bets_h if our_side == "home" else 100 - bets_h
-        if public_our >= 70:
-            score -= 10
-        elif public_our <= 30:
-            score += 10
-    if pin is not None:
-        d_pin = abs(float(pin) - model_h)
-        d_mkt = abs(float(mkt_h) - model_h)
-        if d_pin < d_mkt - 1.0:
-            score += 15
-        elif d_pin < d_mkt:
-            score += 5
-        elif d_pin > d_mkt + 0.5:
-            score -= 15
-    if morning is not None:
-        if abs(float(mkt_h) - model_h) < abs(float(morning) - model_h) - 0.5:
-            score += 15
-        elif abs(float(mkt_h) - model_h) > abs(float(morning) - model_h) + 0.5:
-            score -= 15
-    score = max(0, min(100, score))
-    letter = ("A" if score >= 85 else "B" if score >= 70
-              else "C" if score >= 50 else "D" if score >= 35
-              else "F")
-    return score, letter
+def _fav(val, home, away):
+    if val is None:
+        return "no line"
+    val = float(val)
+    if abs(val) < 0.05:
+        return "pick'em"
+    return f"{home if val < 0 else away} by {abs(val):.1f}"
 
 
 def expected_bullets(model_h, mkt_h, bets_h, money_h, pin, morning,
                      home_short, away_short):
-    """Recompute the quick bullets: list of (kind, text).
-
-    kind is good/bad/neutral. Same order the page renders:
-    sharp split, public crowd, Pinnacle, line movement.
-    """
-    bullets = []
-    said_not_with_public = False
-    if bets_h is not None and money_h is not None:
-        public_side = home_short if bets_h >= 50 else away_short
-        public_pct = max(bets_h, 100 - bets_h)
-        money_on_public = (money_h if public_side == home_short
-                           else 100 - money_h)
-        if money_on_public <= public_pct - 10:
-            said_not_with_public = True
-            bullets.append(("good", "We are not with the public, pros "
-                            f"are fading {public_side}."))
-        elif money_on_public >= public_pct + 10:
-            bullets.append(("good", f"Pros are backing {public_side}, "
-                            "even heavier than the public."))
+    """Recompute the good/bad/neutral betting points from
+    scratch, in rendered order (Good group, Bad group,
+    Neutral group, "None." for an empty Good or Bad group).
+    Dec 11, 2026: the betting grade and confidence signal
+    are gone, every signal is laid out with its numbers."""
+    pts = {"good": [], "bad": [], "neutral": []}
+    home, away = home_short, away_short
+    if model_h is None or mkt_h is None or abs(model_h - float(mkt_h)) < 1.0:
+        pts["neutral"].append(
+            "Model and market basically agree, so there is no "
+            "clear side to judge the betting data against.")
+        if bets_h is not None and money_h is not None:
+            pts["neutral"].append(
+                f"Bets and money: {max(bets_h, 100 - bets_h):.0f}% "
+                f"of bets and {max(money_h, 100 - money_h):.0f}% "
+                f"of money on {home if bets_h >= 50 else away}.")
+        if pin is not None:
+            pts["neutral"].append(
+                f"Pinnacle: {_fav(pin, home, away)}, market "
+                f"{_fav(mkt_h, home, away)}.")
         else:
-            bullets.append(("neutral",
-                            "No sharp split, bets and money agree."))
-        if model_h is not None and mkt_h is not None:
-            our_side = "home" if model_h < float(mkt_h) else "away"
-            public_our = bets_h if our_side == "home" else 100 - bets_h
-            if public_our >= 70:
-                bullets.append(("bad", "Public is crowded on us, "
-                                f"{public_our:.0f}% of bets."))
-            elif public_our <= 30 and not said_not_with_public:
-                bullets.append(("good", "We are not with the public, "
-                                f"only {public_our:.0f}% of bets on us."))
-    if pin is not None and model_h is not None and mkt_h is not None:
-        d_pin = abs(float(pin) - model_h)
-        d_mkt = abs(float(mkt_h) - model_h)
-        if d_pin < d_mkt - 1.0:
-            bullets.append(("good",
-                            "Pinnacle is moving towards our model."))
-        elif d_pin < d_mkt:
-            bullets.append(("good", "Pinnacle is a little towards "
-                            "our model."))
-        elif d_pin > d_mkt + 0.5:
-            bullets.append(("bad", "Pinnacle is further from our model "
-                            "than the market."))
+            pts["neutral"].append("Pinnacle: no line yet.")
+        if morning is not None and mkt_h is not None:
+            pts["neutral"].append(
+                f"Line move: market was {_fav(morning, home, away)} "
+                f"this morning, now {_fav(mkt_h, home, away)}.")
+    else:
+        our_side = "home" if model_h < float(mkt_h) else "away"
+        our = home if our_side == "home" else away
+        if bets_h is not None and money_h is not None:
+            bets_our = bets_h if our_side == "home" else 100 - bets_h
+            money_our = money_h if our_side == "home" else 100 - money_h
+            gap = money_our - bets_our
+            txt = (f"Sharp money: {money_our:.0f}% of money vs "
+                   f"{bets_our:.0f}% of bets on {our} (gap {gap:+.0f}).")
+            pts["good" if gap >= 5 else "bad" if gap <= -5
+                else "neutral"].append(txt)
+            if bets_our >= 70:
+                pts["bad"].append(
+                    f"Public bets: {bets_our:.0f}% on {our}, crowded "
+                    f"on our side.")
+            elif bets_our <= 30:
+                pts["good"].append(
+                    f"Public bets: only {bets_our:.0f}% on {our}, "
+                    f"we are not with the public.")
+            else:
+                pts["neutral"].append(
+                    f"Public bets: {bets_our:.0f}% on {our}, not "
+                    f"crowded either way.")
         else:
-            bullets.append(("neutral", "Pinnacle is with the market."))
-    if morning is not None and mkt_h is not None and model_h is not None:
-        # Dec 9, 2026: the page now prints the move with
-        # numbers, so the expected bullet carries them too.
-        # This verifies the printed numbers, not just the
-        # direction, all in home perspective.
-        _move = (f"({float(morning):+.1f} this morning to "
-                 f"{float(mkt_h):+.1f} now, model {model_h:+.1f}).")
-        if abs(float(mkt_h) - model_h) < abs(float(morning) - model_h) - 0.5:
-            bullets.append(("good",
-                            f"Line moved towards our model {_move}"))
-        elif abs(float(mkt_h) - model_h) > abs(float(morning) - model_h) + 0.5:
-            bullets.append(("bad",
-                            f"Line moved away from our model {_move}"))
+            pts["neutral"].append("Bets and money: no splits yet.")
+        if pin is not None:
+            d_pin = abs(float(pin) - model_h)
+            d_mkt = abs(float(mkt_h) - model_h)
+            base = (f"Pinnacle: {_fav(pin, home, away)}, model "
+                    f"{_fav(model_h, home, away)}, market "
+                    f"{_fav(mkt_h, home, away)}")
+            if d_pin < d_mkt - 0.05:
+                pts["good"].append(base + ", Pinnacle is closer to our model.")
+            elif d_pin > d_mkt + 0.5:
+                pts["bad"].append(base + ", Pinnacle is further from our model than the market.")
+            else:
+                pts["neutral"].append(base + ", Pinnacle is with the market.")
         else:
-            bullets.append(("neutral",
-                            f"Line has not moved today "
-                            f"(still {float(mkt_h):+.1f}, "
-                            f"model {model_h:+.1f})."))
-    return bullets
-
-
-def expected_signal(score):
-    if score >= 70:
-        return "Betting data makes us more confident"
-    if score >= 50:
-        return "Betting data does not change our confidence much"
-    return "Betting data makes us less confident"
+            pts["neutral"].append("Pinnacle: no line yet.")
+        if morning is not None:
+            base = (f"market was {_fav(morning, home, away)} "
+                    f"this morning, now {_fav(mkt_h, home, away)}, "
+                    f"model {_fav(model_h, home, away)}")
+            if abs(float(mkt_h) - model_h) < abs(float(morning) - model_h) - 0.5:
+                pts["good"].append(f"Line moved toward our model: {base}.")
+            elif abs(float(mkt_h) - model_h) > abs(float(morning) - model_h) + 0.5:
+                pts["bad"].append(f"Line moved away from our model: {base}.")
+            else:
+                pts["neutral"].append(f"Line has not moved much today: {base}.")
+        else:
+            pts["neutral"].append("Line move: no morning line to compare.")
+    out = []
+    for kind in ("good", "bad", "neutral"):
+        if kind == "neutral" and not pts[kind]:
+            continue
+        for t in (pts[kind] or ["None."]):
+            out.append((kind, t))
+    return out
 
 
 def render_tipoff(tipoff_iso):
@@ -657,9 +620,10 @@ class Validator:
             away_short, home_short = (html_lib.unescape(head.group(1)),
                                       html_lib.unescape(head.group(2)))
             tipoff = head.group(3).strip()
-            grade = re.search(
-                r'<div class="grade-letter">([A-F])</div>'
-                r'<div class="grade-score">(\d+) / 100</div>', chunk)
+            has_grade = ("grade-letter" in chunk
+                         or "Betting grade" in chunk
+                         or "more confident" in chunk
+                         or "less confident" in chunk)
             cells = {}
             for cm in re.finditer(
                     r'<div class="line-label">([^<]+)</div>'
@@ -672,13 +636,6 @@ class Validator:
                 r"Model gives ([^<]+) a (\d+)% chance to win\.(.*?)</p>",
                 chunk)
             no_betting = ("No betting data yet for this game." in chunk)
-            signal = None
-            for text in ("Betting data makes us more confident",
-                         "Betting data does not change our confidence much",
-                         "Betting data makes us less confident"):
-                if text in chunk:
-                    signal = text
-                    break
             bars = {}
             for bm in re.finditer(
                     r'<span style="width:48px;font-weight:700">'
@@ -696,9 +653,9 @@ class Validator:
                 bullets.append((kind, html_lib.unescape(um.group(2)).strip()))
             panels.append({
                 "away_short": away_short, "home_short": home_short,
-                "tipoff": tipoff, "grade": grade,
+                "tipoff": tipoff, "has_grade": has_grade,
                 "cells": cells, "pick": pick, "no_betting": no_betting,
-                "signal": signal, "bars": bars, "bullets": bullets,
+                "bars": bars, "bullets": bullets,
             })
         return panels
 
@@ -890,18 +847,10 @@ class Validator:
                 if mline.get("home") is not None:
                     morning = float(mline["home"])
 
-        # Grade and line cells.
-        score, letter = grade_score(model_h, mkt_h, bets_h, money_h,
-                                    pin, morning, hs, aws)
-        if panel["grade"] is None:
-            self.fail(f"{name}: grade badge not parseable")
-        else:
-            if panel["grade"].group(1) != letter:
-                self.fail(f"{name}: grade letter is "
-                          f"{panel['grade'].group(1)}, recomputed {letter}")
-            if int(panel["grade"].group(2)) != score:
-                self.fail(f"{name}: grade score is "
-                          f"{panel['grade'].group(2)}, recomputed {score}")
+        # No grade, no confidence call (Dec 11, 2026, Ron).
+        if panel["has_grade"]:
+            self.fail(f"{name}: betting grade or confidence "
+                      f"signal is back on the panel")
         for label, value in (("Model", model_h), ("Market", mkt_h),
                              ("Pinnacle", pin)):
             cell = panel["cells"].get(label)
@@ -943,12 +892,6 @@ class Validator:
                               f"'{shown_sub}', recomputed "
                               f"'{exp_sub}'")
 
-        # Signal.
-        exp_signal = expected_signal(score)
-        if panel["signal"] != exp_signal:
-            self.fail(f"{name}: signal is '{panel['signal']}', "
-                      f"recomputed '{exp_signal}' (score {score})")
-
         # Bars.
         for label, pct_h in (("Bets", bets_h), ("Money", money_h)):
             bar = panel["bars"].get(label)
@@ -973,11 +916,67 @@ class Validator:
             self.fail(f"{name}: bullets are {panel['bullets']}, "
                       f"recomputed {exp_bullets}")
 
+    def check_torvik_card(self):
+        """Us vs Torvik card vs data/torvik_spread_log.csv
+        joined to finals, recomputed from scratch. Forward
+        tracking from Dec 11, 2026: same games, same line."""
+        log_path = self.data_dir / "torvik_spread_log.csv"
+        m = re.search(
+            r'data-torvik-logged="(\d+)" data-torvik-scored="(\d+)" '
+            r'data-torvik-ats-n="(\d+)" data-torvik-ats-wins="(\d+)" '
+            r'data-model-ats-wins="(\d+)"', self.html)
+        if not log_path.exists():
+            if m:
+                self.fail("torvik card shown but no torvik log file")
+            return
+        log = list(csv.DictReader(open(log_path)))
+        if not log:
+            return
+        if not m:
+            self.fail("torvik log exists but Us vs Torvik card missing")
+            return
+        scores = {(r.get("game_date"), r.get("home"), r.get("away")): r
+                  for r in self.scores}
+        scored = ats_n = tv_wins = model_wins = 0
+        seen = set()
+        for r in log:
+            key = (r["game_date"], r["home"], r["away"])
+            if key in seen:
+                self.fail(f"torvik log: duplicate game {key}")
+            seen.add(key)
+            sc = scores.get(key)
+            if not sc or not sc.get("actual_home_margin"):
+                continue
+            actual = float(sc["actual_home_margin"])
+            scored += 1
+            line = r.get("market_spread") or sc.get("market_spread") \
+                or sc.get("close_spread")
+            if line in (None, "") or actual + float(line) == 0:
+                continue
+            line = float(line)
+            ats_n += 1
+            covered_home = (actual + line) > 0
+            tv_wins += int(((float(r["torvik_margin"]) + line) > 0)
+                           == covered_home)
+            model_wins += int(((float(r["model_margin"]) + line) > 0)
+                              == covered_home)
+        shown = tuple(int(x) for x in m.groups())
+        exp = (len(log), scored, ats_n, tv_wins, model_wins)
+        if shown != exp:
+            self.fail(f"torvik card shows logged/scored/ats-n/"
+                      f"torvik-wins/model-wins {shown}, "
+                      f"recomputed {exp}")
+        else:
+            print(f"torvik card: {exp[0]} logged, {exp[1]} scored, "
+                  f"ATS us {model_wins}/{ats_n}, "
+                  f"Torvik {tv_wins}/{ats_n}")
+
     def run(self):
         self.load()
         self.check_banner()
         self.check_freshness()
         self.check_panels()
+        self.check_torvik_card()
         if self.failures:
             print(f"VALIDATE FAIL: {len(self.failures)} failure(s)")
             return 1
