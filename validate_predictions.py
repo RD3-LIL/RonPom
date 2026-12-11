@@ -923,6 +923,25 @@ class Validator:
                 if abs(shown_f - value) > 0.051:
                     self.fail(f"{name}: {label} cell shows {shown}, "
                               f"recomputed {value:+.1f}")
+            # Dec 11, 2026, Ron: Market/Pinnacle sublabels must
+            # state who is favored ("Tennessee by 2.5 ·
+            # Playbook"), not a bare signed number. Values are
+            # home perspective: negative = home favored.
+            if label in ("Market", "Pinnacle"):
+                source = "Playbook" if label == "Market" else "sharp book"
+                if value is None:
+                    exp_sub = f"No line yet \u00b7 {source}"
+                elif abs(float(value)) < 0.05:
+                    exp_sub = f"Pick'em \u00b7 {source}"
+                else:
+                    fav = hs if float(value) < 0 else aws
+                    exp_sub = (f"{fav} by {abs(float(value)):.1f} "
+                               f"\u00b7 {source}")
+                shown_sub = html_lib.unescape(cell[1]).strip()
+                if shown_sub != exp_sub:
+                    self.fail(f"{name}: {label} sublabel is "
+                              f"'{shown_sub}', recomputed "
+                              f"'{exp_sub}'")
 
         # Signal.
         exp_signal = expected_signal(score)

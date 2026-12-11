@@ -2689,18 +2689,32 @@ def _matchup_summary_html(r, pick):
         return (f"<div class=\"line-cell\"><div class=\"line-label\">"
                 f"{label}</div><div class=\"line-value\">{v}</div>"
                 f"<div class=\"line-sub\">{sub}</div></div>")
-    fav = r["home_short"] if (model_h or 0) < 0 else r["away_short"]
+    # Dec 11, 2026, Ron: every cell states who is favored,
+    # not just a bare signed number ("Market +2.5" alone does
+    # not say +2.5 for who). All values are home perspective
+    # (negative = home favored), already corrected by
+    # _betting_for / the Pinnacle flip above, so the favorite
+    # is home when the value is negative, away when positive.
+    def _sub(val, source="", missing="No line yet"):
+        tail = f" &middot; {source}" if source else ""
+        if val is None:
+            return f"{missing}{tail}"
+        if abs(val) < 0.05:
+            return f"Pick'em{tail}"
+        fav = r["home_short"] if val < 0 else r["away_short"]
+        return f"{html.escape(fav)} by {abs(val):.1f}{tail}"
     # Torvik implied spread, home perspective like the other
     # cells (negative = home favored). Dec 11, 2026, Ron.
     tv_margin = _torvik_implied_margin(
         r["home"], r["away"], r.get("neutral_site") == "True")
     tv_h = -tv_margin if tv_margin is not None else None
-    tv_fav = r["home_short"] if (tv_h or 0) < 0 else r["away_short"]
+    mkt_v = float(mkt_h) if mkt_h is not None else None
+    pin_v = float(pin) if pin is not None else None
     cells = (
-        _cell("Model", model_h, f"{html.escape(fav)} by {abs(model_h):.1f}" if model_h is not None else "")
-        + _cell("Market", float(mkt_h) if mkt_h is not None else None, "Playbook line")
-        + _cell("Pinnacle", float(pin) if pin is not None else None, "Sharp book")
-        + _cell("Torvik", tv_h, f"{html.escape(tv_fav)} by {abs(tv_h):.1f}" if tv_h is not None else "No Torvik data"))
+        _cell("Model", model_h, _sub(model_h, missing=""))
+        + _cell("Market", mkt_v, _sub(mkt_v, "Playbook"))
+        + _cell("Pinnacle", pin_v, _sub(pin_v, "sharp book"))
+        + _cell("Torvik", tv_h, _sub(tv_h, missing="No Torvik data")))
     return (f"<div class=\"matchup-summary\">"
             f"<div class=\"grade-badge\"><div class=\"grade-letter\">"
             f"{letter}</div><div class=\"grade-score\">{score} / 100"
@@ -5008,8 +5022,9 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
       + "<p>Market: " + lineLabel + " "
       + (line !== null && line !== undefined ? fmtLine(line) : "-")
       + (line !== null && line !== undefined
-        ? ", " + (line > 0 ? esc(home) + " getting " : esc(home) + " favored by ")
-          + Math.abs(line).toFixed(1) : "") + ".</p>";
+        ? ", " + (Math.abs(line) < 0.05 ? "pick'em"
+          : (line > 0 ? esc(away) : esc(home)) + " favored by "
+            + Math.abs(line).toFixed(1)) : "") + ".</p>";
     if (line === null || line === undefined || effCover === null || effCover === undefined) {
       html += "<p><strong>Spread:</strong> no market line, so no spread result.</p>";
     } else {
@@ -5114,10 +5129,16 @@ document.querySelectorAll("table.preds tbody tr.pred-row").forEach(function (row
     shown.forEach(function (g) {
       var line = g[9] !== null && g[9] !== undefined ? g[9] : g[10];
       var spreadTxt = g[13] === 1 ? "Covered" : (g[13] === 0 ? "Missed" : "-");
+      // Explicit favorite, Dec 11, 2026: a bare signed line
+      // does not say who it is for. Line is home perspective
+      // (negative = home favored), so show "Fav -X.X".
+      var marketTxt = (line === null || line === undefined) ? "-"
+        : (Math.abs(line) < 0.05 ? "Pick'em"
+          : esc(line < 0 ? g[4] : g[3]) + " -" + Math.abs(line).toFixed(1));
       html += '<tr class="pred-row past-row" data-idx="' + games.indexOf(g) + '"><td>'
         + fmtDate(g[0]) + "</td><td>" + esc(g[3]) + " @ " + esc(g[4]) + "</td><td>"
         + g[5] + "-" + g[6] + "</td><td>" + esc(g[8] || "") + "</td><td>"
-        + fmtLine(line) + "</td><td>" + spreadTxt + "</td><td>"
+        + marketTxt + "</td><td>" + spreadTxt + "</td><td>"
         + (g[16] !== null && g[16] !== undefined ? esc(g[17]) + " " + g[16] : "-") + "</td></tr>";
     });
     html += "</tbody></table></div>";
