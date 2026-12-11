@@ -26,7 +26,7 @@
     {
       "rank": 5,
       "team": "Kansas Jayhawks",
-      "net": 31.1
+      "net": 31.2
     },
     {
       "rank": 6,
@@ -35,18 +35,18 @@
     },
     {
       "rank": 7,
-      "team": "Utah State Aggies",
-      "net": 29.9
-    },
-    {
-      "rank": 8,
       "team": "Florida Gators",
       "net": 29.9
     },
     {
-      "rank": 9,
+      "rank": 8,
       "team": "Arizona Wildcats",
       "net": 29.8
+    },
+    {
+      "rank": 9,
+      "team": "Utah State Aggies",
+      "net": 29.7
     },
     {
       "rank": 10,
@@ -98,7 +98,7 @@
     {
       "rank": 9,
       "team": "Iowa State Cyclones",
-      "net": 22.1
+      "net": 22.8
     },
     {
       "rank": 10,
