@@ -1088,7 +1088,7 @@ def team_table(season, rows, records, conf_names, log_idx):
               f"<table class=\"ratings\" id=\"teams-{tid}\">"
               "<thead><tr>"
               + _sortable_th("Rk", "num")
-              + _sortable_th("KP", "num")
+              + _sortable_th("Torvik", "num")
               + _sortable_th("Team", "text")
               + _sortable_th("Conf", "text")
               + _sortable_th("W-L", "wl")
@@ -1123,18 +1123,19 @@ def team_table(season, rows, records, conf_names, log_idx):
             f"{share * 100:.0f}%"
             f"{'<span class=\"home-flag\">home heavy so far</span>' if flag else ''}"
             f"</td>")
-        # KP is a 2026-27-only snapshot; older seasons show a
-        # dash. Blanks carry data-v="" so the sort puts them
-        # last in either direction (see the JS comparator).
-        kp = KP_MAP.get(r["team"]) if season == "2026-27" else None
-        kp_cell = (f"<td class=\"kp\" data-v=\"{kp}\">{kp}</td>"
-                   if kp is not None else
-                   "<td class=\"kp\" data-v=\"\">&mdash;</td>")
+        # Torvik is 2026-27 only (auto-refreshed daily, see
+        # fetch_torvik.py); older seasons show a dash. Blanks
+        # carry data-v="" so the sort puts them last in either
+        # direction (see the JS comparator).
+        tv = _torvik_rank(r["team"]) if season == "2026-27" else None
+        tv_cell = (f"<td class=\"torvik\" data-v=\"{tv}\">{tv}</td>"
+                   if tv is not None else
+                   "<td class=\"torvik\" data-v=\"\">&mdash;</td>")
         out.append(
             f"<tr class=\"{cls}\" data-conf=\"{html.escape(conf.lower())}\" "
             f"data-season=\"{season}\" data-tidx=\"{log_idx.get(r['team'], '')}\">"
             f"<td data-v=\"{r['rank']}\">{r['rank']}</td>"
-            f"{kp_cell}"
+            f"{tv_cell}"
             f"<td data-v=\"{html.escape(r['team'].lower())}\">"
             f"<a class=\"team-page-link\" "
             f"href=\"teams/{team_slug(r['team'])}.html\">"
@@ -1163,12 +1164,12 @@ def team_table(season, rows, records, conf_names, log_idx):
         f"heavy so far means at least 75% of games at home, or no "
         f"away game yet with at least half the games at home.</p>")
     if season == "2026-27":
-        kp_note = _kp_footnote()
-        if kp_note:
-            out.append(f"<p class=\"note\">{kp_note}</p>")
+        tv_note = _torvik_footnote()
+        if tv_note:
+            out.append(f"<p class=\"note\">{tv_note}</p>")
     else:
-        out.append("<p class=\"note\">KP is only shown for the "
-                   "2026-27 season.</p>")
+        out.append("<p class=\"note\">Torvik is only shown for "
+                   "the 2026-27 season.</p>")
     if not show_ncsos:
         out.append(
             f"<p class=\"note\">NCSOS is hidden until conference play "
@@ -1951,7 +1952,7 @@ def _clash_lines(a, h, ra, rh):
 
 
 def _matchup_team_col(team):
-    """One side of a matchup panel: record, KP, percentile
+    """One side of a matchup panel: record, Torvik, percentile
     bars, key players, recent form. Links are root-relative
     (the panel lives on index.html)."""
     d = (TEAM_SEASONS.get(team) or {}).get("2026-27")
@@ -1966,14 +1967,14 @@ def _matchup_team_col(team):
     ranks = (SEASON_RANKS.get("2026-27") or {})
     rk = {k: (ranks.get(k) or {}).get(team) for k in
           ("adj_o", "adj_d", "adj_t", "luck", "sos")}
-    kp = KP_MAP.get(team)
+    tv = _torvik_rank(team)
     head = (f"<p class=\"matchup-team\">{name_html}</p>"
             f"<p class=\"hero-meta\">{w}-{l} (D1) &middot; "
             f"Rank #{r['rank']} &middot; Net "
             f"{_clean_zero_disp(r['net'])}"
-            + (f" &middot; KP #{kp}" if kp is not None else
-               " &middot; KP &mdash;") + "</p>")
-    return {"head": head, "row": r, "ranks": rk, "kp": kp,
+            + (f" &middot; Torvik #{tv}" if tv is not None else
+               " &middot; Torvik &mdash;") + "</p>")
+    return {"head": head, "row": r, "ranks": rk, "torvik": tv,
             "record": (w, l)}
 
 
@@ -2653,9 +2654,10 @@ def _betting_html(r):
 
 def _matchup_summary_html(r, pick):
     """At-a-glance card at the top of a matchup: the grade,
-    and the three numbers that matter, Model / Market /
-    Pinnacle, side by side. One look should give the whole
-    picture, the story and the bars below fill in why."""
+    and the numbers that matter, Model / Market / Pinnacle /
+    Torvik, side by side. One look should give the whole
+    picture, the story and the bars below fill in why.
+    Torvik is display only, it never changes the grade."""
     game, ev, _ts = _betting_for(r)
     try:
         model_h = -float(r["margin"]) if r.get("margin") else None
@@ -2688,10 +2690,17 @@ def _matchup_summary_html(r, pick):
                 f"{label}</div><div class=\"line-value\">{v}</div>"
                 f"<div class=\"line-sub\">{sub}</div></div>")
     fav = r["home_short"] if (model_h or 0) < 0 else r["away_short"]
+    # Torvik implied spread, home perspective like the other
+    # cells (negative = home favored). Dec 11, 2026, Ron.
+    tv_margin = _torvik_implied_margin(
+        r["home"], r["away"], r.get("neutral_site") == "True")
+    tv_h = -tv_margin if tv_margin is not None else None
+    tv_fav = r["home_short"] if (tv_h or 0) < 0 else r["away_short"]
     cells = (
         _cell("Model", model_h, f"{html.escape(fav)} by {abs(model_h):.1f}" if model_h is not None else "")
         + _cell("Market", float(mkt_h) if mkt_h is not None else None, "Playbook line")
-        + _cell("Pinnacle", float(pin) if pin is not None else None, "Sharp book"))
+        + _cell("Pinnacle", float(pin) if pin is not None else None, "Sharp book")
+        + _cell("Torvik", tv_h, f"{html.escape(tv_fav)} by {abs(tv_h):.1f}" if tv_h is not None else "No Torvik data"))
     return (f"<div class=\"matchup-summary\">"
             f"<div class=\"grade-badge\"><div class=\"grade-letter\">"
             f"{letter}</div><div class=\"grade-score\">{score} / 100"
@@ -2767,6 +2776,16 @@ def _matchup_detail(r):
                      f"{html.escape(e_team)}.")
     else:
         pick += " No market line yet, so no edge to compare."
+    tv_margin = _torvik_implied_margin(
+        home, away, r.get("neutral_site") == "True")
+    if tv_margin is None:
+        pick += " Torvik implied: -."
+    elif abs(tv_margin) < 0.05:
+        pick += " Torvik implied: Pick'em."
+    else:
+        tv_fav = r["home_short"] if tv_margin >= 0 else r["away_short"]
+        pick += (f" Torvik implied: {html.escape(tv_fav)} "
+                 f"-{abs(tv_margin):.1f}.")
     # Typical error, on the pick line itself: a 3-point edge
     # is well inside the model's usual miss, and the reader
     # should see that next to the pick, not only in the
@@ -3285,7 +3304,7 @@ def _rank_str(season, team, key):
 
 def _hero_html(team, season, d):
     """'At a glance' hero card at the top of a team page
-    (2026-27 only): big rank and Net, KP rank, record,
+    (2026-27 only): big rank and Net, Torvik rank, record,
     data-through date, percentile bars for AdjO/AdjD/AdjT
     with the league-average tick, a strengths line from the
     ranks, top 3 players by RPR, and recent form with best
@@ -3296,16 +3315,16 @@ def _hero_html(team, season, d):
     ranks = (SEASON_RANKS.get(season) or {})
     rk = {k: (ranks.get(k) or {}).get(team) for k in
           ("adj_o", "adj_d", "adj_t", "luck", "sos")}
-    kp = KP_MAP.get(team)
+    tv = _torvik_rank(team)
     cutoff, _events, _d1 = CUTOFFS[season]
-    kp_txt = (f" &middot; KP #{kp}" if kp is not None
-              else " &middot; KP &mdash;")
+    tv_txt = (f" &middot; Torvik #{tv}" if tv is not None
+              else " &middot; Torvik &mdash;")
     head = (f"<div class=\"hero\">"
             f"<div class=\"hero-top\">"
             f"<span class=\"hero-rank\">#{r['rank']}</span>"
             f"<span class=\"hero-net\">Net "
             f"{_clean_zero_disp(r['net'])}</span>"
-            f"<span class=\"hero-meta\">{w}-{l} (D1){kp_txt}"
+            f"<span class=\"hero-meta\">{w}-{l} (D1){tv_txt}"
             f" &middot; Data through {_fmt_date(cutoff)} "
             f"games</span></div>")
     bars = "\n".join([
@@ -4115,8 +4134,7 @@ def _team_page_notes(team, seasons_data):
     page already carries; none of them changes a number.
     - Missouri State: its Nov 30 loss to Lindenwood is excluded
       from GP, W-L, and Net (ESPN published a final score but no
-      box score), while KP includes it, which is part of the
-      #179 vs #288 gap.
+      box score), while other ratings include it.
     - West Florida: a Division I newcomer with no last-season
       rating, so its prior is just the league average.
     - Saint Francis: left Division I after 2025-26 (now
@@ -4124,25 +4142,26 @@ def _team_page_notes(team, seasons_data):
     notes = []
     cur = seasons_data.get("2026-27")
     ours = int(cur["row"]["rank"]) if cur else None
-    kp = KP_MAP.get(team)
+    tv = _torvik_rank(team)
     if team == "Missouri State Bears":
         notes.append(
             "Note: this team's Nov 30 loss to Lindenwood (84-61) is "
             "excluded from the GP, W-L, and Net on this page. ESPN "
             "published a final score but no box score, so there are "
             "no stats to rate from, and the game is listed under "
-            "Skipped on the home page. KenPom includes the game, "
-            "which is part of why KP has Missouri State "
-            + (f"#{kp} while we have it #{ours}."
-               if kp is not None and ours is not None else "."))
+            "Skipped on the home page. Other ratings include "
+            "the game, which is part of why Torvik has "
+            "Missouri State "
+            + (f"#{tv} while we have it #{ours}."
+               if tv is not None and ours is not None else "."))
     if team == "West Florida Argonauts":
         notes.append(
             "Note: West Florida is a Division I newcomer with no "
             "last-season rating, so its prior is just the league "
             "average. That is part of why its early-season rank "
-            "sits far from KP"
-            + (f" (ours #{ours}, KP #{kp})."
-               if kp is not None and ours is not None else "."))
+            "sits far from Torvik"
+            + (f" (ours #{ours}, Torvik #{tv})."
+               if tv is not None and ours is not None else "."))
     if team == "Saint Francis Red Wolves":
         notes.append(
             "Note: Saint Francis left Division I after the 2025-26 "
@@ -4354,7 +4373,7 @@ def team_page_html(team, slug_by_team, upcoming):
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
 <a href="{REPO}">RD3-LIL/RonPom on GitHub</a>. Built {BUILT}.
-Not affiliated with KenPom.</p>
+Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>
 </html>
@@ -4454,7 +4473,7 @@ table.ratings tbody tr:nth-child(even) td { background: #11161d; }
 table.ratings tbody tr.team { cursor: pointer; }
 table.ratings tbody tr.team:hover td { background: #16202e; }
 table.ratings td:nth-child(n+5) { text-align: right; font-variant-numeric: tabular-nums; }
-table.ratings td.kp { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td.torvik { text-align: right; font-variant-numeric: tabular-nums; }
 table.ratings th:nth-child(2) { text-align: right; }
 table.ratings td.net { font-weight: 700; }
 table.ratings td .sub-rank { display: block; font-size: 10px;
@@ -4730,7 +4749,7 @@ function applyFilter(table) {
   var q = table._q || "";
   var conf = table._conf || "";
   table.querySelectorAll("tbody tr:not(.detail)").forEach(function (r) {
-    // Team is cells[2]: columns are Rk, KP, Team, Conf, ...
+    // Team is cells[2]: columns are Rk, Torvik, Team, Conf, ...
     var team = r.cells[2].textContent.toLowerCase();
     var ok = (q === "" || team.indexOf(q) !== -1)
       && (conf === "" || r.dataset.conf === conf);
@@ -4749,7 +4768,7 @@ function openDetail(table, row) {
   var games = entry.logs[row.dataset.tidx] || [];
   var teams = entry.teams;
   var c = row.cells;
-  // Columns are Rk, KP, Team, Conf, W-L, Home, AdjO, AdjD, Net,
+  // Columns are Rk, Torvik, Team, Conf, W-L, Home, AdjO, AdjD, Net,
   // AdjT, Luck, SOS, [NCSOS].
   var html = '<div class="detail-box"><strong>' + esc(c[2].textContent)
     + '</strong> &mdash; AdjO ' + c[6].dataset.v + ' (#' + c[6].dataset.r + ') &middot; AdjD '
@@ -4816,7 +4835,7 @@ document.querySelectorAll("table.ratings").forEach(function (table) {
       var numeric = th.dataset.t === "num" || th.dataset.t === "wl";
       rows.sort(function (a, b) {
         var va = a.cells[i].dataset.v, vb = b.cells[i].dataset.v;
-        // Blank cells (KP dashes) sort last in either direction.
+        // Blank cells (Torvik dashes) sort last in either direction.
         var aBlank = va === "" || va === undefined;
         var bBlank = vb === "" || vb === undefined;
         if (aBlank && bBlank) return 0;
@@ -5399,76 +5418,113 @@ SUBTITLE = ("College basketball ratings in the style of KenPom, "
             "value) scaled by returning minutes.")
 
 
-# KenPom comparison column, from data/kenpom_2026_27.json.
-# Hand-recorded from kenpom.com's public front page (see
-# map_kenpom.py); never auto-fetched or auto-overwritten by
-# daily_update.sh. Empty when the file is absent, so a build
-# without it still works and just shows dashes.
-KP_MAP = {}
-KP_META = {}
+# Torvik comparison column, from data/torvik_2026_27.json.
+# Dec 11, 2026, Ron: Torvik replaces the hand-recorded KP
+# column because Torvik refreshes daily on his own and KP
+# did not. fetch_torvik.py downloads Torvik's free public
+# CSV in the daily update and writes this JSON; build_page
+# only reads it from disk, never refetches, so intraday
+# Predictions rebuilds use the committed file. Display and
+# comparison only: Torvik never feeds our ratings, picks,
+# betting grade, or paper portfolio. Empty when the file is
+# absent, so a build without it still works and shows dashes.
+# The old data/kenpom_2026_27.json stays in the repo for
+# history; it is no longer displayed.
+TORVIK_MAP = {}
+TORVIK_META = {}
 try:
-    _kp = json.loads((DATA / "kenpom_2026_27.json").read_text())
-    KP_MAP = _kp.get("ranks", {}) or {}
-    KP_META = {k: _kp.get(k) for k in
-               ("source", "kenpom_date", "kenpom_checked_at",
-                "our_data_date", "our_built")}
+    _tv = json.loads((DATA / "torvik_2026_27.json").read_text())
+    TORVIK_MAP = _tv.get("teams", {}) or {}
+    TORVIK_META = {k: _tv.get(k) for k in
+                   ("source", "source_url", "fetched_at",
+                    "fetched_at_chicago", "mapped_count",
+                    "torvik_rows")}
 except (OSError, ValueError):
     pass
 
+# Same home-court value our model uses (predict.py
+# HOME_COURT, pts per 100 poss, 0 on a neutral floor), so
+# Torvik's implied spread is converted the same way ours is.
+TORVIK_HOME_COURT = 5.33
 
-def _kp_gap_lines(n=7):
-    """Largest ours-vs-KP rank gaps, as (team, our rank, KP rank,
-    our rank minus KP rank) sorted by absolute gap. Negative means
-    we rank the team higher (better) than KP does. Computed from
-    the ratings CSV and KP_MAP every run, so the list follows the
-    data instead of a hardcoded snapshot."""
-    if not KP_MAP:
+
+def _torvik_rank(team):
+    row = TORVIK_MAP.get(team)
+    return row.get("rank") if row else None
+
+
+def _torvik_implied_margin(home, away, neutral):
+    """Torvik's implied home margin in points, or None.
+
+    Same conversion as our model (backtest.margin_model):
+    per-100 margin is net_home - net_away + home court,
+    scaled by expected possessions (average AdjT) / 100.
+    Torvik net is adjoe - adjde from the stored JSON.
+    Display only; never an input to our spread or grade."""
+    h = TORVIK_MAP.get(home)
+    a = TORVIK_MAP.get(away)
+    if not h or not a:
+        return None
+    try:
+        per_100 = (float(h["net"]) - float(a["net"])
+                   + (0.0 if neutral else TORVIK_HOME_COURT))
+        poss = (float(h["adjt"]) + float(a["adjt"])) / 2.0
+    except (KeyError, TypeError, ValueError):
+        return None
+    return per_100 * poss / 100.0
+
+
+def _torvik_gap_lines(n=7):
+    """Largest ours-vs-Torvik rank gaps, as (team, our rank,
+    Torvik rank, our rank minus Torvik rank) sorted by
+    absolute gap. Negative means we rank the team higher
+    (better) than Torvik does. Computed from the ratings CSV
+    and TORVIK_MAP every run, so the list follows the data
+    instead of a hardcoded snapshot."""
+    if not TORVIK_MAP:
         return []
     ours = {r["team"]: int(r["rank"]) for r in
             read_csv(DATA / "ratings_2026_27.csv")}
-    gaps = [(t, ours[t], kp, ours[t] - kp)
-            for t, kp in KP_MAP.items() if t in ours]
+    gaps = [(t, ours[t], row["rank"], ours[t] - row["rank"])
+            for t, row in TORVIK_MAP.items()
+            if t in ours and row.get("rank") is not None]
     gaps.sort(key=lambda g: -abs(g[3]))
     return gaps[:n]
 
 
-def _kp_footnote():
-    """One-line KP footnote for the 2026-27 table and team
-    pages, from the KP file's own metadata, plus why KP and
-    we disagree most: with only a few games played, our table
-    is still mostly each team's prior (its own last-season
-    rating, regressed 0.85 toward the league average, prior
-    weight scaled by returning minutes), so teams with heavy
-    roster turnover, and newcomers with no prior at all (league
-    average), sit far from a rating built from this season alone."""
-    if not KP_MAP:
+def _torvik_footnote():
+    """Torvik footnote for the 2026-27 table: what the column
+    is, when it was fetched, and why Torvik and we disagree
+    most early in the season (our prior)."""
+    if not TORVIK_MAP:
         return ""
-    base = ("KP is KenPom's rank from his public front page, "
-            f"checked {KP_META.get('kenpom_checked_at') or KP_META.get('kenpom_date')}; "
-            "our ratings are through "
-            f"{_fmt_date((KP_META.get('our_data_date') or '20261202').replace('-', ''))} games. "
-            "KP is a comparison column only, it does not feed our "
-            "ratings. A dash means no KP rank was recorded for "
-            "that team.")
-    gaps = _kp_gap_lines()
+    fetched = TORVIK_META.get("fetched_at_chicago") or "the last daily update"
+    base = ("Torvik is Bart Torvik's T-Rank from barttorvik.com, "
+            f"fetched {fetched} and auto-refreshed in the daily "
+            "update. It is a comparison column only, it does not "
+            "feed our ratings. A dash means no Torvik rank was "
+            "mapped for that team.")
+    gaps = _torvik_gap_lines()
     if not gaps:
         return base
     gap_txt = "; ".join(
-        f"{t} ours #{o} vs KP #{k}" for t, o, k, _ in gaps)
-    return (base + " Why KP and we disagree: with only a few games "
-            "played, our ratings are still mostly each team's prior "
-            "(its own last-season rating, regressed toward the league "
-            "average, with the prior weight scaled by returning "
-            "minutes), so teams with heavy roster turnover, and "
-            "newcomers with no prior at all, sit far from KP. "
+        f"{t} ours #{o} vs Torvik #{k}" for t, o, k, _ in gaps)
+    return (base + " Why Torvik and we disagree: with only a few "
+            "games played, our ratings are still mostly each "
+            "team's prior (its own last-season rating, regressed "
+            "toward the league average, with the prior weight "
+            "scaled by returning minutes), so teams with heavy "
+            "roster turnover, and newcomers with no prior at "
+            "all, sit far from Torvik. "
             f"Largest gaps: {gap_txt}.")
+
 
 def _how_to_read_html(gp_min, gp_med, gp_max):
     """The How to read this section, as its own page.
     No Ask mention: Ask was removed Dec 2, 2026 (parked)."""
-    _gaps = _kp_gap_lines()
+    _gaps = _torvik_gap_lines()
     _gap_txt = ("Largest gaps right now: "
-                + "; ".join(f"{t} ours #{o} vs KP #{k}"
+                + "; ".join(f"{t} ours #{o} vs Torvik #{k}"
                             for t, o, k, _ in _gaps) + "."
                 if _gaps else "")
     return f"""<section id="how-to-read"><h2>How to read this</h2>
@@ -5487,10 +5543,14 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     possessions, adjusted for opponent. The small number under each
     value is that team's rank in the metric; AdjD rank 1 is the best
     defense. <strong>Net</strong> is AdjO minus AdjD, the same idea as
-    KenPom's AdjEM, and its rank is the Rk column. <strong>KP</strong> is
-    KenPom's own rank from his public front page, checked Dec 7, 2026
-    (8:27 AM CT), shown only for comparison; it does not feed our
-    ratings, and a dash means no KP rank was recorded for that team.
+    KenPom's AdjEM, and its rank is the Rk column.
+    <strong>Torvik</strong> is Bart Torvik's T-Rank from
+    barttorvik.com, auto-refreshed in the daily update and shown
+    only for comparison; it does not feed our ratings, and a dash
+    means no Torvik rank was mapped for that team. On Predictions,
+    each matchup also shows Torvik's implied spread, his net
+    ratings converted the same way ours are (tempo-scaled, same
+    home court), next to our model spread and the market line.
     <strong>AdjT</strong> is
     adjusted tempo, possessions per 40 minutes.
     <strong>Conf</strong> is the ESPN conference abbreviation.
@@ -5498,18 +5558,17 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     are built from, so W+L equals GP; non-D1 games are excluded.
     <strong>Home</strong> is the share of a team's games played at
     home so far, with home heavy teams marked in that column.</p>
-    <p><strong>Why KP and we disagree</strong>: both columns rank the
+    <p><strong>Why Torvik and we disagree</strong>: both columns rank the
     same games, but ours start from each team's prior, its own
     last-season rating regressed 0.85 toward the league average, with
     the prior weight (not the value) scaled by returning minutes. With
     only a few games played, the table is still mostly prior plus a few
-    blowouts, so teams whose roster turned over sit far from KP, and
+    blowouts, so teams whose roster turned over sit far from Torvik, and
     newcomers with no last-season rating at all start from the league
     average alone. {_gap_txt} One game can also explain a gap on its
     own: Missouri State's Nov 30 loss to Lindenwood is excluded from
     our GP, W-L, and Net because ESPN published a final score but no
-    box score, while KP includes it, which is part of why KP has
-    Missouri State #288 and we have it #179.</p>
+    box score, while Torvik includes it.</p>
     <p><strong>Luck</strong>: actual winning percentage minus the
     Pythagorean expected winning percentage from AdjO and AdjD
     (exponent 11.5). Positive Luck means the record is better than
@@ -5547,9 +5606,9 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     so teams that have played most of their first games at home get no
     home-court effect removed from their ratings; home court lives only
     in the predictions (5.33 pts/100 poss, re-estimated Nov 20
-    from non-neutral, non-OT games). KenPom's rankings are not used
-    in our ratings; the KP column is his public front-page ranking,
-    recorded by hand on Dec 7, 2026, shown only for comparison. The cap-20 sensitivity table on the
+    from non-neutral, non-OT games). Torvik's rankings are not used
+    in our ratings or picks; the Torvik column and implied spread
+    are shown only for comparison. The cap-20 sensitivity table on the
     Ratings page, below the 2026-27 table, shows how much of the top 10 is
     blowout-driven; the cap itself is not adopted, because the
     backtest says it predicts worse.</p></section>"""
@@ -5579,7 +5638,7 @@ def _write_page(filename, title, body, logs_seasons=()):
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
 <a href="{REPO}">RD3-LIL/RonPom on GitHub</a>. Built {BUILT}.
-Not affiliated with KenPom.</p>
+Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 <script>var GAME_LOGS = {logs_json};</script>
 <script>var ROSTERS = {rosters_json};</script>
@@ -5633,7 +5692,7 @@ def main():
                 f"<p class=\"datestamp\">{DATASTAMP}</p>\n"
                 f"{_nav_html()}")
 
-    # Ratings: 2026-27 table only, with KP, sort, conference
+    # Ratings: 2026-27 table only, with Torvik, sort, conference
     # tabs, filter, blowout sensitivity, provisional and
     # home-court notes. Content first: no method paragraph
     # above the table, the subtitle and skipped-game note
@@ -5705,7 +5764,7 @@ def main():
         f"<td><a href=\"teams/{team_slug(r['team'])}.html\">"
         f"{html.escape(r['team'])}</a></td>"
         f"<td>{_clean_zero_disp(r['net'])}</td>"
-        f"<td>{KP_MAP.get(r['team']) or '&mdash;'}</td></tr>"
+        f"<td>{_torvik_rank(r['team']) or '&mdash;'}</td></tr>"
         for r in top5)
     prov = ""
     if _gp_med < PROVISIONAL_MEDIAN_GP:
@@ -5732,7 +5791,7 @@ def main():
         ("history.html", "History",
          "2025-26 and 2024-25 team ratings and player leaders."),
         ("how-to-read.html", "How to read",
-         "What Net, AdjO, AdjD, Luck, SOS, RPR, SHARP, and KP mean."),
+         "What Net, AdjO, AdjD, Luck, SOS, RPR, SHARP, and Torvik mean."),
     ]
     cards_html = ("<p class=\"hub-intro\">Explore the site</p>"
                   "<div class=\"hub-cards\">" + "".join(
@@ -5749,7 +5808,7 @@ def main():
              "<a href=\"ratings.html\">See full ratings &rarr;</a></div>"
            + "<div class=\"table-scroll\"><table class=\"preds\">"
              "<thead><tr><th>Rk</th><th>Team</th><th>Net</th>"
-             "<th>KP</th></tr></thead><tbody>"
+             "<th>Torvik</th></tr></thead><tbody>"
            + top5_rows + "</tbody></table></div>"
            + "<div class=\"site-notes\">"
            + prov + SKIPPED_NOTE
@@ -5791,7 +5850,7 @@ def main():
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
 <a href="{REPO}">RD3-LIL/RonPom on GitHub</a>. Built {BUILT}.
-Not affiliated with KenPom.</p>
+Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>
 </html>

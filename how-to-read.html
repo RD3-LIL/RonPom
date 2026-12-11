@@ -55,7 +55,7 @@ table.ratings tbody tr:nth-child(even) td { background: #11161d; }
 table.ratings tbody tr.team { cursor: pointer; }
 table.ratings tbody tr.team:hover td { background: #16202e; }
 table.ratings td:nth-child(n+5) { text-align: right; font-variant-numeric: tabular-nums; }
-table.ratings td.kp { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td.torvik { text-align: right; font-variant-numeric: tabular-nums; }
 table.ratings th:nth-child(2) { text-align: right; }
 table.ratings td.net { font-weight: 700; }
 table.ratings td .sub-rank { display: block; font-size: 10px;
@@ -306,7 +306,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 10 games, built December 11, 2026, 9:59 AM CT · 2,145 events, 1,714 D1 games used</p>
+<p class="datestamp">Ratings through Dec 10 games, built December 11, 2026, 11:21 AM CT · 2,145 events, 1,714 D1 games used</p>
 <nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="shot-profiles.html">Shot Profiles</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="how-to-read"><h2>How to read this</h2>
     <p><strong>Getting around</strong>: the bar at the top links to
     Ratings (the 2026-27 table), Players (player leaders and every
@@ -323,10 +323,14 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
     possessions, adjusted for opponent. The small number under each
     value is that team's rank in the metric; AdjD rank 1 is the best
     defense. <strong>Net</strong> is AdjO minus AdjD, the same idea as
-    KenPom's AdjEM, and its rank is the Rk column. <strong>KP</strong> is
-    KenPom's own rank from his public front page, checked Dec 7, 2026
-    (8:27 AM CT), shown only for comparison; it does not feed our
-    ratings, and a dash means no KP rank was recorded for that team.
+    KenPom's AdjEM, and its rank is the Rk column.
+    <strong>Torvik</strong> is Bart Torvik's T-Rank from
+    barttorvik.com, auto-refreshed in the daily update and shown
+    only for comparison; it does not feed our ratings, and a dash
+    means no Torvik rank was mapped for that team. On Predictions,
+    each matchup also shows Torvik's implied spread, his net
+    ratings converted the same way ours are (tempo-scaled, same
+    home court), next to our model spread and the market line.
     <strong>AdjT</strong> is
     adjusted tempo, possessions per 40 minutes.
     <strong>Conf</strong> is the ESPN conference abbreviation.
@@ -334,18 +338,17 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
     are built from, so W+L equals GP; non-D1 games are excluded.
     <strong>Home</strong> is the share of a team's games played at
     home so far, with home heavy teams marked in that column.</p>
-    <p><strong>Why KP and we disagree</strong>: both columns rank the
+    <p><strong>Why Torvik and we disagree</strong>: both columns rank the
     same games, but ours start from each team's prior, its own
     last-season rating regressed 0.85 toward the league average, with
     the prior weight (not the value) scaled by returning minutes. With
     only a few games played, the table is still mostly prior plus a few
-    blowouts, so teams whose roster turned over sit far from KP, and
+    blowouts, so teams whose roster turned over sit far from Torvik, and
     newcomers with no last-season rating at all start from the league
-    average alone. Largest gaps right now: Missouri State Bears ours #236 vs KP #319; Idaho Vandals ours #187 vs KP #250; UTSA Roadrunners ours #315 vs KP #257; Belmont Bruins ours #121 vs KP #178; Alabama State Hornets ours #348 vs KP #292; Montana Grizzlies ours #286 vs KP #231; Marist Red Foxes ours #264 vs KP #318. One game can also explain a gap on its
+    average alone. Largest gaps right now: Missouri State Bears ours #236 vs Torvik #314; Charleston Southern Buccaneers ours #245 vs Torvik #302; Sacramento State Hornets ours #277 vs Torvik #220; Tarleton State Texans ours #252 vs Torvik #198; West Florida Argonauts ours #285 vs Torvik #335; Bethune-Cookman Wildcats ours #239 vs Torvik #190; Navy Midshipmen ours #305 vs Torvik #353. One game can also explain a gap on its
     own: Missouri State's Nov 30 loss to Lindenwood is excluded from
     our GP, W-L, and Net because ESPN published a final score but no
-    box score, while KP includes it, which is part of why KP has
-    Missouri State #288 and we have it #179.</p>
+    box score, while Torvik includes it.</p>
     <p><strong>Luck</strong>: actual winning percentage minus the
     Pythagorean expected winning percentage from AdjO and AdjD
     (exponent 11.5). Positive Luck means the record is better than
@@ -383,16 +386,16 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
     so teams that have played most of their first games at home get no
     home-court effect removed from their ratings; home court lives only
     in the predictions (5.33 pts/100 poss, re-estimated Nov 20
-    from non-neutral, non-OT games). KenPom's rankings are not used
-    in our ratings; the KP column is his public front-page ranking,
-    recorded by hand on Dec 7, 2026, shown only for comparison. The cap-20 sensitivity table on the
+    from non-neutral, non-OT games). Torvik's rankings are not used
+    in our ratings or picks; the Torvik column and implied spread
+    are shown only for comparison. The cap-20 sensitivity table on the
     Ratings page, below the 2026-27 table, shows how much of the top 10 is
     blowout-driven; the cap itself is not adopted, because the
     backtest says it predicts worse.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
 <a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 11, 2026.
-Not affiliated with KenPom.</p>
+Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 <script>var GAME_LOGS = {};</script>
 <script>var ROSTERS = {};</script>
@@ -423,7 +426,7 @@ function applyFilter(table) {
   var q = table._q || "";
   var conf = table._conf || "";
   table.querySelectorAll("tbody tr:not(.detail)").forEach(function (r) {
-    // Team is cells[2]: columns are Rk, KP, Team, Conf, ...
+    // Team is cells[2]: columns are Rk, Torvik, Team, Conf, ...
     var team = r.cells[2].textContent.toLowerCase();
     var ok = (q === "" || team.indexOf(q) !== -1)
       && (conf === "" || r.dataset.conf === conf);
@@ -442,7 +445,7 @@ function openDetail(table, row) {
   var games = entry.logs[row.dataset.tidx] || [];
   var teams = entry.teams;
   var c = row.cells;
-  // Columns are Rk, KP, Team, Conf, W-L, Home, AdjO, AdjD, Net,
+  // Columns are Rk, Torvik, Team, Conf, W-L, Home, AdjO, AdjD, Net,
   // AdjT, Luck, SOS, [NCSOS].
   var html = '<div class="detail-box"><strong>' + esc(c[2].textContent)
     + '</strong> &mdash; AdjO ' + c[6].dataset.v + ' (#' + c[6].dataset.r + ') &middot; AdjD '
@@ -509,7 +512,7 @@ document.querySelectorAll("table.ratings").forEach(function (table) {
       var numeric = th.dataset.t === "num" || th.dataset.t === "wl";
       rows.sort(function (a, b) {
         var va = a.cells[i].dataset.v, vb = b.cells[i].dataset.v;
-        // Blank cells (KP dashes) sort last in either direction.
+        // Blank cells (Torvik dashes) sort last in either direction.
         var aBlank = va === "" || va === undefined;
         var bBlank = vb === "" || vb === undefined;
         if (aBlank && bBlank) return 0;

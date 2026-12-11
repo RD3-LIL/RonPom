@@ -497,6 +497,19 @@ class Validator:
             self.pp_latest = json.loads(self.pp_files[-1].read_text())
             if not isinstance(self.pp_latest, list):
                 self.pp_latest = []
+        # Torvik implied spread (Dec 11, 2026): recomputed
+        # here from the stored Torvik JSON, independently of
+        # build_page.py. Missing file means every panel must
+        # show the dash, never a number.
+        self.torvik = {}
+        tv_path = self.data_dir / "torvik_2026_27.json"
+        if tv_path.exists():
+            try:
+                self.torvik = json.loads(
+                    tv_path.read_text()).get("teams", {}) or {}
+            except (OSError, ValueError):
+                self.fail("torvik: data/torvik_2026_27.json "
+                          "exists but cannot be parsed")
 
     def check_banner(self):
         def cover(r):
@@ -720,6 +733,7 @@ class Validator:
                           f"{self.pred_file.name if self.pred_file else 'predictions file'}")
                 continue
             self.check_pick_text(panel, row, name)
+            self.check_torvik(panel, row, name)
             self.check_betting(panel, row, name)
 
     def check_pick_text(self, panel, row, name):
@@ -758,12 +772,76 @@ class Validator:
             if row.get("edge"):
                 edge = float(row["edge"])
                 e_team = row["home"] if edge >= 0 else row["away"]
-                e = re.search(r"Edge ([0-9.]+) to ([^<]+)\.", tail)
+                e = re.search(r"Edge ([0-9.]+) to ([^<]+?)\.(?: Torvik|$)", tail)
                 if not e or html_lib.unescape(e.group(2)) != e_team \
                         or abs(float(e.group(1)) - abs(edge)) > 0.051:
                     self.fail(f"{name}: pick edge text is "
                               f"'{tail.strip()[:80]}', row says edge "
                               f"{abs(edge):.1f} to {e_team}")
+
+    def check_torvik(self, panel, row, name):
+        """Torvik implied spread: recompute from the stored
+        Torvik JSON with the model conversion (net difference
+        plus 5.33 home court per 100 poss, 0 neutral, scaled
+        by average Torvik AdjT / 100) and compare against the
+        Torvik cell and the pick-paragraph sentence. Runs for
+        every panel, including no-betting-data panels."""
+        home, away = row.get("home"), row.get("away")
+        h = self.torvik.get(home)
+        a = self.torvik.get(away)
+        margin = None
+        if h and a:
+            try:
+                hc = 0.0 if row.get("neutral_site") == "True" else 5.33
+                margin = ((float(h["net"]) - float(a["net"]) + hc)
+                          * (float(h["adjt"]) + float(a["adjt"]))
+                          / 2.0 / 100.0)
+            except (KeyError, TypeError, ValueError):
+                self.fail(f"{name}: Torvik JSON row for {home} or "
+                          f"{away} is missing net/adjt")
+                return
+        # Summary cell, home perspective like Model/Market.
+        cell = panel["cells"].get("Torvik")
+        if cell is None:
+            self.fail(f"{name}: Torvik cell missing")
+        elif margin is None:
+            if cell[0] != "-":
+                self.fail(f"{name}: Torvik cell shows {cell[0]}, "
+                          f"recomputed no Torvik data")
+        else:
+            try:
+                shown = float(cell[0])
+            except ValueError:
+                self.fail(f"{name}: Torvik cell shows '{cell[0]}', "
+                          f"recomputed {-margin:+.1f}")
+            else:
+                if abs(shown - (-margin)) > 0.051:
+                    self.fail(f"{name}: Torvik cell shows {shown:+.1f}, "
+                              f"recomputed {-margin:+.1f}")
+        # Pick paragraph sentence.
+        pick = panel["pick"]
+        if pick is None:
+            return  # already failed in check_pick_text
+        tail = pick.group(5) or ""
+        if margin is None:
+            if "Torvik implied: -." not in tail:
+                self.fail(f"{name}: pick tail '{tail.strip()[:80]}' "
+                          f"should say 'Torvik implied: -.'")
+        elif abs(margin) < 0.05:
+            if "Torvik implied: Pick'em." not in tail:
+                self.fail(f"{name}: pick tail '{tail.strip()[:80]}' "
+                          f"should say Torvik implied Pick'em")
+        else:
+            fav_short = (row["home_short"] if margin >= 0
+                         else row["away_short"])
+            m = re.search(r"Torvik implied: ([^<]+) -([0-9.]+)\.",
+                          tail)
+            if not m or html_lib.unescape(m.group(1)) != fav_short \
+                    or abs(float(m.group(2)) - abs(margin)) > 0.051:
+                self.fail(f"{name}: pick Torvik text is "
+                          f"'{tail.strip()[:80]}', recomputed "
+                          f"Torvik implied: {fav_short} "
+                          f"-{abs(margin):.1f}")
 
     def check_betting(self, panel, row, name):
         hs, aws = panel["home_short"], panel["away_short"]

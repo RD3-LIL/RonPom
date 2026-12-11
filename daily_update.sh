@@ -32,8 +32,9 @@
 # Rebuild trigger: the sha256 of data/games_2026_27.json
 # before and after the fetch, not the game count, so a
 # corrected game (same count, different content) still
-# triggers a rebuild. The KenPom hand-recorded file and the
-# players CSV are hashed the same way, so a KenPom refresh
+# triggers a rebuild. The Torvik file (fetched fresh each
+# run, Dec 11, 2026) and the players CSV are hashed the
+# same way, so a Torvik refresh
 # with no new games still rebuilds and pushes (the players
 # CSV itself is rebuilt after this gate, so its hash can only
 # change if a future step moves that rebuild earlier).
@@ -137,14 +138,14 @@ echo "$(date -Iseconds) daily update: window $START..$TODAY"
 
 GAMES_BEFORE=0
 HASH_BEFORE=""
-KENPOM_HASH_BEFORE=""
+TORVIK_HASH_BEFORE=""
 PLAYERS_HASH_BEFORE=""
 if [ -f data/games_2026_27.json ]; then
   GAMES_BEFORE=$(python3 -c "import json; print(len(json.load(open('data/games_2026_27.json'))))")
   HASH_BEFORE=$(sha256sum data/games_2026_27.json | cut -d' ' -f1)
 fi
-if [ -f data/kenpom_2026_27.json ]; then
-  KENPOM_HASH_BEFORE=$(sha256sum data/kenpom_2026_27.json | cut -d' ' -f1)
+if [ -f data/torvik_2026_27.json ]; then
+  TORVIK_HASH_BEFORE=$(sha256sum data/torvik_2026_27.json | cut -d' ' -f1)
 fi
 if [ -f data/players_2026_27.csv ]; then
   PLAYERS_HASH_BEFORE=$(sha256sum data/players_2026_27.csv | cut -d' ' -f1)
@@ -184,7 +185,7 @@ ordered = ["index.html", "ratings.html", "players.html",
            "distributions.html", "3season.html",
            "shot-profiles.html",
            "data/shot_charts_2026_27.json",
-           "data/kenpom_2026_27.json",
+           "data/torvik_2026_27.json",
            "data/players_2026_27.csv", "data/ratings_2026_27.csv",
            "data/prior_2026_27.json", "data/cap20_2026_27.json",
            "data/skipped_games.json",
@@ -393,7 +394,7 @@ _push_git() {
     data/players_2025_26.csv data/players_2024_25.csv \
     data/sharp_2026_27.json data/sharp_2026_27.csv \
     data/players_2026_27.json data/prior_2026_27.json \
-    data/cap20_2026_27.json data/kenpom_2026_27.json \
+    data/cap20_2026_27.json data/torvik_2026_27.json \
     data/shot_charts_2026_27.json data/skipped_games.json \
     "$pred_file" data/prediction_scores.csv \
     FETCH_STATUS.md teams/*.html players/*.html
@@ -677,19 +678,28 @@ if [ "$?" -ne 0 ]; then
   exit 1
 fi
 
+# Torvik comparison ratings (Dec 11, 2026, Ron: Torvik
+# replaces the hand-recorded KP column because it refreshes
+# daily). Fail-soft: fetch_torvik.py exits 0 and keeps the
+# previous JSON on any failure, so Torvik can never block
+# the morning update. Runs before the hash gate so a
+# Torvik-only change still triggers a rebuild, and before
+# build_page.py, which reads the JSON from disk.
+python3 fetch_torvik.py || echo "WARNING: fetch_torvik.py exited non-zero; keeping previous Torvik file"
+
 GAMES_AFTER=$(python3 -c "import json; print(len(json.load(open('data/games_2026_27.json'))))")
 HASH_AFTER=$(sha256sum data/games_2026_27.json | cut -d' ' -f1)
-KENPOM_HASH_AFTER=""
+TORVIK_HASH_AFTER=""
 PLAYERS_HASH_AFTER=""
-if [ -f data/kenpom_2026_27.json ]; then
-  KENPOM_HASH_AFTER=$(sha256sum data/kenpom_2026_27.json | cut -d' ' -f1)
+if [ -f data/torvik_2026_27.json ]; then
+  TORVIK_HASH_AFTER=$(sha256sum data/torvik_2026_27.json | cut -d' ' -f1)
 fi
 if [ -f data/players_2026_27.csv ]; then
   PLAYERS_HASH_AFTER=$(sha256sum data/players_2026_27.csv | cut -d' ' -f1)
 fi
 D1_AFTER=$(python3 -c "import json; print(sum(1 for g in json.load(open('data/games_2026_27.json')) if g.get('home_conf_id') and g.get('away_conf_id')))")
 STATS_MISSING=$(python3 -c "import json; print(sum(1 for g in json.load(open('data/games_2026_27.json')) if g.get('stats_missing')))")
-echo "games: $GAMES_BEFORE -> $GAMES_AFTER (D1: $D1_AFTER, stats_missing: $STATS_MISSING) hash ${HASH_BEFORE:0:8} -> ${HASH_AFTER:0:8} kenpom ${KENPOM_HASH_BEFORE:0:8} -> ${KENPOM_HASH_AFTER:0:8}"
+echo "games: $GAMES_BEFORE -> $GAMES_AFTER (D1: $D1_AFTER, stats_missing: $STATS_MISSING) hash ${HASH_BEFORE:0:8} -> ${HASH_AFTER:0:8} torvik ${TORVIK_HASH_BEFORE:0:8} -> ${TORVIK_HASH_AFTER:0:8}"
 # Games-count sanity check (Dec 2, 2026 fix): a fetch that
 # silently returns a near-empty games file (bad season
 # window, broken scoreboard parse, lost parsed files) must
@@ -704,8 +714,8 @@ fi
 # Hash gate, not length only: a corrected game (same count,
 # different content, e.g. a re-fetched boxscore) must still
 # trigger a rebuild, so compare the file hash, not the count.
-# A KenPom refresh (or players CSV change) with no new games
-# also triggers a rebuild, via the kenpom/players hashes.
+# A Torvik refresh (or players CSV change) with no new games
+# also triggers a rebuild, via the torvik/players hashes.
 # BUT the gate does not skip the predictions pull (Dec 2,
 # 2026 fix, Ron's ask): predict.py fetches the ESPN
 # scoreboard live and reads each market line from the event's
@@ -717,8 +727,8 @@ fi
 # full rebuild (which re-runs predict.py once more with the
 # fresh prior, so the shipped file is from one code path).
 PRED_FILE="data/predictions_$(date +%Y_%m_%d).csv"
-if [ "$GAMES_AFTER" -eq "$GAMES_BEFORE" ] && [ "$HASH_AFTER" = "$HASH_BEFORE" ] && [ "$KENPOM_HASH_AFTER" = "$KENPOM_HASH_BEFORE" ] && [ "$PLAYERS_HASH_AFTER" = "$PLAYERS_HASH_BEFORE" ]; then
-  echo "no changes to games file, KenPom file, or players CSV; still refreshing today's predictions (fresh market lines can appear even with no new finished games)"
+if [ "$GAMES_AFTER" -eq "$GAMES_BEFORE" ] && [ "$HASH_AFTER" = "$HASH_BEFORE" ] && [ "$TORVIK_HASH_AFTER" = "$TORVIK_HASH_BEFORE" ] && [ "$PLAYERS_HASH_AFTER" = "$PLAYERS_HASH_BEFORE" ]; then
+  echo "no changes to games file, Torvik file, or players CSV; still refreshing today's predictions (fresh market lines can appear even with no new finished games)"
   PRED_HASH_BEFORE=$(_predictions_canon_hash "$PRED_FILE")
   python3 predict.py --days 3 --date "$TODAY" --out "$PRED_FILE" || exit 1
   _check_predictions "$PRED_FILE" "$TODAY" || exit 1
