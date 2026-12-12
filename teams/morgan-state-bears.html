@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Morgan State Bears | College Ratings</title>
+<meta name="description" content="Morgan State Bears ratings, game log, roster, and upcoming games on College Ratings, a KenPom-style system built from free ESPN box scores.">
 <style>
 body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #e8ecf1;
@@ -76,11 +77,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-summary { display: flex; gap: 16px; align-items: stretch;
   background: #11161d; border: 1px solid #232b36; border-radius: 10px;
   padding: 12px 14px; margin: 8px 0; }
-.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #232b36;
-  padding-right: 14px; }
-.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
-.grade-badge .grade-score { font-size: 12px; color: #9aa7b4; }
-.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1; }
 .line-cell .line-label { font-size: 11px; text-transform: uppercase;
   letter-spacing: .04em; color: #9aa7b4; }
 .line-cell .line-value { font-size: 18px; font-weight: 700; }
@@ -89,10 +86,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-detail details { margin-top: 12px; }
 .matchup-detail summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 600px) {
-  .matchup-summary { flex-direction: column; }
-  .grade-badge { border-right: none; border-bottom: 1px solid #232b36;
-    padding-bottom: 8px; text-align: left; }
-  .line-grid { grid-template-columns: repeat(3, 1fr); }
+  .line-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
@@ -307,15 +301,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Morgan State Bears</h1>
 <p class="subtitle">MEAC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 10 games, built December 11, 2026, 11:21 AM CT · 2,145 events, 1,714 D1 games used</p>
+<p class="datestamp">Ratings through Dec 11 games, built December 12, 2026, 12:01 AM CT · 2,162 events, 1,728 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 10 games: 2,145 events, 1,714 D1 games used.</p>
-<p>Net rank #356 &middot; AdjO 94.8 (#347) &middot; AdjD 117.6 (#339) &middot; Net -22.8 &middot; AdjT 70.9 (#77) &middot; Luck +0.145 (#78) &middot; SOS -11.6 (#361) &middot; NCSOS -11.6 (#361) &middot; 2-7 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#356</span><span class="hero-net">Net -22.8</span><span class="hero-meta">2-7 (D1) &middot; Torvik #359 &middot; Data through Dec 10 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:5%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">94.8 <span class="sub-rank">#347</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:7%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">117.6 <span class="sub-rank">#339</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:79%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.9 <span class="sub-rank">#77</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Trent Edwards (5.9 PPG, RPR 2.1)<br>Matar Wade (1.6 PPG, RPR 1.1)<br>Ibrahima Traore (8.8 PPG, RPR 0.5)</p><p class="hero-line">Last 5: L L L L L &middot; Best win: Niagara Purple Eagles 73-67 (#343) &middot; Worst loss: George Mason Patriots 64-93 (#86)</p></div>
+<p class="datestamp">Data through Dec 11 games: 2,162 events, 1,728 D1 games used.</p>
+<p>Net rank #356 &middot; AdjO 94.8 (#348) &middot; AdjD 117.6 (#340) &middot; Net -22.8 &middot; AdjT 70.9 (#80) &middot; Luck +0.145 (#78) &middot; SOS -11.6 (#361) &middot; NCSOS -11.6 (#361) &middot; 2-7 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#356</span><span class="hero-net">Net -22.8</span><span class="hero-meta">2-7 (D1) &middot; Torvik #359 &middot; Data through Dec 11 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:5%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">94.8 <span class="sub-rank">#348</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:7%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">117.6 <span class="sub-rank">#340</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:78%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.9 <span class="sub-rank">#80</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Trent Edwards (5.9 PPG, RPR 2.1)<br>Matar Wade (1.6 PPG, RPR 1.1)<br>Ibrahima Traore (8.8 PPG, RPR 0.5)</p><p class="hero-line">Last 5: L L L L L &middot; Best win: Niagara Purple Eagles 73-67 (#343) &middot; Worst loss: George Mason Patriots 64-93 (#87)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/07</td><td><a href="niagara-purple-eagles.html">Niagara Purple Eagles</a></td><td>A</td><td>W</td><td>73-67</td></tr>
 <tr><td>11/12</td><td><a href="umbc-retrievers.html">UMBC Retrievers</a></td><td>A</td><td>L</td><td>70-85</td></tr>
@@ -329,21 +323,21 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Alfred Worrell Jr.</td><td>G</td><td>11</td><td>21.4</td><td>101.5</td><td>33.9</td><td>73.2</td><td>0.1</td></tr>
+<tr><td>Alfred Worrell Jr.</td><td>G</td><td>11</td><td>21.4</td><td>101.5</td><td>33.9</td><td>73.2</td><td>0.0</td></tr>
 <tr><td>Trent Edwards</td><td>F</td><td>11</td><td>5.9</td><td>96.3</td><td>10.2</td><td>70.9</td><td>2.1</td></tr>
-<tr><td>Keith Richard</td><td>G</td><td>10</td><td>10.3</td><td>78.0</td><td>20.1</td><td>70.2</td><td>-3.4</td></tr>
+<tr><td>Keith Richard</td><td>G</td><td>10</td><td>10.3</td><td>78.0</td><td>20.1</td><td>70.2</td><td>-3.5</td></tr>
 <tr><td>Ibrahima Traore</td><td>F</td><td>11</td><td>8.8</td><td>91.3</td><td>18.8</td><td>60.5</td><td>0.5</td></tr>
 <tr><td>Jeremiah Kwarteng</td><td>G</td><td>11</td><td>8.1</td><td>69.4</td><td>23.3</td><td>59.1</td><td>-4.0</td></tr>
 <tr><td>John Awoke</td><td>G</td><td>9</td><td>4.0</td><td>62.0</td><td>13.8</td><td>45.0</td><td>-2.8</td></tr>
 <tr><td>Trey Pettigrew</td><td>F</td><td>9</td><td>6.7</td><td>87.9</td><td>23.3</td><td>31.4</td><td>-1.4</td></tr>
 <tr><td>Oliver Spence</td><td>F</td><td>11</td><td>2.4</td><td>69.5</td><td>14.7</td><td>27.3</td><td>-1.2</td></tr>
-<tr><td>Darian Grant</td><td>G</td><td>9</td><td>1.1</td><td>59.7</td><td>10.0</td><td>18.0</td><td>-0.5</td></tr>
-<tr><td>David Bumpass</td><td>G</td><td>6</td><td>6.7</td><td>87.5</td><td>29.5</td><td>16.6</td><td>-1.7</td></tr>
+<tr><td>Darian Grant</td><td>G</td><td>9</td><td>1.1</td><td>59.7</td><td>10.0</td><td>18.0</td><td>-0.6</td></tr>
+<tr><td>David Bumpass</td><td>G</td><td>6</td><td>6.7</td><td>87.5</td><td>29.5</td><td>16.6</td><td>-1.8</td></tr>
 <tr><td>Khali Horton</td><td>F</td><td>7</td><td>2.7</td><td>107.0</td><td>14.7</td><td>13.0</td><td>-0.1</td></tr>
 <tr><td>Matar Wade</td><td>F</td><td>7</td><td>1.6</td><td>106.6</td><td>12.2</td><td>9.1</td><td>1.1</td></tr>
 <tr><td>Manok Lual</td><td>F</td><td>5</td><td>0.8</td><td>36.8</td><td>17.1</td><td>6.8</td><td>-1.4</td></tr>
 <tr><td>Breon Barnett</td><td>G</td><td>5</td><td>1.0</td><td>74.0</td><td>16.8</td><td>4.3</td><td>-0.6</td></tr>
-<tr><td>George Comer</td><td>G</td><td>3</td><td>1.3</td><td>133.3</td><td>70.7</td><td>0.5</td><td>0.3</td></tr>
+<tr><td>George Comer</td><td>G</td><td>4</td><td>1.0</td><td>133.3</td><td>70.7</td><td>0.5</td><td>0.2</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -441,7 +435,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 11, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 12, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

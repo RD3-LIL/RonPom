@@ -56,7 +56,7 @@ table.ratings tbody tr:nth-child(even) td { background: #11161d; }
 table.ratings tbody tr.team { cursor: pointer; }
 table.ratings tbody tr.team:hover td { background: #16202e; }
 table.ratings td:nth-child(n+5) { text-align: right; font-variant-numeric: tabular-nums; }
-table.ratings td.kp { text-align: right; font-variant-numeric: tabular-nums; }
+table.ratings td.torvik { text-align: right; font-variant-numeric: tabular-nums; }
 table.ratings th:nth-child(2) { text-align: right; }
 table.ratings td.net { font-weight: 700; }
 table.ratings td .sub-rank { display: block; font-size: 10px;
@@ -77,11 +77,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-summary { display: flex; gap: 16px; align-items: stretch;
   background: #11161d; border: 1px solid #232b36; border-radius: 10px;
   padding: 12px 14px; margin: 8px 0; }
-.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #232b36;
-  padding-right: 14px; }
-.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
-.grade-badge .grade-score { font-size: 12px; color: #9aa7b4; }
-.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1; }
 .line-cell .line-label { font-size: 11px; text-transform: uppercase;
   letter-spacing: .04em; color: #9aa7b4; }
 .line-cell .line-value { font-size: 18px; font-weight: 700; }
@@ -90,10 +86,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-detail details { margin-top: 12px; }
 .matchup-detail summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 600px) {
-  .matchup-summary { flex-direction: column; }
-  .grade-badge { border-right: none; border-bottom: 1px solid #232b36;
-    padding-bottom: 8px; text-align: left; }
-  .line-grid { grid-template-columns: repeat(3, 1fr); }
+  .line-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
@@ -321,7 +314,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </nav>
 
 <h2>Best single seasons of the past 3 years</h2>
-<p class="datestamp">2026-27 ratings through Dec 10 games</p>
+<p class="datestamp">2026-27 ratings through Dec 11 games</p>
 <p class="lede">The best single seasons of the past 3 years, ranked by Net. One team in one season per row.</p>
 
 <h3>Best single seasons, completed seasons only</h3>
@@ -363,12 +356,12 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <thead><tr><th>#</th>
 <th>Season</th>
 <th>Team</th><th>Net</th><th>Rank in season</th><th>AdjO</th><th>AdjD</th></tr></thead><tbody>
-<tr><td>1</td><td>2026-27</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>43.4</strong></td><td>#1</td><td>136.8</td><td>93.4</td></tr>
+<tr><td>1</td><td>2026-27</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>43.4</strong></td><td>#1</td><td>136.9</td><td>93.4</td></tr>
 <tr><td>2</td><td>2026-27</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>36.8</strong></td><td>#2</td><td>125.9</td><td>89.1</td></tr>
-<tr><td>3</td><td>2026-27</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>34.0</strong></td><td>#3</td><td>122.0</td><td>87.9</td></tr>
+<tr><td>3</td><td>2026-27</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>34.1</strong></td><td>#3</td><td>122.0</td><td>87.9</td></tr>
 <tr><td>4</td><td>2026-27</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>32.3</strong></td><td>#4</td><td>125.5</td><td>93.2</td></tr>
-<tr><td>5</td><td>2026-27</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>31.2</strong></td><td>#5</td><td>121.8</td><td>90.7</td></tr>
-<tr><td>6</td><td>2026-27</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.1</strong></td><td>#6</td><td>122.2</td><td>92.0</td></tr>
+<tr><td>5</td><td>2026-27</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>31.2</strong></td><td>#5</td><td>121.7</td><td>90.5</td></tr>
+<tr><td>6</td><td>2026-27</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.1</strong></td><td>#6</td><td>122.1</td><td>92.0</td></tr>
 <tr><td>7</td><td>2026-27</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>29.9</strong></td><td>#7</td><td>125.7</td><td>95.8</td></tr>
 <tr><td>8</td><td>2026-27</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.8</strong></td><td>#8</td><td>123.6</td><td>93.8</td></tr>
 <tr><td>9</td><td>2026-27</td><td><a href="teams/utah-state-aggies.html">Utah State Aggies</a></td><td><strong>29.7</strong></td><td>#9</td><td>127.2</td><td>97.5</td></tr>
@@ -412,12 +405,12 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <div class="table-scroll"><table>
 <thead><tr><th>#</th>
 <th>Team</th><th>Net</th><th>Rank in season</th><th>AdjO</th><th>AdjD</th></tr></thead><tbody>
-<tr><td>1</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>43.4</strong></td><td>#1</td><td>136.8</td><td>93.4</td></tr>
+<tr><td>1</td><td><a href="teams/illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td><strong>43.4</strong></td><td>#1</td><td>136.9</td><td>93.4</td></tr>
 <tr><td>2</td><td><a href="teams/houston-cougars.html">Houston Cougars</a></td><td><strong>36.8</strong></td><td>#2</td><td>125.9</td><td>89.1</td></tr>
-<tr><td>3</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>34.0</strong></td><td>#3</td><td>122.0</td><td>87.9</td></tr>
+<tr><td>3</td><td><a href="teams/duke-blue-devils.html">Duke Blue Devils</a></td><td><strong>34.1</strong></td><td>#3</td><td>122.0</td><td>87.9</td></tr>
 <tr><td>4</td><td><a href="teams/vanderbilt-commodores.html">Vanderbilt Commodores</a></td><td><strong>32.3</strong></td><td>#4</td><td>125.5</td><td>93.2</td></tr>
-<tr><td>5</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>31.2</strong></td><td>#5</td><td>121.8</td><td>90.7</td></tr>
-<tr><td>6</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.1</strong></td><td>#6</td><td>122.2</td><td>92.0</td></tr>
+<tr><td>5</td><td><a href="teams/kansas-jayhawks.html">Kansas Jayhawks</a></td><td><strong>31.2</strong></td><td>#5</td><td>121.7</td><td>90.5</td></tr>
+<tr><td>6</td><td><a href="teams/st-johns-red-storm.html">St. John&#x27;s Red Storm</a></td><td><strong>30.1</strong></td><td>#6</td><td>122.1</td><td>92.0</td></tr>
 <tr><td>7</td><td><a href="teams/florida-gators.html">Florida Gators</a></td><td><strong>29.9</strong></td><td>#7</td><td>125.7</td><td>95.8</td></tr>
 <tr><td>8</td><td><a href="teams/arizona-wildcats.html">Arizona Wildcats</a></td><td><strong>29.8</strong></td><td>#8</td><td>123.6</td><td>93.8</td></tr>
 <tr><td>9</td><td><a href="teams/utah-state-aggies.html">Utah State Aggies</a></td><td><strong>29.7</strong></td><td>#9</td><td>127.2</td><td>97.5</td></tr>

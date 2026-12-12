@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sacred Heart Pioneers | College Ratings</title>
+<meta name="description" content="Sacred Heart Pioneers ratings, game log, roster, and upcoming games on College Ratings, a KenPom-style system built from free ESPN box scores.">
 <style>
 body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #e8ecf1;
@@ -76,11 +77,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-summary { display: flex; gap: 16px; align-items: stretch;
   background: #11161d; border: 1px solid #232b36; border-radius: 10px;
   padding: 12px 14px; margin: 8px 0; }
-.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #232b36;
-  padding-right: 14px; }
-.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
-.grade-badge .grade-score { font-size: 12px; color: #9aa7b4; }
-.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1; }
 .line-cell .line-label { font-size: 11px; text-transform: uppercase;
   letter-spacing: .04em; color: #9aa7b4; }
 .line-cell .line-value { font-size: 18px; font-weight: 700; }
@@ -89,10 +86,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-detail details { margin-top: 12px; }
 .matchup-detail summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 600px) {
-  .matchup-summary { flex-direction: column; }
-  .grade-badge { border-right: none; border-bottom: 1px solid #232b36;
-    padding-bottom: 8px; text-align: left; }
-  .line-grid { grid-template-columns: repeat(3, 1fr); }
+  .line-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
@@ -307,15 +301,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Sacred Heart Pioneers</h1>
 <p class="subtitle">Metro &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 10 games, built December 11, 2026, 11:21 AM CT · 2,145 events, 1,714 D1 games used</p>
+<p class="datestamp">Ratings through Dec 11 games, built December 12, 2026, 12:01 AM CT · 2,162 events, 1,728 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 10 games: 2,145 events, 1,714 D1 games used.</p>
-<p>Net rank #303 &middot; AdjO 107.4 (#182) &middot; AdjD 121.5 (#361) &middot; Net -14.1 &middot; AdjT 69.3 (#151) &middot; Luck +0.138 (#84) &middot; SOS -8.1 (#344) &middot; NCSOS -6.9 (#336) &middot; 3-6 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#303</span><span class="hero-net">Net -14.1</span><span class="hero-meta">3-6 (D1) &middot; Torvik #312 &middot; Data through Dec 10 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:50%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.4 <span class="sub-rank">#182</span></span></div>
+<p class="datestamp">Data through Dec 11 games: 2,162 events, 1,728 D1 games used.</p>
+<p>Net rank #302 &middot; AdjO 107.5 (#182) &middot; AdjD 121.5 (#361) &middot; Net -14.1 &middot; AdjT 69.3 (#147) &middot; Luck +0.138 (#84) &middot; SOS -8.1 (#345) &middot; NCSOS -6.9 (#337) &middot; 3-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#302</span><span class="hero-net">Net -14.1</span><span class="hero-meta">3-6 (D1) &middot; Torvik #312 &middot; Data through Dec 11 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:50%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.5 <span class="sub-rank">#182</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:1%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">121.5 <span class="sub-rank">#361</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:59%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.3 <span class="sub-rank">#151</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Jaden Slaughter (9.2 PPG, RPR 2.1)<br>Jaylen Robinson (14.1 PPG, RPR 1.6)<br>Kedrick Curtis (10.3 PPG, RPR 1.3)</p><p class="hero-line">Last 5: L W W L L &middot; Best win: Marist Red Foxes 63-54 (#264) &middot; Worst loss: Rutgers Scarlet Knights 73-106 (#80)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">69.3 <span class="sub-rank">#147</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Jaden Slaughter (9.2 PPG, RPR 2.1)<br>Jaylen Robinson (14.1 PPG, RPR 1.6)<br>Kedrick Curtis (10.3 PPG, RPR 1.1)</p><p class="hero-line">Last 5: L W W L L &middot; Best win: Marist Red Foxes 63-54 (#264) &middot; Worst loss: Rutgers Scarlet Knights 73-106 (#80)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/05</td><td><a href="maine-black-bears.html">Maine Black Bears</a></td><td>H</td><td>L</td><td>72-74</td></tr>
 <tr><td>11/08</td><td><a href="new-hampshire-wildcats.html">New Hampshire Wildcats</a></td><td>A</td><td>W</td><td>81-76</td></tr>
@@ -329,15 +323,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Griffin Barrouk</td><td>G</td><td>10</td><td>12.1</td><td>104.6</td><td>18.6</td><td>78.8</td><td>0.0</td></tr>
-<tr><td>Kedrick Curtis</td><td>F</td><td>10</td><td>10.3</td><td>112.8</td><td>15.7</td><td>73.8</td><td>1.3</td></tr>
+<tr><td>Griffin Barrouk</td><td>G</td><td>10</td><td>12.1</td><td>105.5</td><td>18.5</td><td>78.8</td><td>0.1</td></tr>
+<tr><td>Kedrick Curtis</td><td>F</td><td>10</td><td>10.3</td><td>110.4</td><td>16.1</td><td>73.8</td><td>1.1</td></tr>
 <tr><td>Samson Reilly</td><td>G</td><td>10</td><td>9.5</td><td>101.2</td><td>18.5</td><td>64.5</td><td>-1.2</td></tr>
 <tr><td>Jaden Slaughter</td><td>G</td><td>8</td><td>9.2</td><td>99.8</td><td>15.4</td><td>61.0</td><td>2.1</td></tr>
 <tr><td>Jaylen Robinson</td><td>F</td><td>7</td><td>14.1</td><td>113.4</td><td>20.8</td><td>53.2</td><td>1.6</td></tr>
 <tr><td>Jojo Wallace</td><td>G</td><td>7</td><td>16.4</td><td>101.9</td><td>33.5</td><td>42.8</td><td>0.1</td></tr>
 <tr><td>Abdou Yadd</td><td>F</td><td>9</td><td>8.8</td><td>89.4</td><td>26.5</td><td>42.2</td><td>-1.2</td></tr>
 <tr><td>Mooda Gittens</td><td>G</td><td>7</td><td>5.9</td><td>99.3</td><td>13.7</td><td>38.2</td><td>0.1</td></tr>
-<tr><td>Jo Van Buggenhout</td><td>G</td><td>6</td><td>2.5</td><td>38.0</td><td>18.2</td><td>27.5</td><td>-3.5</td></tr>
+<tr><td>Jo Van Buggenhout</td><td>G</td><td>6</td><td>2.5</td><td>39.0</td><td>17.7</td><td>27.5</td><td>-3.4</td></tr>
 <tr><td>DJ Brown</td><td>G</td><td>7</td><td>2.7</td><td>54.0</td><td>22.9</td><td>19.5</td><td>-0.8</td></tr>
 <tr><td>Jeremiah Jacobs</td><td>G</td><td>4</td><td>1.5</td><td>57.0</td><td>24.3</td><td>5.5</td><td>-0.8</td></tr>
 <tr><td>Kevin Pikiell</td><td>G</td><td>2</td><td>4.0</td><td>81.0</td><td>35.8</td><td>3.5</td><td>-1.2</td></tr>
@@ -446,9 +440,12 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
+<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
+<tr><td>Mon 10:00 AM</td><td><a href="queens-university-royals.html">Queens</a></td><td>H</td><td>Queens -1.9</td><td>47.8%</td><td>-</td><td>-</td><td>0</td></tr>
+</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 11, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 12, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

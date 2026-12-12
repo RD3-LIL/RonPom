@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IU Indianapolis Jaguars | College Ratings</title>
+<meta name="description" content="IU Indianapolis Jaguars ratings, game log, roster, and upcoming games on College Ratings, a KenPom-style system built from free ESPN box scores.">
 <style>
 body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #e8ecf1;
@@ -76,11 +77,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-summary { display: flex; gap: 16px; align-items: stretch;
   background: #11161d; border: 1px solid #232b36; border-radius: 10px;
   padding: 12px 14px; margin: 8px 0; }
-.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #232b36;
-  padding-right: 14px; }
-.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
-.grade-badge .grade-score { font-size: 12px; color: #9aa7b4; }
-.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1; }
 .line-cell .line-label { font-size: 11px; text-transform: uppercase;
   letter-spacing: .04em; color: #9aa7b4; }
 .line-cell .line-value { font-size: 18px; font-weight: 700; }
@@ -89,10 +86,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-detail details { margin-top: 12px; }
 .matchup-detail summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 600px) {
-  .matchup-summary { flex-direction: column; }
-  .grade-badge { border-right: none; border-bottom: 1px solid #232b36;
-    padding-bottom: 8px; text-align: left; }
-  .line-grid { grid-template-columns: repeat(3, 1fr); }
+  .line-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
@@ -307,15 +301,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>IU Indianapolis Jaguars</h1>
 <p class="subtitle">Horizon &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 10 games, built December 11, 2026, 11:21 AM CT · 2,145 events, 1,714 D1 games used</p>
+<p class="datestamp">Ratings through Dec 11 games, built December 12, 2026, 12:01 AM CT · 2,162 events, 1,728 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 10 games: 2,145 events, 1,714 D1 games used.</p>
-<p>Net rank #275 &middot; AdjO 104.9 (#233) &middot; AdjD 115.6 (#313) &middot; Net -10.7 &middot; AdjT 71.3 (#59) &middot; Luck +0.253 (#18) &middot; SOS -6.0 (#316) &middot; NCSOS -4.5 (#287) &middot; 5-5 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#275</span><span class="hero-net">Net -10.7</span><span class="hero-meta">5-5 (D1) &middot; Torvik #273 &middot; Data through Dec 10 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:36%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.9 <span class="sub-rank">#233</span></span></div>
+<p class="datestamp">Data through Dec 11 games: 2,162 events, 1,728 D1 games used.</p>
+<p>Net rank #274 &middot; AdjO 105.0 (#229) &middot; AdjD 115.6 (#313) &middot; Net -10.6 &middot; AdjT 71.3 (#59) &middot; Luck +0.251 (#19) &middot; SOS -5.9 (#315) &middot; NCSOS -4.4 (#288) &middot; 5-5 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#274</span><span class="hero-net">Net -10.6</span><span class="hero-meta">5-5 (D1) &middot; Torvik #273 &middot; Data through Dec 11 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:37%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.0 <span class="sub-rank">#229</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:14%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">115.6 <span class="sub-rank">#313</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:84%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">71.3 <span class="sub-rank">#59</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Billy Smith (14.3 PPG, RPR 2.7)<br>Kameron Tinsley (13.2 PPG, RPR 2.1)<br>Manasseh Stackhouse (7.8 PPG, RPR 1.8)</p><p class="hero-line">Last 5: L L W W L &middot; Best win: UT Martin Skyhawks 75-74 (#136) &middot; Worst loss: Tulsa Golden Hurricane 62-93 (#84)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:84%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">71.3 <span class="sub-rank">#59</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense, lucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Billy Smith (14.3 PPG, RPR 2.7)<br>Kameron Tinsley (13.2 PPG, RPR 2.1)<br>Manasseh Stackhouse (7.8 PPG, RPR 1.7)</p><p class="hero-line">Last 5: L L W W L &middot; Best win: UT Martin Skyhawks 75-74 (#136) &middot; Worst loss: Tulsa Golden Hurricane 62-93 (#84)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/07</td><td><a href="ut-martin-skyhawks.html">UT Martin Skyhawks</a></td><td>H</td><td>W</td><td>75-74</td></tr>
 <tr><td>11/11</td><td><a href="southern-indiana-screaming-eagles.html">Southern Indiana Screaming Eagles</a></td><td>H</td><td>W</td><td>74-70</td></tr>
@@ -331,19 +325,19 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
 <tr><td>Billy Smith</td><td>G</td><td>11</td><td>14.3</td><td>129.7</td><td>19.6</td><td>67.3</td><td>2.7</td></tr>
-<tr><td>Kameron Tinsley</td><td>F</td><td>11</td><td>13.2</td><td>111.0</td><td>21.6</td><td>65.9</td><td>2.1</td></tr>
-<tr><td>Gus Etchison</td><td>G</td><td>11</td><td>11.8</td><td>91.5</td><td>24.5</td><td>63.2</td><td>-0.7</td></tr>
-<tr><td>Peyton Heiss</td><td>G</td><td>11</td><td>10.2</td><td>99.4</td><td>22.5</td><td>54.5</td><td>1.1</td></tr>
+<tr><td>Kameron Tinsley</td><td>F</td><td>11</td><td>13.2</td><td>111.0</td><td>21.6</td><td>66.1</td><td>2.1</td></tr>
+<tr><td>Gus Etchison</td><td>G</td><td>11</td><td>11.8</td><td>91.5</td><td>24.5</td><td>63.2</td><td>-0.8</td></tr>
+<tr><td>Peyton Heiss</td><td>G</td><td>11</td><td>10.2</td><td>99.4</td><td>22.6</td><td>54.5</td><td>1.1</td></tr>
 <tr><td>Precious Idiaru</td><td>F</td><td>10</td><td>6.4</td><td>84.3</td><td>15.7</td><td>52.7</td><td>-0.9</td></tr>
-<tr><td>Manasseh Stackhouse</td><td>F</td><td>11</td><td>7.8</td><td>87.3</td><td>20.8</td><td>51.6</td><td>1.8</td></tr>
+<tr><td>Manasseh Stackhouse</td><td>F</td><td>11</td><td>7.8</td><td>87.3</td><td>20.9</td><td>51.6</td><td>1.7</td></tr>
 <tr><td>Markus Pastorcic-Straun</td><td>G</td><td>11</td><td>5.7</td><td>96.0</td><td>18.6</td><td>38.4</td><td>0.4</td></tr>
 <tr><td>Jason Clarke Jr.</td><td>G</td><td>10</td><td>4.4</td><td>77.4</td><td>17.2</td><td>36.1</td><td>-0.4</td></tr>
 <tr><td>Tarik Fadel Mula</td><td>G</td><td>10</td><td>2.2</td><td>63.3</td><td>17.4</td><td>21.8</td><td>-1.6</td></tr>
 <tr><td>Reece Hagy</td><td>F</td><td>9</td><td>1.9</td><td>57.0</td><td>14.9</td><td>21.8</td><td>-0.7</td></tr>
-<tr><td>Antoine Arnett</td><td>F</td><td>9</td><td>2.6</td><td>88.1</td><td>14.7</td><td>19.3</td><td>-0.4</td></tr>
-<tr><td>Trey Drexler</td><td>G</td><td>5</td><td>2.6</td><td>78.7</td><td>19.8</td><td>9.1</td><td>-0.6</td></tr>
+<tr><td>Antoine Arnett</td><td>F</td><td>9</td><td>2.6</td><td>88.1</td><td>14.8</td><td>19.3</td><td>-0.4</td></tr>
+<tr><td>Trey Drexler</td><td>G</td><td>5</td><td>2.6</td><td>78.7</td><td>20.3</td><td>8.9</td><td>-0.6</td></tr>
 <tr><td>Kaloyan Kolev</td><td>G</td><td>4</td><td>0.0</td><td>0.0</td><td>19.5</td><td>2.7</td><td>-1.5</td></tr>
-<tr><td>Landon Osswald</td><td>G</td><td>1</td><td>0.0</td><td>—</td><td>32.0</td><td>0.7</td><td>0.0</td></tr>
+<tr><td>Landon Osswald</td><td>G</td><td>2</td><td>0.0</td><td>0.0</td><td>19.2</td><td>1.1</td><td>-0.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -443,11 +437,11 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
 <section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Sat 07:00 PM</td><td><a href="loyola-chicago-ramblers.html">Loyola Chicago</a></td><td>A</td><td>Loyola Chicago -10.8</td><td>23.5%</td><td>-</td><td>-</td><td>0</td></tr>
+<tr><td>Sat 07:00 PM</td><td><a href="loyola-chicago-ramblers.html">Loyola Chicago</a></td><td>A</td><td>Loyola Chicago -10.7</td><td>23.6%</td><td>-13.5</td><td>+2.8</td><td>0</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 11, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 12, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

@@ -16,7 +16,7 @@
     {
       "rank": 3,
       "team": "Duke Blue Devils",
-      "net": 34.0
+      "net": 34.1
     },
     {
       "rank": 4,
@@ -88,7 +88,7 @@
     {
       "rank": 7,
       "team": "Vanderbilt Commodores",
-      "net": 24.5
+      "net": 24.4
     },
     {
       "rank": 8,
@@ -98,12 +98,12 @@
     {
       "rank": 9,
       "team": "Iowa State Cyclones",
-      "net": 22.8
+      "net": 22.9
     },
     {
       "rank": 10,
       "team": "Michigan State Spartans",
-      "net": 21.9
+      "net": 21.8
     }
   ]
 }

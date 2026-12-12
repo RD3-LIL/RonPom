@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Northern Arizona Lumberjacks | College Ratings</title>
+<meta name="description" content="Northern Arizona Lumberjacks ratings, game log, roster, and upcoming games on College Ratings, a KenPom-style system built from free ESPN box scores.">
 <style>
 body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #e8ecf1;
@@ -76,11 +77,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-summary { display: flex; gap: 16px; align-items: stretch;
   background: #11161d; border: 1px solid #232b36; border-radius: 10px;
   padding: 12px 14px; margin: 8px 0; }
-.grade-badge { min-width: 72px; text-align: center; border-right: 1px solid #232b36;
-  padding-right: 14px; }
-.grade-badge .grade-letter { font-size: 36px; font-weight: 800; line-height: 1; }
-.grade-badge .grade-score { font-size: 12px; color: #9aa7b4; }
-.line-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+.line-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1; }
 .line-cell .line-label { font-size: 11px; text-transform: uppercase;
   letter-spacing: .04em; color: #9aa7b4; }
 .line-cell .line-value { font-size: 18px; font-weight: 700; }
@@ -89,10 +86,7 @@ tr.pred-detail td { background: #11161d; padding: 12px 14px;
 .matchup-detail details { margin-top: 12px; }
 .matchup-detail summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 600px) {
-  .matchup-summary { flex-direction: column; }
-  .grade-badge { border-right: none; border-bottom: 1px solid #232b36;
-    padding-bottom: 8px; text-align: left; }
-  .line-grid { grid-template-columns: repeat(3, 1fr); }
+  .line-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .matchup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* Dec 4, 2026: the matchup detail lives in a table row, so
@@ -307,15 +301,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Northern Arizona Lumberjacks</h1>
 <p class="subtitle">Big Sky &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 10 games, built December 11, 2026, 11:21 AM CT · 2,145 events, 1,714 D1 games used</p>
+<p class="datestamp">Ratings through Dec 11 games, built December 12, 2026, 12:01 AM CT · 2,162 events, 1,728 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../shot-profiles.html">Shot Profiles</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 10 games: 2,145 events, 1,714 D1 games used.</p>
-<p>Net rank #258 &middot; AdjO 109.6 (#150) &middot; AdjD 119.1 (#354) &middot; Net -9.5 &middot; AdjT 64.0 (#361) &middot; Luck -0.027 (#215) &middot; SOS 5.7 (#57) &middot; NCSOS 9.2 (#26) &middot; 2-6 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#258</span><span class="hero-net">Net -9.5</span><span class="hero-meta">2-6 (D1) &middot; Torvik #237 &middot; Data through Dec 10 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:59%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.6 <span class="sub-rank">#150</span></span></div>
+<p class="datestamp">Data through Dec 11 games: 2,162 events, 1,728 D1 games used.</p>
+<p>Net rank #259 &middot; AdjO 109.6 (#149) &middot; AdjD 119.1 (#354) &middot; Net -9.6 &middot; AdjT 64.1 (#360) &middot; Luck -0.027 (#213) &middot; SOS 5.6 (#57) &middot; NCSOS 9.2 (#26) &middot; 2-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#259</span><span class="hero-net">Net -9.6</span><span class="hero-meta">2-6 (D1) &middot; Torvik #237 &middot; Data through Dec 11 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:59%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.6 <span class="sub-rank">#149</span></span></div>
 <div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:3%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">119.1 <span class="sub-rank">#354</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:1%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">64.0 <span class="sub-rank">#361</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, weak defense, plays slow.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Lucas Toukam (15.2 PPG, RPR 2.1)<br>Cade Bennett (6.1 PPG, RPR 1.0)<br>Ryan Abelman (15.4 PPG, RPR 0.9)</p><p class="hero-line">Last 5: L L W L W &middot; Best win: Montana State Bobcats 80-61 (#140) &middot; Worst loss: Arizona Wildcats 59-90 (#8)</p></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:1%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">64.1 <span class="sub-rank">#360</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, weak defense, plays slow.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Lucas Toukam (14.9 PPG, RPR 1.9)<br>Cade Bennett (6.1 PPG, RPR 1.0)<br>Ryan Abelman (15.4 PPG, RPR 0.9)</p><p class="hero-line">Last 5: L L W L W &middot; Best win: Montana State Bobcats 80-61 (#149) &middot; Worst loss: Arizona Wildcats 59-90 (#8)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/03</td><td><a href="unlv-rebels.html">UNLV Rebels</a></td><td>A</td><td>L</td><td>77-89</td></tr>
 <tr><td>11/07</td><td><a href="new-mexico-lobos.html">New Mexico Lobos</a></td><td>A</td><td>L</td><td>65-94</td></tr>
@@ -330,18 +324,18 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
 <tr><td>Chris Komin</td><td>G</td><td>10</td><td>17.4</td><td>98.5</td><td>26.2</td><td>90.2</td><td>-0.1</td></tr>
 <tr><td>Ryan Abelman</td><td>G</td><td>10</td><td>15.4</td><td>109.7</td><td>21.0</td><td>89.5</td><td>0.9</td></tr>
-<tr><td>Lucas Toukam</td><td>F</td><td>10</td><td>15.2</td><td>112.5</td><td>23.2</td><td>78.0</td><td>2.1</td></tr>
+<tr><td>Lucas Toukam</td><td>F</td><td>10</td><td>14.9</td><td>111.1</td><td>23.0</td><td>78.0</td><td>1.9</td></tr>
 <tr><td>Cade Bennett</td><td>G</td><td>10</td><td>6.1</td><td>128.2</td><td>11.5</td><td>55.5</td><td>1.0</td></tr>
 <tr><td>Tamiel Green</td><td>F</td><td>10</td><td>6.9</td><td>96.4</td><td>19.1</td><td>50.2</td><td>-0.1</td></tr>
-<tr><td>Max Majerle</td><td>G</td><td>7</td><td>3.9</td><td>53.7</td><td>15.3</td><td>44.0</td><td>-4.5</td></tr>
+<tr><td>Max Majerle</td><td>G</td><td>7</td><td>4.3</td><td>58.5</td><td>15.6</td><td>44.0</td><td>-4.2</td></tr>
 <tr><td>Dylan Anderson</td><td>F</td><td>7</td><td>5.6</td><td>81.5</td><td>22.3</td><td>28.8</td><td>-2.8</td></tr>
-<tr><td>Luke Wieskamp</td><td>F</td><td>9</td><td>1.7</td><td>95.2</td><td>8.7</td><td>24.2</td><td>-0.8</td></tr>
-<tr><td>Mason Dorsey</td><td>G</td><td>8</td><td>2.4</td><td>66.9</td><td>19.8</td><td>19.2</td><td>-1.0</td></tr>
+<tr><td>Luke Wieskamp</td><td>F</td><td>9</td><td>1.7</td><td>95.2</td><td>8.8</td><td>24.0</td><td>-0.8</td></tr>
+<tr><td>Mason Dorsey</td><td>G</td><td>8</td><td>2.4</td><td>66.9</td><td>19.8</td><td>19.2</td><td>-0.9</td></tr>
 <tr><td>Noah George</td><td>G</td><td>8</td><td>0.8</td><td>73.2</td><td>14.2</td><td>7.8</td><td>-0.6</td></tr>
 <tr><td>Zach Tanner</td><td>F</td><td>7</td><td>1.6</td><td>137.5</td><td>17.9</td><td>6.0</td><td>0.2</td></tr>
-<tr><td>Nana Keutcha</td><td>C</td><td>6</td><td>0.3</td><td>50.0</td><td>9.8</td><td>5.5</td><td>-0.6</td></tr>
-<tr><td>Johnny Mautz</td><td>G</td><td>3</td><td>0.0</td><td>—</td><td>—</td><td>0.5</td><td>-0.1</td></tr>
-<tr><td>JT Amundsen</td><td>G</td><td>4</td><td>0.0</td><td>0.0</td><td>26.8</td><td>0.5</td><td>-0.4</td></tr>
+<tr><td>Nana Keutcha</td><td>C</td><td>6</td><td>0.3</td><td>50.0</td><td>10.2</td><td>5.2</td><td>-0.6</td></tr>
+<tr><td>Johnny Mautz</td><td>G</td><td>3</td><td>0.0</td><td>—</td><td>—</td><td>0.8</td><td>-0.1</td></tr>
+<tr><td>JT Amundsen</td><td>G</td><td>4</td><td>0.0</td><td>0.0</td><td>17.9</td><td>0.8</td><td>-0.4</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -446,7 +440,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 11, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 12, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>
