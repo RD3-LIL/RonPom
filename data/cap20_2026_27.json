@@ -6,7 +6,7 @@
     {
       "rank": 1,
       "team": "Illinois Fighting Illini",
-      "net": 45.8
+      "net": 45.6
     },
     {
       "rank": 2,
@@ -25,18 +25,18 @@
     },
     {
       "rank": 5,
+      "team": "Utah State Aggies",
+      "net": 31.8
+    },
+    {
+      "rank": 6,
       "team": "Arizona Wildcats",
       "net": 30.7
     },
     {
-      "rank": 6,
+      "rank": 7,
       "team": "Kansas Jayhawks",
       "net": 30.5
-    },
-    {
-      "rank": 7,
-      "team": "Utah State Aggies",
-      "net": 29.9
     },
     {
       "rank": 8,
@@ -51,7 +51,7 @@
     {
       "rank": 10,
       "team": "UConn Huskies",
-      "net": 29.3
+      "net": 29.2
     }
   ],
   "cap20_top10": [
@@ -63,7 +63,7 @@
     {
       "rank": 2,
       "team": "Illinois Fighting Illini",
-      "net": 27.9
+      "net": 27.8
     },
     {
       "rank": 3,
@@ -73,7 +73,7 @@
     {
       "rank": 4,
       "team": "Duke Blue Devils",
-      "net": 24.9
+      "net": 24.8
     },
     {
       "rank": 5,
