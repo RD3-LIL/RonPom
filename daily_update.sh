@@ -185,6 +185,7 @@ ordered = ["index.html", "ratings.html", "players.html",
            "distributions.html", "3season.html",
            "data/shot_charts_2026_27.json",
            "data/torvik_2026_27.json", "data/torvik_spread_log.csv",
+           "data/haslametrics_trial.json",
            "data/players_2026_27.csv", "data/ratings_2026_27.csv",
            "data/prior_2026_27.json", "data/cap20_2026_27.json",
            "data/skipped_games.json",
@@ -393,7 +394,7 @@ _push_git() {
     data/sharp_2026_27.json data/sharp_2026_27.csv \
     data/players_2026_27.json data/prior_2026_27.json \
     data/cap20_2026_27.json data/torvik_2026_27.json \
-    data/torvik_spread_log.csv \
+    data/torvik_spread_log.csv data/haslametrics_trial.json \
     data/shot_charts_2026_27.json data/skipped_games.json \
     "$pred_file" data/prediction_scores.csv \
     FETCH_STATUS.md teams/*.html players/*.html
@@ -685,6 +686,15 @@ fi
 # Torvik-only change still triggers a rebuild, and before
 # build_page.py, which reads the JSON from disk.
 python3 fetch_torvik.py || echo "WARNING: fetch_torvik.py exited non-zero; keeping previous Torvik file"
+
+# Haslametrics trial (Dec 14, 2026, Ron: at minimum his
+# rankings, for a column next to Torvik if feasible). The
+# site timed out from Muse's environment, so this one polite
+# fetch a day from the Actions runner is the test. It writes
+# data/haslametrics_trial.json (status, row counts, candidate
+# rankings) and always exits 0; nothing on the site reads it
+# yet, so it can never block or break the update.
+python3 fetch_haslametrics.py || echo "WARNING: fetch_haslametrics.py exited non-zero; trial only, site unaffected"
 
 GAMES_AFTER=$(python3 -c "import json; print(len(json.load(open('data/games_2026_27.json'))))")
 HASH_AFTER=$(sha256sum data/games_2026_27.json | cut -d' ' -f1)

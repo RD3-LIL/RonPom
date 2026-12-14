@@ -1,0 +1,15 @@
+{
+ "source": "Haslametrics",
+ "source_url": "https://haslametrics.com/ratings.php",
+ "fetched_at_chicago": null,
+ "status": null,
+ "bytes": 0,
+ "error": "trial not yet run from GitHub Actions (seeded Dec 14, 2026)",
+ "games_through": null,
+ "table_rows": 0,
+ "tid_links": 0,
+ "script_srcs": [],
+ "candidate_rankings": 0,
+ "rankings": [],
+ "sample_rows": []
+}
