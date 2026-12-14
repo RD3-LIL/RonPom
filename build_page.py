@@ -1608,6 +1608,38 @@ def _spread_banner_html():
             f"<div class=\"stat-value\">{y_rate:.1%}</div>"
             f"<div class=\"stat-sub\">{y_wins} of "
             f"{len(yesterday)} games with a line</div></div>")
+    # Over/under record card (Dec 14, 2026, Ron: track our
+    # total against the market like the spread). Effective OU
+    # cover from the scores file: morning ESPN market total
+    # when captured, pickcenter close total when not. Only
+    # forecasts from Dec 14, 2026 carry a model total, so the
+    # record is forward-only and starts empty.
+    ou_rows = [r for r in rows
+               if r.get("effective_ou_cover") not in (None, "")]
+    if ou_rows:
+        ou_wins = sum(int(r["effective_ou_cover"]) for r in ou_rows)
+        ou_rate = ou_wins / len(ou_rows)
+        _mae = [float(r["total_abs_err"]) for r in ou_rows
+                if r.get("total_abs_err") not in (None, "")]
+        _mmae = [float(r["market_total_abs_err"]) for r in ou_rows
+                 if r.get("market_total_abs_err") not in (None, "")]
+        mae_txt = ""
+        if _mae and _mmae:
+            mae_txt = (f", total error {sum(_mae)/len(_mae):.1f} "
+                       f"vs market {sum(_mmae)/len(_mmae):.1f}")
+        ou_card = (
+            "<div class=\"stat-card\"><div class=\"stat-label\">"
+            "Over/under leans</div>"
+            f"<div class=\"stat-value\">{ou_rate:.1%}</div>"
+            f"<div class=\"stat-sub\">{ou_wins} of "
+            f"{len(ou_rows)} games with a total{mae_txt}</div></div>")
+    else:
+        ou_card = (
+            "<div class=\"stat-card\"><div class=\"stat-label\">"
+            "Over/under leans</div>"
+            "<div class=\"stat-value\">-</div>"
+            "<div class=\"stat-sub\">Tracking starts Dec 14, "
+            "2026, no scored totals yet</div></div>")
     return (
         "<div class=\"stat-cards\">"
         "<div class=\"stat-card\"><div class=\"stat-label\">"
@@ -1615,7 +1647,7 @@ def _spread_banner_html():
         f"<div class=\"stat-value\">{all_rate:.1%}</div>"
         f"<div class=\"stat-sub\">{all_wins} of {len(all_spread)} "
         "games with a line</div></div>"
-        + recent_card + yesterday_card +
+        + recent_card + yesterday_card + ou_card +
         "</div>"
         "<p class=\"note\">All spread picks means the "
         "final score landed on our side of the Vegas line, "
@@ -1626,7 +1658,11 @@ def _spread_banner_html():
         f"is {sig_txt}. No proven edge yet. The last 7 days "
         "card is the same measure over a small recent sample, "
         "and the Yesterday card is just the latest day, one "
-        "day is not a finding on its own.</p>"
+        "day is not a finding on its own. Over/under leans "
+        "is the same measure for totals, our model total "
+        "against the ESPN market total (close total when "
+        "the morning total is missing), tracked forward "
+        "from Dec 14, 2026.</p>"
            + _torvik_tracking_html())
 
 

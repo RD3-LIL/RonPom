@@ -66,6 +66,19 @@ Metrics per scored row:
     little tougher than a morning score.
   trap_dog_covers / trap_dog_wins: only for trap games, the
     underdog covering the market line and winning outright.
+  Over/under (Dec 14, 2026, Ron: track our total against the
+    market like the spread): model_total and market_total are
+    the forecast as made (ESPN scoreboard overUnder captured
+    by predict.py, same pull as the spread), total_gap is
+    model minus market, actual_total is the final combined
+    score, ou_cover is 1 when the final total landed on the
+    model's side of the market total (blank with no market
+    total, no gap, or a push). close_total is the pickcenter
+    over_under from the games file, and effective_ou_cover
+    mirrors effective_cover: morning market total when we
+    have one, close total when we do not. Only forecasts
+    from Dec 14, 2026 onward carry a model total, so the OU
+    record is forward-only from there, no backfill.
 
 Usage:
     python3 score_predictions.py [--out data/prediction_scores.csv]
@@ -100,6 +113,11 @@ SCORE_FIELDS = [
     "trap_dog_wins",
     "close_spread", "close_edge", "close_cover",
     "effective_cover", "effective_edge", "effective_source",
+    "model_total", "market_total", "total_gap", "actual_total",
+    "total_abs_err", "market_total_abs_err", "ou_cover",
+    "close_total", "close_total_gap", "close_ou_cover",
+    "effective_ou_cover", "effective_total_gap",
+    "effective_ou_source",
 ]
 # 5.33-era win/loss baseline, fit 2024-25 / predict 2025-26
 # (comparisons/home_court_2026-11-20.md). The 4.69-era
@@ -341,6 +359,45 @@ def score_row(pred, pred_file, pred_date, game):
         if market_fav is not None:
             trap_dog_covers = 1 if actual_fav < market_fav else 0
         trap_dog_wins = 1 if actual_fav < 0 else 0
+    # Over/under, Dec 14, 2026: model total vs ESPN market
+    # total as captured pregame, close total backfill from
+    # the games file pickcenter over_under, effective record
+    # morning-first, mirroring the spread fields above.
+    model_total = _float(pred, "total")
+    market_total = _float(pred, "market_total")
+    actual_total = game["home_score"] + game["away_score"]
+    total_gap = (model_total - market_total
+                 if model_total is not None
+                 and market_total is not None else None)
+    ou_cover = None
+    if total_gap:
+        if actual_total != market_total:
+            ou_cover = (1 if (actual_total - market_total)
+                        * total_gap > 0 else 0)
+    close_total = game.get("over_under")
+    close_total = (float(close_total)
+                   if isinstance(close_total, (int, float))
+                   else None)
+    close_total_gap = (model_total - close_total
+                       if model_total is not None
+                       and close_total is not None else None)
+    close_ou_cover = None
+    if close_total_gap:
+        if actual_total != close_total:
+            close_ou_cover = (1 if (actual_total - close_total)
+                              * close_total_gap > 0 else 0)
+    if ou_cover is not None:
+        effective_ou_cover = ou_cover
+        effective_total_gap = total_gap
+        effective_ou_source = "morning"
+    elif close_ou_cover is not None:
+        effective_ou_cover = close_ou_cover
+        effective_total_gap = close_total_gap
+        effective_ou_source = "close"
+    else:
+        effective_ou_cover = None
+        effective_total_gap = None
+        effective_ou_source = ""
     hc, log_a, log_b = _version_for_date(pred_date)
     return {
         "prediction_file": pred_file,
@@ -396,6 +453,27 @@ def score_row(pred, pred_file, pred_date, game):
         "effective_edge": ("" if effective_edge is None
                            else effective_edge),
         "effective_source": effective_source,
+        "model_total": pred.get("total", ""),
+        "market_total": pred.get("market_total", ""),
+        "total_gap": ("" if total_gap is None
+                      else f"{total_gap:.2f}"),
+        "actual_total": actual_total,
+        "total_abs_err": ("" if model_total is None else
+                          f"{abs(model_total - actual_total):.2f}"),
+        "market_total_abs_err": (
+            "" if market_total is None else
+            f"{abs(market_total - actual_total):.2f}"),
+        "ou_cover": "" if ou_cover is None else ou_cover,
+        "close_total": "" if close_total is None else close_total,
+        "close_total_gap": ("" if close_total_gap is None
+                            else f"{close_total_gap:.2f}"),
+        "close_ou_cover": ("" if close_ou_cover is None
+                           else close_ou_cover),
+        "effective_ou_cover": ("" if effective_ou_cover is None
+                               else effective_ou_cover),
+        "effective_total_gap": ("" if effective_total_gap is None
+                                else f"{effective_total_gap:.2f}"),
+        "effective_ou_source": effective_ou_source,
     }
 
 
@@ -465,6 +543,37 @@ def summarize(rows):
             "sig": _edge_significance(rate, cnt),
             "full_season": FULL_SEASON_EDGE[t],
         }
+    # Over/under record (Dec 14, 2026): effective OU cover,
+    # morning market total first, close total backfill, plus
+    # model vs market total MAE on the same games.
+    ou_rows = [r for r in rows
+               if r.get("effective_ou_cover") not in (None, "")]
+    ou_wins = sum(int(r["effective_ou_cover"]) for r in ou_rows)
+    out["ou_n"] = len(ou_rows)
+    out["ou_wins"] = ou_wins
+    out["ou_rate"] = ou_wins / len(ou_rows) if ou_rows else None
+    out["ou_gap_cover"] = {}
+    for t in (0.0, 3.0, 5.0, 7.0):
+        sub = [r for r in ou_rows
+               if r.get("effective_total_gap") not in (None, "")
+               and abs(float(r["effective_total_gap"])) >= t]
+        rate, cnt = _rate(sub, "effective_ou_cover")
+        out["ou_gap_cover"][t] = {
+            "n": cnt, "rate": rate,
+            "sig": _edge_significance(rate, cnt),
+        }
+    total_rows = [r for r in rows
+                  if r.get("total_abs_err") not in (None, "")]
+    out["total_mae"] = _mean(total_rows, "total_abs_err")
+    out["n_total"] = len(total_rows)
+    mkt_total_rows = [r for r in total_rows
+                      if r.get("market_total_abs_err")
+                      not in (None, "")]
+    out["market_total_mae"] = _mean(mkt_total_rows,
+                                    "market_total_abs_err")
+    out["total_mae_market_subset"] = _mean(mkt_total_rows,
+                                           "total_abs_err")
+    out["n_market_total"] = len(mkt_total_rows)
     traps = [r for r in rows if r.get("trap") == "True"]
     out["n_trap"] = len(traps)
     out["trap_dog_cover"], _ = _rate(traps, "trap_dog_covers")
@@ -593,6 +702,45 @@ def report_text(summary, n_new, rows=None, excluded=None):
                          f"{sig.get('z', 0):+.2f} | "
                          f"{sig.get('p_one_sided', 1):.3f} | "
                          f"{_pct(fs.get('rate'))} (n={fs.get('n')}) |")
+        lines.append("")
+    lines.append("## Over/under record (model total vs market "
+                 "total)")
+    lines.append("")
+    if s.get("ou_n"):
+        lines.append(f"All over/under leans, effective: "
+                     f"{_pct(s.get('ou_rate'))} "
+                     f"({s.get('ou_wins')} of {s.get('ou_n')} "
+                     f"games with a total). Morning ESPN market "
+                     f"total when we have one, pickcenter close "
+                     f"total when we do not. Tracking starts "
+                     f"Dec 14, 2026, forward only. Walk-forward "
+                     f"backtest on 2025-26 (4,790 games) covered "
+                     f"49.8% overall and 52.0% at gap 7+, below "
+                     f"the {BREAKEVEN:.1%} breakeven: no proven "
+                     f"over/under edge yet.")
+        lines.append("")
+        lines.append("| Min gap | Games | Lean cover rate | "
+                     "z vs breakeven | One-sided p |")
+        lines.append("| --- | --- | --- | --- | --- |")
+        for t, c in s.get("ou_gap_cover", {}).items():
+            sig = c.get("sig") or {}
+            lines.append(f"| {t:.0f} pts | {c['n']} | "
+                         f"{_pct(c['rate'])} | "
+                         f"{sig.get('z', 0):+.2f} | "
+                         f"{sig.get('p_one_sided', 1):.3f} |")
+        lines.append("")
+        if s.get("market_total_mae") is not None:
+            lines.append(f"Total MAE on the same "
+                         f"{s.get('n_market_total')} games with a "
+                         f"market total: model "
+                         f"{s['total_mae_market_subset']:.2f}, "
+                         f"market {s['market_total_mae']:.2f}.")
+            lines.append("")
+    else:
+        lines.append("No scored over/under leans yet. Tracking "
+                     "starts Dec 14, 2026, the first forecasts "
+                     "carrying a model total and ESPN market "
+                     "total.")
         lines.append("")
     lines.append("## Trap games")
     lines.append("")

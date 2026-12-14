@@ -587,6 +587,47 @@ class Validator:
         if anchor >= self.today:
             self.fail(f"banner: anchor date {anchor} is not before "
                       f"today {self.today}")
+        # Over/under leans card (Dec 14, 2026): effective OU
+        # cover from the scores file, forward-only from the
+        # first forecasts carrying a model total.
+        ou_rows = [r for r in self.scores
+                   if r.get("effective_ou_cover") not in (None, "")]
+        card = cards.get("Over/under leans")
+        if card is None:
+            self.fail("banner: 'Over/under leans' card missing")
+        elif not ou_rows:
+            if card[0] != "-":
+                self.fail(f"banner: Over/under leans shows "
+                          f"{card[0]}, recomputed no scored "
+                          f"totals yet")
+            exp_sub = ("Tracking starts Dec 14, 2026, no scored "
+                       "totals yet")
+            if card[1] != exp_sub:
+                self.fail(f"banner: Over/under leans sub is "
+                          f"'{card[1]}', recomputed '{exp_sub}'")
+        else:
+            ou_wins = sum(int(r["effective_ou_cover"])
+                          for r in ou_rows)
+            exp_rate = f"{ou_wins / len(ou_rows):.1%}"
+            if card[0] != exp_rate:
+                self.fail(f"banner: Over/under leans rate is "
+                          f"{card[0]}, recomputed {exp_rate}")
+            mae = [float(r["total_abs_err"]) for r in ou_rows
+                   if r.get("total_abs_err") not in (None, "")]
+            mmae = [float(r["market_total_abs_err"])
+                    for r in ou_rows
+                    if r.get("market_total_abs_err")
+                    not in (None, "")]
+            mae_txt = ""
+            if mae and mmae:
+                mae_txt = (f", total error "
+                           f"{sum(mae)/len(mae):.1f} vs market "
+                           f"{sum(mmae)/len(mmae):.1f}")
+            exp_sub = (f"{ou_wins} of {len(ou_rows)} games "
+                       f"with a total{mae_txt}")
+            if card[1] != exp_sub:
+                self.fail(f"banner: Over/under leans sub is "
+                          f"'{card[1]}', recomputed '{exp_sub}'")
 
     def check_freshness(self):
         m = re.search(
