@@ -5,8 +5,10 @@
 # daily-update.yml and market-lines.yml).
 #
 # What it does:
-# - Runs free-odds-test/collect_betting.py 3 times a day, at
-#   6:00 AM, noon, and 5:30 PM Chicago.
+# - Runs free-odds-test/collect_betting.py 5 times a day, at
+#   6:00 AM, noon, 3:00 PM, 5:30 PM, and 7:30 PM Chicago.
+#   Dec 14, 2026: signals need splits closer to tipoff;
+#   latest grab was a median 6h pre-tip at 3 grabs/day.
 # - Playbook splits: 1 call per grab, bet % + money % for spread,
 #   moneyline, total, plus the line. Raw file saved, ~57 KB.
 # - PropLine: 1 call per grab, Pinnacle + DraftKings/FanDuel/
@@ -27,9 +29,9 @@
 #
 # Limits, and will we hit them? No, if this stays as written:
 # - Playbook free: 500 requests/month, no card. This job uses
-#   1 call x 3 grabs x 30 days = 90/month, 18% of the limit.
+#   1 call x 5 grabs x 30 days = 150/month, 30% of the limit.
 # - PropLine free: 1,000 requests/day, no card. This job uses
-#   3/day, 0.3% of the limit.
+#   5/day, 0.5% of the limit.
 # - If a limit is hit anyway (401 or 429), the collector logs
 #   it, skips that provider for that grab, does NOT retry in a
 #   loop, does NOT upgrade, and does NOT push bad data. Monthly
@@ -44,9 +46,9 @@
 # in logs. The collector reads them only from the environment.
 #
 # Schedule (UTC cron, local time shifts with daylight time):
-# - 12:00, 18:00, 23:30 UTC. That is 6:00 AM, noon, and 5:30 PM
-#   CST in winter (Chicago UTC-6), and 7:00 AM, 1:00 PM, and
-#   6:30 PM CDT in summer (Chicago UTC-5).
+# - 12:00, 18:00, 21:00, 23:30, 01:30 UTC. That is 6:00 AM,
+#   noon, 3:00 PM, 5:30 PM, and 7:30 PM CST in winter
+#   (Chicago UTC-6), one hour later in CDT summer.
 # - Same times as the market-lines grabs, so morning/noon/
 #   evening movement can be compared to the ESPN line.
 #
@@ -76,7 +78,9 @@ on:
     # and the daily build includes the fresh betting data.
     - cron: "0 12 * * *"
     - cron: "0 18 * * *"
+    - cron: "0 21 * * *"
     - cron: "30 23 * * *"
+    - cron: "30 1 * * *"
   workflow_dispatch:
 
 permissions:
