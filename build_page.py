@@ -2605,6 +2605,190 @@ def _betting_html(r):
     return "".join(out)
 
 
+# Over/under, Dec 14, 2026 (Ron: add an over/under section to
+# each matchup, easy calc from tempo etc). Model total comes
+# from predict.py (expected possessions = mean AdjT, each
+# team's points per 100 from its AdjO vs the opponent's AdjD,
+# home court split half and half so it cancels out of the
+# total and the predicted score gap is the model margin).
+# Market total is Playbook lines.total, the same source as
+# the Market spread tile, falling back to the ESPN overUnder
+# predict.py captured; Pinnacle total is PropLine's. Display
+# only, no grade and no confidence call, same rule as the
+# spread betting data. Frozen test (fit 2024-25, predict
+# 2025-26): model total off by about 15 points on average, so
+# a few points of gap vs the market is inside the noise.
+_RATINGS_2026_CACHE = {}
+
+
+def _ratings_2026():
+    """team -> ratings CSV row (strings), cached. Used for
+    AdjT display and the model-total fallback below."""
+    if not _RATINGS_2026_CACHE:
+        try:
+            for r in read_csv(DATA / "ratings_2026_27.csv"):
+                _RATINGS_2026_CACHE[r["team"]] = r
+        except OSError:
+            pass
+    return _RATINGS_2026_CACHE
+
+
+def _model_total(r):
+    """(total, home_pts, away_pts, expected_poss) or Nones.
+
+    From the predictions CSV when predict.py wrote the total
+    columns. Fallback for a predictions file from before
+    Dec 14, 2026 (an intraday rebuild on the morning file):
+    recompute from the ratings CSV, with league average
+    efficiency approximated by the mean AdjO. That runs about
+    half a point low early in the season (the prior pulls
+    mean AdjO above the solver's league average), which is
+    small next to the roughly 15-point typical total error,
+    and the fallback disappears at the next predict.py run.
+    The predicted score split uses the model margin, so the
+    score gap always matches the spread above it.
+    """
+    def _f(key):
+        try:
+            return float(r[key]) if r.get(key) else None
+        except (TypeError, ValueError):
+            return None
+    total, home_pts, away_pts, poss = (
+        _f("total"), _f("home_pts"), _f("away_pts"),
+        _f("expected_poss"))
+    if total is not None and home_pts is not None \
+            and away_pts is not None and poss is not None:
+        return total, home_pts, away_pts, poss
+    ratings = _ratings_2026()
+    hr, ar = ratings.get(r["home"]), ratings.get(r["away"])
+    if not hr or not ar or not ratings:
+        return None, None, None, None
+    try:
+        league_o = (sum(float(x["adj_o"]) for x in ratings.values())
+                    / len(ratings))
+        poss = (float(hr["adj_t"]) + float(ar["adj_t"])) / 2.0
+        total = poss / 100.0 * (
+            (float(hr["adj_o"]) + float(ar["adj_d"]) - league_o)
+            + (float(ar["adj_o"]) + float(hr["adj_d"]) - league_o))
+        margin = float(r["margin"]) if r.get("margin") else 0.0
+    except (KeyError, TypeError, ValueError):
+        return None, None, None, None
+    return total, (total + margin) / 2.0, (total - margin) / 2.0, poss
+
+
+def _pinnacle_total(ev):
+    """Pinnacle over/under total from a PropLine event, or
+    None. Totals are symmetric, so a swapped home/away
+    listing needs no flip."""
+    if not ev:
+        return None
+    books = ev.get("books") or {}
+    if "pinnacle" not in books:
+        return None
+    total = books["pinnacle"].get("total")
+    return float(total) if isinstance(total, (int, float)) else None
+
+
+def _ou_html(r):
+    """Over/under section for one matchup: model total and
+    predicted score, market total, Pinnacle total, and the
+    gap in plain words (model leans Over/Under by X), plus
+    expected possessions and the total bet/money splits when
+    Playbook has them. No grade, no pick call."""
+    total, home_pts, away_pts, poss = _model_total(r)
+    game, ev, _ts = _betting_for(r)
+    mkt_total, mkt_source, price_txt = None, "", ""
+    if game:
+        lines = game.get("lines") or {}
+        if isinstance(lines.get("total"), (int, float)):
+            mkt_total = float(lines["total"])
+            mkt_source = "Playbook"
+            price = lines.get("totalPrice") or {}
+            if price.get("over") is not None \
+                    and price.get("under") is not None:
+                price_txt = (f"Over {price['over']:+.0f} / "
+                             f"Under {price['under']:+.0f}")
+    if mkt_total is None and r.get("market_total"):
+        try:
+            mkt_total = float(r["market_total"])
+            mkt_source = "ESPN"
+        except (TypeError, ValueError):
+            mkt_total = None
+    pin_total = _pinnacle_total(ev)
+    home, away = r["home_short"], r["away_short"]
+
+    def _cell(label, val, sub, signed=False):
+        if val is None:
+            v = "-"
+        elif signed:
+            v = f"{val:+.1f}" if abs(val) >= 0.05 else "0.0"
+        else:
+            v = f"{val:.1f}"
+        return (f"<div class=\"line-cell\"><div class=\"line-label\">"
+                f"{label}</div><div class=\"line-value\">{v}</div>"
+                f"<div class=\"line-sub\">{sub}</div></div>")
+
+    if total is not None:
+        model_sub = (f"{html.escape(away)} {away_pts:.1f}, "
+                     f"{html.escape(home)} {home_pts:.1f}")
+    else:
+        model_sub = "No model total"
+    mkt_sub = (price_txt + (f" &middot; {mkt_source}"
+                            if price_txt else mkt_source)
+               if mkt_total is not None else "No total yet")
+    gap = (total - mkt_total
+           if total is not None and mkt_total is not None else None)
+    if gap is None:
+        gap_sub = "No market total to compare"
+    elif abs(gap) < 1.0:
+        gap_sub = "Model and market basically agree"
+    elif gap > 0:
+        gap_sub = f"Model leans Over by {gap:.1f}"
+    else:
+        gap_sub = f"Model leans Under by {abs(gap):.1f}"
+    cells = (_cell("Model total", total, model_sub)
+             + _cell("Market total", mkt_total, mkt_sub)
+             + _cell("Pinnacle total", pin_total,
+                     "sharp book" if pin_total is not None
+                     else "No total yet")
+             + _cell("Total gap", gap, gap_sub, signed=True))
+    notes = []
+    if poss is not None:
+        ratings = _ratings_2026()
+        ar, hr = ratings.get(r["away"]), ratings.get(r["home"])
+        tempo_txt = ""
+        if ar and hr:
+            tempo_txt = (f" (AdjT {html.escape(away)} "
+                         f"{float(ar['adj_t']):.1f}, "
+                         f"{html.escape(home)} "
+                         f"{float(hr['adj_t']):.1f})")
+        notes.append(f"Expected possessions: {poss:.1f}{tempo_txt}.")
+    if game:
+        sp = ((game.get("splits") or {}).get("total") or {})
+        bets_over = (sp.get("bets") or {}).get("overPercent")
+        money_over = (sp.get("money") or {}).get("overPercent")
+        if bets_over is not None and money_over is not None:
+            side = "Over" if bets_over >= 50 else "Under"
+            bets_share = (bets_over if side == "Over"
+                          else 100 - bets_over)
+            money_share = (money_over if side == "Over"
+                           else 100 - money_over)
+            notes.append(
+                f"Total splits: {bets_share:.0f}% of bets and "
+                f"{money_share:.0f}% of money on the {side}.")
+    notes.append(
+        "Model total is expected possessions times each "
+        "offense against the other defense. Home court "
+        "cancels out of the total. In last season's frozen "
+        "test the model total was off by about 15 points on "
+        "average, so a gap of a few points is well inside "
+        "the noise. No proven over/under edge yet.")
+    return ("<p><strong>Over/under:</strong></p>"
+            f"<div class=\"matchup-summary\">"
+            f"<div class=\"line-grid\">{cells}</div></div>"
+            f"<p class=\"note\">{' '.join(notes)}</p>")
+
+
 def _matchup_summary_html(r, pick):
     """At-a-glance card at the top of a matchup: Model /
     Market / Pinnacle / Torvik, side by side. The good and
@@ -2770,6 +2954,7 @@ def _matchup_detail(r):
             f"{summary}"
             f"<p class=\"note\">{pick_note}</p>"
             f"{_betting_html(r)}"
+            f"{_ou_html(r)}"
             f"{chart}"
             f"<p class=\"note\">{_live_edge_text()}</p>"
             f"<details><summary>Team details: key players, recent form</summary>"
@@ -3114,7 +3299,7 @@ def predictions_section():
            stale_note,
            f"<p class=\"lede\">Games for the next three days"
            + (f" ({date_range})" if date_range else "")
-           + ". Model spread vs the Vegas line. Tap a game for "
+           + ". Model spread and total vs the Vegas line. Tap a game for "
            "the full matchup.</p>",
            _spread_banner_html(),
            _daily_spread_chart_html(),
@@ -3135,13 +3320,16 @@ def predictions_section():
                                      r["away_short"],
                                      r["home_short"])), quote=True)
     out.append("<h3>All predictions</h3>")
-    out.append("<p class=\"note\">Our guess is usually off by "
-               "about 10 points. Most gaps below are smaller "
-               "than that. Tap a row to see the full matchup: "
-               "the pick in plain words, both teams side by "
-               "side, key players, and recent form.</p>")
+    out.append("<p class=\"note\">Our spread guess is usually "
+               "off by about 10 points and our total guess by "
+               "about 15. Most gaps below are smaller than "
+               "that. Tap a row to see the full matchup: "
+               "the pick in plain words, the over/under, both "
+               "teams side by side, key players, and recent "
+               "form.</p>")
     out.append("<div class=\"table-scroll\"><table class=\"preds\" id=\"pred-all\"><thead><tr><th>Tip-off</th>"
                "<th>Matchup</th><th>Predicted spread</th>"
+               "<th>Model total</th>"
                "<th>Home win%</th><th>Market</th>"
                "<th>Model vs market<br><span style=\"font-weight:normal;font-size:85%\">difference, not a pick; backtest cover 50.6%</span></th>"
                "<th>Trap flags</th>"
@@ -3157,14 +3345,17 @@ def predictions_section():
         cls = (" class=\"trap-row pred-row\""
                if r.get("trap") in ("True", True)
                else " class=\"pred-row\"")
+        _total = _model_total(r)[0]
+        total_txt = f"{_total:.1f}" if _total is not None else "-"
         out.append(f"<tr{cls} data-search=\"{_search_attr(r)}\"><td>{tip}</td>"
                    f"<td>{html.escape(matchup)}</td>"
                    f"<td>{html.escape(r['spread'])}</td>"
+                   f"<td>{total_txt}</td>"
                    f"<td>{float(r['home_win_prob']) * 100:.1f}%</td>"
                    f"<td>{market}</td><td>{edge}</td>"
                    f"{_trap_cell(r)}</tr>")
         out.append("<tr class=\"pred-detail\" "
-                   "style=\"display:none\"><td colspan=\"7\">"
+                   "style=\"display:none\"><td colspan=\"8\">"
                    f"{_matchup_detail(r)}</td></tr>")
     out.append("</tbody></table></div>")
     out.append(f"<p class=\"note\">{len(rows)} games"

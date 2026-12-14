@@ -460,6 +460,14 @@ class Validator:
             self.pp_latest = json.loads(self.pp_files[-1].read_text())
             if not isinstance(self.pp_latest, list):
                 self.pp_latest = []
+        # Ratings rows for the over/under check (Dec 14,
+        # 2026): AdjT display and the model-total fallback
+        # when the predictions file predates total columns.
+        self.ratings = {}
+        ratings_path = self.data_dir / "ratings_2026_27.csv"
+        if ratings_path.exists():
+            for _r in csv.DictReader(open(ratings_path)):
+                self.ratings[_r["team"]] = _r
         # Torvik implied spread (Dec 11, 2026): recomputed
         # here from the stored Torvik JSON, independently of
         # build_page.py. Missing file means every panel must
@@ -651,7 +659,12 @@ class Validator:
                 kind = {"&#10003;": "good", "&#10007;": "bad",
                         "&#8226;": "neutral"}[um.group(1)]
                 bullets.append((kind, html_lib.unescape(um.group(2)).strip()))
+            ou = re.search(
+                r"<p><strong>Over/under:</strong></p>.*?"
+                r'<p class="note">([^<]+)</p>', chunk, re.DOTALL)
             panels.append({
+                "ou_note": (html_lib.unescape(ou.group(1)).strip()
+                            if ou else None),
                 "away_short": away_short, "home_short": home_short,
                 "tipoff": tipoff, "has_grade": has_grade,
                 "cells": cells, "pick": pick, "no_betting": no_betting,
@@ -691,6 +704,7 @@ class Validator:
                 continue
             self.check_pick_text(panel, row, name)
             self.check_torvik(panel, row, name)
+            self.check_ou(panel, row, name)
             self.check_betting(panel, row, name)
 
     def check_pick_text(self, panel, row, name):
@@ -799,6 +813,190 @@ class Validator:
                           f"'{tail.strip()[:80]}', recomputed "
                           f"Torvik implied: {fav_short} "
                           f"-{abs(margin):.1f}")
+
+    def check_ou(self, panel, row, name):
+        """Over/under section (Dec 14, 2026): recompute the
+        model total, predicted score, market total, Pinnacle
+        total, gap wording, expected possessions, and total
+        splits from the predictions row, ratings CSV, and
+        latest betting files, independently of build_page.py.
+        Model total comes from the predictions CSV when
+        predict.py wrote it; the fallback (predictions file
+        from before Dec 14) recomputes from ratings with
+        league average approximated by mean AdjO, mirroring
+        the page's documented fallback so an intraday rebuild
+        on the morning file still validates. Runs for every
+        panel, including no-betting-data panels, because the
+        model total and Pinnacle total can exist without a
+        Playbook line."""
+        hs, aws = panel["home_short"], panel["away_short"]
+
+        def _f(key):
+            try:
+                return float(row[key]) if row.get(key) else None
+            except (TypeError, ValueError):
+                return None
+
+        total, home_pts, away_pts, poss = (
+            _f("total"), _f("home_pts"), _f("away_pts"),
+            _f("expected_poss"))
+        if None in (total, home_pts, away_pts, poss):
+            hr = self.ratings.get(row.get("home"))
+            ar = self.ratings.get(row.get("away"))
+            if hr and ar and self.ratings:
+                league_o = (sum(float(x["adj_o"])
+                                for x in self.ratings.values())
+                            / len(self.ratings))
+                poss = (float(hr["adj_t"])
+                        + float(ar["adj_t"])) / 2.0
+                total = poss / 100.0 * (
+                    (float(hr["adj_o"]) + float(ar["adj_d"])
+                     - league_o)
+                    + (float(ar["adj_o"]) + float(hr["adj_d"])
+                       - league_o))
+                margin = _f("margin") or 0.0
+                home_pts = (total + margin) / 2.0
+                away_pts = (total - margin) / 2.0
+            else:
+                total = home_pts = away_pts = poss = None
+        # Predicted score must agree with the model margin.
+        margin = _f("margin")
+        if None not in (home_pts, away_pts, margin):
+            if abs((home_pts - away_pts) - margin) > 0.11:
+                self.fail(f"{name}: predicted score gap "
+                          f"{home_pts - away_pts:.1f} does not "
+                          f"match model margin {margin:.1f}")
+            if abs((home_pts + away_pts) - total) > 0.11:
+                self.fail(f"{name}: predicted score sum "
+                          f"{home_pts + away_pts:.1f} does not "
+                          f"match model total {total:.1f}")
+
+        game, _flipped = find_playbook(hs, aws, self.pb_latest)
+        event = find_propline(hs, aws, self.pp_latest)
+        if not self.pb_latest:
+            game, event = None, None
+        mkt_total, mkt_source, price_txt = None, "", ""
+        if game:
+            lines = game.get("lines") or {}
+            if isinstance(lines.get("total"), (int, float)):
+                mkt_total = float(lines["total"])
+                mkt_source = "Playbook"
+                price = lines.get("totalPrice") or {}
+                if price.get("over") is not None \
+                        and price.get("under") is not None:
+                    price_txt = (f"Over {price['over']:+.0f} / "
+                                 f"Under {price['under']:+.0f}")
+        if mkt_total is None and _f("market_total") is not None:
+            mkt_total = _f("market_total")
+            mkt_source = "ESPN"
+        pin_total = None
+        if event:
+            books = event.get("books") or {}
+            if "pinnacle" in books and isinstance(
+                    books["pinnacle"].get("total"), (int, float)):
+                pin_total = float(books["pinnacle"]["total"])
+        gap = (total - mkt_total if total is not None
+               and mkt_total is not None else None)
+
+        if total is not None:
+            model_sub = f"{aws} {away_pts:.1f}, {hs} {home_pts:.1f}"
+        else:
+            model_sub = "No model total"
+        mkt_sub = (price_txt + (f" \u00b7 {mkt_source}"
+                                if price_txt else mkt_source)
+                   if mkt_total is not None else "No total yet")
+        if gap is None:
+            gap_sub = "No market total to compare"
+        elif abs(gap) < 1.0:
+            gap_sub = "Model and market basically agree"
+        elif gap > 0:
+            gap_sub = f"Model leans Over by {gap:.1f}"
+        else:
+            gap_sub = f"Model leans Under by {abs(gap):.1f}"
+        expected = {
+            "Model total": (total, model_sub, False),
+            "Market total": (mkt_total, mkt_sub, False),
+            "Pinnacle total": (
+                pin_total,
+                "sharp book" if pin_total is not None
+                else "No total yet", False),
+            "Total gap": (gap, gap_sub, True),
+        }
+        for label, (value, exp_sub, signed) in expected.items():
+            cell = panel["cells"].get(label)
+            if cell is None:
+                self.fail(f"{name}: {label} cell missing "
+                          f"(over/under section)")
+                continue
+            if value is None:
+                if cell[0] != "-":
+                    self.fail(f"{name}: {label} cell shows "
+                              f"{cell[0]}, recomputed no total")
+            else:
+                try:
+                    shown = float(cell[0])
+                except ValueError:
+                    self.fail(f"{name}: {label} cell shows "
+                              f"'{cell[0]}', recomputed "
+                              f"{value:+.1f}" if signed else
+                              f"{name}: {label} cell shows "
+                              f"'{cell[0]}', recomputed "
+                              f"{value:.1f}")
+                    continue
+                if abs(shown - value) > 0.051:
+                    self.fail(f"{name}: {label} cell shows "
+                              f"{cell[0]}, recomputed "
+                              f"{value:+.1f}" if signed else
+                              f"{name}: {label} cell shows "
+                              f"{cell[0]}, recomputed "
+                              f"{value:.1f}")
+            shown_sub = html_lib.unescape(cell[1]).strip()
+            if shown_sub != exp_sub:
+                self.fail(f"{name}: {label} sublabel is "
+                          f"'{shown_sub}', recomputed "
+                          f"'{exp_sub}'")
+
+        note = panel.get("ou_note")
+        if note is None:
+            self.fail(f"{name}: over/under note missing")
+            return
+        notes = []
+        if poss is not None:
+            ar = self.ratings.get(row.get("away"))
+            hr = self.ratings.get(row.get("home"))
+            tempo_txt = ""
+            if ar and hr:
+                tempo_txt = (f" (AdjT {aws} "
+                             f"{float(ar['adj_t']):.1f}, {hs} "
+                             f"{float(hr['adj_t']):.1f})")
+            notes.append(f"Expected possessions: {poss:.1f}"
+                         f"{tempo_txt}.")
+        if game:
+            sp = ((game.get("splits") or {}).get("total") or {})
+            bets_over = (sp.get("bets") or {}).get("overPercent")
+            money_over = (sp.get("money") or {}).get("overPercent")
+            if bets_over is not None and money_over is not None:
+                side = "Over" if bets_over >= 50 else "Under"
+                bets_share = (bets_over if side == "Over"
+                              else 100 - bets_over)
+                money_share = (money_over if side == "Over"
+                               else 100 - money_over)
+                notes.append(
+                    f"Total splits: {bets_share:.0f}% of bets "
+                    f"and {money_share:.0f}% of money on the "
+                    f"{side}.")
+        notes.append(
+            "Model total is expected possessions times each "
+            "offense against the other defense. Home court "
+            "cancels out of the total. In last season's frozen "
+            "test the model total was off by about 15 points "
+            "on average, so a gap of a few points is well "
+            "inside the noise. No proven over/under edge yet.")
+        exp_note = " ".join(notes)
+        if note != exp_note:
+            self.fail(f"{name}: over/under note is "
+                      f"'{note[:120]}...', recomputed "
+                      f"'{exp_note[:120]}...'")
 
     def check_betting(self, panel, row, name):
         hs, aws = panel["home_short"], panel["away_short"]

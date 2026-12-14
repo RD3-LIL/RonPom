@@ -8,7 +8,13 @@ What is on the site: team ratings (AdjO, AdjD, Net, AdjT, Luck,
 SOS, NCSOS) with Bart Torvik's T-Rank shown for comparison,
 player leaders and profiles (RPR, ORtg, SHARP), predictions for
 the next 3 days with the model spread next to the market line,
-Pinnacle, and Torvik's implied spread, plus the good and bad
+Pinnacle, and Torvik's implied spread, an over/under section
+for each matchup (model total and predicted score from
+expected possessions and each offense against the other
+defense, next to the market and Pinnacle totals; home court
+cancels out of the total, and a frozen last-season test put
+the typical total error at about 15 points, so there is no
+proven over/under edge yet), plus the good and bad
 betting data for each pick, distributions, 3-season best teams,
 and past seasons. (Shot Profiles was removed Dec 11, 2026 until
 its refresh workflow is fixed.) Torvik, market, Pinnacle, and
