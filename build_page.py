@@ -1973,7 +1973,8 @@ def _signal_scoreboard_html():
     """Betting signals scoreboard (Dec 14, 2026, Ron: track
     that). Six rules locked Dec 14, 2026 from the Dec 8-13
     discovery sample: sharp spread gap 10+, sharp total gap
-    10+, fade 70%+ public total. Cards show the forward
+    10+, fade 70%+ public total, sharp + model agree,
+    line moves with public, moneyline sharp gap 10+. Cards show the forward
     record from Dec 14 onward, discovery sample in the
     sublabel, so the honest test is never mixed with the
     sample that suggested the rule. data/signal_scores.csv
@@ -1981,15 +1982,19 @@ def _signal_scoreboard_html():
     path = DATA / "signal_scores.csv"
     rows = read_csv(path) if path.exists() else []
     head = "<h3>Betting signals</h3>"
-    note = ("<p class=\"note\">Three rules locked Dec 14, "
+    note = ("<p class=\"note\">Six rules locked Dec 14, "
             "2026, tracked forward from that day. Sharp gap "
             "means money% and bets% disagree by 10+ points "
             "and we follow the money side. Fade public total "
             "means 70%+ of total bets on one side and we take "
-            "the other. The Dec 8-13 sample that suggested "
-            "these rules is shown separately and does not "
-            "count. Judge at a few hundred forward games, "
-            "not daily. Breakeven is 52.4%.</p>")
+            "the other. Sharp + model agree is a sharp spread "
+            "gap toward the same side as our pick. Line moves "
+            "with public is the spread moving toward the side "
+            "with more bets. Moneyline sharp is the same gap "
+            "in moneyline splits. The Dec 8-13 sample that "
+            "suggested these rules is shown separately and "
+            "does not count. Judge at a few hundred forward "
+            "games, not daily. Breakeven is 52.4%.</p>")
     def _card(label, key):
         fwd = [int(r[key]) for r in rows
                if r.get("phase") == "forward"
