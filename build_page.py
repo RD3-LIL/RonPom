@@ -2616,8 +2616,11 @@ def _betting_html(r):
 # predict.py captured; Pinnacle total is PropLine's. Display
 # only, no grade and no confidence call, same rule as the
 # spread betting data. Frozen test (fit 2024-25, predict
-# 2025-26): model total off by about 15 points on average, so
-# a few points of gap vs the market is inside the noise.
+# 2025-26): model total off by about 15 points on average.
+# Walk-forward test (refit daily, 2025-26, 4,790 games vs
+# the closing total): model MAE 13.9 vs close 13.3, leans
+# covered 49.8% overall and 52.0% at gap 7+, below the
+# 52.4% breakeven. A few points of gap is inside the noise.
 _RATINGS_2026_CACHE = {}
 
 
@@ -2779,10 +2782,12 @@ def _ou_html(r):
     notes.append(
         "Model total is expected possessions times each "
         "offense against the other defense. Home court "
-        "cancels out of the total. In last season's frozen "
-        "test the model total was off by about 15 points on "
-        "average, so a gap of a few points is well inside "
-        "the noise. No proven over/under edge yet.")
+        "cancels out of the total. In last season's "
+        "walk-forward test the model total was off by about "
+        "14 points on average and its leans covered 49.8% "
+        "against the closing total, so a gap of a few "
+        "points is well inside the noise. No proven "
+        "over/under edge yet.")
     return ("<p><strong>Over/under:</strong></p>"
             f"<div class=\"matchup-summary\">"
             f"<div class=\"line-grid\">{cells}</div></div>"
@@ -3322,7 +3327,7 @@ def predictions_section():
     out.append("<h3>All predictions</h3>")
     out.append("<p class=\"note\">Our spread guess is usually "
                "off by about 10 points and our total guess by "
-               "about 15. Most gaps below are smaller than "
+               "about 14. Most gaps below are smaller than "
                "that. Tap a row to see the full matchup: "
                "the pick in plain words, the over/under, both "
                "teams side by side, key players, and recent "

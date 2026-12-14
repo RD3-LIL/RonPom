@@ -988,10 +988,12 @@ class Validator:
         notes.append(
             "Model total is expected possessions times each "
             "offense against the other defense. Home court "
-            "cancels out of the total. In last season's frozen "
-            "test the model total was off by about 15 points "
-            "on average, so a gap of a few points is well "
-            "inside the noise. No proven over/under edge yet.")
+            "cancels out of the total. In last season's "
+            "walk-forward test the model total was off by "
+            "about 14 points on average and its leans covered "
+            "49.8% against the closing total, so a gap of a "
+            "few points is well inside the noise. No proven "
+            "over/under edge yet.")
         exp_note = " ".join(notes)
         if note != exp_note:
             self.fail(f"{name}: over/under note is "

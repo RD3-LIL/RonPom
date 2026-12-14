@@ -19,10 +19,16 @@ Frozen test (fit 2024-25, predict 2025-26, 5,752 games): the
 mean-AdjT total was off by 15.3 points on average with a
 -3.9 bias, better than additive or multiplicative tempo
 (15.6 each). That bias is mostly the next season scoring
-more than the fit season, so the live total, built from
-current-season ratings, should sit closer; either way a few
-points of gap vs the market total is inside the noise and
-there is no proven over/under edge yet.
+more than the fit season. Walk-forward test (refit daily
+through 2025-26, 4,790 games with a closing total, prior
+from 2024-25 regressed 0.85 at flat weight 450): model
+total MAE 13.9, bias +0.2, vs closing total MAE 13.3;
+model leans covered 49.8% overall, 50.2% at gap 3+, 52.0%
+at gap 7+ (663 games), all below the 52.4% breakeven, and
+each point of gap predicted only 0.08 points of actual
+minus close. Either way a few points of gap vs the market
+total is inside the noise and there is no proven
+over/under edge yet.
 
 The spread is quoted from the favorite: "Illinois -6.5" means
 Illinois is favored by 6.5. The market line, when present, is

@@ -12,9 +12,10 @@ Pinnacle, and Torvik's implied spread, an over/under section
 for each matchup (model total and predicted score from
 expected possessions and each offense against the other
 defense, next to the market and Pinnacle totals; home court
-cancels out of the total, and a frozen last-season test put
-the typical total error at about 15 points, so there is no
-proven over/under edge yet), plus the good and bad
+cancels out of the total, and a walk-forward last-season
+test put the typical total error at about 14 points with
+leans covering 49.8% against the closing total, so there
+is no proven over/under edge yet), plus the good and bad
 betting data for each pick, distributions, 3-season best teams,
 and past seasons. (Shot Profiles was removed Dec 11, 2026 until
 its refresh workflow is fixed.) Torvik, market, Pinnacle, and
