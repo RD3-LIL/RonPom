@@ -1,10 +1,10 @@
 {
  "source": "Haslametrics",
  "source_url": "https://haslametrics.com/ratings.php",
- "fetched_at_chicago": null,
+ "fetched_at_chicago": "2026-12-14 09:46 AM CT",
  "status": null,
  "bytes": 0,
- "error": "trial not yet run from GitHub Actions (seeded Dec 14, 2026)",
+ "error": "TimeoutError: The read operation timed out",
  "games_through": null,
  "table_rows": 0,
  "tid_links": 0,
