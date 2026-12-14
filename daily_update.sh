@@ -746,7 +746,36 @@ if [ "$GAMES_AFTER" -eq "$GAMES_BEFORE" ] && [ "$HASH_AFTER" = "$HASH_BEFORE" ] 
     exit 1
   }
   if [ "$(_predictions_canon_hash "$PRED_FILE")" = "$PRED_HASH_BEFORE" ]; then
-    echo "today's predictions unchanged too (same games and lines, only the capture timestamp moved), nothing to rebuild or push"
+    echo "today's predictions unchanged too (same games and lines, only the capture timestamp moved), nothing to rebuild"
+    # Dec 14, 2026: the Haslametrics trial fetch and the
+    # scorer above may still have produced new files (trial
+    # result, new score columns) even on a no-change day.
+    # Commit just those instead of discarding them, which is
+    # what swallowed the first trial result.
+    if [ "$PUSH_GIT" -eq 1 ]; then
+      git config user.name "github-actions"
+      git config user.email "github-actions@github.com"
+      git add data/haslametrics_trial.json data/prediction_scores.csv
+      if git diff --cached --quiet; then
+        echo "no trial or scores changes either, nothing to push"
+      else
+        git commit -m "Daily update $TODAY: no new games, trial and scores only"
+        attempt=1
+        while [ $attempt -le 3 ]; do
+          if git push origin main; then
+            break
+          fi
+          if [ $attempt -eq 3 ]; then
+            echo "git push failed after 3 attempts, stopping"
+            exit 1
+          fi
+          echo "push attempt $attempt failed, pulling with rebase and retrying"
+          git pull --rebase --autostash origin main || { echo "rebase failed, stopping"; exit 1; }
+          sleep 10
+          attempt=$((attempt + 1))
+        done
+      fi
+    fi
     exit 0
   fi
   echo "today's predictions changed (fresh market lines), rebuilding the site to ship them"
