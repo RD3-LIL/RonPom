@@ -1995,6 +1995,63 @@ def _signal_scoreboard_html():
     return head + cards + note
 
 
+def _signal_games_html(rows):
+    """Games showing a locked signal right now (Dec 14,
+    2026, Ron: track games showing that signal, or any
+    signal we deem to provide alpha, so we can potentially
+    bet the games we think we have an edge on; key is
+    identifying them before they happen). Same three locked
+    rules as the Betting signals cards, applied to the
+    latest Playbook grab for upcoming games. A watch list,
+    not a bet slip: forward record is still being built
+    and no signal is proven profitable yet."""
+    items = []
+    for r in rows:
+        game, _ev, _ts = _betting_for(r)
+        if not game:
+            continue
+        splits = game.get("splits") or {}
+        sp = splits.get("spread") or {}
+        tp = splits.get("total") or {}
+        bets_h = (sp.get("bets") or {}).get("homePercent")
+        money_h = (sp.get("money") or {}).get("homePercent")
+        bets_o = (tp.get("bets") or {}).get("overPercent")
+        money_o = (tp.get("money") or {}).get("overPercent")
+        total = (game.get("lines") or {}).get("total")
+        home, away = r["home_short"], r["away_short"]
+        sigs = []
+        if (bets_h is not None and money_h is not None
+                and abs(money_h - bets_h) >= 10):
+            side = home if money_h > bets_h else away
+            bets_s = bets_h if money_h > bets_h else 100 - bets_h
+            money_s = money_h if money_h > bets_h else 100 - money_h
+            sigs.append(f"Sharp spread: {side} ({money_s:.0f}% money vs {bets_s:.0f}% bets)")
+        if (bets_o is not None and money_o is not None
+                and abs(money_o - bets_o) >= 10):
+            side = "Over" if money_o > bets_o else "Under"
+            bets_s = bets_o if money_o > bets_o else 100 - bets_o
+            money_s = money_o if money_o > bets_o else 100 - money_o
+            tot_txt = f" {total:g}" if total else ""
+            sigs.append(f"Sharp total: {side}{tot_txt} ({money_s:.0f}% money vs {bets_s:.0f}% bets)")
+        if bets_o is not None and (bets_o >= 70 or bets_o <= 30):
+            fade = "Under" if bets_o >= 70 else "Over"
+            pub = max(bets_o, 100 - bets_o)
+            tot_txt = f" {total:g}" if total else ""
+            sigs.append(f"Fade public total: {fade}{tot_txt} ({pub:.0f}% of bets on the other side)")
+        if sigs:
+            items.append((r, sigs))
+    head = "<h3>Signal games</h3>"
+    if not items:
+        return (head + "<p class=\"note\">No upcoming game is showing a locked signal in the latest betting grab.</p>")
+    lis = ""
+    for r, sigs in items:
+        lis += (f"<li><strong>{html.escape(r['away_short'])} @ {html.escape(r['home_short'])}</strong> "
+                f"({html.escape(fmt_tipoff(r['tipoff'], r['date']))}): "
+                + "; ".join(html.escape(x) for x in sigs) + "</li>")
+    return (head + "<p class=\"note\">Upcoming games showing a locked signal in the latest betting grab, identified before tipoff. Watch list, not a bet slip: no signal is proven profitable yet and the forward record above is still being built.</p>"
+            f"<ul>{lis}</ul>")
+
+
 def _scorecard_html():
     """Live scorecard from data/prediction_scores.csv, if any.
 
@@ -3532,6 +3589,7 @@ def predictions_section():
            _daily_spread_chart_html(),
            _ou_scoreboard_html(),
            _signal_scoreboard_html(),
+           _signal_games_html(rows),
            "<div class=\"pred-search\">"
            "<input id=\"pred-search\" class=\"filter\" type=\"search\" "
            "placeholder=\"Search for a game or team...\" "

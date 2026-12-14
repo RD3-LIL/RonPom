@@ -742,6 +742,8 @@ class Validator:
         if "Betting signals" not in self.html:
             self.fail("signals: section heading missing")
             return
+        if "Signal games" not in self.html:
+            self.fail("signals: signal games heading missing")
         path = self.data_dir / "signal_scores.csv"
         rows = (list(csv.DictReader(open(path)))
                 if path.exists() else [])
