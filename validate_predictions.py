@@ -735,6 +735,53 @@ class Validator:
             self.fail(f"ou scoreboard: Model total error is "
                       f"{card}, recomputed no games")
 
+    def check_signal_scoreboard(self):
+        """Betting signals cards (Dec 14, 2026): recompute
+        forward and discovery records for the three locked
+        rules from data/signal_scores.csv."""
+        if "Betting signals" not in self.html:
+            self.fail("signals: section heading missing")
+            return
+        path = self.data_dir / "signal_scores.csv"
+        rows = (list(csv.DictReader(open(path)))
+                if path.exists() else [])
+        cards = {}
+        for m in re.finditer(
+                r'<div class="stat-card"><div class="stat-label">'
+                r'([^<]+)</div><div class="stat-value">([^<]+)</div>'
+                r'<div class="stat-sub">([^<]+)</div></div>',
+                self.html):
+            cards[m.group(1).strip()] = (m.group(2).strip(),
+                                          m.group(3).strip())
+        for label, key in (
+                ("Sharp spread gap 10+", "sharp_spread"),
+                ("Sharp total gap 10+", "sharp_total"),
+                ("Fade public total 70%+",
+                 "fade_public_total")):
+            card = cards.get(label)
+            if card is None:
+                self.fail(f"signals: {label} card missing")
+                continue
+            fwd = [int(r[key]) for r in rows
+                   if r.get("phase") == "forward"
+                   and r.get(key) not in (None, "")]
+            disc = [int(r[key]) for r in rows
+                    if r.get("phase") == "discovery"
+                    and r.get(key) not in (None, "")]
+            disc_txt = (f"Discovery Dec 8-13: {sum(disc)} of "
+                        f"{len(disc)}" if disc else
+                        "No discovery sample")
+            if fwd:
+                exp = (f"{sum(fwd) / len(fwd):.1%}",
+                       f"{sum(fwd)} of {len(fwd)} forward. "
+                       + disc_txt)
+            else:
+                exp = ("-", "Forward tracking starts Dec 14. "
+                       + disc_txt)
+            if card != exp:
+                self.fail(f"signals: {label} is {card}, "
+                          f"recomputed {exp}")
+
     def check_freshness(self):
         m = re.search(
             r"Ratings through ([A-Z][a-z]{2}) (\d+) games, built "
@@ -1322,6 +1369,7 @@ class Validator:
         self.load()
         self.check_banner()
         self.check_ou_scoreboard()
+        self.check_signal_scoreboard()
         self.check_freshness()
         self.check_panels()
         self.check_torvik_card()

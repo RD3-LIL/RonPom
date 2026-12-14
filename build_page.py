@@ -1944,6 +1944,57 @@ def _ou_scoreboard_html():
     return head + cards + note
 
 
+def _signal_scoreboard_html():
+    """Betting signals scoreboard (Dec 14, 2026, Ron: track
+    that). Three rules locked Dec 14, 2026 from the Dec 8-13
+    discovery sample: sharp spread gap 10+, sharp total gap
+    10+, fade 70%+ public total. Cards show the forward
+    record from Dec 14 onward, discovery sample in the
+    sublabel, so the honest test is never mixed with the
+    sample that suggested the rule. data/signal_scores.csv
+    is rebuilt daily by track_signals.py."""
+    path = DATA / "signal_scores.csv"
+    rows = read_csv(path) if path.exists() else []
+    head = "<h3>Betting signals</h3>"
+    note = ("<p class=\"note\">Three rules locked Dec 14, "
+            "2026, tracked forward from that day. Sharp gap "
+            "means money% and bets% disagree by 10+ points "
+            "and we follow the money side. Fade public total "
+            "means 70%+ of total bets on one side and we take "
+            "the other. The Dec 8-13 sample that suggested "
+            "these rules is shown separately and does not "
+            "count. Judge at a few hundred forward games, "
+            "not daily. Breakeven is 52.4%.</p>")
+    def _card(label, key):
+        fwd = [int(r[key]) for r in rows
+               if r.get("phase") == "forward"
+               and r.get(key) not in (None, "")]
+        disc = [int(r[key]) for r in rows
+                if r.get("phase") == "discovery"
+                and r.get(key) not in (None, "")]
+        disc_txt = (f"Discovery Dec 8-13: {sum(disc)} of "
+                    f"{len(disc)}" if disc else
+                    "No discovery sample")
+        if fwd:
+            value = f"{sum(fwd) / len(fwd):.1%}"
+            sub = (f"{sum(fwd)} of {len(fwd)} forward. "
+                   + disc_txt)
+        else:
+            value = "-"
+            sub = "Forward tracking starts Dec 14. " + disc_txt
+        return ("<div class=\"stat-card\"><div "
+                f"class=\"stat-label\">{label}</div><div "
+                f"class=\"stat-value\">{value}</div><div "
+                f"class=\"stat-sub\">{sub}</div></div>")
+    cards = ("<div class=\"stat-cards\">"
+             + _card("Sharp spread gap 10+", "sharp_spread")
+             + _card("Sharp total gap 10+", "sharp_total")
+             + _card("Fade public total 70%+",
+                     "fade_public_total")
+             + "</div>")
+    return head + cards + note
+
+
 def _scorecard_html():
     """Live scorecard from data/prediction_scores.csv, if any.
 
@@ -3480,6 +3531,7 @@ def predictions_section():
            _spread_banner_html(),
            _daily_spread_chart_html(),
            _ou_scoreboard_html(),
+           _signal_scoreboard_html(),
            "<div class=\"pred-search\">"
            "<input id=\"pred-search\" class=\"filter\" type=\"search\" "
            "placeholder=\"Search for a game or team...\" "

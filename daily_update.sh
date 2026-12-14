@@ -395,6 +395,7 @@ _push_git() {
     data/players_2026_27.json data/prior_2026_27.json \
     data/cap20_2026_27.json data/torvik_2026_27.json \
     data/torvik_spread_log.csv data/haslametrics_trial.json \
+    data/signal_scores.csv \
     data/shot_charts_2026_27.json data/skipped_games.json \
     "$pred_file" data/prediction_scores.csv \
     FETCH_STATUS.md teams/*.html players/*.html
@@ -745,6 +746,7 @@ if [ "$GAMES_AFTER" -eq "$GAMES_BEFORE" ] && [ "$HASH_AFTER" = "$HASH_BEFORE" ] 
     echo "prediction scoring failed, stopping without pushing"
     exit 1
   }
+  python3 track_signals.py || echo "signal tracking failed, continuing"
   if [ "$(_predictions_canon_hash "$PRED_FILE")" = "$PRED_HASH_BEFORE" ]; then
     echo "today's predictions unchanged too (same games and lines, only the capture timestamp moved), nothing to rebuild"
     # Dec 14, 2026: the Haslametrics trial fetch and the
@@ -755,7 +757,7 @@ if [ "$GAMES_AFTER" -eq "$GAMES_BEFORE" ] && [ "$HASH_AFTER" = "$HASH_BEFORE" ] 
     if [ "$PUSH_GIT" -eq 1 ]; then
       git config user.name "github-actions"
       git config user.email "github-actions@github.com"
-      git add data/haslametrics_trial.json data/prediction_scores.csv
+      git add data/haslametrics_trial.json data/prediction_scores.csv data/signal_scores.csv
       if git diff --cached --quiet; then
         echo "no trial or scores changes either, nothing to push"
       else
@@ -804,6 +806,7 @@ python3 score_predictions.py || {
   echo "prediction scoring failed, stopping without pushing"
   exit 1
 }
+python3 track_signals.py || echo "signal tracking failed, continuing"
 
 python3 build_page.py || exit 1
 python3 sharp_rating.py || exit 1
