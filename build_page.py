@@ -1722,27 +1722,6 @@ def _daily_spread_chart_html():
              and start_ds <= r["game_date"] <= d]
         rolling.append(
             sum(int(_cover(r)) for r in w) / len(w))
-    # Over/under trailing 7-day line on the same chart
-    # (Dec 14, 2026, Ron: OU can simply be another colored
-    # line on the chart we already have). Orange, plotted
-    # only on complete OU days, which start Dec 14, 2026,
-    # so the line appears once two scored OU days exist.
-    ou = [r for r in rows
-          if r.get("effective_ou_cover") not in (None, "")]
-    ou_complete = _complete_scored_dates(ou, TODAY_STR) if ou else set()
-    ou_rolling = {}
-    for d in days:
-        if d not in ou_complete:
-            continue
-        end_dt = datetime.strptime(d, "%Y%m%d")
-        start_ds = (end_dt - timedelta(days=6)).strftime("%Y%m%d")
-        w = [r for r in ou
-             if r["game_date"] in ou_complete
-             and start_ds <= r["game_date"] <= d]
-        if w:
-            ou_rolling[d] = (
-                sum(int(r["effective_ou_cover"]) for r in w)
-                / len(w), len(w))
     n = len(days)
     x0, x1, y0, y1 = 46.0, 592.0, 14.0, 212.0
     ymax = 0.80
@@ -1766,24 +1745,6 @@ def _daily_spread_chart_html():
                          for i, (_, v, _, _) in enumerate(daily))
     roll_pts = " ".join(f"{_x(i):.1f},{_y(v):.1f}"
                         for i, v in enumerate(rolling))
-    ou_pts = " ".join(
-        f"{_x(i):.1f},{_y(ou_rolling[d][0]):.1f}"
-        for i, d in enumerate(days) if d in ou_rolling)
-    ou_line = ""
-    ou_dots = ""
-    if len(ou_rolling) >= 2:
-        ou_line = (f"<polyline points=\"{ou_pts}\" fill=\"none\" "
-                   "stroke=\"#f5a623\" stroke-width=\"2.5\"/>")
-        for i, d in enumerate(days):
-            if d in ou_rolling:
-                v, cnt = ou_rolling[d]
-                ou_dots += (
-                    f"<circle cx=\"{_x(i):.1f}\" "
-                    f"cy=\"{_y(v):.1f}\" r=\"3.5\" "
-                    "fill=\"#f5a623\">"
-                    f"<title>OU {_fmt_date(d)}: {v:.1%} "
-                    f"trailing 7 days, {cnt} games</title>"
-                    "</circle>")
     dots = ""
     for i, (d, v, cnt, wins) in enumerate(daily):
         dots += (f"<circle cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" "
@@ -1815,7 +1776,7 @@ def _daily_spread_chart_html():
         "stroke=\"#6ea8fe\" stroke-width=\"1.5\" opacity=\"0.6\"/>"
         f"<polyline points=\"{roll_pts}\" fill=\"none\" "
         "stroke=\"#2fd673\" stroke-width=\"2.5\"/>"
-        + ou_line + dots + ou_dots + xlabels + "</svg>")
+        + dots + xlabels + "</svg>")
     lo = min(v for _, v, _, _ in daily)
     hi = max(v for _, v, _, _ in daily)
     last_start = (datetime.strptime(days[-1], "%Y%m%d")
@@ -1835,10 +1796,6 @@ def _daily_spread_chart_html():
         "<span><span style=\"display:inline-block;width:18px;"
         "border-top:2px dashed #ff6b5e;vertical-align:middle;"
         "margin-right:5px\"></span>Breakeven 52.4%</span>"
-        "<span><span style=\"display:inline-block;width:18px;"
-        "height:3px;background:#f5a623;vertical-align:middle;"
-        "margin-right:5px\"></span>OU leans, trailing 7-day"
-        "</span>"
         "</div>")
     return (
         "<div class=\"daily-chart\"><h3>Spread picks by day</h3>"
@@ -1850,15 +1807,83 @@ def _daily_spread_chart_html():
         f"Latest 7-day rolling: {rolling[-1]:.1%} "
         f"({last_wins} of {len(last_window)} games). "
         f"Daily range: {lo:.1%} to {hi:.1%}. "
-        + (f"Orange line is over/under leans, trailing "
-           f"7-day, latest "
-           f"{ou_rolling[sorted(ou_rolling)[-1]][0]:.1%} "
-           f"on {ou_rolling[sorted(ou_rolling)[-1]][1]} "
-           f"games, tracked from Dec 14, 2026."
-           if len(ou_rolling) >= 2 else
-           "Orange over/under line starts once two scored "
-           "OU days exist, tracked from Dec 14, 2026.")
         + "</p></div>")
+
+
+def _daily_ou_chart_html(ou):
+    """Daily OU lean cover chart, its own chart under the
+    Over/under scoreboard (Dec 14, 2026, Ron: if over/under
+    has its own section it should have its own chart too;
+    removed from the spread chart). Mirror of Spread picks
+    by day: blue daily dots, green trailing 7-day line,
+    red dashed breakeven. Complete days only. Appears once
+    two scored OU days exist."""
+    complete = _complete_scored_dates(ou, TODAY_STR)
+    by_day = {}
+    for r in ou:
+        if r["game_date"] not in complete:
+            continue
+        by_day.setdefault(r["game_date"], []).append(
+            int(r["effective_ou_cover"]))
+    days = sorted(by_day)
+    if len(days) < 2:
+        return ("<p class=\"note\">OU leans by day chart "
+                "starts once two scored OU days exist.</p>")
+    daily = []
+    for d in days:
+        wins = sum(by_day[d])
+        daily.append((d, wins / len(by_day[d]), len(by_day[d]), wins))
+    rolling = []
+    for d in days:
+        end_dt = datetime.strptime(d, "%Y%m%d")
+        start_ds = (end_dt - timedelta(days=6)).strftime("%Y%m%d")
+        w = [r for r in ou if r["game_date"] in complete
+             and start_ds <= r["game_date"] <= d]
+        rolling.append(sum(int(r["effective_ou_cover"]) for r in w) / len(w))
+    n = len(days)
+    x0, x1, y0, y1 = 46.0, 592.0, 14.0, 212.0
+    ymax = 0.80
+    def _x(i):
+        return x0 + (x1 - x0) * i / (n - 1)
+    def _y(v):
+        return y1 - (v / ymax) * (y1 - y0)
+    grid = ""
+    for gv in (0.0, 0.2, 0.4, 0.6, 0.8):
+        grid += (f"<line x1=\"{x0:.1f}\" y1=\"{_y(gv):.1f}\" x2=\"{x1:.1f}\" y2=\"{_y(gv):.1f}\" stroke=\"#232b36\"/>"
+                 f"<text x=\"4\" y=\"{_y(gv) + 4:.1f}\" font-size=\"11\" fill=\"#9aa7b4\">{gv:.0%}</text>")
+    be_y = _y(0.524)
+    daily_pts = " ".join(f"{_x(i):.1f},{_y(v):.1f}" for i, (_, v, _, _) in enumerate(daily))
+    roll_pts = " ".join(f"{_x(i):.1f},{_y(v):.1f}" for i, v in enumerate(rolling))
+    dots = ""
+    for i, (d, v, cnt, wins) in enumerate(daily):
+        dots += (f"<circle cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" r=\"4\" fill=\"#6ea8fe\">"
+                 f"<title>{_fmt_date(d)}: {v:.1%}, {wins} of {cnt} games</title></circle>")
+    mid = n // 2
+    xlabels = ""
+    for i in (0, mid, n - 1):
+        anchor = "start" if i == 0 else "end" if i == n - 1 else "middle"
+        xlabels += (f"<text x=\"{_x(i):.1f}\" y=\"{y1 + 16:.1f}\" font-size=\"11\" fill=\"#9aa7b4\" text-anchor=\"{anchor}\">{_fmt_date(days[i])}</text>")
+    svg = ("<svg viewBox=\"0 0 600 240\" role=\"img\" aria-label=\"Over/under leans correct by day, with a 7-day rolling average and the 52.4 percent breakeven line\">"
+           + grid
+           + f"<line x1=\"{x0:.1f}\" y1=\"{be_y:.1f}\" x2=\"{x1:.1f}\" y2=\"{be_y:.1f}\" stroke=\"#ff6b5e\" stroke-dasharray=\"5 4\"/>"
+           + f"<text x=\"{x1:.1f}\" y=\"{be_y - 5:.1f}\" font-size=\"11\" fill=\"#ff6b5e\" text-anchor=\"end\">Breakeven 52.4%</text>"
+           + f"<polyline points=\"{daily_pts}\" fill=\"none\" stroke=\"#6ea8fe\" stroke-width=\"1.5\" opacity=\"0.6\"/>"
+           + f"<polyline points=\"{roll_pts}\" fill=\"none\" stroke=\"#2fd673\" stroke-width=\"2.5\"/>"
+           + dots + xlabels + "</svg>")
+    lo = min(v for _, v, _, _ in daily); hi = max(v for _, v, _, _ in daily)
+    last_start = (datetime.strptime(days[-1], "%Y%m%d") - timedelta(days=6)).strftime("%Y%m%d")
+    last_window = [r for r in ou if last_start <= r["game_date"] <= days[-1]]
+    last_wins = sum(int(r["effective_ou_cover"]) for r in last_window)
+    legend = ("<div style=\"display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:#9aa7b4;margin:2px 0 8px\">"
+              "<span><span style=\"display:inline-block;width:10px;height:10px;border-radius:50%;background:#6ea8fe;margin-right:5px\"></span>Each day</span>"
+              "<span><span style=\"display:inline-block;width:18px;height:3px;background:#2fd673;vertical-align:middle;margin-right:5px\"></span>Trailing 7-day average</span>"
+              "<span><span style=\"display:inline-block;width:18px;border-top:2px dashed #ff6b5e;vertical-align:middle;margin-right:5px\"></span>Breakeven 52.4%</span></div>")
+    return ("<div class=\"daily-chart\"><h3>OU leans by day</h3>" + legend + svg
+            + "<p class=\"note\">Blue dots are each day, with the number of games in the tooltip. "
+              "The green line is the trailing 7-day average, the same measure as the OU last 7 days card. "
+              "The dashed line is breakeven at 52.4%. "
+            + f"Latest 7-day rolling: {rolling[-1]:.1%} ({last_wins} of {len(last_window)} games). "
+            + f"Daily range: {lo:.1%} to {hi:.1%}.</p></div>")
 
 
 def _ou_scoreboard_html():
@@ -1941,7 +1966,7 @@ def _ou_scoreboard_html():
             "49.8% overall and 52.0% at gap 7+, so no proven "
             "over/under edge yet. One day is a tiny sample, "
             "not a finding.</p>")
-    return head + cards + note
+    return head + cards + note + _daily_ou_chart_html(ou)
 
 
 def _signal_scoreboard_html():
