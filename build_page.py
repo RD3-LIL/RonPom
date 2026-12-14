@@ -4072,14 +4072,16 @@ def _nav_html(prefix=""):
     it is deliberately not in this list. Paper Portfolio was
     hidden Dec 5, 2026 (Ron: keep tracking it, remove it from
     the page for now); it is still built locally, just not
-    linked here."""
+    linked here. Shot Profiles was removed Dec 11, 2026 (Ron:
+    remove the page for now until we figure it out); the
+    builder and mined data stay, the page and links are gone
+    until the refresh workflow is fixed."""
     links = [("index.html", "Home"),
              ("ratings.html", "Ratings"),
              ("players.html", "Players"),
              ("predictions.html", "Predictions"),
              ("distributions.html", "Distributions"),
              ("3season.html", "3-Season"),
-             ("shot-profiles.html", "Shot Profiles"),
              ("history.html", "History"),
              ("how-to-read.html", "How to read")]
     return ('<nav class="topnav">' + "".join(
@@ -5698,8 +5700,8 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     <p><strong>Getting around</strong>: the bar at the top links to
     Ratings (the 2026-27 table), Players (player leaders and every
     player with a profile), Predictions (spreads and matchup detail),
-    History (past seasons), and How to read, plus Distributions,
-    3-Season, and Shot Profiles. Conference tabs
+    History (past seasons), and How to read, plus Distributions
+    and 3-Season. Conference tabs
     above the ratings table filter to one conference; the filter box
     searches team names. Click a team name anywhere to open that
     team's own page, with its ratings, game log, roster, and
@@ -5968,8 +5970,8 @@ def main():
          "How every D1 player is spread across each stat."),
         ("3season.html", "3-Season",
          "Best single-season teams of the past 3 years, by Net."),
-        ("shot-profiles.html", "Shot Profiles",
-         "Shot quality and shot selection, best to worst."),
+        # Shot Profiles card removed Dec 11, 2026 (Ron: remove
+        # the page for now until we figure it out).
         ("history.html", "History",
          "2025-26 and 2024-25 team ratings and player leaders."),
         ("how-to-read.html", "How to read",

@@ -183,7 +183,6 @@ repo = Path(os.environ["REPO_DIR"])
 ordered = ["index.html", "ratings.html", "players.html",
            "predictions.html", "paper-portfolio.html", "history.html", "how-to-read.html",
            "distributions.html", "3season.html",
-           "shot-profiles.html",
            "data/shot_charts_2026_27.json",
            "data/torvik_2026_27.json", "data/torvik_spread_log.csv",
            "data/players_2026_27.csv", "data/ratings_2026_27.csv",
@@ -389,7 +388,6 @@ _push_git() {
   git config user.email "github-actions@github.com"
   git add index.html ratings.html players.html predictions.html \
     paper-portfolio.html history.html how-to-read.html distributions.html 3season.html \
-    shot-profiles.html \
     data/ratings_2026_27.csv data/players_2026_27.csv \
     data/players_2025_26.csv data/players_2024_25.csv \
     data/sharp_2026_27.json data/sharp_2026_27.csv \
@@ -789,20 +787,22 @@ python3 build_distributions.py || exit 1
 # after write_ratings.py rebuilds 2026-27. It is in the push
 # manifest via _plan_batches (3season.html, index + data batch).
 python3 build_3season.py || exit 1
-# Shot profiles: reads the mined shot files on disk (through Nov 28
-# until mining is re-run), rebuilds shot-profiles.html and the
-# per-team shot chart JSON. Both are in the push manifest above.
-# In the git (Actions) path the mined data (772 MB) is not on the
-# runner, so the step is skipped when the mined files are absent
-# and the existing shot-profiles.html + shot_charts JSON from the
-# repo are kept; the step is static until mining is re-run, so
-# skipping it loses nothing. A missing mined dir must not fail
-# the day. In the Muse path the files are local, so it always runs.
-if [ "$PUSH_GIT" -eq 1 ] && [ ! -f data/mined/shots_2026_27.jsonl ]; then
-  echo "no data/mined/ on this machine, skipping build_shot_profiles.py (keeping existing shot-profiles.html)"
-else
-  python3 build_shot_profiles.py || exit 1
-fi
+# Shot profiles: REMOVED Dec 11, 2026 (Ron: remove the page for
+# now until we figure it out). The refresh workflow failed three
+# straight runs on the cache restore (data/raw/summary missing),
+# leaving the live page stuck through Dec 2. The page and its
+# links are gone; build_shot_profiles.py, the mined data, and
+# data/shot_charts_2026_27.json stay for the eventual fix. To
+# bring it back: restore the build step below, re-add
+# shot-profiles.html to _plan_batches and _push_git, restore the
+# nav/hub links, and fix the workflow to fetch raw summaries
+# itself instead of trusting the cache.
+# if [ "$PUSH_GIT" -eq 1 ] && [ ! -f data/mined/shots_2026_27.jsonl ]; then
+#   echo "no data/mined/ on this machine, skipping build_shot_profiles.py"
+# else
+#   python3 build_shot_profiles.py || exit 1
+# fi
+echo "shot profiles page removed Dec 11, 2026, skipping build_shot_profiles.py"
 
 # Dec 9, 2026, Ron: auto-check after every build, before any
 # push. validate_predictions.py recomputes predictions.html

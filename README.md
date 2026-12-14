@@ -9,8 +9,9 @@ SOS, NCSOS) with Bart Torvik's T-Rank shown for comparison,
 player leaders and profiles (RPR, ORtg, SHARP), predictions for
 the next 3 days with the model spread next to the market line,
 Pinnacle, and Torvik's implied spread, plus the good and bad
-betting data for each pick, distributions, 3-season best teams, shot
-profiles, and past seasons. Torvik, market, Pinnacle, and
+betting data for each pick, distributions, 3-season best teams,
+and past seasons. (Shot Profiles was removed Dec 11, 2026 until
+its refresh workflow is fixed.) Torvik, market, Pinnacle, and
 betting data are display only. They never feed the ratings or
 the picks, and the model has no proven betting edge yet
 (51.4% against the spread on 1,711 scored games through

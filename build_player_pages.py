@@ -439,7 +439,6 @@ NAV = ('<nav class="topnav">'
        '<a href="../predictions.html">Predictions</a>'
        '<a href="../distributions.html">Distributions</a>'
        '<a href="../3season.html">3-Season</a>'
-       '<a href="../shot-profiles.html">Shot Profiles</a>'
        '<a href="../history.html">History</a>'
        '<a href="../how-to-read.html">How to read</a></nav>')
 
