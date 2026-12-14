@@ -530,9 +530,10 @@ class Validator:
 
         cards = {}
         for m in re.finditer(
-                r'<div class="stat-card"><div class="stat-label">'
+                r'<(?:div|details) class="stat-card">'
+                r'(?:<summary>)?<div class="stat-label">'
                 r'([^<]+)</div><div class="stat-value">([^<]+)</div>'
-                r'<div class="stat-sub">([^<]+)</div></div>',
+                r'<div class="stat-sub">([^<]+)</div>',
                 self.html):
             cards[m.group(1).strip()] = (m.group(2).strip(),
                                           m.group(3).strip())
@@ -643,9 +644,10 @@ class Validator:
             return
         cards = {}
         for m in re.finditer(
-                r'<div class="stat-card"><div class="stat-label">'
+                r'<(?:div|details) class="stat-card">'
+                r'(?:<summary>)?<div class="stat-label">'
                 r'([^<]+)</div><div class="stat-value">([^<]+)</div>'
-                r'<div class="stat-sub">([^<]+)</div></div>',
+                r'<div class="stat-sub">([^<]+)</div>',
                 self.html):
             cards[m.group(1).strip()] = (m.group(2).strip(),
                                           m.group(3).strip())
@@ -749,9 +751,10 @@ class Validator:
                 if path.exists() else [])
         cards = {}
         for m in re.finditer(
-                r'<div class="stat-card"><div class="stat-label">'
+                r'<(?:div|details) class="stat-card">'
+                r'(?:<summary>)?<div class="stat-label">'
                 r'([^<]+)</div><div class="stat-value">([^<]+)</div>'
-                r'<div class="stat-sub">([^<]+)</div></div>',
+                r'<div class="stat-sub">([^<]+)</div>',
                 self.html):
             cards[m.group(1).strip()] = (m.group(2).strip(),
                                           m.group(3).strip())

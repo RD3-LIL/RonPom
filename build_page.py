@@ -1981,7 +1981,7 @@ def _signal_scoreboard_html():
     is rebuilt daily by track_signals.py."""
     path = DATA / "signal_scores.csv"
     rows = read_csv(path) if path.exists() else []
-    head = "<h3>Betting signals</h3>"
+    head = "<h3>Betting signals</h3><p class=\"note\">Tap a signal for the plain-English version.</p>"
     note = ("<p class=\"note\">Six rules locked Dec 14, "
             "2026, tracked forward from that day. Sharp gap "
             "means money% and bets% disagree by 10+ points "
@@ -1995,6 +1995,14 @@ def _signal_scoreboard_html():
             "suggested these rules is shown separately and "
             "does not count. Judge at a few hundred forward "
             "games, not daily. Breakeven is 52.4%.</p>")
+    explain = {
+        "sharp_spread": "Money % is 10+ points higher than bet % on one team. Bigger bets on that side, follow it against the spread.",
+        "sharp_total": "Same money vs bet gap on the over/under. Follow the money side.",
+        "fade_public_total": "70%+ of bets on one side of the total. Bet the other side.",
+        "sharp_model_agree": "Sharp spread gap pointing the same way as our model's pick. Two reads agreeing.",
+        "move_with_public": "The spread moved toward the side most people are betting.",
+        "ml_sharp": "Money % vs bet % gap of 10+ in moneyline bets. Graded on that team covering the spread.",
+    }
     def _card(label, key):
         fwd = [int(r[key]) for r in rows
                if r.get("phase") == "forward"
@@ -2012,10 +2020,13 @@ def _signal_scoreboard_html():
         else:
             value = "-"
             sub = "Forward tracking starts Dec 14. " + disc_txt
-        return ("<div class=\"stat-card\"><div "
+        return ("<details class=\"stat-card\"><summary>"
+                "<div "
                 f"class=\"stat-label\">{label}</div><div "
                 f"class=\"stat-value\">{value}</div><div "
-                f"class=\"stat-sub\">{sub}</div></div>")
+                f"class=\"stat-sub\">{sub}</div></summary>"
+                f"<p class=\"note\">{explain[key]}</p>"
+                "</details>")
     cards = ("<div class=\"stat-cards\">"
              + _card("Sharp spread gap 10+", "sharp_spread")
              + _card("Sharp total gap 10+", "sharp_total")
