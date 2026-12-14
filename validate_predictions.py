@@ -629,6 +629,112 @@ class Validator:
                 self.fail(f"banner: Over/under leans sub is "
                           f"'{card[1]}', recomputed '{exp_sub}'")
 
+    def check_ou_scoreboard(self):
+        """Over/under scoreboard cards (Dec 14, 2026):
+        recompute All OU leans, OU last 7 days, OU yesterday,
+        OU gap 3+/7+, and Model total error from
+        effective_ou_cover rows in the scores file. Empty
+        state must show the tracking-starts note and no
+        scoreboard cards."""
+        ou = [r for r in self.scores
+              if r.get("effective_ou_cover") not in (None, "")]
+        if "Over/under scoreboard" not in self.html:
+            self.fail("ou scoreboard: section heading missing")
+            return
+        cards = {}
+        for m in re.finditer(
+                r'<div class="stat-card"><div class="stat-label">'
+                r'([^<]+)</div><div class="stat-value">([^<]+)</div>'
+                r'<div class="stat-sub">([^<]+)</div></div>',
+                self.html):
+            cards[m.group(1).strip()] = (m.group(2).strip(),
+                                          m.group(3).strip())
+        if not ou:
+            if "Tracking starts Dec 14, 2026. Every scored " \
+                    "game logs" not in self.html:
+                self.fail("ou scoreboard: empty-state note "
+                          "missing")
+            for label in ("All OU leans", "OU last 7 days",
+                          "OU gap 3+", "OU gap 7+",
+                          "Model total error"):
+                if label in cards:
+                    self.fail(f"ou scoreboard: {label} card "
+                              f"shown with no scored totals")
+            return
+        # Latest complete day, same rule as the banner: at
+        # least 2 days old, or 90% of predicted games scored.
+        counts = {}
+        for r in ou:
+            counts[r["game_date"]] = counts.get(r["game_date"], 0) + 1
+        today_dt = datetime.strptime(self.today, "%Y%m%d")
+        complete = []
+        for d in sorted(counts, reverse=True):
+            if d >= self.today:
+                continue
+            if (today_dt - datetime.strptime(d, "%Y%m%d")).days >= 2:
+                complete.append(d)
+                continue
+            pred = self.pred_counts.get(d, 0)
+            if pred == 0 or counts[d] >= 0.9 * pred:
+                complete.append(d)
+        past = [d for d in complete if d < self.today]
+        all_dates = {r["game_date"] for r in ou}
+        past_all = [d for d in all_dates if d < self.today]
+        latest = (max(past) if past else
+                  max(past_all) if past_all
+                  else max(all_dates))
+        start_ds = (datetime.strptime(latest, "%Y%m%d")
+                    - timedelta(days=6)).strftime("%Y%m%d")
+        def _exp(label, sub_rows, suffix):
+            card = cards.get(label)
+            if card is None:
+                self.fail(f"ou scoreboard: {label} card missing")
+                return
+            if not sub_rows:
+                if card != ("-", "No games yet"):
+                    self.fail(f"ou scoreboard: {label} is "
+                              f"{card}, recomputed no games")
+                return
+            wins = sum(int(r["effective_ou_cover"])
+                       for r in sub_rows)
+            exp = (f"{wins / len(sub_rows):.1%}",
+                   f"{wins} of {len(sub_rows)} {suffix}")
+            if card != exp:
+                self.fail(f"ou scoreboard: {label} is {card}, "
+                          f"recomputed {exp}")
+        _exp("All OU leans", ou, "games with a total")
+        _exp("OU last 7 days",
+             [r for r in ou
+              if start_ds <= r["game_date"] <= latest],
+             f"games, {fmt_date(start_ds)}-{fmt_date(latest)}")
+        _exp(f"OU yesterday, {fmt_date(latest)}",
+             [r for r in ou if r["game_date"] == latest],
+             "games with a total")
+        for t in (3, 7):
+            _exp(f"OU gap {t}+",
+                 [r for r in ou
+                  if r.get("effective_total_gap") not in (None, "")
+                  and abs(float(r["effective_total_gap"])) >= t],
+                 f"games, model {t}+ from market")
+        mae = [float(r["total_abs_err"]) for r in ou
+               if r.get("total_abs_err") not in (None, "")]
+        mmae = [float(r["market_total_abs_err"]) for r in ou
+                if r.get("market_total_abs_err") not in (None, "")]
+        card = cards.get("Model total error")
+        if card is None:
+            self.fail("ou scoreboard: Model total error card "
+                      "missing")
+        elif mae and mmae:
+            exp = (f"{sum(mae)/len(mae):.1f}",
+                   f"Market {sum(mmae)/len(mmae):.1f} on the "
+                   f"same {len(mmae)} games")
+            if card != exp:
+                self.fail(f"ou scoreboard: Model total error "
+                          f"is {card}, recomputed {exp}")
+        elif card != ("-", "No games yet"):
+            self.fail(f"ou scoreboard: Model total error is "
+                      f"{card}, recomputed no games")
+
     def check_freshness(self):
         m = re.search(
             r"Ratings through ([A-Z][a-z]{2}) (\d+) games, built "
@@ -1215,6 +1321,7 @@ class Validator:
     def run(self):
         self.load()
         self.check_banner()
+        self.check_ou_scoreboard()
         self.check_freshness()
         self.check_panels()
         self.check_torvik_card()

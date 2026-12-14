@@ -1722,6 +1722,27 @@ def _daily_spread_chart_html():
              and start_ds <= r["game_date"] <= d]
         rolling.append(
             sum(int(_cover(r)) for r in w) / len(w))
+    # Over/under trailing 7-day line on the same chart
+    # (Dec 14, 2026, Ron: OU can simply be another colored
+    # line on the chart we already have). Orange, plotted
+    # only on complete OU days, which start Dec 14, 2026,
+    # so the line appears once two scored OU days exist.
+    ou = [r for r in rows
+          if r.get("effective_ou_cover") not in (None, "")]
+    ou_complete = _complete_scored_dates(ou, TODAY_STR) if ou else set()
+    ou_rolling = {}
+    for d in days:
+        if d not in ou_complete:
+            continue
+        end_dt = datetime.strptime(d, "%Y%m%d")
+        start_ds = (end_dt - timedelta(days=6)).strftime("%Y%m%d")
+        w = [r for r in ou
+             if r["game_date"] in ou_complete
+             and start_ds <= r["game_date"] <= d]
+        if w:
+            ou_rolling[d] = (
+                sum(int(r["effective_ou_cover"]) for r in w)
+                / len(w), len(w))
     n = len(days)
     x0, x1, y0, y1 = 46.0, 592.0, 14.0, 212.0
     ymax = 0.80
@@ -1745,6 +1766,24 @@ def _daily_spread_chart_html():
                          for i, (_, v, _, _) in enumerate(daily))
     roll_pts = " ".join(f"{_x(i):.1f},{_y(v):.1f}"
                         for i, v in enumerate(rolling))
+    ou_pts = " ".join(
+        f"{_x(i):.1f},{_y(ou_rolling[d][0]):.1f}"
+        for i, d in enumerate(days) if d in ou_rolling)
+    ou_line = ""
+    ou_dots = ""
+    if len(ou_rolling) >= 2:
+        ou_line = (f"<polyline points=\"{ou_pts}\" fill=\"none\" "
+                   "stroke=\"#f5a623\" stroke-width=\"2.5\"/>")
+        for i, d in enumerate(days):
+            if d in ou_rolling:
+                v, cnt = ou_rolling[d]
+                ou_dots += (
+                    f"<circle cx=\"{_x(i):.1f}\" "
+                    f"cy=\"{_y(v):.1f}\" r=\"3.5\" "
+                    "fill=\"#f5a623\">"
+                    f"<title>OU {_fmt_date(d)}: {v:.1%} "
+                    f"trailing 7 days, {cnt} games</title>"
+                    "</circle>")
     dots = ""
     for i, (d, v, cnt, wins) in enumerate(daily):
         dots += (f"<circle cx=\"{_x(i):.1f}\" cy=\"{_y(v):.1f}\" "
@@ -1776,7 +1815,7 @@ def _daily_spread_chart_html():
         "stroke=\"#6ea8fe\" stroke-width=\"1.5\" opacity=\"0.6\"/>"
         f"<polyline points=\"{roll_pts}\" fill=\"none\" "
         "stroke=\"#2fd673\" stroke-width=\"2.5\"/>"
-        + dots + xlabels + "</svg>")
+        + ou_line + dots + ou_dots + xlabels + "</svg>")
     lo = min(v for _, v, _, _ in daily)
     hi = max(v for _, v, _, _ in daily)
     last_start = (datetime.strptime(days[-1], "%Y%m%d")
@@ -1796,6 +1835,10 @@ def _daily_spread_chart_html():
         "<span><span style=\"display:inline-block;width:18px;"
         "border-top:2px dashed #ff6b5e;vertical-align:middle;"
         "margin-right:5px\"></span>Breakeven 52.4%</span>"
+        "<span><span style=\"display:inline-block;width:18px;"
+        "height:3px;background:#f5a623;vertical-align:middle;"
+        "margin-right:5px\"></span>OU leans, trailing 7-day"
+        "</span>"
         "</div>")
     return (
         "<div class=\"daily-chart\"><h3>Spread picks by day</h3>"
@@ -1806,7 +1849,99 @@ def _daily_spread_chart_html():
         "7 days card. The dashed line is breakeven at 52.4%. "
         f"Latest 7-day rolling: {rolling[-1]:.1%} "
         f"({last_wins} of {len(last_window)} games). "
-        f"Daily range: {lo:.1%} to {hi:.1%}.</p></div>")
+        f"Daily range: {lo:.1%} to {hi:.1%}. "
+        + (f"Orange line is over/under leans, trailing "
+           f"7-day, latest "
+           f"{ou_rolling[sorted(ou_rolling)[-1]][0]:.1%} "
+           f"on {ou_rolling[sorted(ou_rolling)[-1]][1]} "
+           f"games, tracked from Dec 14, 2026."
+           if len(ou_rolling) >= 2 else
+           "Orange over/under line starts once two scored "
+           "OU days exist, tracked from Dec 14, 2026.")
+        + "</p></div>")
+
+
+def _ou_scoreboard_html():
+    """Over/under scoreboard (Dec 14, 2026, Ron: same
+    scoreboard as the spread). All leans, last 7 days,
+    yesterday, gap thresholds, and model vs market total
+    error, from effective_ou_cover in the scores file:
+    morning ESPN market total when captured, pickcenter
+    close total when not. Forward-only from Dec 14, 2026,
+    the first forecasts carrying a model total. Daily chart
+    mirrors Spread picks by day once two scored days exist.
+    """
+    rows = read_csv(SCORES_CSV) if SCORES_CSV.exists() else []
+    ou = [r for r in rows
+          if r.get("effective_ou_cover") not in (None, "")]
+    head = "<h3>Over/under scoreboard</h3>"
+    if not ou:
+        return (head + "<p class=\"note\">Tracking starts "
+                "Dec 14, 2026. Every scored game logs our model "
+                "total against the market total, morning ESPN "
+                "total when captured, DraftKings close total "
+                "when not, the same way the spread record "
+                "works. First results land after today's games "
+                "finish. Last season's walk-forward test covered "
+                "49.8% overall, below the 52.4% breakeven, so "
+                "this is a log being built, not a proven "
+                "edge.</p>")
+    def _card(label, value, sub):
+        return ("<div class=\"stat-card\"><div class=\"stat-label\">"
+                f"{label}</div><div class=\"stat-value\">{value}"
+                f"</div><div class=\"stat-sub\">{sub}</div></div>")
+    def _rate_card(label, sub_rows, sub_suffix):
+        if not sub_rows:
+            return _card(label, "-", "No games yet")
+        wins = sum(int(r["effective_ou_cover"]) for r in sub_rows)
+        return _card(label, f"{wins / len(sub_rows):.1%}",
+                     f"{wins} of {len(sub_rows)} {sub_suffix}")
+    latest = _latest_complete_day(ou, TODAY_STR)
+    end_dt = datetime.strptime(latest, "%Y%m%d")
+    start_ds = (end_dt - timedelta(days=6)).strftime("%Y%m%d")
+    recent = [r for r in ou if start_ds <= r["game_date"] <= latest]
+    yesterday = [r for r in ou if r["game_date"] == latest]
+    gap3 = [r for r in ou
+            if r.get("effective_total_gap") not in (None, "")
+            and abs(float(r["effective_total_gap"])) >= 3]
+    gap7 = [r for r in ou
+            if r.get("effective_total_gap") not in (None, "")
+            and abs(float(r["effective_total_gap"])) >= 7]
+    mae = [float(r["total_abs_err"]) for r in ou
+           if r.get("total_abs_err") not in (None, "")]
+    mmae = [float(r["market_total_abs_err"]) for r in ou
+            if r.get("market_total_abs_err") not in (None, "")]
+    if mae and mmae:
+        mae_card = _card(
+            "Model total error", f"{sum(mae)/len(mae):.1f}",
+            f"Market {sum(mmae)/len(mmae):.1f} on the same "
+            f"{len(mmae)} games")
+    else:
+        mae_card = _card("Model total error", "-", "No games yet")
+    cards = ("<div class=\"stat-cards\">"
+             + _rate_card("All OU leans", ou,
+                          "games with a total")
+             + _rate_card("OU last 7 days", recent,
+                          f"games, {_fmt_date(start_ds)}-"
+                          f"{_fmt_date(latest)}")
+             + _rate_card(f"OU yesterday, {_fmt_date(latest)}",
+                          yesterday, "games with a total")
+             + _rate_card("OU gap 3+", gap3,
+                          "games, model 3+ from market")
+             + _rate_card("OU gap 7+", gap7,
+                          "games, model 7+ from market")
+             + mae_card + "</div>")
+    note = ("<p class=\"note\">An OU lean covers when the "
+            "final combined score lands on our side of the "
+            "market total: model total above the market means "
+            "we lean Over, below means Under. Morning ESPN "
+            "total when captured, DraftKings close total when "
+            "not, tracked forward from Dec 14, 2026. Breakeven "
+            "is 52.4%. Last season's walk-forward test covered "
+            "49.8% overall and 52.0% at gap 7+, so no proven "
+            "over/under edge yet. One day is a tiny sample, "
+            "not a finding.</p>")
+    return head + cards + note
 
 
 def _scorecard_html():
@@ -3344,6 +3479,7 @@ def predictions_section():
            "the full matchup.</p>",
            _spread_banner_html(),
            _daily_spread_chart_html(),
+           _ou_scoreboard_html(),
            "<div class=\"pred-search\">"
            "<input id=\"pred-search\" class=\"filter\" type=\"search\" "
            "placeholder=\"Search for a game or team...\" "
