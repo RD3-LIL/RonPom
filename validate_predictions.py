@@ -759,7 +759,11 @@ class Validator:
                 ("Sharp spread gap 10+", "sharp_spread"),
                 ("Sharp total gap 10+", "sharp_total"),
                 ("Fade public total 70%+",
-                 "fade_public_total")):
+                 "fade_public_total"),
+                ("Sharp + model agree", "sharp_model_agree"),
+                ("Line moves with public",
+                 "move_with_public"),
+                ("Moneyline sharp gap 10+", "ml_sharp")):
             card = cards.get(label)
             if card is None:
                 self.fail(f"signals: {label} card missing")

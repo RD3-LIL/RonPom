@@ -1971,7 +1971,7 @@ def _ou_scoreboard_html():
 
 def _signal_scoreboard_html():
     """Betting signals scoreboard (Dec 14, 2026, Ron: track
-    that). Three rules locked Dec 14, 2026 from the Dec 8-13
+    that). Six rules locked Dec 14, 2026 from the Dec 8-13
     discovery sample: sharp spread gap 10+, sharp total gap
     10+, fade 70%+ public total. Cards show the forward
     record from Dec 14 onward, discovery sample in the
@@ -2016,6 +2016,11 @@ def _signal_scoreboard_html():
              + _card("Sharp total gap 10+", "sharp_total")
              + _card("Fade public total 70%+",
                      "fade_public_total")
+             + _card("Sharp + model agree",
+                     "sharp_model_agree")
+             + _card("Line moves with public",
+                     "move_with_public")
+             + _card("Moneyline sharp gap 10+", "ml_sharp")
              + "</div>")
     return head + cards + note
 
@@ -2058,6 +2063,22 @@ def _signal_games_html(rows):
             money_s = money_o if money_o > bets_o else 100 - money_o
             tot_txt = f" {total:g}" if total else ""
             sigs.append(f"Sharp total: {side}{tot_txt} ({money_s:.0f}% money vs {bets_s:.0f}% bets)")
+        ml = splits.get("moneyline") or {}
+        ml_bets = (ml.get("bets") or {}).get("homePercent")
+        ml_money = (ml.get("money") or {}).get("homePercent")
+        if (ml_bets is not None and ml_money is not None
+                and abs(ml_money - ml_bets) >= 10):
+            side = home if ml_money > ml_bets else away
+            bets_s = ml_bets if ml_money > ml_bets else 100 - ml_bets
+            money_s = ml_money if ml_money > ml_bets else 100 - ml_money
+            sigs.append(f"Moneyline sharp: {side} ({money_s:.0f}% money vs {bets_s:.0f}% bets)")
+        edge = r.get("edge")
+        if (bets_h is not None and money_h is not None
+                and abs(money_h - bets_h) >= 10
+                and edge not in (None, "") and float(edge) != 0
+                and (money_h > bets_h) == (float(edge) > 0)):
+            side = home if money_h > bets_h else away
+            sigs.append(f"Sharp + model agree: {side}")
         if bets_o is not None and (bets_o >= 70 or bets_o <= 30):
             fade = "Under" if bets_o >= 70 else "Over"
             pub = max(bets_o, 100 - bets_o)
