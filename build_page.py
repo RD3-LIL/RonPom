@@ -1608,38 +1608,10 @@ def _spread_banner_html():
             f"<div class=\"stat-value\">{y_rate:.1%}</div>"
             f"<div class=\"stat-sub\">{y_wins} of "
             f"{len(yesterday)} games with a line</div></div>")
-    # Over/under record card (Dec 14, 2026, Ron: track our
-    # total against the market like the spread). Effective OU
-    # cover from the scores file: morning ESPN market total
-    # when captured, pickcenter close total when not. Only
-    # forecasts from Dec 14, 2026 carry a model total, so the
-    # record is forward-only and starts empty.
-    ou_rows = [r for r in rows
-               if r.get("effective_ou_cover") not in (None, "")]
-    if ou_rows:
-        ou_wins = sum(int(r["effective_ou_cover"]) for r in ou_rows)
-        ou_rate = ou_wins / len(ou_rows)
-        _mae = [float(r["total_abs_err"]) for r in ou_rows
-                if r.get("total_abs_err") not in (None, "")]
-        _mmae = [float(r["market_total_abs_err"]) for r in ou_rows
-                 if r.get("market_total_abs_err") not in (None, "")]
-        mae_txt = ""
-        if _mae and _mmae:
-            mae_txt = (f", total error {sum(_mae)/len(_mae):.1f} "
-                       f"vs market {sum(_mmae)/len(_mmae):.1f}")
-        ou_card = (
-            "<div class=\"stat-card\"><div class=\"stat-label\">"
-            "Over/under leans</div>"
-            f"<div class=\"stat-value\">{ou_rate:.1%}</div>"
-            f"<div class=\"stat-sub\">{ou_wins} of "
-            f"{len(ou_rows)} games with a total{mae_txt}</div></div>")
-    else:
-        ou_card = (
-            "<div class=\"stat-card\"><div class=\"stat-label\">"
-            "Over/under leans</div>"
-            "<div class=\"stat-value\">-</div>"
-            "<div class=\"stat-sub\">Tracking starts Dec 14, "
-            "2026, no scored totals yet</div></div>")
+    # Dec 15, 2026, Ron: no over/under card in this
+    # section. This banner is spread only, every game
+    # with a line; OU lives in its own scoreboard
+    # below.
     return (
         "<div class=\"stat-cards\">"
         "<div class=\"stat-card\"><div class=\"stat-label\">"
@@ -1647,7 +1619,7 @@ def _spread_banner_html():
         f"<div class=\"stat-value\">{all_rate:.1%}</div>"
         f"<div class=\"stat-sub\">{all_wins} of {len(all_spread)} "
         "games with a line</div></div>"
-        + recent_card + yesterday_card + ou_card +
+        + recent_card + yesterday_card +
         "</div>"
         "<p class=\"note\">All spread picks means the "
         "final score landed on our side of the Vegas line, "
@@ -1658,11 +1630,7 @@ def _spread_banner_html():
         f"is {sig_txt}. No proven edge yet. The last 7 days "
         "card is the same measure over a small recent sample, "
         "and the Yesterday card is just the latest day, one "
-        "day is not a finding on its own. Over/under leans "
-        "is the same measure for totals, our model total "
-        "against the ESPN market total (close total when "
-        "the morning total is missing), tracked forward "
-        "from Dec 14, 2026.</p>"
+        "day is not a finding on its own.</p>"
            + _torvik_tracking_html())
 
 
@@ -1888,9 +1856,10 @@ def _daily_ou_chart_html(ou):
 
 def _ou_scoreboard_html():
     """Over/under scoreboard (Dec 14, 2026, Ron: same
-    scoreboard as the spread). All leans, last 7 days,
-    yesterday, gap thresholds, and model vs market total
-    error, from effective_ou_cover in the scores file:
+    scoreboard as the spread; Dec 15, 2026, Ron: just
+    overall, last 7 days, and yesterday, the gap and
+    total-error cards are gone). From effective_ou_cover
+    in the scores file:
     morning ESPN market total when captured, pickcenter
     close total when not. Forward-only from Dec 14, 2026,
     the first forecasts carrying a model total. Daily chart
@@ -1926,23 +1895,6 @@ def _ou_scoreboard_html():
     start_ds = (end_dt - timedelta(days=6)).strftime("%Y%m%d")
     recent = [r for r in ou if start_ds <= r["game_date"] <= latest]
     yesterday = [r for r in ou if r["game_date"] == latest]
-    gap3 = [r for r in ou
-            if r.get("effective_total_gap") not in (None, "")
-            and abs(float(r["effective_total_gap"])) >= 3]
-    gap7 = [r for r in ou
-            if r.get("effective_total_gap") not in (None, "")
-            and abs(float(r["effective_total_gap"])) >= 7]
-    mae = [float(r["total_abs_err"]) for r in ou
-           if r.get("total_abs_err") not in (None, "")]
-    mmae = [float(r["market_total_abs_err"]) for r in ou
-            if r.get("market_total_abs_err") not in (None, "")]
-    if mae and mmae:
-        mae_card = _card(
-            "Model total error", f"{sum(mae)/len(mae):.1f}",
-            f"Market {sum(mmae)/len(mmae):.1f} on the same "
-            f"{len(mmae)} games")
-    else:
-        mae_card = _card("Model total error", "-", "No games yet")
     cards = ("<div class=\"stat-cards\">"
              + _rate_card("All OU leans", ou,
                           "games with a total")
@@ -1951,11 +1903,7 @@ def _ou_scoreboard_html():
                           f"{_fmt_date(latest)}")
              + _rate_card(f"OU yesterday, {_fmt_date(latest)}",
                           yesterday, "games with a total")
-             + _rate_card("OU gap 3+", gap3,
-                          "games, model 3+ from market")
-             + _rate_card("OU gap 7+", gap7,
-                          "games, model 7+ from market")
-             + mae_card + "</div>")
+             + "</div>")
     note = ("<p class=\"note\">An OU lean covers when the "
             "final combined score lands on our side of the "
             "market total: model total above the market means "
@@ -1963,7 +1911,7 @@ def _ou_scoreboard_html():
             "total when captured, DraftKings close total when "
             "not, tracked forward from Dec 14, 2026. Breakeven "
             "is 52.4%. Last season's walk-forward test covered "
-            "49.8% overall and 52.0% at gap 7+, so no proven "
+            "49.8% overall, so no proven "
             "over/under edge yet. One day is a tiny sample, "
             "not a finding.</p>")
     return head + cards + note + _daily_ou_chart_html(ou)

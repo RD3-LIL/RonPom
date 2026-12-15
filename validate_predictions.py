@@ -588,53 +588,20 @@ class Validator:
         if anchor >= self.today:
             self.fail(f"banner: anchor date {anchor} is not before "
                       f"today {self.today}")
-        # Over/under leans card (Dec 14, 2026): effective OU
-        # cover from the scores file, forward-only from the
-        # first forecasts carrying a model total.
-        ou_rows = [r for r in self.scores
-                   if r.get("effective_ou_cover") not in (None, "")]
-        card = cards.get("Over/under leans")
-        if card is None:
-            self.fail("banner: 'Over/under leans' card missing")
-        elif not ou_rows:
-            if card[0] != "-":
-                self.fail(f"banner: Over/under leans shows "
-                          f"{card[0]}, recomputed no scored "
-                          f"totals yet")
-            exp_sub = ("Tracking starts Dec 14, 2026, no scored "
-                       "totals yet")
-            if card[1] != exp_sub:
-                self.fail(f"banner: Over/under leans sub is "
-                          f"'{card[1]}', recomputed '{exp_sub}'")
-        else:
-            ou_wins = sum(int(r["effective_ou_cover"])
-                          for r in ou_rows)
-            exp_rate = f"{ou_wins / len(ou_rows):.1%}"
-            if card[0] != exp_rate:
-                self.fail(f"banner: Over/under leans rate is "
-                          f"{card[0]}, recomputed {exp_rate}")
-            mae = [float(r["total_abs_err"]) for r in ou_rows
-                   if r.get("total_abs_err") not in (None, "")]
-            mmae = [float(r["market_total_abs_err"])
-                    for r in ou_rows
-                    if r.get("market_total_abs_err")
-                    not in (None, "")]
-            mae_txt = ""
-            if mae and mmae:
-                mae_txt = (f", total error "
-                           f"{sum(mae)/len(mae):.1f} vs market "
-                           f"{sum(mmae)/len(mmae):.1f}")
-            exp_sub = (f"{ou_wins} of {len(ou_rows)} games "
-                       f"with a total{mae_txt}")
-            if card[1] != exp_sub:
-                self.fail(f"banner: Over/under leans sub is "
-                          f"'{card[1]}', recomputed '{exp_sub}'")
+        # Dec 15, 2026, Ron: the banner is spread only.
+        # The over/under card that sat here Dec 14 is
+        # gone; OU record lives in its own scoreboard.
+        if "Over/under leans" in cards:
+            self.fail("banner: 'Over/under leans' card "
+                      "shown, banner is spread only")
 
     def check_ou_scoreboard(self):
-        """Over/under scoreboard cards (Dec 14, 2026):
-        recompute All OU leans, OU last 7 days, OU yesterday,
-        OU gap 3+/7+, and Model total error from
-        effective_ou_cover rows in the scores file. Empty
+        """Over/under scoreboard cards (Dec 14, 2026;
+        Dec 15, 2026, Ron: overall, last 7 days, and
+        yesterday only, gap and total-error cards removed):
+        recompute those three from effective_ou_cover rows
+        in the scores file, and fail if a removed card
+        reappears. Empty
         state must show the tracking-starts note and no
         scoreboard cards."""
         ou = [r for r in self.scores
@@ -712,30 +679,11 @@ class Validator:
         _exp(f"OU yesterday, {fmt_date(latest)}",
              [r for r in ou if r["game_date"] == latest],
              "games with a total")
-        for t in (3, 7):
-            _exp(f"OU gap {t}+",
-                 [r for r in ou
-                  if r.get("effective_total_gap") not in (None, "")
-                  and abs(float(r["effective_total_gap"])) >= t],
-                 f"games, model {t}+ from market")
-        mae = [float(r["total_abs_err"]) for r in ou
-               if r.get("total_abs_err") not in (None, "")]
-        mmae = [float(r["market_total_abs_err"]) for r in ou
-                if r.get("market_total_abs_err") not in (None, "")]
-        card = cards.get("Model total error")
-        if card is None:
-            self.fail("ou scoreboard: Model total error card "
-                      "missing")
-        elif mae and mmae:
-            exp = (f"{sum(mae)/len(mae):.1f}",
-                   f"Market {sum(mmae)/len(mmae):.1f} on the "
-                   f"same {len(mmae)} games")
-            if card != exp:
-                self.fail(f"ou scoreboard: Model total error "
-                          f"is {card}, recomputed {exp}")
-        elif card != ("-", "No games yet"):
-            self.fail(f"ou scoreboard: Model total error is "
-                      f"{card}, recomputed no games")
+        for label in ("OU gap 3+", "OU gap 7+",
+                      "Model total error"):
+            if label in cards:
+                self.fail(f"ou scoreboard: {label} card "
+                          "shown, removed Dec 15, 2026")
 
     def check_signal_scoreboard(self):
         """Betting signals cards (Dec 14, 2026): recompute
