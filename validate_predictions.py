@@ -1293,7 +1293,27 @@ class Validator:
             self.fail(f"torvik card shows logged/scored/ats-n/"
                       f"torvik-wins/model-wins {shown}, "
                       f"recomputed {exp}")
-        else:
+        # Dec 15, 2026: the card is two boxes, Us and Torvik,
+        # big ATS % with the record under it. Check what is
+        # actually shown, not just the data attributes.
+        for label, wins in (("Us", model_wins),
+                            ("Torvik", tv_wins)):
+            box = re.search(
+                r'<div class="stat-label">' + label +
+                r'</div><div class="stat-value">([\d.]+%|-)</div>'
+                r'<div class="stat-sub">(\d+) of (\d+) '
+                r'against the spread</div>', self.html)
+            if not box:
+                self.fail(f"torvik card: {label} box missing")
+                continue
+            pct = f"{wins / ats_n:.1%}" if ats_n else "-"
+            shown_box = (box.group(1), int(box.group(2)),
+                         int(box.group(3)))
+            if shown_box != (pct, wins, ats_n):
+                self.fail(f"torvik card: {label} box shows "
+                          f"{shown_box}, recomputed "
+                          f"{(pct, wins, ats_n)}")
+        if shown == exp:
             print(f"torvik card: {exp[0]} logged, {exp[1]} scored, "
                   f"ATS us {model_wins}/{ats_n}, "
                   f"Torvik {tv_wins}/{ats_n}")

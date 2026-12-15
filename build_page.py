@@ -5080,6 +5080,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -6098,9 +6102,10 @@ def _torvik_tracking():
 
 
 def _torvik_tracking_html():
-    """Us vs Torvik card for Predictions. Forward tracking
-    only, so early on this mostly says how many games are
-    logged and that the first results are coming."""
+    """Us vs Torvik on Predictions. Dec 15, 2026, Ron: just
+    two boxes side by side, one Torvik's ATS % and one ours,
+    big % with the record under it. Margin error and winner
+    picks dropped from the card. Forward tracking only."""
     t = _torvik_tracking()
     if not t:
         return ""
@@ -6110,35 +6115,31 @@ def _torvik_tracking_html():
              f'data-torvik-ats-n="{t["ats_n"]}" '
              f'data-torvik-ats-wins="{t["tv_wins"]}" '
              f'data-model-ats-wins="{t["model_wins"]}"')
+    def _box(label, wins):
+        value = (f"{wins / t['ats_n']:.1%}"
+                 if t["ats_n"] else "-")
+        return ("<div class=\"stat-card\"><div class=\"stat-label\">"
+                f"{label}</div>"
+                f"<div class=\"stat-value\">{value}</div>"
+                f"<div class=\"stat-sub\">{wins} of {t['ats_n']} "
+                "against the spread</div></div>")
     if not t["scored"]:
-        body = (f"Tracking started {since}. {t['logged']} games "
-                f"logged pregame so far, none scored yet. First "
-                f"results land after those games finish. No "
-                f"backfill for earlier games: today's Torvik "
-                f"ratings already include those results, so "
-                f"scoring them would be cheating.")
+        note = (f"Tracking started {since}. {t['logged']} games "
+                "logged pregame so far, none scored yet. First "
+                "results land after those games finish.")
     else:
-        def _pct(w, n):
-            return f"{w}/{n} ({w / n:.1%})" if n else "-"
-        body = (
-            f"Same {t['scored']} scored games since {since}, "
-            f"same market line for both. Against the spread: "
-            f"<strong>us {_pct(t['model_wins'], t['ats_n'])}</strong>, "
-            f"<strong>Torvik {_pct(t['tv_wins'], t['ats_n'])}</strong> "
-            f"(52.4% breaks even). Margin error, lower is better: "
-            f"us {t['model_mae']:.2f} points, Torvik "
-            f"{t['tv_mae']:.2f}. Picked the winner: us "
-            f"{_pct(t['model_winner'], t['scored'])}, Torvik "
-            f"{_pct(t['tv_winner'], t['scored'])}. "
-            f"{t['logged']} games logged pregame in total. "
-            + ("Small sample, not a finding yet."
-               if t["scored"] < 100 else ""))
-    return (f"<div class=\"stat-cards\"><div class=\"stat-card\" "
-            f"{attrs}><div class=\"stat-label\">Us vs Torvik</div>"
-            f"<p class=\"note\" style=\"margin:6px 0 0\">{body} "
-            f"Full log: <a href=\"data/torvik_spread_log.csv\">"
-            f"torvik_spread_log.csv</a>.</p></div></div>")
-
+        note = (f"Same {t['scored']} scored games since {since}, "
+                "same market line for both. 52.4% breaks even. "
+                + (" Small sample, not a finding yet."
+                   if t["scored"] < 100 else ""))
+    return ("<h3>Us vs Torvik</h3>"
+            f"<div class=\"torvik-cards\" {attrs}>"
+            + _box("Us", t["model_wins"])
+            + _box("Torvik", t["tv_wins"])
+            + "</div>"
+            f"<p class=\"note\">{note} Full log: "
+            "<a href=\"data/torvik_spread_log.csv\">"
+            "torvik_spread_log.csv</a>.</p>")
 
 def _torvik_gap_lines(n=7):
     """Largest ours-vs-Torvik rank gaps, as (team, our rank,
