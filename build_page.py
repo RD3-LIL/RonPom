@@ -1919,7 +1919,10 @@ def _ou_scoreboard_html():
 
 def _signal_scoreboard_html():
     """Betting signals scoreboard (Dec 14, 2026, Ron: track
-    that). Six rules locked Dec 14, 2026 from the Dec 8-13
+    that; Dec 15, 2026, Ron: cards off the page for now,
+    tracking continues, re-add the call in
+    predictions_section to bring them back).
+    Six rules locked Dec 14, 2026 from the Dec 8-13
     discovery sample: sharp spread gap 10+, sharp total gap
     10+, fade 70%+ public total, sharp + model agree,
     line moves with public, moneyline sharp gap 10+. Cards show the forward
@@ -3598,7 +3601,13 @@ def predictions_section():
            _spread_banner_html(),
            _daily_spread_chart_html(),
            _ou_scoreboard_html(),
-           _signal_scoreboard_html(),
+           # Dec 15, 2026, Ron: Betting signals cards are
+           # off the page for now (forward record started
+           # 4-11). Signal games stays, and track_signals.py
+           # keeps scoring every signal daily in
+           # data/signal_scores.csv, so the cards can come
+           # back by re-adding _signal_scoreboard_html()
+           # here if the forward record turns.
            _signal_games_html(rows),
            "<div class=\"pred-search\">"
            "<input id=\"pred-search\" class=\"filter\" type=\"search\" "

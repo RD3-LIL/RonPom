@@ -686,17 +686,16 @@ class Validator:
                           "shown, removed Dec 15, 2026")
 
     def check_signal_scoreboard(self):
-        """Betting signals cards (Dec 14, 2026): recompute
-        forward and discovery records for the three locked
-        rules from data/signal_scores.csv."""
-        if "Betting signals" not in self.html:
-            self.fail("signals: section heading missing")
-            return
+        """Betting signals (Dec 14, 2026 cards; Dec 15,
+        2026, Ron: cards off the page for now, Signal
+        games stays, track_signals.py keeps scoring in
+        data/signal_scores.csv). Fail if the cards section
+        reappears or Signal games goes missing."""
         if "Signal games" not in self.html:
             self.fail("signals: signal games heading missing")
-        path = self.data_dir / "signal_scores.csv"
-        rows = (list(csv.DictReader(open(path)))
-                if path.exists() else [])
+        if "<h3>Betting signals</h3>" in self.html:
+            self.fail("signals: Betting signals cards shown, "
+                      "removed Dec 15, 2026")
         cards = {}
         for m in re.finditer(
                 r'<(?:div|details) class="stat-card">'
@@ -706,38 +705,15 @@ class Validator:
                 self.html):
             cards[m.group(1).strip()] = (m.group(2).strip(),
                                           m.group(3).strip())
-        for label, key in (
-                ("Sharp spread gap 10+", "sharp_spread"),
-                ("Sharp total gap 10+", "sharp_total"),
-                ("Fade public total 70%+",
-                 "fade_public_total"),
-                ("Sharp + model agree", "sharp_model_agree"),
-                ("Line moves with public",
-                 "move_with_public"),
-                ("Moneyline sharp gap 10+", "ml_sharp")):
-            card = cards.get(label)
-            if card is None:
-                self.fail(f"signals: {label} card missing")
-                continue
-            fwd = [int(r[key]) for r in rows
-                   if r.get("phase") == "forward"
-                   and r.get(key) not in (None, "")]
-            disc = [int(r[key]) for r in rows
-                    if r.get("phase") == "discovery"
-                    and r.get(key) not in (None, "")]
-            disc_txt = (f"Discovery Dec 8-13: {sum(disc)} of "
-                        f"{len(disc)}" if disc else
-                        "No discovery sample")
-            if fwd:
-                exp = (f"{sum(fwd) / len(fwd):.1%}",
-                       f"{sum(fwd)} of {len(fwd)} forward. "
-                       + disc_txt)
-            else:
-                exp = ("-", "Forward tracking starts Dec 14. "
-                       + disc_txt)
-            if card != exp:
-                self.fail(f"signals: {label} is {card}, "
-                          f"recomputed {exp}")
+        for label in ("Sharp spread gap 10+",
+                      "Sharp total gap 10+",
+                      "Fade public total 70%+",
+                      "Sharp + model agree",
+                      "Line moves with public",
+                      "Moneyline sharp gap 10+"):
+            if label in cards:
+                self.fail(f"signals: {label} card shown, "
+                          "removed Dec 15, 2026")
 
     def check_freshness(self):
         m = re.search(
