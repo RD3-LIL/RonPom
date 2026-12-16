@@ -2095,7 +2095,10 @@ def _scorecard_html():
             trap_cover = (sum(int(r["trap_dog_covers"])
                               for r in covered) / len(covered))
     # Same-subset MAE: model MAE on only the games with a
-    # market line, the only fair comparison with market MAE.
+    # captured morning line, the only fair comparison with
+    # market MAE. The spread record above also uses the
+    # DraftKings close when no morning line was captured,
+    # so its game count is much larger.
     model_mae_subset = (sum(float(r["model_abs_err"])
                             for r in market_rows) / len(market_rows)
                         if market_rows else None)
@@ -2104,10 +2107,9 @@ def _scorecard_html():
     model_subset_txt = (f"{model_mae_subset:.2f} "
                         f"(n={len(market_rows)})"
                         if model_mae_subset is not None else "-")
-    # Date range and market coverage for the intro line:
-    # scored games run Nov 11 to Dec 2, 2026, with a market
-    # line on 428 of 726 (59.0%). Computed, not hard-coded,
-    # so the line stays right as the log grows.
+    # Date range and morning-line coverage for the intro
+    # line. Computed, not hard-coded, so the line stays
+    # right as the log grows.
     dates = sorted(r["game_date"] for r in rows
                    if r.get("game_date"))
     date_range_txt = ""
@@ -2115,9 +2117,11 @@ def _scorecard_html():
         date_range_txt = (f" Scored games run "
                           f"{_fmt_date(dates[0])} to "
                           f"{_fmt_date(dates[-1])}, 2026.")
-    coverage_txt = (f" A market line was on {len(market_rows)} "
-                    f"of {n} scored games "
-                    f"({len(market_rows) / n:.1%}).")
+    coverage_txt = (f" A morning line was captured for "
+                    f"{len(market_rows)} of {n} scored games "
+                    f"({len(market_rows) / n:.1%}). Games "
+                    "without one use the DraftKings close in "
+                    "the spread record when available.")
     n_trap_scored = (len([r for r in traps
                           if r.get("trap_dog_covers") != ""])
                      if traps else 0)
@@ -2168,8 +2172,8 @@ def _scorecard_html():
             f"<tr><td>Brier</td><td>How good our win chances were. Lower is better. 0 is perfect. Just guessing the usual home win rate scores about 0.23.</td><td>{brier:.4f}</td></tr>"
             f"<tr><td>Log loss</td><td>Like Brier, but it punishes us more when we are very sure and wrong. Lower is better.</td><td>{logloss:.4f}</td></tr>"
             f"<tr><td>Spread MAE, model (all scored)</td><td>On average, how many points our final score gap guess was off by.</td><td>{model_mae:.2f} (n={n})</td></tr>"
-            f"<tr><td>Spread MAE, model (games with a line only)</td><td>Same thing, but only for games where Vegas had a line, so the comparison is fair.</td><td>{model_subset_txt}</td></tr>"
-            f"<tr><td>Spread MAE, market</td><td>On average, how many points the Vegas line was off by. Lower is better.</td><td>{market_txt}</td></tr>"
+            f"<tr><td>Spread MAE, model (morning-line games only)</td><td>Same thing, but only for games where we captured the morning Vegas line, so the comparison is fair.</td><td>{model_subset_txt}</td></tr>"
+            f"<tr><td>Spread MAE, market (morning-line games only)</td><td>On average, how many points the morning Vegas line was off by. Lower is better.</td><td>{market_txt}</td></tr>"
             f"<tr><td>Trap games</td><td>How often the underdog won the bet in trap games. Very few games so far, so do not read this as proof of anything.</td><td>{trap_txt}</td></tr>"
             "</tbody></table></div>"
             + _live_calibration_html()

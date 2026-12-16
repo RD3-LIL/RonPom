@@ -628,10 +628,11 @@ def report_text(summary, n_new, rows=None, excluded=None):
                  f"{BASELINE['logloss']:.4f} |")
     lines.append(f"| Spread MAE, model (all scored) | "
                  f"{s['model_mae']:.2f} (n={s['n']}) | - |")
-    lines.append(f"| Spread MAE, model (games with a line only) | "
+    lines.append(f"| Spread MAE, model (morning-line games only) | "
                  f"{s['model_mae_market_subset']:.2f} "
                  f"(n={s['n_market']}) | - |")
-    lines.append(f"| Spread MAE, market | {s['market_mae']:.2f} "
+    lines.append(f"| Spread MAE, market (morning-line games only) | "
+                 f"{s['market_mae']:.2f} "
                  f"(n={s['n_market']}) | - |")
     lines.append("")
     gap = (s['model_mae_market_subset'] - s['market_mae']
