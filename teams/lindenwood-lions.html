@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Lindenwood Lions</h1>
 <p class="subtitle">OVC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #304 &middot; AdjO 96.0 (#334) &middot; AdjD 110.1 (#200) &middot; Net -14.1 &middot; AdjT 70.8 (#78) &middot; Luck -0.046 (#244) &middot; SOS -0.3 (#187) &middot; NCSOS -0.3 (#191) &middot; 1-7 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#304</span><span class="hero-net">Net -14.1</span><span class="hero-meta">1-7 (D1) &middot; Torvik #276 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:9%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">96.0 <span class="sub-rank">#334</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:45%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">110.1 <span class="sub-rank">#200</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:79%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.8 <span class="sub-rank">#78</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Parker Seithel (5.1 PPG, RPR 2.0)<br>Malek Archie (7.5 PPG, RPR 1.1)<br>Derek Rollins (5.2 PPG, RPR 1.0)</p><p class="hero-line">Last 5: L L L L W &middot; Best win: Northern Illinois Huskies 67-61 (#211) &middot; Worst loss: TCU Horned Frogs 59-98 (#39)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #303 &middot; AdjO 95.9 (#334) &middot; AdjD 110.0 (#198) &middot; Net -14.1 &middot; AdjT 70.9 (#75) &middot; Luck -0.046 (#244) &middot; SOS -0.2 (#187) &middot; NCSOS -0.2 (#190) &middot; 1-7 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#303</span><span class="hero-net">Net -14.1</span><span class="hero-meta">1-7 (D1) &middot; Torvik #276 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:9%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">95.9 <span class="sub-rank">#334</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:46%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">110.0 <span class="sub-rank">#198</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:80%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.9 <span class="sub-rank">#75</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Malek Archie (8.6 PPG, RPR 2.1)<br>Parker Seithel (5.3 PPG, RPR 2.0)<br>Derek Rollins (5.5 PPG, RPR 1.4)</p><p class="hero-line">Last 5: L L L L W &middot; Best win: Northern Illinois Huskies 67-61 (#211) &middot; Worst loss: TCU Horned Frogs 59-98 (#39)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="tcu-horned-frogs.html">TCU Horned Frogs</a></td><td>A</td><td>L</td><td>59-98</td></tr>
 <tr><td>11/11</td><td><a href="nebraska-cornhuskers.html">Nebraska Cornhuskers</a></td><td>A</td><td>L</td><td>60-94</td></tr>
@@ -322,21 +326,21 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Xavier Spencer</td><td>G</td><td>12</td><td>9.0</td><td>88.2</td><td>19.6</td><td>67.3</td><td>-0.3</td></tr>
-<tr><td>Shamiere Green</td><td>G</td><td>12</td><td>12.4</td><td>98.6</td><td>24.7</td><td>65.8</td><td>0.4</td></tr>
-<tr><td>Marsai Mason</td><td>F</td><td>10</td><td>10.3</td><td>85.0</td><td>28.5</td><td>45.8</td><td>-0.2</td></tr>
-<tr><td>Dom Clay</td><td>G</td><td>12</td><td>7.8</td><td>94.4</td><td>23.6</td><td>45.0</td><td>-0.3</td></tr>
-<tr><td>Noah Taitz</td><td>G</td><td>11</td><td>5.3</td><td>85.4</td><td>16.9</td><td>43.3</td><td>-1.9</td></tr>
-<tr><td>Makhan Diouf</td><td>F</td><td>9</td><td>9.6</td><td>98.2</td><td>23.7</td><td>39.8</td><td>0.7</td></tr>
-<tr><td>Derek Rollins</td><td>F</td><td>12</td><td>5.2</td><td>109.5</td><td>16.0</td><td>38.1</td><td>1.0</td></tr>
-<tr><td>Kellen Robinson</td><td>G</td><td>11</td><td>7.4</td><td>89.4</td><td>28.6</td><td>34.2</td><td>-0.4</td></tr>
-<tr><td>Parker Seithel</td><td>C</td><td>12</td><td>5.1</td><td>127.3</td><td>15.1</td><td>34.2</td><td>2.0</td></tr>
-<tr><td>Malek Archie</td><td>G</td><td>10</td><td>7.5</td><td>89.5</td><td>27.6</td><td>32.7</td><td>1.1</td></tr>
-<tr><td>Matar Diop</td><td>F</td><td>12</td><td>2.8</td><td>88.4</td><td>14.2</td><td>29.2</td><td>-0.2</td></tr>
-<tr><td>Marko Lukanoski</td><td>C</td><td>7</td><td>2.1</td><td>73.8</td><td>18.1</td><td>12.1</td><td>-0.5</td></tr>
-<tr><td>Miles Elliott</td><td>G</td><td>6</td><td>0.8</td><td>83.3</td><td>13.5</td><td>4.8</td><td>-0.5</td></tr>
-<tr><td>RJ Chastang</td><td>G</td><td>6</td><td>0.8</td><td>63.5</td><td>19.4</td><td>4.4</td><td>-0.7</td></tr>
-<tr><td>Miles White</td><td>G</td><td>3</td><td>1.0</td><td>60.0</td><td>14.4</td><td>3.8</td><td>-0.5</td></tr>
+<tr><td>Xavier Spencer</td><td>G</td><td>13</td><td>8.8</td><td>88.2</td><td>19.5</td><td>65.6</td><td>-0.4</td></tr>
+<tr><td>Shamiere Green</td><td>G</td><td>13</td><td>12.1</td><td>98.3</td><td>24.4</td><td>64.2</td><td>0.7</td></tr>
+<tr><td>Marsai Mason</td><td>F</td><td>11</td><td>10.6</td><td>88.3</td><td>28.5</td><td>45.6</td><td>0.3</td></tr>
+<tr><td>Dom Clay</td><td>G</td><td>13</td><td>7.8</td><td>95.9</td><td>22.9</td><td>45.6</td><td>-0.1</td></tr>
+<tr><td>Noah Taitz</td><td>G</td><td>11</td><td>5.3</td><td>85.4</td><td>16.7</td><td>40.0</td><td>-1.9</td></tr>
+<tr><td>Derek Rollins</td><td>F</td><td>13</td><td>5.5</td><td>115.3</td><td>15.7</td><td>38.5</td><td>1.4</td></tr>
+<tr><td>Makhan Diouf</td><td>F</td><td>9</td><td>9.6</td><td>98.2</td><td>23.4</td><td>36.7</td><td>0.7</td></tr>
+<tr><td>Kellen Robinson</td><td>G</td><td>12</td><td>7.9</td><td>92.2</td><td>28.7</td><td>35.2</td><td>0.0</td></tr>
+<tr><td>Parker Seithel</td><td>C</td><td>13</td><td>5.3</td><td>125.6</td><td>15.5</td><td>34.8</td><td>2.0</td></tr>
+<tr><td>Malek Archie</td><td>G</td><td>11</td><td>8.6</td><td>99.2</td><td>27.9</td><td>33.7</td><td>2.1</td></tr>
+<tr><td>Matar Diop</td><td>F</td><td>13</td><td>2.8</td><td>89.3</td><td>13.5</td><td>29.2</td><td>-0.1</td></tr>
+<tr><td>Marko Lukanoski</td><td>C</td><td>8</td><td>1.9</td><td>64.3</td><td>17.2</td><td>13.3</td><td>-0.9</td></tr>
+<tr><td>Miles White</td><td>G</td><td>4</td><td>4.0</td><td>120.1</td><td>18.4</td><td>7.1</td><td>1.4</td></tr>
+<tr><td>Miles Elliott</td><td>G</td><td>7</td><td>0.7</td><td>55.6</td><td>15.3</td><td>5.8</td><td>-0.8</td></tr>
+<tr><td>RJ Chastang</td><td>G</td><td>7</td><td>0.7</td><td>51.2</td><td>18.4</td><td>5.2</td><td>-1.0</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -437,7 +441,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

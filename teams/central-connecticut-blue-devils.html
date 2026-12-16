@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Central Connecticut Blue Devils</h1>
 <p class="subtitle">NEC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #322 &middot; AdjO 98.3 (#318) &middot; AdjD 114.4 (#288) &middot; Net -16.1 &middot; AdjT 65.4 (#347) &middot; Luck +0.295 (#6) &middot; SOS -8.3 (#345) &middot; NCSOS -8.3 (#347) &middot; 4-5 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#322</span><span class="hero-net">Net -16.1</span><span class="hero-meta">4-5 (D1) &middot; Torvik #345 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:13%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">98.3 <span class="sub-rank">#318</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:21%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.4 <span class="sub-rank">#288</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:5%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">65.4 <span class="sub-rank">#347</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, plays slow, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Daniel James (9.1 PPG, RPR 1.8)<br>Rashawn Tibby (4.6 PPG, RPR 0.8)<br>David Smith (5.0 PPG, RPR 0.5)</p><p class="hero-line">Last 5: W L L W L &middot; Best win: Dartmouth Big Green 78-71 (#256) &middot; Worst loss: Syracuse Orange 49-102 (#64)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #329 &middot; AdjO 96.5 (#332) &middot; AdjD 113.4 (#267) &middot; Net -16.9 &middot; AdjT 65.3 (#348) &middot; Luck +0.264 (#10) &middot; SOS -5.9 (#316) &middot; NCSOS -5.9 (#318) &middot; 4-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#329</span><span class="hero-net">Net -16.9</span><span class="hero-meta">4-6 (D1) &middot; Torvik #345 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:9%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">96.5 <span class="sub-rank">#332</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:27%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">113.4 <span class="sub-rank">#267</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:5%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">65.3 <span class="sub-rank">#348</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, plays slow, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Daniel James (8.8 PPG, RPR 0.8)<br>Rashawn Tibby (4.4 PPG, RPR 0.5)<br>David Smith (5.0 PPG, RPR 0.5)</p><p class="hero-line">Last 5: L L W L L &middot; Best win: Dartmouth Big Green 78-71 (#258) &middot; Worst loss: Syracuse Orange 49-102 (#65)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="temple-owls.html">Temple Owls</a></td><td>A</td><td>L</td><td>56-68</td></tr>
 <tr><td>11/05</td><td><a href="syracuse-orange.html">Syracuse Orange</a></td><td>A</td><td>L</td><td>49-102</td></tr>
@@ -320,25 +324,26 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <tr><td>11/29</td><td><a href="fairfield-stags.html">Fairfield Stags</a></td><td>A</td><td>L</td><td>46-71</td></tr>
 <tr><td>12/06</td><td><a href="brown-bears.html">Brown Bears</a></td><td>N</td><td>W</td><td>76-65</td></tr>
 <tr><td>12/13</td><td><a href="loyola-maryland-greyhounds.html">Loyola Maryland Greyhounds</a></td><td>A</td><td>L</td><td>53-69</td></tr>
+<tr><td>12/15</td><td><a href="vcu-rams.html">VCU Rams</a></td><td>A</td><td>L</td><td>38-67</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Raphel Laurent</td><td>G</td><td>11</td><td>17.2</td><td>101.4</td><td>31.6</td><td>71.6</td><td>-0.1</td></tr>
-<tr><td>Jhace Johnson</td><td>G</td><td>11</td><td>7.5</td><td>65.6</td><td>23.6</td><td>64.3</td><td>-3.9</td></tr>
-<tr><td>James Jones</td><td>G</td><td>11</td><td>3.2</td><td>68.8</td><td>10.7</td><td>58.0</td><td>-0.9</td></tr>
-<tr><td>Elijah Parker</td><td>G</td><td>11</td><td>5.2</td><td>85.9</td><td>16.8</td><td>48.0</td><td>0.4</td></tr>
-<tr><td>Victor Payne Jr.</td><td>G</td><td>10</td><td>6.1</td><td>92.0</td><td>17.3</td><td>46.6</td><td>-0.3</td></tr>
-<tr><td>Jayden Mott</td><td>F</td><td>11</td><td>4.5</td><td>88.8</td><td>15.0</td><td>44.5</td><td>-0.6</td></tr>
-<tr><td>Ashton Reynolds</td><td>G</td><td>9</td><td>7.2</td><td>93.4</td><td>19.7</td><td>43.0</td><td>0.0</td></tr>
-<tr><td>Daniel James</td><td>F</td><td>7</td><td>9.1</td><td>114.2</td><td>17.7</td><td>38.4</td><td>1.8</td></tr>
-<tr><td>Rashawn Tibby</td><td>F</td><td>11</td><td>4.6</td><td>117.5</td><td>17.6</td><td>30.0</td><td>0.8</td></tr>
-<tr><td>Roddy Jones</td><td>G</td><td>8</td><td>3.4</td><td>128.6</td><td>18.7</td><td>13.6</td><td>0.4</td></tr>
-<tr><td>Brayden Jackson</td><td>F</td><td>4</td><td>4.8</td><td>75.4</td><td>23.6</td><td>13.0</td><td>-1.9</td></tr>
-<tr><td>Matt Goodwin</td><td>G</td><td>8</td><td>0.6</td><td>35.7</td><td>14.4</td><td>11.8</td><td>-1.5</td></tr>
-<tr><td>David Smith</td><td>G</td><td>5</td><td>5.0</td><td>100.5</td><td>26.1</td><td>11.6</td><td>0.5</td></tr>
-<tr><td>Jacori Ervin</td><td>F</td><td>5</td><td>3.2</td><td>92.4</td><td>27.2</td><td>7.7</td><td>-0.1</td></tr>
-<tr><td>Carson Gretz</td><td>F</td><td>2</td><td>1.0</td><td>50.0</td><td>26.7</td><td>1.8</td><td>-0.1</td></tr>
-<tr><td>Colin Langdon</td><td>F</td><td>2</td><td>0.0</td><td>0.0</td><td>13.4</td><td>1.8</td><td>-1.1</td></tr>
+<tr><td>Raphel Laurent</td><td>G</td><td>12</td><td>16.0</td><td>96.4</td><td>31.4</td><td>71.0</td><td>-1.2</td></tr>
+<tr><td>Jhace Johnson</td><td>G</td><td>12</td><td>7.1</td><td>64.9</td><td>23.3</td><td>62.9</td><td>-3.8</td></tr>
+<tr><td>James Jones</td><td>G</td><td>12</td><td>2.9</td><td>65.0</td><td>10.4</td><td>57.9</td><td>-0.8</td></tr>
+<tr><td>Victor Payne Jr.</td><td>G</td><td>11</td><td>6.7</td><td>102.5</td><td>16.7</td><td>48.3</td><td>0.2</td></tr>
+<tr><td>Elijah Parker</td><td>G</td><td>12</td><td>5.2</td><td>86.9</td><td>16.6</td><td>48.1</td><td>0.3</td></tr>
+<tr><td>Jayden Mott</td><td>F</td><td>12</td><td>4.2</td><td>79.5</td><td>16.3</td><td>44.0</td><td>-1.3</td></tr>
+<tr><td>Ashton Reynolds</td><td>G</td><td>10</td><td>6.9</td><td>91.5</td><td>19.6</td><td>43.1</td><td>-0.2</td></tr>
+<tr><td>Daniel James</td><td>F</td><td>8</td><td>8.8</td><td>106.0</td><td>17.7</td><td>41.7</td><td>0.8</td></tr>
+<tr><td>Rashawn Tibby</td><td>F</td><td>12</td><td>4.4</td><td>107.3</td><td>18.4</td><td>30.0</td><td>0.5</td></tr>
+<tr><td>Matt Goodwin</td><td>G</td><td>9</td><td>0.6</td><td>25.0</td><td>17.6</td><td>12.7</td><td>-2.3</td></tr>
+<tr><td>Roddy Jones</td><td>G</td><td>8</td><td>3.4</td><td>128.6</td><td>18.8</td><td>12.5</td><td>0.4</td></tr>
+<tr><td>Brayden Jackson</td><td>F</td><td>4</td><td>4.8</td><td>75.4</td><td>23.7</td><td>11.9</td><td>-1.9</td></tr>
+<tr><td>David Smith</td><td>G</td><td>5</td><td>5.0</td><td>100.5</td><td>26.2</td><td>10.6</td><td>0.5</td></tr>
+<tr><td>Jacori Ervin</td><td>F</td><td>5</td><td>3.2</td><td>92.4</td><td>27.4</td><td>7.1</td><td>-0.1</td></tr>
+<tr><td>Carson Gretz</td><td>F</td><td>2</td><td>1.0</td><td>50.0</td><td>26.9</td><td>1.7</td><td>-0.1</td></tr>
+<tr><td>Colin Langdon</td><td>F</td><td>2</td><td>0.0</td><td>0.0</td><td>13.4</td><td>1.7</td><td>-1.1</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -437,12 +442,9 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Tue 06:00 PM</td><td><a href="vcu-rams.html">VCU</a></td><td>A</td><td>VCU -25.0</td><td>6.9%</td><td>-28.5</td><td>+3.5</td><td>0</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Sacramento State Hornets</h1>
 <p class="subtitle">Big West &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #287 &middot; AdjO 99.8 (#302) &middot; AdjD 111.7 (#234) &middot; Net -11.9 &middot; AdjT 71.8 (#38) &middot; Luck -0.214 (#338) &middot; SOS 1.4 (#137) &middot; NCSOS 1.8 (#129) &middot; 0-7 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#287</span><span class="hero-net">Net -11.9</span><span class="hero-meta">0-7 (D1) &middot; Torvik #228 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:17%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">99.8 <span class="sub-rank">#302</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:36%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">111.7 <span class="sub-rank">#234</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:90%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">71.8 <span class="sub-rank">#38</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense, plays fast, unlucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Osiris Grady (10.7 PPG, RPR 1.4)<br>Sasa Ciani (8.8 PPG, RPR 1.2)<br>Giannis Asimakopoulos (3.1 PPG, RPR 1.1)</p><p class="hero-line">Last 5: L L L L L &middot; Worst loss: Stanford Cardinal 65-78 (#82)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #288 &middot; AdjO 99.7 (#307) &middot; AdjD 111.7 (#233) &middot; Net -12.0 &middot; AdjT 71.8 (#40) &middot; Luck -0.214 (#338) &middot; SOS 1.4 (#143) &middot; NCSOS 1.8 (#133) &middot; 0-7 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#288</span><span class="hero-net">Net -12.0</span><span class="hero-meta">0-7 (D1) &middot; Torvik #228 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:16%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">99.7 <span class="sub-rank">#307</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:36%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">111.7 <span class="sub-rank">#233</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:89%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">71.8 <span class="sub-rank">#40</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense, plays fast, unlucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Osiris Grady (10.7 PPG, RPR 1.4)<br>Sasa Ciani (8.8 PPG, RPR 1.2)<br>Giannis Asimakopoulos (3.1 PPG, RPR 1.1)</p><p class="hero-line">Last 5: L L L L L &middot; Worst loss: Stanford Cardinal 65-78 (#83)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/07</td><td><a href="santa-clara-broncos.html">Santa Clara Broncos</a></td><td>A</td><td>L</td><td>77-83</td></tr>
 <tr><td>11/14</td><td><a href="uc-davis-aggies.html">UC Davis Aggies</a></td><td>H</td><td>L</td><td>56-75</td></tr>
@@ -321,7 +325,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Larry Hughes II</td><td>G</td><td>9</td><td>13.3</td><td>94.3</td><td>22.0</td><td>73.9</td><td>-0.8</td></tr>
+<tr><td>Larry Hughes II</td><td>G</td><td>9</td><td>13.3</td><td>94.3</td><td>22.0</td><td>73.9</td><td>-0.9</td></tr>
 <tr><td>Marcus Wilson</td><td>G</td><td>9</td><td>10.1</td><td>65.7</td><td>25.7</td><td>68.9</td><td>-4.7</td></tr>
 <tr><td>Osiris Grady</td><td>F</td><td>9</td><td>10.7</td><td>105.4</td><td>17.8</td><td>65.3</td><td>1.4</td></tr>
 <tr><td>Mikey Williams</td><td>G</td><td>6</td><td>10.8</td><td>68.9</td><td>24.8</td><td>48.6</td><td>-3.1</td></tr>
@@ -436,7 +440,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

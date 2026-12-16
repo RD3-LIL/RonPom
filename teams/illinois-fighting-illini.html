@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Illinois Fighting Illini</h1>
 <p class="subtitle">Big Ten &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #1 &middot; AdjO 138.2 (#1) &middot; AdjD 92.6 (#8) &middot; Net 45.6 &middot; AdjT 74.2 (#7) &middot; Luck -0.081 (#271) &middot; SOS 6.8 (#43) &middot; NCSOS 5.9 (#54) &middot; 10-1 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#1</span><span class="hero-net">Net 45.6</span><span class="hero-meta">10-1 (D1) &middot; Torvik #1 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:100%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">138.2 <span class="sub-rank">#1</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">92.6 <span class="sub-rank">#8</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">74.2 <span class="sub-rank">#7</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Elite offense, elite defense, plays fast, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/quentin-coleman-5307569-illinois-fighting-illini.html">Quentin Coleman</a> (19.0 PPG, RPR 6.8)<br><a href="../players/ethan-brown-5325990-illinois-fighting-illini.html">Ethan Brown</a> (11.7 PPG, RPR 5.3)<br><a href="../players/david-mirkovic-5311832-illinois-fighting-illini.html">David Mirkovic</a> (14.3 PPG, RPR 5.0)</p><p class="hero-line">Last 5: W W W W W &middot; Best win: UConn Huskies 90-68 (#10) &middot; Worst loss: Texas Tech Red Raiders 78-84 (#17)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #1 &middot; AdjO 138.3 (#1) &middot; AdjD 92.7 (#8) &middot; Net 45.6 &middot; AdjT 74.3 (#7) &middot; Luck -0.081 (#270) &middot; SOS 6.8 (#42) &middot; NCSOS 6.0 (#52) &middot; 10-1 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#1</span><span class="hero-net">Net 45.6</span><span class="hero-meta">10-1 (D1) &middot; Torvik #1 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:100%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">138.3 <span class="sub-rank">#1</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">92.7 <span class="sub-rank">#8</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">74.3 <span class="sub-rank">#7</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Elite offense, elite defense, plays fast, tough schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/quentin-coleman-5307569-illinois-fighting-illini.html">Quentin Coleman</a> (19.0 PPG, RPR 6.8)<br><a href="../players/ethan-brown-5325990-illinois-fighting-illini.html">Ethan Brown</a> (11.7 PPG, RPR 5.3)<br><a href="../players/david-mirkovic-5311832-illinois-fighting-illini.html">David Mirkovic</a> (14.3 PPG, RPR 5.0)</p><p class="hero-line">Last 5: W W W W W &middot; Best win: Western Kentucky Hilltoppers 116-76 (#107) &middot; Worst loss: Texas Tech Red Raiders 78-84 (#13)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="fairleigh-dickinson-knights.html">Fairleigh Dickinson Knights</a></td><td>H</td><td>W</td><td>120-45</td></tr>
 <tr><td>11/05</td><td><a href="pennsylvania-quakers.html">Pennsylvania Quakers</a></td><td>H</td><td>W</td><td>112-70</td></tr>
@@ -454,7 +458,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

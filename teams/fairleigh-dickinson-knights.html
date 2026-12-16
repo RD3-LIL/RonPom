@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Fairleigh Dickinson Knights</h1>
 <p class="subtitle">NEC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #311 &middot; AdjO 102.1 (#274) &middot; AdjD 116.9 (#327) &middot; Net -14.7 &middot; AdjT 66.9 (#285) &middot; Luck +0.381 (#1) &middot; SOS 0.2 (#175) &middot; NCSOS 0.2 (#179) &middot; 5-4 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#311</span><span class="hero-net">Net -14.7</span><span class="hero-meta">5-4 (D1) &middot; Torvik #304 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:25%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">102.1 <span class="sub-rank">#274</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:10%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">116.9 <span class="sub-rank">#327</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:22%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.9 <span class="sub-rank">#285</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, lucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Vophcy Prophete (9.4 PPG, RPR 1.3)<br>JR Jacobs (11.4 PPG, RPR 1.3)<br>Travis Torain (9.4 PPG, RPR 0.8)</p><p class="hero-line">Last 5: W W W W L &middot; Best win: Iona Gaels 49-46 (#227) &middot; Worst loss: Butler Bulldogs 65-99 (#89)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #311 &middot; AdjO 102.0 (#274) &middot; AdjD 116.8 (#325) &middot; Net -14.7 &middot; AdjT 66.8 (#292) &middot; Luck +0.381 (#1) &middot; SOS 0.2 (#173) &middot; NCSOS 0.2 (#174) &middot; 5-4 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#311</span><span class="hero-net">Net -14.7</span><span class="hero-meta">5-4 (D1) &middot; Torvik #304 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:25%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">102.0 <span class="sub-rank">#274</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:11%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">116.8 <span class="sub-rank">#325</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">66.8 <span class="sub-rank">#292</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, lucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Vophcy Prophete (9.4 PPG, RPR 1.3)<br>JR Jacobs (11.4 PPG, RPR 1.3)<br>Travis Torain (9.4 PPG, RPR 0.8)</p><p class="hero-line">Last 5: W W W W L &middot; Best win: Iona Gaels 49-46 (#230) &middot; Worst loss: Butler Bulldogs 65-99 (#89)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="illinois-fighting-illini.html">Illinois Fighting Illini</a></td><td>A</td><td>L</td><td>45-120</td></tr>
 <tr><td>11/04</td><td><a href="butler-bulldogs.html">Butler Bulldogs</a></td><td>A</td><td>L</td><td>65-99</td></tr>
@@ -437,9 +441,12 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
+<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
+<tr><td>Fri 06:00 PM</td><td><a href="loyola-maryland-greyhounds.html">Loyola MD</a></td><td>A</td><td>FDU -0.1</td><td>47.8%</td><td>-</td><td>-</td><td>0</td></tr>
+</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

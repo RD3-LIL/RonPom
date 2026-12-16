@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Providence Friars</h1>
 <p class="subtitle">Big East &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #60 &middot; AdjO 114.5 (#87) &middot; AdjD 98.5 (#37) &middot; Net 16.0 &middot; AdjT 70.1 (#106) &middot; Luck -0.183 (#325) &middot; SOS 4.8 (#68) &middot; NCSOS 4.2 (#80) &middot; 8-4 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#60</span><span class="hero-net">Net 16.0</span><span class="hero-meta">8-4 (D1) &middot; Torvik #51 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:76%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.5 <span class="sub-rank">#87</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:90%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">98.5 <span class="sub-rank">#37</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:71%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.1 <span class="sub-rank">#106</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, strong defense, unlucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Malik Mack (13.2 PPG, RPR 1.9)<br>Arrinten Page (15.0 PPG, RPR 1.9)<br>Jacob Bannarbie (6.8 PPG, RPR 1.4)</p><p class="hero-line">Last 5: L W L W W &middot; Best win: Fairfield Stags 93-56 (#251) &middot; Worst loss: Arizona Wildcats 66-84 (#6)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #59 &middot; AdjO 114.6 (#86) &middot; AdjD 98.4 (#37) &middot; Net 16.1 &middot; AdjT 70.1 (#109) &middot; Luck -0.185 (#326) &middot; SOS 5.0 (#63) &middot; NCSOS 4.5 (#75) &middot; 8-4 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#59</span><span class="hero-net">Net 16.1</span><span class="hero-meta">8-4 (D1) &middot; Torvik #51 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:77%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.6 <span class="sub-rank">#86</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:90%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">98.4 <span class="sub-rank">#37</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:70%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.1 <span class="sub-rank">#109</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, strong defense, unlucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Malik Mack (13.2 PPG, RPR 1.9)<br>Arrinten Page (15.0 PPG, RPR 1.9)<br>Jacob Bannarbie (6.8 PPG, RPR 1.4)</p><p class="hero-line">Last 5: L W L W W &middot; Best win: Fairfield Stags 93-56 (#253) &middot; Worst loss: Arizona Wildcats 66-84 (#6)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="maine-black-bears.html">Maine Black Bears</a></td><td>H</td><td>W</td><td>83-56</td></tr>
 <tr><td>11/07</td><td><a href="nebraska-cornhuskers.html">Nebraska Cornhuskers</a></td><td>N</td><td>L</td><td>58-67</td></tr>
@@ -332,7 +336,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <tr><td>Arrinten Page</td><td>F</td><td>10</td><td>15.0</td><td>108.5</td><td>30.5</td><td>46.0</td><td>1.9</td></tr>
 <tr><td>Gavin Hightower</td><td>G</td><td>12</td><td>3.5</td><td>70.8</td><td>13.1</td><td>46.0</td><td>-1.1</td></tr>
 <tr><td>Ryan Mela</td><td>G</td><td>10</td><td>10.2</td><td>97.3</td><td>23.7</td><td>45.0</td><td>0.1</td></tr>
-<tr><td>Leonardo Marangon</td><td>F</td><td>12</td><td>5.4</td><td>86.6</td><td>19.0</td><td>40.2</td><td>0.1</td></tr>
+<tr><td>Leonardo Marangon</td><td>F</td><td>12</td><td>5.4</td><td>86.6</td><td>19.0</td><td>40.2</td><td>0.0</td></tr>
 <tr><td>Elijah Saunders</td><td>F</td><td>10</td><td>7.2</td><td>112.4</td><td>20.8</td><td>31.2</td><td>0.2</td></tr>
 <tr><td>Devin Vanterpool</td><td>G</td><td>5</td><td>11.6</td><td>96.7</td><td>26.3</td><td>23.1</td><td>0.0</td></tr>
 <tr><td>Samson Aletan</td><td>C</td><td>10</td><td>2.0</td><td>90.1</td><td>11.5</td><td>19.6</td><td>0.2</td></tr>
@@ -448,7 +452,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

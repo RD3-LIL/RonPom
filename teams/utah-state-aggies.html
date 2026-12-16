@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Utah State Aggies</h1>
 <p class="subtitle">Pac-12 &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #5 &middot; AdjO 128.8 (#2) &middot; AdjD 96.9 (#29) &middot; Net 32.0 &middot; AdjT 70.6 (#89) &middot; Luck -0.055 (#248) &middot; SOS 1.3 (#142) &middot; NCSOS 1.3 (#144) &middot; 10-1 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#5</span><span class="hero-net">Net 32.0</span><span class="hero-meta">10-1 (D1) &middot; Torvik #18 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:100%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">128.8 <span class="sub-rank">#2</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:92%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">96.9 <span class="sub-rank">#29</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:76%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.6 <span class="sub-rank">#89</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Elite offense, strong defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/mason-falslev-5107864-utah-state-aggies.html">Mason Falslev</a> (22.8 PPG, RPR 5.2)<br><a href="../players/dallin-hall-5105464-utah-state-aggies.html">Dallin Hall</a> (14.2 PPG, RPR 4.9)<br><a href="../players/connor-turnbull-4888885-utah-state-aggies.html">Connor Turnbull</a> (7.0 PPG, RPR 4.1)</p><p class="hero-line">Last 5: W L W W W &middot; Best win: UC San Diego Tritons 120-82 (#198) &middot; Worst loss: New Mexico Lobos 71-77 (#54)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #5 &middot; AdjO 128.8 (#2) &middot; AdjD 97.0 (#30) &middot; Net 31.9 &middot; AdjT 70.7 (#84) &middot; Luck -0.054 (#248) &middot; SOS 1.2 (#146) &middot; NCSOS 1.2 (#144) &middot; 10-1 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#5</span><span class="hero-net">Net 31.9</span><span class="hero-meta">10-1 (D1) &middot; Torvik #18 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:100%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">128.8 <span class="sub-rank">#2</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:92%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">97.0 <span class="sub-rank">#30</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:77%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.7 <span class="sub-rank">#84</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Elite offense, strong defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/mason-falslev-5107864-utah-state-aggies.html">Mason Falslev</a> (22.8 PPG, RPR 5.2)<br><a href="../players/dallin-hall-5105464-utah-state-aggies.html">Dallin Hall</a> (14.2 PPG, RPR 4.9)<br><a href="../players/connor-turnbull-4888885-utah-state-aggies.html">Connor Turnbull</a> (7.0 PPG, RPR 4.1)</p><p class="hero-line">Last 5: W L W W W &middot; Best win: BYU Cougars 95-82 (#16) &middot; Worst loss: New Mexico Lobos 71-77 (#57)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="idaho-state-bengals.html">Idaho State Bengals</a></td><td>H</td><td>W</td><td>94-58</td></tr>
 <tr><td>11/07</td><td><a href="omaha-mavericks.html">Omaha Mavericks</a></td><td>H</td><td>W</td><td>90-56</td></tr>
@@ -450,7 +454,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

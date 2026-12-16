@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Robert Morris Colonials</h1>
 <p class="subtitle">Horizon &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #268 &middot; AdjO 99.8 (#302) &middot; AdjD 109.8 (#194) &middot; Net -10.1 &middot; AdjT 67.5 (#254) &middot; Luck -0.067 (#256) &middot; SOS 0.8 (#151) &middot; NCSOS 2.8 (#107) &middot; 2-9 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#268</span><span class="hero-net">Net -10.1</span><span class="hero-meta">2-9 (D1) &middot; Torvik #271 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:17%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">99.8 <span class="sub-rank">#302</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:47%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.8 <span class="sub-rank">#194</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:30%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.5 <span class="sub-rank">#254</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Jalik Dunkley (13.1 PPG, RPR 1.2)<br>Dylan Donovan (1.5 PPG, RPR 0.8)<br>Samuel Obenjo (5.7 PPG, RPR 0.5)</p><p class="hero-line">Last 5: L L L L W &middot; Best win: New Mexico State Aggies 84-79 (#189) &middot; Worst loss: Nevada Wolf Pack 49-86 (#65)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #266 &middot; AdjO 99.8 (#303) &middot; AdjD 109.9 (#193) &middot; Net -10.0 &middot; AdjT 67.5 (#256) &middot; Luck -0.068 (#257) &middot; SOS 0.8 (#153) &middot; NCSOS 3.0 (#102) &middot; 2-9 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#266</span><span class="hero-net">Net -10.0</span><span class="hero-meta">2-9 (D1) &middot; Torvik #271 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:17%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">99.8 <span class="sub-rank">#303</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:47%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.9 <span class="sub-rank">#193</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:30%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.5 <span class="sub-rank">#256</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Jalik Dunkley (13.1 PPG, RPR 1.2)<br>Dylan Donovan (1.5 PPG, RPR 0.8)<br>Samuel Obenjo (5.7 PPG, RPR 0.5)</p><p class="hero-line">Last 5: L L L L W &middot; Best win: New Mexico State Aggies 84-79 (#184) &middot; Worst loss: Nevada Wolf Pack 49-86 (#66)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="nevada-wolf-pack.html">Nevada Wolf Pack</a></td><td>A</td><td>L</td><td>49-86</td></tr>
 <tr><td>11/06</td><td><a href="uic-flames.html">UIC Flames</a></td><td>A</td><td>L</td><td>56-79</td></tr>
@@ -331,7 +335,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <tr><td>Ace Valentine</td><td>G</td><td>10</td><td>9.2</td><td>69.6</td><td>24.3</td><td>58.1</td><td>-4.5</td></tr>
 <tr><td>Samuel Obenjo</td><td>F</td><td>12</td><td>5.7</td><td>104.6</td><td>12.5</td><td>55.6</td><td>0.5</td></tr>
 <tr><td>KC Ugwuakazi</td><td>F</td><td>12</td><td>6.8</td><td>88.9</td><td>19.0</td><td>51.9</td><td>0.3</td></tr>
-<tr><td>Eddie Cooke III</td><td>G</td><td>12</td><td>4.2</td><td>95.0</td><td>11.1</td><td>51.7</td><td>0.2</td></tr>
+<tr><td>Eddie Cooke III</td><td>G</td><td>12</td><td>4.2</td><td>95.0</td><td>11.1</td><td>51.7</td><td>0.1</td></tr>
 <tr><td>KJ Garris Jr.</td><td>G</td><td>8</td><td>12.6</td><td>95.0</td><td>22.8</td><td>49.8</td><td>-0.9</td></tr>
 <tr><td>Will Occomy</td><td>G</td><td>11</td><td>2.3</td><td>61.0</td><td>17.5</td><td>25.0</td><td>-1.8</td></tr>
 <tr><td>Daniil Stolbetskiy</td><td>F</td><td>4</td><td>5.0</td><td>87.9</td><td>25.4</td><td>9.6</td><td>-0.7</td></tr>
@@ -446,7 +450,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Stony Brook Seawolves</h1>
 <p class="subtitle">CAA &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #168 &middot; AdjO 106.7 (#198) &middot; AdjD 107.8 (#146) &middot; Net -1.1 &middot; AdjT 64.8 (#355) &middot; Luck +0.278 (#10) &middot; SOS -10.1 (#358) &middot; NCSOS -10.1 (#357) &middot; 6-2 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#168</span><span class="hero-net">Net -1.1</span><span class="hero-meta">6-2 (D1) &middot; Torvik #173 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:46%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">106.7 <span class="sub-rank">#198</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:60%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.8 <span class="sub-rank">#146</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:3%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">64.8 <span class="sub-rank">#355</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, average defense, plays slow, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Jonah Butler (6.4 PPG, RPR 2.1)<br>Kasen Daeger (5.6 PPG, RPR 2.0)<br>Efe Vatan (4.7 PPG, RPR 2.0)</p><p class="hero-line">Last 5: W W W W W &middot; Best win: Delaware Blue Hens 74-69 (#180) &middot; Worst loss: Princeton Tigers 59-69 (#185)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #176 &middot; AdjO 107.0 (#193) &middot; AdjD 108.7 (#161) &middot; Net -1.7 &middot; AdjT 65.4 (#345) &middot; Luck +0.213 (#34) &middot; SOS -6.7 (#331) &middot; NCSOS -6.7 (#336) &middot; 6-3 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#176</span><span class="hero-net">Net -1.7</span><span class="hero-meta">6-3 (D1) &middot; Torvik #173 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:47%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">107.0 <span class="sub-rank">#193</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:56%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">108.7 <span class="sub-rank">#161</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:5%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">65.4 <span class="sub-rank">#345</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, below-average defense, plays slow, lucky so far, easy schedule.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Jonah Butler (6.1 PPG, RPR 1.7)<br>Kasen Daeger (4.7 PPG, RPR 1.5)<br>Ozgur Cengiz (11.1 PPG, RPR 1.4)</p><p class="hero-line">Last 5: W W W W L &middot; Best win: Delaware Blue Hens 74-69 (#175) &middot; Worst loss: Ohio State Buckeyes 76-99 (#45)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/06</td><td><a href="northwestern-wildcats.html">Northwestern Wildcats</a></td><td>A</td><td>L</td><td>65-78</td></tr>
 <tr><td>11/11</td><td><a href="princeton-tigers.html">Princeton Tigers</a></td><td>A</td><td>L</td><td>59-69</td></tr>
@@ -319,24 +323,25 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <tr><td>12/02</td><td><a href="maryland-eastern-shore-hawks.html">Maryland Eastern Shore Hawks</a></td><td>H</td><td>W</td><td>62-47</td></tr>
 <tr><td>12/05</td><td><a href="maine-black-bears.html">Maine Black Bears</a></td><td>A</td><td>W</td><td>65-50</td></tr>
 <tr><td>12/12</td><td><a href="la-salle-explorers.html">La Salle Explorers</a></td><td>H</td><td>W</td><td>77-51</td></tr>
+<tr><td>12/15</td><td><a href="ohio-state-buckeyes.html">Ohio State Buckeyes</a></td><td>A</td><td>L</td><td>76-99</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Morris Ugusuk</td><td>G</td><td>11</td><td>11.7</td><td>103.6</td><td>20.2</td><td>74.8</td><td>0.6</td></tr>
-<tr><td>Bryan Ndjonga</td><td>F</td><td>11</td><td>13.6</td><td>107.5</td><td>23.9</td><td>70.5</td><td>1.4</td></tr>
-<tr><td>Jaden Daughtry</td><td>F</td><td>11</td><td>13.9</td><td>97.7</td><td>29.7</td><td>63.9</td><td>0.3</td></tr>
-<tr><td>Ethan Simmon</td><td>G</td><td>11</td><td>6.9</td><td>94.7</td><td>18.9</td><td>51.6</td><td>-0.4</td></tr>
-<tr><td>Ozgur Cengiz</td><td>G</td><td>8</td><td>10.2</td><td>96.2</td><td>23.4</td><td>44.1</td><td>1.0</td></tr>
-<tr><td>Jonah Butler</td><td>G</td><td>11</td><td>6.4</td><td>121.0</td><td>16.8</td><td>41.8</td><td>2.1</td></tr>
-<tr><td>Collin O&#x27;Connor</td><td>G</td><td>7</td><td>2.7</td><td>78.9</td><td>7.4</td><td>39.5</td><td>0.3</td></tr>
-<tr><td>Tomas Valentiny</td><td>F</td><td>11</td><td>3.1</td><td>88.7</td><td>12.9</td><td>36.1</td><td>0.2</td></tr>
-<tr><td>Quin Gorman</td><td>F</td><td>11</td><td>1.6</td><td>66.8</td><td>11.5</td><td>28.4</td><td>-0.3</td></tr>
-<tr><td>Kingston Price</td><td>G</td><td>7</td><td>2.9</td><td>96.3</td><td>15.4</td><td>16.4</td><td>0.2</td></tr>
-<tr><td>Leonardo Van Elswyk</td><td>C</td><td>9</td><td>3.8</td><td>114.7</td><td>25.1</td><td>14.3</td><td>0.3</td></tr>
-<tr><td>Kasen Daeger</td><td>G</td><td>5</td><td>5.6</td><td>175.0</td><td>23.7</td><td>8.2</td><td>2.0</td></tr>
-<tr><td>Efe Vatan</td><td>F</td><td>3</td><td>4.7</td><td>130.1</td><td>28.7</td><td>4.5</td><td>2.0</td></tr>
-<tr><td>Liam Dagostino</td><td>G</td><td>5</td><td>1.0</td><td>125.0</td><td>15.2</td><td>3.2</td><td>0.3</td></tr>
-<tr><td>Kenny Fields</td><td>G</td><td>3</td><td>1.0</td><td>100.0</td><td>13.3</td><td>2.7</td><td>0.4</td></tr>
+<tr><td>Morris Ugusuk</td><td>G</td><td>12</td><td>12.2</td><td>107.0</td><td>20.0</td><td>76.2</td><td>1.1</td></tr>
+<tr><td>Bryan Ndjonga</td><td>F</td><td>12</td><td>13.8</td><td>107.5</td><td>24.1</td><td>70.8</td><td>1.3</td></tr>
+<tr><td>Jaden Daughtry</td><td>F</td><td>12</td><td>13.8</td><td>95.7</td><td>29.7</td><td>64.6</td><td>-0.1</td></tr>
+<tr><td>Ethan Simmon</td><td>G</td><td>12</td><td>6.5</td><td>92.5</td><td>18.1</td><td>51.7</td><td>-0.6</td></tr>
+<tr><td>Ozgur Cengiz</td><td>G</td><td>9</td><td>11.1</td><td>101.6</td><td>23.3</td><td>46.9</td><td>1.4</td></tr>
+<tr><td>Jonah Butler</td><td>G</td><td>12</td><td>6.1</td><td>114.8</td><td>16.5</td><td>42.7</td><td>1.7</td></tr>
+<tr><td>Collin O&#x27;Connor</td><td>G</td><td>7</td><td>2.7</td><td>78.9</td><td>7.4</td><td>36.2</td><td>0.3</td></tr>
+<tr><td>Tomas Valentiny</td><td>F</td><td>12</td><td>3.2</td><td>86.1</td><td>14.2</td><td>35.4</td><td>0.0</td></tr>
+<tr><td>Quin Gorman</td><td>F</td><td>12</td><td>1.5</td><td>64.4</td><td>11.3</td><td>27.5</td><td>-0.5</td></tr>
+<tr><td>Kingston Price</td><td>G</td><td>8</td><td>2.5</td><td>96.3</td><td>14.7</td><td>15.6</td><td>0.1</td></tr>
+<tr><td>Leonardo Van Elswyk</td><td>C</td><td>10</td><td>3.4</td><td>114.7</td><td>23.2</td><td>14.2</td><td>0.2</td></tr>
+<tr><td>Kasen Daeger</td><td>G</td><td>6</td><td>4.7</td><td>164.7</td><td>23.2</td><td>8.1</td><td>1.5</td></tr>
+<tr><td>Efe Vatan</td><td>F</td><td>4</td><td>3.5</td><td>119.0</td><td>28.4</td><td>4.6</td><td>1.2</td></tr>
+<tr><td>Liam Dagostino</td><td>G</td><td>5</td><td>1.0</td><td>125.0</td><td>15.2</td><td>2.9</td><td>0.3</td></tr>
+<tr><td>Kenny Fields</td><td>G</td><td>3</td><td>1.0</td><td>100.0</td><td>13.3</td><td>2.5</td><td>0.4</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -439,11 +444,11 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
 <section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Tue 05:00 PM</td><td><a href="ohio-state-buckeyes.html">Ohio State</a></td><td>A</td><td>Ohio State -17.1</td><td>14.0%</td><td>-19.5</td><td>+2.4</td><td>0</td></tr>
+<tr><td>Fri 05:30 PM</td><td><a href="new-haven-chargers.html">New Haven</a></td><td>H</td><td>Stony Brook -13.6</td><td>81.1%</td><td>-</td><td>-</td><td>0</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

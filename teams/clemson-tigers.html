@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Clemson Tigers</h1>
 <p class="subtitle">ACC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #92 &middot; AdjO 112.8 (#106) &middot; AdjD 102.1 (#77) &middot; Net 10.6 &middot; AdjT 65.7 (#337) &middot; Luck -0.303 (#360) &middot; SOS 3.1 (#98) &middot; NCSOS 3.1 (#102) &middot; 5-6 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#92</span><span class="hero-net">Net 10.6</span><span class="hero-meta">5-6 (D1) &middot; Torvik #107 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:71%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">112.8 <span class="sub-rank">#106</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:79%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">102.1 <span class="sub-rank">#77</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:8%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">65.7 <span class="sub-rank">#337</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, average defense, plays slow, unlucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/dylan-faulkner-5176193-clemson-tigers.html">Dylan Faulkner</a> (11.6 PPG, RPR 3.4)<br>Liutauras Lelevicius (10.3 PPG, RPR 1.9)<br>David Fuchs (7.4 PPG, RPR 1.5)</p><p class="hero-line">Last 5: L L L W L &middot; Best win: American University Eagles 82-73 (#187) &middot; Worst loss: Washington Huskies 63-64 (#94)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #88 &middot; AdjO 112.5 (#108) &middot; AdjD 101.1 (#65) &middot; Net 11.4 &middot; AdjT 65.9 (#332) &middot; Luck -0.274 (#357) &middot; SOS 3.9 (#79) &middot; NCSOS 3.9 (#84) &middot; 6-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#88</span><span class="hero-net">Net 11.4</span><span class="hero-meta">6-6 (D1) &middot; Torvik #107 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:71%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">112.5 <span class="sub-rank">#108</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:82%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">101.1 <span class="sub-rank">#65</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:9%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">65.9 <span class="sub-rank">#332</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Average offense, average defense, plays slow, unlucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/dylan-faulkner-5176193-clemson-tigers.html">Dylan Faulkner</a> (11.2 PPG, RPR 3.3)<br>Liutauras Lelevicius (11.2 PPG, RPR 2.5)<br>David Fuchs (7.6 PPG, RPR 1.6)</p><p class="hero-line">Last 5: L L W L W &middot; Best win: American University Eagles 82-73 (#187) &middot; Worst loss: Washington Huskies 63-64 (#96)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="stetson-hatters.html">Stetson Hatters</a></td><td>H</td><td>W</td><td>85-72</td></tr>
 <tr><td>11/06</td><td><a href="american-university-eagles.html">American University Eagles</a></td><td>H</td><td>W</td><td>82-73</td></tr>
@@ -322,21 +326,22 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <tr><td>12/01</td><td><a href="auburn-tigers.html">Auburn Tigers</a></td><td>H</td><td>L</td><td>51-76</td></tr>
 <tr><td>12/06</td><td><a href="le-moyne-dolphins.html">Le Moyne Dolphins</a></td><td>H</td><td>W</td><td>64-40</td></tr>
 <tr><td>12/12</td><td><a href="tcu-horned-frogs.html">TCU Horned Frogs</a></td><td>A</td><td>L</td><td>53-69</td></tr>
+<tr><td>12/15</td><td><a href="south-carolina-gamecocks.html">South Carolina Gamecocks</a></td><td>A</td><td>W</td><td>66-57</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Ace Buckner</td><td>G</td><td>11</td><td>15.4</td><td>90.6</td><td>26.9</td><td>84.1</td><td>-0.7</td></tr>
-<tr><td>Cole Certa</td><td>G</td><td>11</td><td>10.9</td><td>85.9</td><td>20.7</td><td>81.6</td><td>-2.6</td></tr>
-<tr><td>Chase Thompson</td><td>F</td><td>11</td><td>8.6</td><td>90.9</td><td>17.5</td><td>71.4</td><td>-0.4</td></tr>
-<tr><td><a href="../players/dylan-faulkner-5176193-clemson-tigers.html">Dylan Faulkner</a></td><td>F</td><td>11</td><td>11.6</td><td>113.5</td><td>19.8</td><td>68.6</td><td>3.4</td></tr>
-<tr><td>Liutauras Lelevicius</td><td>F</td><td>10</td><td>10.3</td><td>124.9</td><td>14.8</td><td>67.0</td><td>1.9</td></tr>
-<tr><td>Dallas Thomas</td><td>F</td><td>11</td><td>5.5</td><td>77.1</td><td>17.7</td><td>53.0</td><td>-2.0</td></tr>
-<tr><td>David Fuchs</td><td>F</td><td>11</td><td>7.4</td><td>113.6</td><td>19.6</td><td>43.9</td><td>1.5</td></tr>
-<tr><td>Harris Reynolds</td><td>G</td><td>5</td><td>5.2</td><td>95.7</td><td>20.3</td><td>16.1</td><td>-1.0</td></tr>
-<tr><td>Blake Davidson</td><td>F</td><td>4</td><td>1.0</td><td>57.1</td><td>9.8</td><td>8.6</td><td>-0.5</td></tr>
-<tr><td>Trent Steinour</td><td>F</td><td>9</td><td>0.4</td><td>40.0</td><td>28.0</td><td>4.3</td><td>-0.7</td></tr>
-<tr><td>Amare James</td><td>G</td><td>2</td><td>1.0</td><td>100.0</td><td>35.4</td><td>0.7</td><td>0.1</td></tr>
-<tr><td>Will Stevens</td><td>C</td><td>2</td><td>0.0</td><td>0.0</td><td>17.7</td><td>0.7</td><td>-0.5</td></tr>
+<tr><td>Ace Buckner</td><td>G</td><td>12</td><td>15.6</td><td>88.1</td><td>27.9</td><td>84.8</td><td>-1.6</td></tr>
+<tr><td>Cole Certa</td><td>G</td><td>12</td><td>10.7</td><td>85.6</td><td>20.2</td><td>82.5</td><td>-2.7</td></tr>
+<tr><td>Chase Thompson</td><td>F</td><td>12</td><td>7.9</td><td>90.2</td><td>16.6</td><td>70.6</td><td>-0.3</td></tr>
+<tr><td><a href="../players/dylan-faulkner-5176193-clemson-tigers.html">Dylan Faulkner</a></td><td>F</td><td>12</td><td>11.2</td><td>113.9</td><td>19.1</td><td>68.5</td><td>3.3</td></tr>
+<tr><td>Liutauras Lelevicius</td><td>F</td><td>11</td><td>11.2</td><td>128.3</td><td>15.7</td><td>67.9</td><td>2.5</td></tr>
+<tr><td>Dallas Thomas</td><td>F</td><td>12</td><td>5.3</td><td>77.3</td><td>17.4</td><td>52.9</td><td>-1.8</td></tr>
+<tr><td>David Fuchs</td><td>F</td><td>12</td><td>7.6</td><td>114.7</td><td>19.9</td><td>44.4</td><td>1.6</td></tr>
+<tr><td>Harris Reynolds</td><td>G</td><td>5</td><td>5.2</td><td>95.7</td><td>20.5</td><td>14.8</td><td>-1.0</td></tr>
+<tr><td>Blake Davidson</td><td>F</td><td>5</td><td>0.8</td><td>50.0</td><td>10.7</td><td>8.3</td><td>-0.7</td></tr>
+<tr><td>Trent Steinour</td><td>F</td><td>9</td><td>0.4</td><td>40.0</td><td>28.2</td><td>4.0</td><td>-0.7</td></tr>
+<tr><td>Amare James</td><td>G</td><td>2</td><td>1.0</td><td>100.0</td><td>35.7</td><td>0.6</td><td>0.1</td></tr>
+<tr><td>Will Stevens</td><td>C</td><td>2</td><td>0.0</td><td>0.0</td><td>17.8</td><td>0.6</td><td>-0.5</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -446,12 +451,9 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Tue 08:00 PM</td><td><a href="south-carolina-gamecocks.html">South Carolina</a></td><td>A</td><td>South Carolina -4.5</td><td>36.7%</td><td>-3.5</td><td>-1.0</td><td>0</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

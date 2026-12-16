@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Cal State Fullerton Titans</h1>
 <p class="subtitle">Big West &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #157 &middot; AdjO 109.2 (#156) &middot; AdjD 109.2 (#175) &middot; Net -0.1 &middot; AdjT 73.9 (#8) &middot; Luck +0.057 (#147) &middot; SOS 2.1 (#115) &middot; NCSOS 5.6 (#58) &middot; 5-4 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#157</span><span class="hero-net">Net -0.1</span><span class="hero-meta">5-4 (D1) &middot; Torvik #166 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:57%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.2 <span class="sub-rank">#156</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:52%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.2 <span class="sub-rank">#175</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">73.9 <span class="sub-rank">#8</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, below-average defense, plays fast.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/matthew-willenborg-5464742-cal-state-fullerton-titans.html">Matthew Willenborg</a> (11.0 PPG, RPR 4.6)<br>Joshua Ward (19.0 PPG, RPR 2.2)<br>Malcolm Bell (11.0 PPG, RPR 1.9)</p><p class="hero-line">Last 5: W W L W L &middot; Best win: Portland State Vikings 92-75 (#158) &middot; Worst loss: San Diego State Aztecs 78-102 (#42)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #156 &middot; AdjO 109.2 (#153) &middot; AdjD 109.3 (#176) &middot; Net -0.1 &middot; AdjT 73.9 (#8) &middot; Luck +0.057 (#148) &middot; SOS 2.1 (#122) &middot; NCSOS 5.7 (#56) &middot; 5-4 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#156</span><span class="hero-net">Net -0.1</span><span class="hero-meta">5-4 (D1) &middot; Torvik #166 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:58%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.2 <span class="sub-rank">#153</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:52%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">109.3 <span class="sub-rank">#176</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:98%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">73.9 <span class="sub-rank">#8</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, below-average defense, plays fast.</strong></p><p class="hero-line"><strong>Key players:</strong><br><a href="../players/matthew-willenborg-5464742-cal-state-fullerton-titans.html">Matthew Willenborg</a> (11.0 PPG, RPR 4.6)<br>Joshua Ward (19.0 PPG, RPR 2.2)<br>Malcolm Bell (11.0 PPG, RPR 1.9)</p><p class="hero-line">Last 5: W W L W L &middot; Best win: Portland State Vikings 92-75 (#157) &middot; Worst loss: San Diego State Aztecs 78-102 (#42)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/03</td><td><a href="san-diego-state-aztecs.html">San Diego State Aztecs</a></td><td>A</td><td>L</td><td>78-102</td></tr>
 <tr><td>11/07</td><td><a href="south-dakota-coyotes.html">South Dakota Coyotes</a></td><td>A</td><td>W</td><td>87-85</td></tr>
@@ -329,7 +333,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <tr><td>Tiernan Stynes</td><td>G</td><td>10</td><td>7.2</td><td>83.6</td><td>16.3</td><td>61.5</td><td>-1.4</td></tr>
 <tr><td>Anthony Ponga</td><td>G</td><td>10</td><td>8.4</td><td>94.5</td><td>17.2</td><td>60.2</td><td>-1.0</td></tr>
 <tr><td>Bailey Nunn</td><td>G</td><td>10</td><td>8.2</td><td>105.8</td><td>16.4</td><td>55.0</td><td>0.2</td></tr>
-<tr><td>Kendrick De Luna</td><td>F</td><td>9</td><td>5.0</td><td>84.8</td><td>14.1</td><td>43.8</td><td>-0.4</td></tr>
+<tr><td>Kendrick De Luna</td><td>F</td><td>9</td><td>5.0</td><td>84.8</td><td>14.1</td><td>43.8</td><td>-0.5</td></tr>
 <tr><td>Marley Zeller</td><td>G</td><td>10</td><td>5.7</td><td>111.4</td><td>17.4</td><td>34.2</td><td>0.4</td></tr>
 <tr><td>Rockwell Reynolds</td><td>F</td><td>8</td><td>3.4</td><td>96.2</td><td>24.7</td><td>13.2</td><td>0.2</td></tr>
 <tr><td>Malcolm Bell</td><td>G</td><td>3</td><td>11.0</td><td>116.5</td><td>25.8</td><td>12.8</td><td>1.9</td></tr>
@@ -445,7 +449,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

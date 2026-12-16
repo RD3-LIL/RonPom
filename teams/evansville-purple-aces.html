@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Evansville Purple Aces</h1>
 <p class="subtitle">MVC &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #210 &middot; AdjO 105.5 (#221) &middot; AdjD 111.4 (#225) &middot; Net -5.8 &middot; AdjT 68.5 (#186) &middot; Luck +0.205 (#37) &middot; SOS -2.8 (#257) &middot; NCSOS -2.8 (#261) &middot; 5-4 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#210</span><span class="hero-net">Net -5.8</span><span class="hero-meta">5-4 (D1) &middot; Torvik #225 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:40%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.5 <span class="sub-rank">#221</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:38%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">111.4 <span class="sub-rank">#225</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:49%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.5 <span class="sub-rank">#186</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, below-average defense, lucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Caden Symons (13.1 PPG, RPR 2.6)<br>Gustav Winther (7.9 PPG, RPR 2.0)<br>Rafayel Masumyan (2.0 PPG, RPR 1.2)</p><p class="hero-line">Last 5: L L W W W &middot; Best win: Western Kentucky Hilltoppers 79-65 (#107) &middot; Worst loss: Memphis Tigers 62-82 (#90)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #212 &middot; AdjO 105.8 (#214) &middot; AdjD 111.8 (#234) &middot; Net -6.0 &middot; AdjT 68.5 (#184) &middot; Luck +0.153 (#69) &middot; SOS -2.6 (#242) &middot; NCSOS -2.8 (#259) &middot; 5-5 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#212</span><span class="hero-net">Net -6.0</span><span class="hero-meta">5-5 (D1) &middot; Torvik #225 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:41%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.8 <span class="sub-rank">#214</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:36%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">111.8 <span class="sub-rank">#234</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:50%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">68.5 <span class="sub-rank">#184</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, below-average defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Caden Symons (13.5 PPG, RPR 2.7)<br>Gustav Winther (7.9 PPG, RPR 2.4)<br>Rafayel Masumyan (2.0 PPG, RPR 1.2)</p><p class="hero-line">Last 5: L W W W L &middot; Best win: Western Kentucky Hilltoppers 79-65 (#107) &middot; Worst loss: Memphis Tigers 62-82 (#90)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/07</td><td><a href="southern-indiana-screaming-eagles.html">Southern Indiana Screaming Eagles</a></td><td>H</td><td>W</td><td>78-76</td></tr>
 <tr><td>11/10</td><td><a href="middle-tennessee-blue-raiders.html">Middle Tennessee Blue Raiders</a></td><td>A</td><td>L</td><td>68-73</td></tr>
@@ -320,24 +324,25 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <tr><td>11/30</td><td><a href="chicago-state-cougars.html">Chicago State Cougars</a></td><td>H</td><td>W</td><td>85-81</td></tr>
 <tr><td>12/05</td><td><a href="western-kentucky-hilltoppers.html">Western Kentucky Hilltoppers</a></td><td>H</td><td>W</td><td>79-65</td></tr>
 <tr><td>12/08</td><td><a href="ball-state-cardinals.html">Ball State Cardinals</a></td><td>A</td><td>W</td><td>76-67</td></tr>
+<tr><td>12/15</td><td><a href="drake-bulldogs.html">Drake Bulldogs</a></td><td>H</td><td>L</td><td>74-79</td></tr>
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Bryce Quinet</td><td>G</td><td>11</td><td>17.6</td><td>91.9</td><td>27.0</td><td>89.5</td><td>0.1</td></tr>
-<tr><td>Max Langenfeld</td><td>G</td><td>11</td><td>9.8</td><td>95.4</td><td>17.7</td><td>73.6</td><td>-1.2</td></tr>
-<tr><td>Caden Symons</td><td>G</td><td>11</td><td>13.1</td><td>114.4</td><td>21.1</td><td>68.4</td><td>2.6</td></tr>
-<tr><td>Makuei Riek</td><td>G</td><td>11</td><td>10.0</td><td>89.0</td><td>20.8</td><td>68.2</td><td>-0.8</td></tr>
-<tr><td>Aaron Gutman</td><td>G</td><td>11</td><td>4.8</td><td>93.9</td><td>10.4</td><td>62.3</td><td>-0.9</td></tr>
-<tr><td>Gustav Winther</td><td>F</td><td>11</td><td>7.9</td><td>122.3</td><td>16.5</td><td>49.5</td><td>2.0</td></tr>
-<tr><td>AJ Casey</td><td>F</td><td>4</td><td>17.0</td><td>95.0</td><td>26.2</td><td>31.4</td><td>0.9</td></tr>
-<tr><td>James Dyson-Merwe</td><td>F</td><td>8</td><td>6.2</td><td>96.3</td><td>21.0</td><td>28.4</td><td>-0.4</td></tr>
-<tr><td>Luke Ellspermann</td><td>G</td><td>6</td><td>2.7</td><td>94.8</td><td>17.8</td><td>10.9</td><td>0.1</td></tr>
-<tr><td>Junior Kemm</td><td>G</td><td>6</td><td>1.8</td><td>70.3</td><td>17.6</td><td>10.2</td><td>-1.4</td></tr>
-<tr><td>Yannick Pinas</td><td>F</td><td>6</td><td>0.7</td><td>68.0</td><td>11.4</td><td>5.9</td><td>-0.5</td></tr>
-<tr><td>Bryce Renn</td><td>F</td><td>3</td><td>2.0</td><td>123.0</td><td>20.6</td><td>2.7</td><td>0.9</td></tr>
-<tr><td>David Nejezchleb</td><td>F</td><td>2</td><td>2.5</td><td>83.3</td><td>33.7</td><td>2.0</td><td>-0.5</td></tr>
-<tr><td>Jake Genschaw</td><td>F</td><td>3</td><td>0.0</td><td>—</td><td>—</td><td>1.8</td><td>-0.3</td></tr>
-<tr><td>Rafayel Masumyan</td><td>G</td><td>1</td><td>2.0</td><td>—</td><td>16.9</td><td>0.7</td><td>1.2</td></tr>
+<tr><td>Bryce Quinet</td><td>G</td><td>12</td><td>17.9</td><td>92.1</td><td>27.4</td><td>90.2</td><td>-0.1</td></tr>
+<tr><td>Caden Symons</td><td>G</td><td>12</td><td>13.5</td><td>115.9</td><td>21.1</td><td>70.2</td><td>2.7</td></tr>
+<tr><td>Makuei Riek</td><td>G</td><td>12</td><td>9.6</td><td>86.7</td><td>20.1</td><td>70.0</td><td>-1.2</td></tr>
+<tr><td>Max Langenfeld</td><td>G</td><td>11</td><td>9.8</td><td>95.4</td><td>17.8</td><td>67.5</td><td>-1.2</td></tr>
+<tr><td>Aaron Gutman</td><td>G</td><td>12</td><td>4.7</td><td>88.4</td><td>10.8</td><td>62.1</td><td>-1.2</td></tr>
+<tr><td>Gustav Winther</td><td>F</td><td>12</td><td>7.9</td><td>125.0</td><td>16.6</td><td>48.5</td><td>2.4</td></tr>
+<tr><td>AJ Casey</td><td>F</td><td>5</td><td>15.4</td><td>96.4</td><td>25.4</td><td>33.3</td><td>0.9</td></tr>
+<tr><td>James Dyson-Merwe</td><td>F</td><td>9</td><td>6.0</td><td>100.1</td><td>20.4</td><td>27.9</td><td>-0.1</td></tr>
+<tr><td>Luke Ellspermann</td><td>G</td><td>7</td><td>3.0</td><td>91.8</td><td>17.4</td><td>14.0</td><td>-0.1</td></tr>
+<tr><td>Junior Kemm</td><td>G</td><td>6</td><td>1.8</td><td>70.3</td><td>17.7</td><td>9.4</td><td>-1.4</td></tr>
+<tr><td>Yannick Pinas</td><td>F</td><td>6</td><td>0.7</td><td>68.0</td><td>11.5</td><td>5.4</td><td>-0.5</td></tr>
+<tr><td>Bryce Renn</td><td>F</td><td>3</td><td>2.0</td><td>123.0</td><td>20.7</td><td>2.5</td><td>0.9</td></tr>
+<tr><td>David Nejezchleb</td><td>F</td><td>2</td><td>2.5</td><td>83.3</td><td>33.9</td><td>1.9</td><td>-0.5</td></tr>
+<tr><td>Jake Genschaw</td><td>F</td><td>3</td><td>0.0</td><td>—</td><td>—</td><td>1.7</td><td>-0.3</td></tr>
+<tr><td>Rafayel Masumyan</td><td>G</td><td>1</td><td>2.0</td><td>—</td><td>16.9</td><td>0.6</td><td>1.2</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -441,12 +446,9 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
-<section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Tue 07:00 PM</td><td><a href="drake-bulldogs.html">Drake</a></td><td>H</td><td>Evansville -0.4</td><td>53.6%</td><td>+3.5</td><td>+3.9</td><td>0</td></tr>
-</tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

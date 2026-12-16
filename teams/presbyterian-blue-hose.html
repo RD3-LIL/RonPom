@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>Presbyterian Blue Hose</h1>
 <p class="subtitle">Big South &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #248 &middot; AdjO 104.9 (#230) &middot; AdjD 113.6 (#275) &middot; Net -8.8 &middot; AdjT 67.0 (#281) &middot; Luck +0.016 (#181) &middot; SOS 1.3 (#142) &middot; NCSOS 1.3 (#144) &middot; 3-7 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#248</span><span class="hero-net">Net -8.8</span><span class="hero-meta">3-7 (D1) &middot; Torvik #243 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:37%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">104.9 <span class="sub-rank">#230</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:25%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">113.6 <span class="sub-rank">#275</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:23%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.0 <span class="sub-rank">#281</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Chidi Chiakwelu (6.5 PPG, RPR 2.1)<br>Khalon Hudson (4.8 PPG, RPR 1.6)<br>Augustine Ayelyine (5.0 PPG, RPR 1.5)</p><p class="hero-line">Last 5: W L L L W &middot; Best win: Samford Bulldogs 73-57 (#204) &middot; Worst loss: Butler Bulldogs 70-74 (#89)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #243 &middot; AdjO 105.0 (#229) &middot; AdjD 113.5 (#269) &middot; Net -8.6 &middot; AdjT 67.0 (#278) &middot; Luck +0.012 (#184) &middot; SOS 1.7 (#138) &middot; NCSOS 1.7 (#139) &middot; 3-7 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#243</span><span class="hero-net">Net -8.6</span><span class="hero-meta">3-7 (D1) &middot; Torvik #243 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:37%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">105.0 <span class="sub-rank">#229</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:26%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">113.5 <span class="sub-rank">#269</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:24%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">67.0 <span class="sub-rank">#278</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Below-average offense, weak defense.</strong></p><p class="hero-line"><strong>Key players:</strong><br>Chidi Chiakwelu (6.4 PPG, RPR 2.4)<br>JD Bowden (4.2 PPG, RPR 2.0)<br>Khalon Hudson (5.1 PPG, RPR 1.4)</p><p class="hero-line">Last 5: W L L L W &middot; Best win: Samford Bulldogs 73-57 (#204) &middot; Worst loss: Butler Bulldogs 70-74 (#89)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="st-thomas-tommies.html">St. Thomas Tommies</a></td><td>H</td><td>L</td><td>78-87</td></tr>
 <tr><td>11/06</td><td><a href="georgia-bulldogs.html">Georgia Bulldogs</a></td><td>A</td><td>L</td><td>77-91</td></tr>
@@ -324,20 +328,20 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </tbody></table></div>
 <h3>Roster</h3>
 <div class="table-scroll"><table class="roster"><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>PPG</th><th>ORtg</th><th>%Poss</th><th>%Min</th><th>RPR</th></tr></thead><tbody>
-<tr><td>Carl Parrish</td><td>G</td><td>11</td><td>14.4</td><td>102.1</td><td>21.8</td><td>80.7</td><td>-0.6</td></tr>
-<tr><td>Jaylen Peterson</td><td>F</td><td>11</td><td>13.8</td><td>96.1</td><td>22.9</td><td>78.2</td><td>-0.3</td></tr>
-<tr><td>Triston Wilson</td><td>G</td><td>11</td><td>11.7</td><td>86.0</td><td>22.0</td><td>77.0</td><td>-1.2</td></tr>
-<tr><td>Erik Taylor</td><td>G</td><td>11</td><td>7.5</td><td>94.7</td><td>17.6</td><td>56.1</td><td>-0.3</td></tr>
-<tr><td>Chidi Chiakwelu</td><td>F</td><td>11</td><td>6.5</td><td>99.5</td><td>14.6</td><td>55.2</td><td>2.1</td></tr>
-<tr><td>Iverson King</td><td>G</td><td>11</td><td>4.5</td><td>113.7</td><td>13.2</td><td>37.7</td><td>0.0</td></tr>
-<tr><td>EJ Smith</td><td>G</td><td>11</td><td>5.3</td><td>86.1</td><td>21.6</td><td>35.2</td><td>-1.1</td></tr>
-<tr><td>Khalon Hudson</td><td>G</td><td>11</td><td>4.8</td><td>114.5</td><td>17.6</td><td>29.8</td><td>1.6</td></tr>
-<tr><td>Langston Hackworth</td><td>F</td><td>10</td><td>5.5</td><td>102.8</td><td>21.6</td><td>28.0</td><td>0.4</td></tr>
-<tr><td>Amare Anderson</td><td>G</td><td>7</td><td>2.9</td><td>109.9</td><td>19.7</td><td>10.5</td><td>0.7</td></tr>
-<tr><td>JD Bowden</td><td>G</td><td>4</td><td>3.5</td><td>109.7</td><td>22.7</td><td>6.4</td><td>0.6</td></tr>
-<tr><td>Augustine Ayelyine</td><td>F</td><td>2</td><td>5.0</td><td>134.4</td><td>41.1</td><td>2.0</td><td>1.5</td></tr>
-<tr><td>Nehemiah Young</td><td>G</td><td>2</td><td>0.0</td><td>0.0</td><td>12.4</td><td>1.8</td><td>-1.2</td></tr>
-<tr><td>Luke Allison</td><td>G</td><td>1</td><td>0.0</td><td>—</td><td>19.9</td><td>1.1</td><td>-0.9</td></tr>
+<tr><td>Carl Parrish</td><td>G</td><td>12</td><td>14.9</td><td>104.9</td><td>22.2</td><td>79.0</td><td>0.0</td></tr>
+<tr><td>Jaylen Peterson</td><td>F</td><td>12</td><td>13.6</td><td>97.1</td><td>22.9</td><td>75.2</td><td>-0.2</td></tr>
+<tr><td>Triston Wilson</td><td>G</td><td>12</td><td>12.2</td><td>89.8</td><td>22.6</td><td>74.6</td><td>-0.4</td></tr>
+<tr><td>Erik Taylor</td><td>G</td><td>12</td><td>7.5</td><td>95.2</td><td>17.5</td><td>55.6</td><td>-0.3</td></tr>
+<tr><td>Chidi Chiakwelu</td><td>F</td><td>12</td><td>6.4</td><td>102.2</td><td>14.2</td><td>54.6</td><td>2.4</td></tr>
+<tr><td>Iverson King</td><td>G</td><td>12</td><td>4.5</td><td>106.2</td><td>13.8</td><td>37.9</td><td>-0.1</td></tr>
+<tr><td>EJ Smith</td><td>G</td><td>12</td><td>5.3</td><td>88.4</td><td>21.1</td><td>35.2</td><td>-0.9</td></tr>
+<tr><td>Khalon Hudson</td><td>G</td><td>12</td><td>5.1</td><td>114.5</td><td>18.0</td><td>30.4</td><td>1.4</td></tr>
+<tr><td>Langston Hackworth</td><td>F</td><td>11</td><td>5.6</td><td>106.7</td><td>21.6</td><td>27.7</td><td>0.7</td></tr>
+<tr><td>Amare Anderson</td><td>G</td><td>8</td><td>3.5</td><td>112.2</td><td>20.5</td><td>12.5</td><td>0.9</td></tr>
+<tr><td>JD Bowden</td><td>G</td><td>5</td><td>4.2</td><td>126.2</td><td>20.0</td><td>8.5</td><td>2.0</td></tr>
+<tr><td>Augustine Ayelyine</td><td>F</td><td>3</td><td>5.0</td><td>132.5</td><td>26.6</td><td>4.4</td><td>1.4</td></tr>
+<tr><td>Nehemiah Young</td><td>G</td><td>3</td><td>0.0</td><td>0.0</td><td>7.6</td><td>2.7</td><td>-0.8</td></tr>
+<tr><td>Luke Allison</td><td>G</td><td>2</td><td>0.0</td><td>0.0</td><td>21.1</td><td>1.5</td><td>-0.8</td></tr>
 </tbody></table></div>
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Click a player name to open their profile page, when their team is in the top 25 or they are in the top 150 by RPR.</p>
 </section>
@@ -440,7 +444,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>

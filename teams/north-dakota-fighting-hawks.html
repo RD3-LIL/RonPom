@@ -204,6 +204,10 @@ a.hub-card span.hub-go { margin-top: auto; padding-top: 8px;
 @media (min-width: 700px) {
   .stat-cards { grid-template-columns: repeat(5, 1fr); }
 }
+/* Dec 15, 2026, Ron: Us vs Torvik is just two boxes side
+   by side, our ATS % and Torvik's, at every width. */
+.torvik-cards { display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; margin: 12px 0; max-width: 640px; }
 .stat-card { border: 1px solid #232b36; border-radius: 12px;
   padding: 12px 14px; background: #11161d; }
 .stat-card .stat-label { font-size: 12px; font-weight: 700;
@@ -301,15 +305,15 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <body>
 <h1>North Dakota Fighting Hawks</h1>
 <p class="subtitle">Summit &middot; <a href="../index.html">&larr; College Ratings</a></p>
-<p class="datestamp">Ratings through Dec 14 games, built December 15, 2026, 5:17 AM CT · 2,316 events, 1,858 D1 games used</p>
+<p class="datestamp">Ratings through Dec 15 games, built December 16, 2026, 12:05 AM CT · 2,361 events, 1,893 D1 games used</p>
 <nav class="topnav"><a href="../index.html">Home</a><a href="../ratings.html">Ratings</a><a href="../players.html">Players</a><a href="../predictions.html">Predictions</a><a href="../distributions.html">Distributions</a><a href="../3season.html">3-Season</a><a href="../history.html">History</a><a href="../how-to-read.html">How to read</a></nav>
 
 <section><h2>2026-27</h2>
-<p class="datestamp">Data through Dec 14 games: 2,316 events, 1,858 D1 games used.</p>
-<p>Net rank #283 &middot; AdjO 103.3 (#255) &middot; AdjD 114.5 (#291) &middot; Net -11.2 &middot; AdjT 70.8 (#78) &middot; Luck +0.220 (#26) &middot; SOS -5.5 (#307) &middot; NCSOS -5.5 (#309) &middot; 5-6 (D1 games)</p>
-<div class="hero"><div class="hero-top"><span class="hero-rank">#283</span><span class="hero-net">Net -11.2</span><span class="hero-meta">5-6 (D1) &middot; Torvik #270 &middot; Data through Dec 14 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:30%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">103.3 <span class="sub-rank">#255</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:20%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.5 <span class="sub-rank">#291</span></span></div>
-<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:79%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.8 <span class="sub-rank">#78</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, lucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>DeAngelo Dungey (2.3 PPG, RPR 1.4)<br>Samuel Hincapie (12.8 PPG, RPR 1.1)<br>Jayden Thomas (6.0 PPG, RPR 1.1)</p><p class="hero-line">Last 5: L W W L L &middot; Best win: UTEP Miners 79-75 (#175) &middot; Worst loss: Clemson Tigers 77-92 (#92)</p></div>
+<p class="datestamp">Data through Dec 15 games: 2,361 events, 1,893 D1 games used.</p>
+<p>Net rank #282 &middot; AdjO 103.4 (#252) &middot; AdjD 114.5 (#287) &middot; Net -11.2 &middot; AdjT 70.8 (#79) &middot; Luck +0.219 (#27) &middot; SOS -5.5 (#305) &middot; NCSOS -5.5 (#310) &middot; 5-6 (D1 games)</p>
+<div class="hero"><div class="hero-top"><span class="hero-rank">#282</span><span class="hero-net">Net -11.2</span><span class="hero-meta">5-6 (D1) &middot; Torvik #270 &middot; Data through Dec 15 games</span></div><div class="hbar-row"><span class="hbar-label">AdjO</span><span class="hbar-track"><span class="hbar-fill" style="width:31%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">103.4 <span class="sub-rank">#252</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjD</span><span class="hbar-track"><span class="hbar-fill" style="width:21%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">114.5 <span class="sub-rank">#287</span></span></div>
+<div class="hbar-row"><span class="hbar-label">AdjT</span><span class="hbar-track"><span class="hbar-fill" style="width:79%"></span><span class="hbar-avg"></span><span class="hbar-avg-label">Avg</span></span><span class="hbar-val">70.8 <span class="sub-rank">#79</span></span></div><p class="hbar-legend">Bar length is the percentile vs all 365 teams (longer = higher percentile; for AdjT, higher = faster, not better). The dark line is the league average (50th percentile): a bar past it is above average, a bar short of it is below.</p><p class="hero-line"><strong>Weak offense, weak defense, lucky so far.</strong></p><p class="hero-line"><strong>Key players:</strong><br>DeAngelo Dungey (2.3 PPG, RPR 1.4)<br>Samuel Hincapie (12.8 PPG, RPR 1.1)<br>Jayden Thomas (6.0 PPG, RPR 1.1)</p><p class="hero-line">Last 5: L W W L L &middot; Best win: UTEP Miners 79-75 (#177) &middot; Worst loss: Clemson Tigers 77-92 (#88)</p></div>
 <h3>Game log</h3><div class="table-scroll"><table class="gamelog"><thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Result</th><th>Score</th></tr></thead><tbody>
 <tr><td>11/02</td><td><a href="minnesota-golden-gophers.html">Minnesota Golden Gophers</a></td><td>A</td><td>L</td><td>50-85</td></tr>
 <tr><td>11/07</td><td><a href="winthrop-eagles.html">Winthrop Eagles</a></td><td>A</td><td>W</td><td>93-90</td></tr>
@@ -443,11 +447,11 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <p class="note">Sorted by minutes. ORtg is approximate (no assist credit); RPR is our own rating, not KenPom’s kPOY. Rotation players only (%Min ≥ 20); full profiles in the players CSV.</p>
 </section>
 <section><h2>Upcoming games</h2><p>Predicted spreads for this team from the predictions file. Lines move, and some of these games may already have tipped. The win/loss picks and the spread magnitudes behind these spreads are both backtested (2025-26: model MAE 10.39, market 8.86, no betting edge). Trap flags is the count of trap flags for the favorite; a bold score means the game is flagged as a trap, a plain score does not. See the Predictions page for the rules and the backtest.</p><div class="table-scroll"><table class="preds"><thead><tr><th>Tip-off</th><th>Opponent</th><th>Venue</th><th>Predicted spread</th><th>Team win%</th><th>Market</th><th>Edge</th><th>Trap flags</th></tr></thead><tbody>
-<tr><td>Thu 07:00 PM</td><td><a href="green-bay-phoenix.html">Green Bay</a></td><td>H</td><td>North Dakota -0.2</td><td>53.1%</td><td>-</td><td>-</td><td>0</td></tr>
+<tr><td>Thu 07:00 PM</td><td><a href="green-bay-phoenix.html">Green Bay</a></td><td>H</td><td>North Dakota -0.2</td><td>53.0%</td><td>-</td><td>-</td><td>0</td></tr>
 </tbody></table></div><p class="note">Market is the home team’s line. Edge is from this team’s perspective: positive means the model likes this team more than the market does.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 15, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 16, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 </body>
