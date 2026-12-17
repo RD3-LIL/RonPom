@@ -2001,7 +2001,15 @@ def _signal_games_html(rows):
     rules as the Betting signals cards, applied to the
     latest Playbook grab for upcoming games. A watch list,
     not a bet slip: forward record is still being built
-    and no signal is proven profitable yet."""
+    and no signal is proven profitable yet. Dec 17, 2026,
+    Ron: highlight a signal green when the betting data and
+    the model point the same way. Spread and moneyline
+    signals agree when they are on the same side as the
+    model edge. Total signals agree when they are on the
+    same side as the model total lean against the market
+    total. Only the agreeing signal is highlighted, not
+    the whole game, because another signal in the same
+    game can disagree."""
     items = []
     for r in rows:
         game, _ev, _ts = _betting_for(r)
@@ -2016,20 +2024,46 @@ def _signal_games_html(rows):
         money_o = (tp.get("money") or {}).get("overPercent")
         total = (game.get("lines") or {}).get("total")
         home, away = r["home_short"], r["away_short"]
+        edge = r.get("edge")
+
+        def spread_agrees(home_side):
+            return (edge not in (None, "") and float(edge) != 0
+                    and home_side == (float(edge) > 0))
+
+        def total_agrees(side):
+            try:
+                model_total = float(r["total"])
+            except (KeyError, TypeError, ValueError):
+                model_total = _model_total(r)[0]
+            market_total = total
+            if not isinstance(market_total, (int, float)):
+                try:
+                    market_total = float(r["market_total"])
+                except (KeyError, TypeError, ValueError):
+                    market_total = None
+            if model_total is None or market_total is None:
+                return False
+            gap = model_total - market_total
+            return gap != 0 and (side == "Over") == (gap > 0)
+
         sigs = []
         if (bets_h is not None and money_h is not None
                 and abs(money_h - bets_h) >= 10):
             side = home if money_h > bets_h else away
             bets_s = bets_h if money_h > bets_h else 100 - bets_h
             money_s = money_h if money_h > bets_h else 100 - money_h
-            sigs.append(f"Sharp spread: {side} ({money_s:.0f}% money vs {bets_s:.0f}% bets)")
+            sigs.append((
+                f"Sharp spread: {side} ({money_s:.0f}% money vs {bets_s:.0f}% bets)",
+                spread_agrees(money_h > bets_h)))
         if (bets_o is not None and money_o is not None
                 and abs(money_o - bets_o) >= 10):
             side = "Over" if money_o > bets_o else "Under"
             bets_s = bets_o if money_o > bets_o else 100 - bets_o
             money_s = money_o if money_o > bets_o else 100 - money_o
             tot_txt = f" {total:g}" if total else ""
-            sigs.append(f"Sharp total: {side}{tot_txt} ({money_s:.0f}% money vs {bets_s:.0f}% bets)")
+            sigs.append((
+                f"Sharp total: {side}{tot_txt} ({money_s:.0f}% money vs {bets_s:.0f}% bets)",
+                total_agrees(side)))
         ml = splits.get("moneyline") or {}
         ml_bets = (ml.get("bets") or {}).get("homePercent")
         ml_money = (ml.get("money") or {}).get("homePercent")
@@ -2038,19 +2072,21 @@ def _signal_games_html(rows):
             side = home if ml_money > ml_bets else away
             bets_s = ml_bets if ml_money > ml_bets else 100 - ml_bets
             money_s = ml_money if ml_money > ml_bets else 100 - ml_money
-            sigs.append(f"Moneyline sharp: {side} ({money_s:.0f}% money vs {bets_s:.0f}% bets)")
-        edge = r.get("edge")
+            sigs.append((
+                f"Moneyline sharp: {side} ({money_s:.0f}% money vs {bets_s:.0f}% bets)",
+                spread_agrees(ml_money > ml_bets)))
         if (bets_h is not None and money_h is not None
                 and abs(money_h - bets_h) >= 10
-                and edge not in (None, "") and float(edge) != 0
-                and (money_h > bets_h) == (float(edge) > 0)):
+                and spread_agrees(money_h > bets_h)):
             side = home if money_h > bets_h else away
-            sigs.append(f"Sharp + model agree: {side}")
+            sigs.append((f"Sharp + model agree: {side}", True))
         if bets_o is not None and (bets_o >= 70 or bets_o <= 30):
             fade = "Under" if bets_o >= 70 else "Over"
             pub = max(bets_o, 100 - bets_o)
             tot_txt = f" {total:g}" if total else ""
-            sigs.append(f"Fade public total: {fade}{tot_txt} ({pub:.0f}% of bets on the other side)")
+            sigs.append((
+                f"Fade public total: {fade}{tot_txt} ({pub:.0f}% of bets on the other side)",
+                total_agrees(fade)))
         if sigs:
             items.append((r, sigs))
     head = "<h3>Signal games</h3>"
@@ -2058,10 +2094,14 @@ def _signal_games_html(rows):
         return (head + "<p class=\"note\">No upcoming game is showing a locked signal in the latest betting grab.</p>")
     lis = ""
     for r, sigs in items:
+        sig_html = "; ".join(
+            f"<span class=\"signal-agree\">{html.escape(text)}</span>"
+            if agrees else html.escape(text)
+            for text, agrees in sigs)
         lis += (f"<li><strong>{html.escape(r['away_short'])} @ {html.escape(r['home_short'])}</strong> "
                 f"({html.escape(fmt_tipoff(r['tipoff'], r['date']))}): "
-                + "; ".join(html.escape(x) for x in sigs) + "</li>")
-    return (head + "<p class=\"note\">Upcoming games showing a locked signal in the latest betting grab, identified before tipoff. Watch list, not a bet slip: no signal is proven profitable yet and the forward record above is still being built.</p>"
+                + sig_html + "</li>")
+    return (head + "<p class=\"note\">Upcoming games showing a locked signal in the latest betting grab, identified before tipoff. <span class=\"signal-agree\">Green signals agree with the model</span>: spread signals on the same side as the model edge, total signals on the same side as the model total lean. Watch list, not a bet slip: no signal is proven profitable yet and the forward record above is still being built.</p>"
             f"<ul>{lis}</ul>")
 
 
@@ -5174,6 +5214,8 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   h1 { font-size: 1.7em; }
 }
 .note { color: #9aa7b4; font-size: 14px; }
+.signal-agree { color: #7ee787; background: #123524;
+  border-radius: 4px; padding: 1px 4px; font-weight: 700; }
 .datestamp { color: #9aa7b4; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
 .warn { background: #2a2113; border: 1px solid #e3b341; padding: 10px 14px;

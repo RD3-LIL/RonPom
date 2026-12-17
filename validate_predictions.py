@@ -690,9 +690,16 @@ class Validator:
         2026, Ron: cards off the page for now, Signal
         games stays, track_signals.py keeps scoring in
         data/signal_scores.csv). Fail if the cards section
-        reappears or Signal games goes missing."""
+        reappears or Signal games goes missing. Dec 17,
+        2026, Ron: signals agreeing with the model are
+        highlighted green in Signal games, so fail if that
+        legend or style goes missing."""
         if "Signal games" not in self.html:
             self.fail("signals: signal games heading missing")
+        if "Green signals agree with the model" not in self.html:
+            self.fail("signals: green model-agreement legend missing")
+        if ".signal-agree" not in self.html:
+            self.fail("signals: signal-agree style missing")
         if "<h3>Betting signals</h3>" in self.html:
             self.fail("signals: Betting signals cards shown, "
                       "removed Dec 15, 2026")
