@@ -5948,15 +5948,20 @@ SUBTITLE = ("College Ratings is a KenPom-style rating system for "
             "from each team's last-season rating, regressed 0.85 "
             "toward the league average, with the prior weight "
             "(not the value) scaled by returning minutes. "
-            "Predictions compare the model spread with the market, "
-            "Pinnacle, and Torvik's implied spread. Torvik is "
-            "comparison only and never feeds the ratings or picks.")
+            "Predictions compare the model spread and total with "
+            "the market, Pinnacle, and Torvik's implied spread, "
+            "and flag signal games where the betting data shows a "
+            "locked signal, highlighted green when it agrees with "
+            "the model. Torvik, market, Pinnacle, and betting data "
+            "are comparison only and never feed the ratings or "
+            "picks, and the model has no proven betting edge yet.")
 
 # Short plain description for search results and link previews.
 SITE_DESCRIPTION = ("KenPom-style college basketball ratings for all "
                     "365 Division I teams, built from free ESPN box "
-                    "scores, with player ratings and model spreads "
-                    "next to the market, Pinnacle, and Torvik.")
+                    "scores, with player ratings, model spreads and "
+                    "totals next to the market, Pinnacle, and Torvik, "
+                    "and a signal games watch list.")
 
 
 # Torvik comparison column, from data/torvik_2026_27.json.
@@ -6243,7 +6248,8 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     return f"""<section id="how-to-read"><h2>How to read this</h2>
     <p><strong>Getting around</strong>: the bar at the top links to
     Ratings (the 2026-27 table), Players (player leaders and every
-    player with a profile), Predictions (spreads and matchup detail),
+    player with a profile), Predictions (spreads, totals, signal
+    games, and matchup detail),
     History (past seasons), and How to read, plus Distributions
     and 3-Season. Conference tabs
     above the ratings table filter to one conference; the filter box
@@ -6317,14 +6323,30 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     Pinnacle vs our model and the market, and line movement
     since the morning. There is no grade and no single
     confidence call, judge the points yourself. It is display
-    only and never changes our ratings or picks.
+    only and never changes our ratings or picks. Betting splits
+    are grabbed five times a day Chicago time (6:00 AM, noon,
+    3:00, 5:30, and 7:30 PM) and every grab is saved, so the
+    history at every time of day is kept for backtests.
+    <strong>Signal games</strong> on Predictions lists upcoming
+    games showing a locked betting signal in the latest grab;
+    a signal highlighted green agrees with the model (spread
+    and moneyline signals against the model edge, total
+    signals against the model total lean). Six signals track
+    forward from Dec 14, 2026, graded on the last grab before
+    tipoff, with the Dec 8-13 discovery sample kept separate.
+    It is a watch list, not a bet slip: no signal is proven
+    profitable yet. <strong>Over/under</strong>: each matchup
+    shows a model total and predicted score next to the market
+    and Pinnacle totals, with the lean in plain Over or Under
+    words and no grade; a walk-forward test put leans at
+    49.8% against the closing total, so there is no proven
+    over/under edge yet.
     <strong>Us vs Torvik</strong>: since Dec 11, 2026 we log
     Torvik's implied spread pregame every game day and score
-    it against the same market line as our model, so the
-    Predictions card shows who is actually better against the
-    spread, on margin error, and on picking winners. Forward
-    only, no backfill, because today's Torvik ratings already
-    include earlier results.</p>
+    it against the same market line as our model, shown as two
+    against-the-spread boxes, ours and Torvik's, on the same
+    scored games. Forward only, no backfill, because today's
+    Torvik ratings already include earlier results.</p>
     <p><strong>Honest limits</strong>: 2026-27 is {gp_min} to {gp_max} games
     per team (median {gp_med}), so its order is mostly noise. The 2024-25 and 2025-26
     seasons are full seasons. The ratings are also home-schedule-biased
@@ -6507,15 +6529,16 @@ def main():
         ("players.html", "Players",
          "Player leaders by RPR and ORtg, plus every player profile."),
         ("predictions.html", "Predictions",
-         "Model spreads vs market, Pinnacle, and Torvik, with past games."),
+         "Model spreads and totals vs market, Pinnacle, and Torvik, "
+         "plus signal games and past games."),
         # Paper Portfolio card removed Dec 5, 2026 (Ron: keep
         # tracking it, hide it for now). Still built locally.
         ("distributions.html", "Distributions",
          "How every D1 player is spread across each stat."),
         ("3season.html", "3-Season",
          "Best single-season teams of the past 3 years, by Net."),
-        # Shot Profiles card removed Dec 11, 2026 (Ron: remove
-        # the page for now until we figure it out).
+        # Shot Profiles card removed Dec 2026, removal landed
+        # live Dec 14 (Ron: remove the page for now).
         ("history.html", "History",
          "2025-26 and 2024-25 team ratings and player leaders."),
         ("how-to-read.html", "How to read",
@@ -6544,11 +6567,14 @@ def main():
            + f"<p class=\"subtitle\">{subtitle}</p>"
            + "<p class=\"note\">Ratings rebuild every morning "
              "(6:30 AM CT, with an 8:00 AM backup), and Torvik "
-             "refreshes with that build. Market lines and betting "
-             "splits refresh around noon and 5:30 PM CT. GitHub "
-             "can run those jobs late. Market, Pinnacle, and "
-             "betting data are display only, and the model has no "
-             "proven betting edge yet. Full method and limits: "
+             "refreshes with that build. Market lines refresh at "
+             "noon and 5:30 PM CT, and betting splits are grabbed "
+             "five times a day (6:00 AM, noon, 3:00, 5:30, and "
+             "7:30 PM CT), with every grab saved for later "
+             "backtests. Market, Pinnacle, and betting data are "
+             "display only, no signal is proven profitable yet, "
+             "and the model has no proven betting edge yet. Full "
+             "method and limits: "
              "<a href=\"how-to-read.html\">How to read</a>.</p>"
            + "</details></div>"
            + "<script>(function () {"
