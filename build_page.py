@@ -6345,8 +6345,9 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     player with a profile), Predictions (spreads, totals, signal
     games, and matchup detail), Live (today's scoreboard, checked
     every 30 seconds in your browser, with our model spread and
-    total next to the current DraftKings line and plain cover
-    status during games),
+    total next to the current DraftKings line, a recalculated
+    Live model spread and total during games, plain cover status,
+    and tap-in matchup details from Predictions),
     History (past seasons), and How to read, plus Distributions
     and 3-Season. Conference tabs
     above the ratings table filter to one conference; the filter box
@@ -6441,6 +6442,17 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     are grabbed five times a day Chicago time (6:00 AM, noon,
     3:00, 5:30, and 7:30 PM) and every grab is saved, so the
     history at every time of day is kept for backtests.
+    <strong>Live model</strong>: on the Live page, an in-progress
+    card recalculates the spread and total as a projected final,
+    current score plus the pregame expectation pro-rated by the
+    fraction of regulation time left (overtime counts as its
+    5 minutes against the 40 minute game), and shows that
+    projection against the saved pregame line and total. It is a
+    simple clock pro-rate with no pace blending and no fouling
+    or garbage-time adjustment, so late close games and blowouts
+    will move it. Points only, not a proven live betting edge.
+    Tapping Matchup details on a Live card loads the pregame
+    panel from the current Predictions page into the card.
     <strong>Signal games</strong> on Predictions lists upcoming
     games showing a locked betting signal in the latest grab;
     a signal highlighted green agrees with the model (spread

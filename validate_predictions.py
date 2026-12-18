@@ -1433,6 +1433,15 @@ class Validator:
             self.fail("live: ESPN scoreboard endpoint missing")
         if "30000" not in live or "30 seconds" not in live:
             self.fail("live: 30 second refresh missing")
+        # Dec 18, 2026, Ron: live recalculated spread and total
+        # on in-progress cards, plus tap-in matchup details
+        # loaded from the current Predictions page.
+        for marker in ("Live model:", "liveProjection",
+                       "projected final", "Matchup details",
+                       "data-matchup-toggle",
+                       "extractMatchupDetail"):
+            if marker not in live:
+                self.fail(f"live: recalc marker {marker!r} missing")
         if re.search(r"\bgrade\b|\bconfidence\b", live, re.I):
             self.fail("live: grade/confidence language present")
         m = re.search(r"var LIVE_EMBEDDED = (\{.*?\});</script>",

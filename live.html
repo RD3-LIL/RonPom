@@ -341,6 +341,28 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 .live-model p { margin: 3px 0; }
 .live-model .label { color: #9aa7b4; }
 .live-cover { font-weight: 700; }
+.live-recalc { font-weight: 700; }
+.matchup-toggle { background: #11161d; color: #7ee787;
+  border: 1px solid #232b36; border-radius: 999px;
+  padding: 7px 14px; font-weight: 700; font-size: 14px;
+  cursor: pointer; margin-top: 10px; }
+.live-matchup-detail { border-top: 1px solid #232b36;
+  margin-top: 10px; padding-top: 8px; overflow-wrap: anywhere; }
+.live-detail-label { color: #9aa7b4; font-size: 12px;
+  font-weight: 700; text-transform: uppercase;
+  letter-spacing: .04em; margin: 0 0 6px; }
+.live-card { min-width: 0; }
+.live-matchup-detail .matchup-detail { max-width: 100%; }
+.live-matchup-detail .line-grid { min-width: 0; }
+.live-matchup-detail .matchup-summary { padding: 10px; }
+.live-matchup-detail .cmp-label { width: 34px; }
+.live-matchup-detail .cmp-val { width: 56px; }
+.live-matchup-detail .cmp-track { min-width: 56px; }
+.live-matchup-detail img { max-width: 100%; }
+@media (max-width: 600px) {
+  .live-matchup-detail .matchup-cols {
+    grid-template-columns: 1fr; gap: 4px; }
+}
 </style>
 </head>
 <body>
@@ -350,9 +372,11 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 <h2>Live scoreboard</h2>
 <p class="lede">Today's games from ESPN, checked every 30 seconds
 while this tab is visible, with our model spread and total next to
-the current DraftKings line where we have a prediction. Cover
-status during a game is plain arithmetic, current score against
-the line right now, not a new prediction.</p>
+the current DraftKings line where we have a prediction. During a
+game the Live model line recalculates the spread and total from
+the current score plus the pregame expectation for the time left.
+Tap Matchup details on a card for the full pregame panel from
+Predictions.</p>
 <div class="live-controls">
 <button type="button" data-live-filter="all" class="active">All</button>
 <button type="button" data-live-filter="live">Live</button>
@@ -368,10 +392,17 @@ the line right now, not a new prediction.</p>
 <p class="note">Scores, clock, network, venue, and the current
 DraftKings line come from ESPN's public scoreboard. If ESPN drops
 the line after tip, the card falls back to the line saved in our
-latest predictions snapshot and says so. Games against non-D1
-teams show the score only, since we do not rate them. Model
+latest predictions snapshot and says so. The Live model spread
+and total are a simple clock pro-rate projection: current score
+plus the pregame expectation for the fraction of the game left,
+with no pace blending and no fouling or garbage-time adjustment,
+so late close games and blowouts will move it. It is points only
+and not a proven live betting edge. Games against non-D1 teams
+show the score only, since we do not rate them. Pregame model
 numbers refresh from the predictions file on this site, so they
-move when a market-line grab lands, not with every score check.</p>
+move when a market-line grab lands, not with every score check.
+Matchup details loads the pregame panel from the current
+Predictions page when tapped.</p>
 </section>
 <script>var LIVE_EMBEDDED = {"games":[{"date":"20261218","tipoff":"2026-12-18T17:00Z","home":"UIC Flames","away":"Charlotte 49ers","home_short":"UIC","away_short":"Charlotte","neutral":false,"margin":2.1291090172360163,"total":146.1036946358435,"home_pts":74.11640182653977,"away_pts":71.98729280930374,"market_spread":-1.5,"market_total":141.5,"snapshot_at":"2026-12-18T12:32:08.119101+00:00"},{"date":"20261218","tipoff":"2026-12-18T19:00Z","home":"Loyola Chicago Ramblers","away":"Florida Atlantic Owls","home_short":"Loyola Chicago","away_short":"FAU","neutral":true,"margin":-2.738489257048037,"total":150.02700264857762,"home_pts":73.6442566957648,"away_pts":76.38274595281283,"market_spread":-1.5,"market_total":149.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-18T21:30Z","home":"Nevada Wolf Pack","away":"Colorado State Rams","home_short":"Nevada","away_short":"Colorado St","neutral":true,"margin":5.0089047511071945,"total":153.81116855150714,"home_pts":79.41003665130717,"away_pts":74.40113190019999,"market_spread":-4.5,"market_total":148.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-18T22:00Z","home":"Vanderbilt Commodores","away":"Southern Indiana Screaming Eagles","home_short":"Vanderbilt","away_short":"S Indiana","neutral":false,"margin":38.36536159969755,"total":146.73596007686268,"home_pts":92.55066083828012,"away_pts":54.18529923858257,"market_spread":-38.5,"market_total":150.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-18T22:30Z","home":"Indiana Hoosiers","away":"Missouri Tigers","home_short":"Indiana","away_short":"Missouri","neutral":false,"margin":7.475080406536835,"total":156.09098920419746,"home_pts":81.78303480536715,"away_pts":74.3079543988303,"market_spread":-8.5,"market_total":149.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-18T23:00Z","home":"Florida Gators","away":"Grand Canyon Lopes","home_short":"Florida","away_short":"Grand Canyon","neutral":true,"margin":10.09152181066215,"total":152.16739608111465,"home_pts":81.12945894588839,"away_pts":71.03793713522624,"market_spread":-11.5,"market_total":149.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-18T23:30Z","home":"Stony Brook Seawolves","away":"New Haven Chargers","home_short":"Stony Brook","away_short":"New Haven","neutral":false,"margin":13.338312515366486,"total":132.20346838829448,"home_pts":72.7708904518305,"away_pts":59.43257793646399,"market_spread":-15.5,"market_total":127.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-18T23:30Z","home":"Niagara Purple Eagles","away":"Binghamton Bearcats","home_short":"Niagara","away_short":"Binghamton","neutral":false,"margin":2.4457201565879334,"total":147.1670722455142,"home_pts":74.80639620105107,"away_pts":72.36067604446312,"market_spread":-3.5,"market_total":140.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T00:00Z","home":"Eastern Kentucky Colonels","away":"South Dakota State Jackrabbits","home_short":"E Kentucky","away_short":"S Dakota St","neutral":false,"margin":-3.3301286234337404,"total":156.2232276709023,"home_pts":76.44654952373429,"away_pts":79.77667814716803,"market_spread":3.5,"market_total":151.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T00:00Z","home":"Valparaiso Beacons","away":"SIU Edwardsville Cougars","home_short":"Valparaiso","away_short":"SIUE","neutral":false,"margin":11.72723397603546,"total":141.7513758036904,"home_pts":76.73930488986294,"away_pts":65.01207091382747,"market_spread":-12.5,"market_total":138.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T00:00Z","home":"Davidson Wildcats","away":"Drake Bulldogs","home_short":"Davidson","away_short":"Drake","neutral":true,"margin":7.5126209482026205,"total":143.4546117985039,"home_pts":75.48361637335326,"away_pts":67.97099542515063,"market_spread":-4.5,"market_total":137.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T00:00Z","home":"Charleston Cougars","away":"Northern Colorado Bears","home_short":"Charleston","away_short":"N Colorado","neutral":false,"margin":9.553927173883142,"total":156.94108763316208,"home_pts":83.24750740352262,"away_pts":73.69358022963947,"market_spread":-12.5,"market_total":164.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T00:00Z","home":"Saint Peter's Peacocks","away":"Le Moyne Dolphins","home_short":"Saint Peter's","away_short":"Le Moyne","neutral":false,"margin":4.416818743493406,"total":134.3764818906062,"home_pts":69.3966503170498,"away_pts":64.97983157355638,"market_spread":-5.5,"market_total":132.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T00:00Z","home":"Loyola Maryland Greyhounds","away":"Fairleigh Dickinson Knights","home_short":"Loyola MD","away_short":"FDU","neutral":false,"margin":-0.39879393594697127,"total":144.6440372126455,"home_pts":72.12262163834926,"away_pts":72.52141557429623,"market_spread":1.5,"market_total":140.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T00:00Z","home":"East Carolina Pirates","away":"Campbell Fighting Camels","home_short":"East Carolina","away_short":"Campbell","neutral":false,"margin":1.4563530512020215,"total":153.57169988811566,"home_pts":77.51402646965884,"away_pts":76.05767341845682,"market_spread":1.5,"market_total":149.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T00:00Z","home":"Richmond Spiders","away":"William & Mary Tribe","home_short":"Richmond","away_short":"William & Mary","neutral":false,"margin":7.847011291975602,"total":163.81578632854442,"home_pts":85.83139881026001,"away_pts":77.98438751828441,"market_spread":-6.5,"market_total":163.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T00:00Z","home":"Pittsburgh Panthers","away":"Georgia State Panthers","home_short":"Pitt","away_short":"Georgia St","neutral":false,"margin":19.590583333533267,"total":148.8165371539933,"home_pts":84.20356024376329,"away_pts":64.61297691023,"market_spread":-20.5,"market_total":148.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T00:30Z","home":"Wichita State Shockers","away":"South Carolina State Bulldogs","home_short":"Wichita St","away_short":"SC State","neutral":false,"margin":28.702590745386217,"total":143.59947546253028,"home_pts":86.15103310395826,"away_pts":57.44844235857203,"market_spread":-25.5,"market_total":146.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T00:30Z","home":"Tulane Green Wave","away":"Mississippi Valley State Delta Devils","home_short":"Tulane","away_short":"Miss Valley St","neutral":false,"margin":17.457764219328734,"total":148.843365105936,"home_pts":83.15056466263236,"away_pts":65.69280044330363,"market_spread":-13.5,"market_total":146.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T01:00Z","home":"LSU Tigers","away":"High Point Panthers","home_short":"LSU","away_short":"High Point","neutral":false,"margin":9.531529985515435,"total":154.85661833637243,"home_pts":82.19407416094394,"away_pts":72.66254417542851,"market_spread":-7.5,"market_total":154.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T01:00Z","home":"UC Riverside Highlanders","away":"Utah Tech Trailblazers","home_short":"UC Riverside","away_short":"Utah Tech","neutral":false,"margin":2.984794744260368,"total":151.10977703990906,"home_pts":77.04728589208472,"away_pts":74.06249114782435,"market_spread":-4.5,"market_total":154.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T01:00Z","home":"Southern Illinois Salukis","away":"Northern Iowa Panthers","home_short":"S Illinois","away_short":"Northern Iowa","neutral":false,"margin":7.528973705415898,"total":154.8706443755508,"home_pts":81.19980904048334,"away_pts":73.67083533506744,"market_spread":-7.5,"market_total":155.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T01:00Z","home":"Bradley Braves","away":"Belmont Bruins","home_short":"Bradley","away_short":"Belmont","neutral":false,"margin":-5.320809496065633,"total":136.5886228246211,"home_pts":65.63390666427773,"away_pts":70.95471616034335,"market_spread":2.5,"market_total":130.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T01:00Z","home":"Kansas State Wildcats","away":"Little Rock Trojans","home_short":"Kansas St","away_short":"Little Rock","neutral":false,"margin":15.653466325330529,"total":157.02271756158612,"home_pts":86.33809194345832,"away_pts":70.6846256181278,"market_spread":-13.5,"market_total":156.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T01:30Z","home":"Air Force Falcons","away":"Alabama State Hornets","home_short":"Air Force","away_short":"Alabama St","neutral":false,"margin":8.04303981740135,"total":149.8449484692399,"home_pts":78.94399414332064,"away_pts":70.90095432591927,"market_spread":-10.5,"market_total":157.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T02:00Z","home":"UC Santa Barbara Gauchos","away":"Weber State Wildcats","home_short":"Santa Barbara","away_short":"Weber St","neutral":false,"margin":19.90619360087512,"total":153.11774312011485,"home_pts":86.51196836049499,"away_pts":66.60577475961986,"market_spread":-19.5,"market_total":148.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T02:00Z","home":"Montana Grizzlies","away":"Pepperdine Waves","home_short":"Montana","away_short":"Pepperdine","neutral":false,"margin":-1.351332816489098,"total":142.03015894277334,"home_pts":70.33941306314213,"away_pts":71.69074587963121,"market_spread":3.5,"market_total":139.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T02:30Z","home":"Missouri State Bears","away":"Iowa State Cyclones","home_short":"Missouri St","away_short":"Iowa State","neutral":true,"margin":-24.630972389494154,"total":135.4927297870356,"home_pts":55.43087869877074,"away_pts":80.06185108826489,"market_spread":29.5,"market_total":133.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T03:00Z","home":"UC Irvine Anteaters","away":"New Mexico Lobos","home_short":"UC Irvine","away_short":"New Mexico","neutral":false,"margin":-3.4761206465690737,"total":150.7539365516107,"home_pts":73.63890795252082,"away_pts":77.11502859908988,"market_spread":4.5,"market_total":150.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T03:00Z","home":"Saint Mary's Gaels","away":"Iona Gaels","home_short":"Saint Mary's","away_short":"Iona","neutral":false,"margin":23.104155708254737,"total":150.0581381508465,"home_pts":86.58114692955063,"away_pts":63.476991221295876,"market_spread":-21.5,"market_total":144.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T03:00Z","home":"Stanford Cardinal","away":"San Jos\u00e9 State Spartans","home_short":"Stanford","away_short":"San Jos\u00e9 St","neutral":false,"margin":12.951748197335622,"total":149.99466784036593,"home_pts":81.47320801885078,"away_pts":68.52145982151515,"market_spread":-11.5,"market_total":143.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261218","tipoff":"2026-12-19T04:00Z","home":"Pacific Tigers","away":"Southern Jaguars","home_short":"Pacific","away_short":"Southern","neutral":false,"margin":17.094194837836138,"total":146.61607620105463,"home_pts":81.85513551944538,"away_pts":64.76094068160924,"market_spread":-14.5,"market_total":144.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T17:00Z","home":"Ohio State Buckeyes","away":"Kansas Jayhawks","home_short":"Ohio State","away_short":"Kansas","neutral":true,"margin":-7.269272850205532,"total":157.77315550310118,"home_pts":75.25194132644782,"away_pts":82.52121417665334,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T17:00Z","home":"Georgetown Hoyas","away":"Seton Hall Pirates","home_short":"Georgetown","away_short":"Seton Hall","neutral":false,"margin":-0.6608076782144076,"total":144.7853261940216,"home_pts":72.06225925790359,"away_pts":72.72306693611799,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T17:00Z","home":"South Dakota Coyotes","away":"Chicago State Cougars","home_short":"South Dakota","away_short":"Chicago St","neutral":false,"margin":10.23057089443296,"total":148.36689128684995,"home_pts":79.29873109064145,"away_pts":69.0681601962085,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T17:00Z","home":"St. Bonaventure Bonnies","away":"Mercyhurst Lakers","home_short":"St Bonaventure","away_short":"Mercyhurst","neutral":false,"margin":21.301855822603578,"total":143.28175926169376,"home_pts":82.29180754214867,"away_pts":60.989951719545076,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T17:00Z","home":"Providence Friars","away":"Syracuse Orange","home_short":"Providence","away_short":"Syracuse","neutral":true,"margin":-1.1939567378187228,"total":149.08798997015958,"home_pts":73.94701661617043,"away_pts":75.14097335398915,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T18:00Z","home":"Indiana State Sycamores","away":"Murray State Racers","home_short":"Indiana St","away_short":"Murray St","neutral":false,"margin":-13.500089656774751,"total":149.866601050849,"home_pts":68.18325569703713,"away_pts":81.68334535381186,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T18:00Z","home":"Pennsylvania Quakers","away":"Monmouth Hawks","home_short":"Penn","away_short":"Monmouth","neutral":false,"margin":9.592164595788118,"total":148.51694577004247,"home_pts":79.0545551829153,"away_pts":69.46239058712716,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T18:00Z","home":"Northeastern Huskies","away":"Rhode Island Rams","home_short":"Northeastern","away_short":"Rhode Island","neutral":false,"margin":-5.208717836910577,"total":152.61228677421835,"home_pts":73.70178446865388,"away_pts":78.91050230556446,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T18:00Z","home":"Maryland Terrapins","away":"South Carolina Gamecocks","home_short":"Maryland","away_short":"South Carolina","neutral":true,"margin":-0.30562610794068507,"total":145.64203400175495,"home_pts":72.66820394690713,"away_pts":72.97383005484781,"market_spread":-3.5,"market_total":142.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T18:00Z","home":"The Citadel Bulldogs","away":"Tennessee Tech Golden Eagles","home_short":"The Citadel","away_short":"Tennessee Tech","neutral":false,"margin":-8.953563290094804,"total":163.18964781317143,"home_pts":77.11804226153832,"away_pts":86.07160555163311,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T18:00Z","home":"Massachusetts Minutemen","away":"Stonehill Skyhawks","home_short":"UMass","away_short":"Stonehill","neutral":false,"margin":13.715640203736593,"total":138.37633603720118,"home_pts":76.04598812046889,"away_pts":62.330347916732286,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T18:00Z","home":"Miami (OH) RedHawks","away":"Ball State Cardinals","home_short":"Miami OH","away_short":"Ball State","neutral":false,"margin":14.94137634590192,"total":149.83732352434077,"home_pts":82.38934993512136,"away_pts":67.44797358921943,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T18:30Z","home":"Louisville Cardinals","away":"Eastern Michigan Eagles","home_short":"Louisville","away_short":"E Michigan","neutral":false,"margin":21.178970265056964,"total":145.90299162250443,"home_pts":83.54098094378071,"away_pts":62.36201067872373,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"Temple Owls","away":"Wright State Raiders","home_short":"Temple","away_short":"Wright St","neutral":false,"margin":-2.239633105056546,"total":156.2445769616021,"home_pts":77.00247192827278,"away_pts":79.24210503332932,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"Hampton Pirates","away":"Maryland Eastern Shore Hawks","home_short":"Hampton","away_short":"MD Eastern","neutral":false,"margin":12.175131670739212,"total":129.2090914565655,"home_pts":70.69211156365235,"away_pts":58.516979892913135,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"Florida Gulf Coast Eagles","away":"Tarleton State Texans","home_short":"FGCU","away_short":"Tarleton St","neutral":false,"margin":5.239188952409152,"total":150.6812423572144,"home_pts":77.96021565481178,"away_pts":72.72102670240263,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"UNC Wilmington Seahawks","away":"Radford Highlanders","home_short":"UNC Wilmington","away_short":"Radford","neutral":false,"margin":12.055464921005028,"total":153.93572612835334,"home_pts":82.99559552467917,"away_pts":70.94013060367415,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"Navy Midshipmen","away":"Presbyterian Blue Hose","home_short":"Navy","away_short":"Presbyterian","neutral":false,"margin":-0.043384030510099134,"total":141.50326723077637,"home_pts":70.72994160013315,"away_pts":70.77332563064323,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"Saint Joseph's Hawks","away":"Coppin State Eagles","home_short":"Saint Joseph's","away_short":"Coppin St","neutral":false,"margin":24.422300713101,"total":138.26203184011825,"home_pts":81.34216627660963,"away_pts":56.91986556350862,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"South Florida Bulls","away":"Kennesaw State Owls","home_short":"South Florida","away_short":"Kennesaw St","neutral":false,"margin":12.841460138305683,"total":156.84157973165452,"home_pts":84.84151993498011,"away_pts":72.00005979667442,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"Stetson Hatters","away":"Abilene Christian Wildcats","home_short":"Stetson","away_short":"Abilene Chrstn","neutral":false,"margin":-1.784215601980986,"total":156.50049885837004,"home_pts":77.35814162819453,"away_pts":79.1423572301755,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"West Georgia Wolves","away":"West Florida Argonauts","home_short":"West Georgia","away_short":"West Florida","neutral":false,"margin":0.30669738477517444,"total":152.22801824762084,"home_pts":76.26735781619801,"away_pts":75.96066043142282,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"Chattanooga Mocs","away":"Mercer Bears","home_short":"Chattanooga","away_short":"Mercer","neutral":false,"margin":5.068412453222389,"total":159.7456284084322,"home_pts":82.4070204308273,"away_pts":77.33860797760491,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"Ohio Bobcats","away":"Buffalo Bulls","home_short":"Ohio","away_short":"Buffalo","neutral":false,"margin":4.2239171680882235,"total":156.44942147423131,"home_pts":80.33666932115976,"away_pts":76.11275215307154,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:00Z","home":"Akron Zips","away":"Bowling Green Falcons","home_short":"Akron","away_short":"Bowling Green","neutral":false,"margin":10.182847527135166,"total":151.24678614223302,"home_pts":80.7148168346841,"away_pts":70.53196930754892,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:30Z","home":"Texas State Bobcats","away":"Texas Southern Tigers","home_short":"Texas St","away_short":"Texas Southern","neutral":false,"margin":21.218330355690618,"total":149.0574423586795,"home_pts":85.13788635718507,"away_pts":63.91955600149444,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:30Z","home":"Penn State Nittany Lions","away":"Lafayette Leopards","home_short":"Penn State","away_short":"Lafayette","neutral":false,"margin":14.38276105181259,"total":153.28330201354046,"home_pts":83.83303153267653,"away_pts":69.45027048086394,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T19:30Z","home":"Kentucky Wildcats","away":"North Carolina Tar Heels","home_short":"Kentucky","away_short":"North Carolina","neutral":true,"margin":-1.8151721243695753,"total":150.7621263421033,"home_pts":74.47347710886686,"away_pts":76.28864923323644,"market_spread":-1.5,"market_total":152.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:00Z","home":"Longwood Lancers","away":"Morgan State Bears","home_short":"Longwood","away_short":"Morgan St","neutral":false,"margin":14.768640189957685,"total":154.50671356305284,"home_pts":84.63767687650527,"away_pts":69.86903668654757,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:00Z","home":"Denver Pioneers","away":"Rice Owls","home_short":"Denver","away_short":"Rice","neutral":false,"margin":-2.3105714115794966,"total":154.7281983603734,"home_pts":76.20881347439696,"away_pts":78.51938488597644,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:00Z","home":"Kansas City Roos","away":"Lindenwood Lions","home_short":"Kansas City","away_short":"Lindenwood","neutral":false,"margin":5.909286559326206,"total":145.57717504777358,"home_pts":75.74323080354989,"away_pts":69.83394424422369,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:00Z","home":"Northern Illinois Huskies","away":"Eastern Illinois Panthers","home_short":"N Illinois","away_short":"E Illinois","neutral":false,"margin":15.308361984065197,"total":149.62220030789248,"home_pts":82.46528114597885,"away_pts":67.15691916191363,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:00Z","home":"Mississippi State Bulldogs","away":"VCU Rams","home_short":"Mississippi St","away_short":"VCU","neutral":true,"margin":-2.038453296184592,"total":151.03399714380726,"home_pts":74.49777192381133,"away_pts":76.53622521999593,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:00Z","home":"Austin Peay Governors","away":"Bellarmine Knights","home_short":"Austin Peay","away_short":"Bellarmine","neutral":false,"margin":6.320482802055418,"total":149.46741967473338,"home_pts":77.89395123839441,"away_pts":71.57346843633898,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:00Z","home":"Southern Miss Golden Eagles","away":"James Madison Dukes","home_short":"Southern Miss","away_short":"James Madison","neutral":false,"margin":-3.342215946423023,"total":156.46613908115333,"home_pts":76.56196156736516,"away_pts":79.90417751378817,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:00Z","home":"Arkansas State Red Wolves","away":"Georgia Southern Eagles","home_short":"Arkansas St","away_short":"GA Southern","neutral":false,"margin":13.940522752033,"total":166.27679322666444,"home_pts":90.10865798934873,"away_pts":76.16813523731571,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:00Z","home":"Georgia Tech Yellow Jackets","away":"Butler Bulldogs","home_short":"Georgia Tech","away_short":"Butler","neutral":true,"margin":-9.136292990179268,"total":156.90311921278808,"home_pts":73.8834131113044,"away_pts":83.01970610148368,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:30Z","home":"Wake Forest Demon Deacons","away":"West Virginia Mountaineers","home_short":"Wake Forest","away_short":"West Virginia","neutral":true,"margin":-5.868831047035878,"total":148.0377422564303,"home_pts":71.08445560469721,"away_pts":76.9532866517331,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:30Z","home":"Tennessee State Tigers","away":"Alabama A&M Bulldogs","home_short":"Tennessee St","away_short":"Alabama A&M","neutral":false,"margin":12.70339550631074,"total":148.62088865482457,"home_pts":80.66214208056766,"away_pts":67.9587465742569,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:30Z","home":"George Mason Patriots","away":"Towson Tigers","home_short":"George Mason","away_short":"Towson","neutral":true,"margin":5.2039356012048295,"total":133.8375212883302,"home_pts":69.52072844476753,"away_pts":64.3167928435627,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T20:30Z","home":"UNLV Rebels","away":"SMU Mustangs","home_short":"UNLV","away_short":"SMU","neutral":true,"margin":-8.676110625082906,"total":160.13672049031373,"home_pts":75.73030493261541,"away_pts":84.40641555769832,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:00Z","home":"Drexel Dragons","away":"UAlbany Great Danes","home_short":"Drexel","away_short":"UAlbany","neutral":false,"margin":13.256580408984389,"total":142.19751117094282,"home_pts":77.72704578996361,"away_pts":64.4704653809792,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:00Z","home":"North Alabama Lions","away":"Queens University Royals","home_short":"North Alabama","away_short":"Queens","neutral":false,"margin":-3.3995842519574677,"total":166.45140984824582,"home_pts":81.52591279814418,"away_pts":84.92549705010164,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:00Z","home":"Auburn Tigers","away":"Wisconsin Badgers","home_short":"Auburn","away_short":"Wisconsin","neutral":true,"margin":7.429174585219771,"total":150.7578026362604,"home_pts":79.09348861074008,"away_pts":71.66431402552031,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:00Z","home":"Louisiana Ragin' Cajuns","away":"Marshall Thundering Herd","home_short":"Louisiana","away_short":"Marshall","neutral":false,"margin":-7.283387957269964,"total":139.66074454401326,"home_pts":66.18867829337165,"away_pts":73.4720662506416,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:00Z","home":"Louisiana Tech Bulldogs","away":"App State Mountaineers","home_short":"Louisiana Tech","away_short":"App State","neutral":false,"margin":-0.20192692673861534,"total":135.60290162055514,"home_pts":67.70048734690826,"away_pts":67.90241427364687,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:00Z","home":"Furman Paladins","away":"Western Carolina Catamounts","home_short":"Furman","away_short":"W Carolina","neutral":false,"margin":9.492992353059178,"total":153.12594706159808,"home_pts":81.30946970732863,"away_pts":71.81647735426945,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:00Z","home":"East Tennessee State Buccaneers","away":"UNC Greensboro Spartans","home_short":"ETSU","away_short":"UNC Greensboro","neutral":false,"margin":11.83920406567719,"total":149.34909723738448,"home_pts":80.59415065153084,"away_pts":68.75494658585365,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:30Z","home":"UCLA Bruins","away":"Quinnipiac Bobcats","home_short":"UCLA","away_short":"Quinnipiac","neutral":false,"margin":29.542159390787912,"total":151.17422527877994,"home_pts":90.35819233478392,"away_pts":60.81603294399602,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:30Z","home":"USC Trojans","away":"Jacksonville Dolphins","home_short":"USC","away_short":"Jacksonville","neutral":false,"margin":26.155439058997345,"total":149.5644850022442,"home_pts":87.85996203062078,"away_pts":61.70452297162342,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:30Z","home":"Northwestern State Demons","away":"McNeese Cowboys","home_short":"N'Western St","away_short":"McNeese","neutral":false,"margin":-8.30855449650111,"total":144.48773738542454,"home_pts":68.08959144446172,"away_pts":76.39814594096282,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:30Z","home":"Texas A&M-Corpus Christi Islanders","away":"Lamar Cardinals","home_short":"Texas A&M-CC","away_short":"Lamar","neutral":false,"margin":0.49883545280498676,"total":153.11613897831313,"home_pts":76.80748721555906,"away_pts":76.30865176275408,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:30Z","home":"Houston Christian Huskies","away":"LSU New Orleans Privateers","home_short":"Hou Christian","away_short":"LSU N Orleans","neutral":false,"margin":8.314864734204818,"total":155.0703028745706,"home_pts":81.69258380438771,"away_pts":73.37771907018288,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:30Z","home":"UNC Asheville Bulldogs","away":"Morehead State Eagles","home_short":"UNC Asheville","away_short":"Morehead St","neutral":false,"margin":7.603138185799314,"total":148.7552977563177,"home_pts":78.17921797105852,"away_pts":70.5760797852592,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:30Z","home":"UCF Knights","away":"Virginia Tech Hokies","home_short":"UCF","away_short":"Virginia Tech","neutral":true,"margin":-2.7856889727913603,"total":160.37200594867838,"home_pts":78.79315848794351,"away_pts":81.57884746073486,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:30Z","home":"Fresno State Bulldogs","away":"Sacramento State Hornets","home_short":"Fresno St","away_short":"Sacramento St","neutral":false,"margin":11.727760952861859,"total":153.11374933480406,"home_pts":82.42075514383296,"away_pts":70.69299419097109,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T21:30Z","home":"Troy Trojans","away":"Coastal Carolina Chanticleers","home_short":"Troy","away_short":"Coastal","neutral":false,"margin":6.828246080392461,"total":143.85181453428987,"home_pts":75.34003030734118,"away_pts":68.5117842269487,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T22:00Z","home":"Michigan State Spartans","away":"Gonzaga Bulldogs","home_short":"Michigan St","away_short":"Gonzaga","neutral":true,"margin":0.06500993317257248,"total":151.06020517099225,"home_pts":75.56260755208241,"away_pts":75.49759761890984,"market_spread":-2.5,"market_total":150.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T22:00Z","home":"Incarnate Word Cardinals","away":"Nicholls Colonels","home_short":"Incarnate Word","away_short":"Nicholls","neutral":false,"margin":3.5199209664912945,"total":143.9511197276609,"home_pts":73.7355203470761,"away_pts":70.2155993805848,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T22:00Z","home":"Lipscomb Bisons","away":"Southeast Missouri State Redhawks","home_short":"Lipscomb","away_short":"SE Missouri","neutral":false,"margin":6.950849308603071,"total":158.49697184458458,"home_pts":82.72391057659382,"away_pts":75.77306126799076,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T22:00Z","home":"TCU Horned Frogs","away":"Holy Cross Crusaders","home_short":"TCU","away_short":"Holy Cross","neutral":false,"margin":33.85283073375009,"total":147.32362618192494,"home_pts":90.58822845783752,"away_pts":56.73539772408743,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T22:00Z","home":"Samford Bulldogs","away":"Wofford Terriers","home_short":"Samford","away_short":"Wofford","neutral":false,"margin":7.532875080935157,"total":163.13940574334214,"home_pts":85.33614041213866,"away_pts":77.80326533120349,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T22:30Z","home":"UT Rio Grande Valley Vaqueros","away":"Stephen F. Austin Lumberjacks","home_short":"UT Rio Grande","away_short":"SF Austin","neutral":false,"margin":-2.7315455315140436,"total":148.3499746764001,"home_pts":72.80921457244304,"away_pts":75.54076010395707,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T22:30Z","home":"Purdue Boilermakers","away":"Colorado Buffaloes","home_short":"Purdue","away_short":"Colorado","neutral":true,"margin":5.977739466060849,"total":149.37249177594393,"home_pts":77.67511562100239,"away_pts":71.69737615494154,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T23:00Z","home":"UT Arlington Mavericks","away":"North Florida Ospreys","home_short":"UT Arlington","away_short":"North Florida","neutral":false,"margin":9.30826511370243,"total":157.3955549005953,"home_pts":83.35191000714887,"away_pts":74.04364489344643,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T23:00Z","home":"East Texas A&M Lions","away":"SE Louisiana Lions","home_short":"East Texas A&M","away_short":"SE Louisiana","neutral":false,"margin":3.6895990879103415,"total":147.24491305709756,"home_pts":75.46725607250396,"away_pts":71.7776569845936,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T23:00Z","home":"South Alabama Jaguars","away":"Old Dominion Monarchs","home_short":"South Alabama","away_short":"Old Dominion","neutral":false,"margin":-0.5517210756984081,"total":144.4074895125597,"home_pts":71.92788421843065,"away_pts":72.47960529412904,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T23:00Z","home":"George Washington Revolutionaries","away":"San Francisco Dons","home_short":"G Washington","away_short":"San Francisco","neutral":true,"margin":9.063174552669512,"total":143.1937580286355,"home_pts":76.12846629065251,"away_pts":67.065291737983,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T23:00Z","home":"Liberty Flames","away":"Dayton Flyers","home_short":"Liberty","away_short":"Dayton","neutral":false,"margin":0.29839261446241117,"total":152.96138602962344,"home_pts":76.62988932204294,"away_pts":76.33149670758051,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T23:30Z","home":"Arizona Wildcats","away":"Arkansas Razorbacks","home_short":"Arizona","away_short":"Arkansas","neutral":true,"margin":6.589649134995117,"total":160.93899079147326,"home_pts":83.76431996323419,"away_pts":77.17467082823907,"market_spread":-8.5,"market_total":159.5,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-19T23:30Z","home":"Marquette Golden Eagles","away":"Xavier Musketeers","home_short":"Marquette","away_short":"Xavier","neutral":false,"margin":8.838391734188653,"total":145.37011362225834,"home_pts":77.1042526782235,"away_pts":68.26586094403484,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T00:00Z","home":"Ole Miss Rebels","away":"NC State Wolfpack","home_short":"Ole Miss","away_short":"NC State","neutral":true,"margin":1.1598035569785252,"total":152.2581749016386,"home_pts":76.70898922930856,"away_pts":75.54918567233004,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T00:00Z","home":"Utah Utes","away":"Sam Houston Bearkats","home_short":"Utah","away_short":"Sam Houston","neutral":false,"margin":1.5341650638719537,"total":149.73686510832417,"home_pts":75.63551508609807,"away_pts":74.1013500222261,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T00:30Z","home":"Seattle U Redhawks","away":"Washington State Cougars","home_short":"Seattle U","away_short":"Washington St","neutral":true,"margin":4.9672073504135,"total":144.02059926964006,"home_pts":74.49390331002678,"away_pts":69.52669595961328,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T01:00Z","home":"Creighton Bluejays","away":"Villanova Wildcats","home_short":"Creighton","away_short":"Villanova","neutral":false,"margin":5.468161597000581,"total":148.2985831115107,"home_pts":76.88337235425566,"away_pts":71.41521075725507,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T01:00Z","home":"Oral Roberts Golden Eagles","away":"Central Arkansas Bears","home_short":"Oral Roberts","away_short":"C Arkansas","neutral":false,"margin":-0.8407176797738936,"total":147.3532036808845,"home_pts":73.2562430005553,"away_pts":74.09696068032919,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T01:00Z","home":"Portland Pilots","away":"Wyoming Cowboys","home_short":"Portland","away_short":"Wyoming","neutral":false,"margin":-9.964921618751184,"total":150.97469897864408,"home_pts":70.50488867994646,"away_pts":80.46981029869764,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T01:30Z","home":"St. John's Red Storm","away":"DePaul Blue Demons","home_short":"St John's","away_short":"DePaul","neutral":false,"margin":13.910126095181838,"total":143.29296939733553,"home_pts":78.60154774625867,"away_pts":64.69142165107684,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T01:30Z","home":"Tulsa Golden Hurricane","away":"Utah State Aggies","home_short":"Tulsa","away_short":"Utah State","neutral":true,"margin":-14.031849180031747,"total":159.04942090260448,"home_pts":72.50878586128637,"away_pts":86.54063504131813,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T02:00Z","home":"Cincinnati Bearcats","away":"Clemson Tigers","home_short":"Cincinnati","away_short":"Clemson","neutral":true,"margin":6.186021433605913,"total":140.9882852605437,"home_pts":73.5871533470748,"away_pts":67.40113191346889,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T02:00Z","home":"Loyola Marymount Lions","away":"Cal State Bakersfield Roadrunners","home_short":"LMU","away_short":"Bakersfield","neutral":false,"margin":8.681037086775373,"total":147.91058733009146,"home_pts":78.29581220843342,"away_pts":69.61477512165803,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T03:00Z","home":"San Diego State Aztecs","away":"BYU Cougars","home_short":"San Diego St","away_short":"BYU","neutral":true,"margin":-4.895465276278651,"total":155.64426511140238,"home_pts":75.37439991756186,"away_pts":80.26986519384052,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261219","tipoff":"2026-12-20T03:00Z","home":"Washington Huskies","away":"Baylor Bears","home_short":"Washington","away_short":"Baylor","neutral":false,"margin":-3.996479438946992,"total":151.5232168997082,"home_pts":73.76336873038059,"away_pts":77.75984816932758,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T17:00Z","home":"Colgate Raiders","away":"Siena Saints","home_short":"Colgate","away_short":"Siena","neutral":false,"margin":-1.0782610021063201,"total":160.2404808616748,"home_pts":79.58110992978425,"away_pts":80.65937093189055,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T17:00Z","home":"Rutgers Scarlet Knights","away":"Army Black Knights","home_short":"Rutgers","away_short":"Army","neutral":false,"margin":23.953408582711507,"total":153.5234418587773,"home_pts":88.73842522074439,"away_pts":64.78501663803289,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T17:00Z","home":"Boston College Eagles","away":"New Haven Chargers","home_short":"Boston College","away_short":"New Haven","neutral":false,"margin":20.11703434887558,"total":130.12709686609497,"home_pts":75.12206560748528,"away_pts":55.00503125860969,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T18:00Z","home":"Florida State Seminoles","away":"Houston Cougars","home_short":"Florida St","away_short":"Houston","neutral":true,"margin":-12.269566411557598,"total":153.83577947551836,"home_pts":70.78310653198038,"away_pts":83.05267294353798,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T18:00Z","home":"UMass Lowell River Hawks","away":"Boston University Terriers","home_short":"UMass Lowell","away_short":"Boston U","neutral":false,"margin":0.8047299810738783,"total":148.0808160660016,"home_pts":74.44277302353774,"away_pts":73.63804304246385,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T18:00Z","home":"New Hampshire Wildcats","away":"Manhattan Jaspers","home_short":"New Hampshire","away_short":"Manhattan","neutral":false,"margin":3.416855463193445,"total":141.92162192377725,"home_pts":72.66923869348535,"away_pts":69.2523832302919,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T18:00Z","home":"Bryant Bulldogs","away":"Delaware Blue Hens","home_short":"Bryant","away_short":"Delaware","neutral":false,"margin":-4.959388803379965,"total":137.41006437921865,"home_pts":66.22533778791934,"away_pts":71.18472659129931,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T18:00Z","home":"Oklahoma State Cowboys","away":"Northwestern Wildcats","home_short":"Oklahoma St","away_short":"Northwestern","neutral":true,"margin":10.781773602252212,"total":151.05697688745715,"home_pts":80.91937524485468,"away_pts":70.13760164260246,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T19:00Z","home":"Florida International Panthers","away":"Lehigh Mountain Hawks","home_short":"FIU","away_short":"Lehigh","neutral":false,"margin":9.089697718195746,"total":153.14700000531985,"home_pts":81.11834886175781,"away_pts":72.02865114356204,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T19:00Z","home":"Duquesne Dukes","away":"Niagara Purple Eagles","home_short":"Duquesne","away_short":"Niagara","neutral":false,"margin":18.729549055810097,"total":148.6330389679616,"home_pts":83.68129401188585,"away_pts":64.95174495607574,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T19:00Z","home":"North Dakota State Bison","away":"Idaho State Bengals","home_short":"N Dakota St","away_short":"Idaho St","neutral":false,"margin":7.62314567404979,"total":159.6102197377699,"home_pts":83.61668270590987,"away_pts":75.99353703186006,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T19:00Z","home":"Robert Morris Colonials","away":"Vermont Catamounts","home_short":"Robert Morris","away_short":"Vermont","neutral":false,"margin":2.675291748180502,"total":146.96014124441723,"home_pts":74.81771649629887,"away_pts":72.14242474811836,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T19:00Z","home":"Dartmouth Big Green","away":"Sacred Heart Pioneers","home_short":"Dartmouth","away_short":"Sacred Heart","neutral":false,"margin":6.518512200450216,"total":163.28209686715542,"home_pts":84.90030453380281,"away_pts":78.38179233335259,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T19:00Z","home":"Minnesota Golden Gophers","away":"Alcorn State Braves","home_short":"Minnesota","away_short":"Alcorn St","neutral":false,"margin":36.97086809682081,"total":147.96851114419252,"home_pts":92.46968962050666,"away_pts":55.49882152368585,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T19:00Z","home":"Fordham Rams","away":"Central Connecticut Blue Devils","home_short":"Fordham","away_short":"C Connecticut","neutral":false,"margin":16.444752398729516,"total":137.97188244883404,"home_pts":77.20831742378178,"away_pts":60.76356502505225,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T19:00Z","home":"Georgia Bulldogs","away":"Gardner-Webb Runnin' Bulldogs","home_short":"Georgia","away_short":"Gardner-Webb","neutral":false,"margin":31.338984695546973,"total":154.45377861435045,"home_pts":92.89638165494871,"away_pts":61.55739695940174,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T20:00Z","home":"Virginia Cavaliers","away":"UConn Huskies","home_short":"Virginia","away_short":"UConn","neutral":true,"margin":-1.21143217844824,"total":148.98750454813842,"home_pts":73.88803618484509,"away_pts":75.09946836329333,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T20:00Z","home":"California Golden Bears","away":"Southern Jaguars","home_short":"California","away_short":"Southern","neutral":false,"margin":25.07436929121413,"total":155.2250128681005,"home_pts":90.14969107965732,"away_pts":65.07532178844318,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T20:00Z","home":"Saint Louis Billikens","away":"Jackson State Tigers","home_short":"Saint Louis","away_short":"Jackson St","neutral":false,"margin":34.3483845510438,"total":155.30994198001792,"home_pts":94.82916326553087,"away_pts":60.48077871448706,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T21:00Z","home":"Nebraska Cornhuskers","away":"Fairleigh Dickinson Knights","home_short":"Nebraska","away_short":"FDU","neutral":false,"margin":32.572310558857545,"total":149.41409017459648,"home_pts":90.99320036672701,"away_pts":58.42088980786947,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T21:00Z","home":"Tennessee Volunteers","away":"Marist Red Foxes","home_short":"Tennessee","away_short":"Marist","neutral":false,"margin":25.250898930386185,"total":131.36839971671768,"home_pts":78.30964932355194,"away_pts":53.05875039316574,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T21:00Z","home":"North Texas Mean Green","away":"Bethune-Cookman Wildcats","home_short":"North Texas","away_short":"Bethune","neutral":false,"margin":10.366766837958874,"total":141.2760553627678,"home_pts":75.82141110036333,"away_pts":65.45464426240446,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T21:00Z","home":"Harvard Crimson","away":"Northern Kentucky Norse","home_short":"Harvard","away_short":"N Kentucky","neutral":false,"margin":6.947166767051274,"total":144.12095004040663,"home_pts":75.53405840372896,"away_pts":68.58689163667768,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T21:30Z","home":"Oregon Ducks","away":"Portland State Vikings","home_short":"Oregon","away_short":"Portland St","neutral":false,"margin":11.43233017919447,"total":155.03151456896154,"home_pts":83.23192237407801,"away_pts":71.79959219488353,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T22:00Z","home":"Cal State Fullerton Titans","away":"Utah Tech Trailblazers","home_short":"Fullerton","away_short":"Utah Tech","neutral":false,"margin":9.110430044481863,"total":160.79980194836122,"home_pts":84.95511599642154,"away_pts":75.84468595193967,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T23:00Z","home":"Montana State Bobcats","away":"North Dakota Fighting Hawks","home_short":"Montana St","away_short":"North Dakota","neutral":false,"margin":11.519682280505803,"total":152.2367995384604,"home_pts":81.8782409094831,"away_pts":70.35855862897728,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-20T23:00Z","home":"Florida Atlantic Owls","away":"Colorado State Rams","home_short":"FAU","away_short":"Colorado St","neutral":true,"margin":-3.477154182987627,"total":159.53783216759052,"home_pts":78.03033899230145,"away_pts":81.50749317528908,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-21T00:00Z","home":"Kent State Golden Flashes","away":"Omaha Mavericks","home_short":"Kent State","away_short":"Omaha","neutral":true,"margin":6.745036464182508,"total":148.37472459537258,"home_pts":77.55988052977754,"away_pts":70.81484406559504,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-21T00:00Z","home":"Arizona State Sun Devils","away":"San Diego Toreros","home_short":"Arizona St","away_short":"San Diego","neutral":false,"margin":9.947733563050704,"total":149.47695387625203,"home_pts":79.71234371965137,"away_pts":69.76461015660065,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-21T00:30Z","home":"Missouri Tigers","away":"Illinois Fighting Illini","home_short":"Missouri","away_short":"Illinois","neutral":true,"margin":-19.294460810421786,"total":168.63134637757858,"home_pts":74.6684427835784,"away_pts":93.96290359400018,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-21T01:30Z","home":"Loyola Chicago Ramblers","away":"Nevada Wolf Pack","home_short":"Loyola Chicago","away_short":"Nevada","neutral":true,"margin":-11.13569621830098,"total":144.3626338640806,"home_pts":66.61346882288981,"away_pts":77.74916504119079,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-21T02:00Z","home":"UTEP Miners","away":"Howard Bison","home_short":"UTEP","away_short":"Howard","neutral":false,"margin":5.4618806523916374,"total":139.9223928653368,"home_pts":72.69213675886422,"away_pts":67.23025610647257,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"},{"date":"20261220","tipoff":"2026-12-21T03:00Z","home":"Hawai'i Rainbow Warriors","away":"UC Irvine Anteaters","home_short":"Hawai'i","away_short":"UC Irvine","neutral":false,"margin":0.8356720000987498,"total":140.32955226291233,"home_pts":70.58261213150554,"away_pts":69.74694013140679,"market_spread":null,"market_total":null,"snapshot_at":"2026-12-18T18:42:55.964779+00:00"}]};</script>
 <script>
@@ -383,7 +414,10 @@ move when a market-line grab lands, not with every score check.</p>
     ? LIVE_EMBEDDED : {games: []};
   var state = {filter: "all", search: "", events: [],
                games: embedded.games || [], updated: null,
-               error: "", cycles: 0};
+               error: "", cycles: 0, expanded: {},
+               detailCache: {}, detailStatus: {},
+               cardGames: {}, predictionsDoc: null,
+               predictionsPromise: null};
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -530,6 +564,180 @@ move when a market-line grab lands, not with every score check.</p>
       : "Our pick is " + Math.abs(pickBy).toFixed(1) +
         " points short of covering right now";
   }
+  function parseClockSeconds(clock) {
+    if (clock == null) return null;
+    var s = String(clock).trim();
+    if (!s) return null;
+    if (s.indexOf(":") !== -1) {
+      var parts = s.split(":");
+      if (parts.length !== 2) return null;
+      var minutes = parseInt(parts[0], 10);
+      var seconds = parseFloat(parts[1]);
+      if (isNaN(minutes) || isNaN(seconds) || minutes < 0 ||
+          seconds < 0 || seconds >= 60) return null;
+      return minutes * 60 + seconds;
+    }
+    var bare = parseFloat(s);
+    if (isNaN(bare) || bare < 0 || bare >= 60) return null;
+    return bare;
+  }
+  function fractionRemaining(period, clock, statusName) {
+    if (String(statusName || "").toUpperCase()
+          .indexOf("HALFTIME") !== -1) return 0.5;
+    var p = parseInt(period, 10);
+    var seconds = parseClockSeconds(clock);
+    if (isNaN(p) || seconds == null || p < 1) return null;
+    if (p === 1) {
+      if (seconds > 1200) return null;
+      return (1200 + seconds) / 2400;
+    }
+    if (p === 2) {
+      if (seconds > 1200) return null;
+      return seconds / 2400;
+    }
+    if (seconds > 300) return null;
+    return (seconds / 300) * (5 / 40);
+  }
+  function liveProjection(margin, total, homeScore, awayScore,
+                          period, clock, statusName, stateName) {
+    if (stateName !== "in") return null;
+    var frac = fractionRemaining(period, clock, statusName);
+    if (frac == null || (margin == null && total == null)) {
+      return null;
+    }
+    var projMargin = margin == null ? null
+      : (homeScore - awayScore) + margin * frac;
+    var projTotal = total == null ? null
+      : (homeScore + awayScore) + total * frac;
+    var projHome = null, projAway = null;
+    if (projMargin != null && projTotal != null) {
+      projHome = (projTotal + projMargin) / 2;
+      projAway = (projTotal - projMargin) / 2;
+    }
+    return {fractionRemaining: frac,
+            projectedMargin: projMargin,
+            projectedTotal: projTotal,
+            projectedHome: projHome,
+            projectedAway: projAway};
+  }
+  function projectedCoverText(projectedMargin, modelMargin,
+                              savedHomeLine) {
+    if (projectedMargin == null || modelMargin == null ||
+        savedHomeLine == null || modelMargin === 0) return "";
+    var homeBy = projectedMargin + savedHomeLine;
+    var pickBy = modelMargin > 0 ? homeBy : -homeBy;
+    if (Math.abs(pickBy) < 0.05) {
+      return "Projected to finish exactly on the pregame line";
+    }
+    if (pickBy > 0) {
+      return "Projected to cover the pregame line by " +
+        pickBy.toFixed(1);
+    }
+    return "Projected short of the pregame line by " +
+      Math.abs(pickBy).toFixed(1);
+  }
+  function projectedTotalText(projectedTotal, savedMarketTotal) {
+    if (projectedTotal == null || savedMarketTotal == null) {
+      return "";
+    }
+    var diff = projectedTotal - savedMarketTotal;
+    if (Math.abs(diff) < 0.05) {
+      return "Projected total is right on the pregame total";
+    }
+    return "Projected total is " + Math.abs(diff).toFixed(1) +
+      (diff > 0 ? " over" : " under") + " the pregame total";
+  }
+  function fmtTipRow(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Chicago", weekday: "short",
+      hour: "2-digit", minute: "2-digit"}).format(d)
+      .replace(",", "");
+  }
+  function findMatchupRow(rows, away, home, tipText) {
+    var awayKey = " " + norm(away) + " ";
+    var homeKey = " " + norm(home) + " ";
+    var candidates = [];
+    rows.forEach(function (r, i) {
+      var hay = " " + norm(r.search) + " ";
+      if (hay.indexOf(awayKey) !== -1 &&
+          hay.indexOf(homeKey) !== -1) candidates.push(i);
+    });
+    if (!candidates.length) return -1;
+    if (tipText) {
+      var tipKey = norm(tipText);
+      for (var j = 0; j < candidates.length; j++) {
+        if (norm(rows[candidates[j]].tip) === tipKey) {
+          return candidates[j];
+        }
+      }
+    }
+    return candidates.length === 1 ? candidates[0] : -1;
+  }
+  function extractMatchupDetail(doc, g) {
+    var rowEls = doc.querySelectorAll("tr.pred-row[data-search]");
+    var rows = [];
+    rowEls.forEach(function (row) {
+      var cells = row.querySelectorAll("td");
+      rows.push({search: row.getAttribute("data-search") || "",
+                 tip: cells.length ? cells[0].textContent : ""});
+    });
+    var idx = findMatchupRow(rows, g.away, g.home,
+                             fmtTipRow(g.tipoff));
+    if (idx < 0) return null;
+    var detailRow = rowEls[idx].nextElementSibling;
+    if (!detailRow || !detailRow.classList ||
+        !detailRow.classList.contains("pred-detail")) return null;
+    var detail = detailRow.querySelector(".matchup-detail");
+    if (!detail) return null;
+    var clone = detail.cloneNode(true);
+    clone.querySelectorAll("[id]").forEach(function (el) {
+      el.removeAttribute("id");
+    });
+    return clone.outerHTML;
+  }
+  function loadPredictionsDoc() {
+    if (state.predictionsDoc) {
+      return Promise.resolve(state.predictionsDoc);
+    }
+    if (state.predictionsPromise) return state.predictionsPromise;
+    var bucket = Math.floor(Date.now() / 300000);
+    state.predictionsPromise = fetch(
+      "predictions.html?v=" + bucket).then(function (r) {
+        if (!r.ok) throw new Error("predictions " + r.status);
+        return r.text();
+      }).then(function (text) {
+        state.predictionsDoc = new DOMParser()
+          .parseFromString(text, "text/html");
+        return state.predictionsDoc;
+      }).catch(function (err) {
+        state.predictionsPromise = null;
+        throw err;
+      });
+    return state.predictionsPromise;
+  }
+  function ensureDetail(gameId, g) {
+    if (state.detailCache[gameId] ||
+        state.detailStatus[gameId] === "loading") return;
+    state.detailStatus[gameId] = "loading";
+    loadPredictionsDoc().then(function (doc) {
+      var html = extractMatchupDetail(doc, g);
+      if (html) {
+        state.detailCache[gameId] =
+          '<div class="live-matchup-detail">' +
+          '<p class="live-detail-label">Pregame matchup detail ' +
+          "from Predictions</p>" + html + "</div>";
+        delete state.detailStatus[gameId];
+      } else {
+        state.detailStatus[gameId] = "error";
+      }
+      render();
+    }).catch(function () {
+      state.detailStatus[gameId] = "error";
+      render();
+    });
+  }
   function teamRow(comp, stateName, winner) {
     var team = comp.team || {};
     var name = team.shortDisplayName || team.displayName || "";
@@ -563,6 +771,9 @@ move when a market-line grab lands, not with every score check.</p>
     } else statusText = fmtTimeCT(ev.date);
     var m = matchGame(home.team.displayName,
                       away.team.displayName, dateYmd);
+    var gameId = String(ev.id ||
+      (norm(away.team.displayName) + " at " +
+       norm(home.team.displayName) + " " + dateYmd));
     var modelHtml = "";
     if (m) {
       var g = m.game, s = m.swapped ? -1 : 1;
@@ -603,6 +814,36 @@ move when a market-line grab lands, not with every score check.</p>
         }
         lines.push(tot + "</p>");
       }
+      if (stateName === "in") {
+        var proj = liveProjection(margin, g.total, homeScore,
+          awayScore, status.period, status.displayClock,
+          type.name, stateName);
+        if (proj && proj.projectedMargin != null) {
+          var recalc = '<p class="live-recalc">' +
+            '<span class="label">Live model:</span> ' +
+            esc(plainSpread(homeShort, awayShort,
+                            proj.projectedMargin));
+          if (proj.projectedTotal != null) {
+            recalc += ", total " + proj.projectedTotal.toFixed(1);
+          }
+          if (proj.projectedHome != null) {
+            recalc += " · projected final " + esc(awayShort) +
+              " " + Math.round(proj.projectedAway) + ", " +
+              esc(homeShort) + " " +
+              Math.round(proj.projectedHome);
+          }
+          lines.push(recalc + "</p>");
+          var vsPregame = [
+            projectedCoverText(proj.projectedMargin, margin,
+                               savedLine),
+            projectedTotalText(proj.projectedTotal,
+                               g.market_total)
+          ].filter(function (t) { return t; });
+          if (vsPregame.length) {
+            lines.push("<p>" + esc(vsPregame.join("; ")) + "</p>");
+          }
+        }
+      }
       if (stateName !== "pre") {
         var cover = coverText(margin, line, homeScore, awayScore,
                               stateName === "post");
@@ -610,6 +851,28 @@ move when a market-line grab lands, not with every score check.</p>
           lines.push('<p class="live-cover">' + esc(cover) + "</p>");
         }
       }
+      state.cardGames[gameId] = g;
+      var expanded = !!state.expanded[gameId];
+      var slot = "";
+      if (expanded) {
+        if (state.detailCache[gameId]) {
+          slot = state.detailCache[gameId];
+        } else if (state.detailStatus[gameId] === "error") {
+          slot = '<div class="live-matchup-detail">' +
+            '<p class="live-meta">Could not load the matchup ' +
+            'detail here. <a href="predictions.html">Open ' +
+            "Predictions</a></p></div>";
+        } else {
+          slot = '<div class="live-matchup-detail">' +
+            '<p class="live-meta">Loading matchup detail...</p>' +
+            "</div>";
+        }
+      }
+      lines.push('<button type="button" class="matchup-toggle" ' +
+        'data-matchup-toggle="' + esc(gameId) +
+        '" aria-expanded="' + (expanded ? "true" : "false") +
+        '">' + (expanded ? "Hide matchup details"
+                         : "Matchup details") + "</button>" + slot);
       if (lines.length) {
         modelHtml = '<div class="live-model">' +
           lines.join("") + "</div>";
@@ -703,6 +966,36 @@ move when a market-line grab lands, not with every score check.</p>
     }));
     Promise.all(jobs).then(render);
   }
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = {state: state, card: card,
+      liveProjection: liveProjection,
+      fractionRemaining: fractionRemaining,
+      parseClockSeconds: parseClockSeconds,
+      projectedCoverText: projectedCoverText,
+      projectedTotalText: projectedTotalText,
+      findMatchupRow: findMatchupRow,
+      extractMatchupDetail: extractMatchupDetail,
+      fmtTipRow: fmtTipRow};
+  }
+  if (typeof document === "undefined") return;
+  document.getElementById("live-grid").addEventListener(
+    "click", function (e) {
+      var btn = e.target.closest
+        ? e.target.closest("[data-matchup-toggle]") : null;
+      if (!btn) return;
+      var gameId = btn.getAttribute("data-matchup-toggle");
+      if (state.expanded[gameId]) {
+        delete state.expanded[gameId];
+        if (state.detailStatus[gameId] === "error") {
+          delete state.detailStatus[gameId];
+        }
+      } else {
+        state.expanded[gameId] = true;
+        var g = state.cardGames[gameId];
+        if (g) ensureDetail(gameId, g);
+      }
+      render();
+    });
   document.querySelectorAll("[data-live-filter]").forEach(
     function (btn) {
       btn.addEventListener("click", function () {

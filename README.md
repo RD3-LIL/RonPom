@@ -57,9 +57,19 @@ the browser fetches ESPN's public scoreboard every 30 seconds
 while the tab is visible and overlays our model spread and
 total from the predictions CSV this site serves, next to the
 current DraftKings line from ESPN (falling back to the saved
-line, labeled as such, if ESPN drops it after tip). Cover
-status during a game is plain arithmetic against the line, no
-grade. Non-D1 games show the score only. Each
+line, labeled as such, if ESPN drops it after tip). During a
+game the Live model line recalculates the spread and total as a
+projected final: current score plus the pregame expectation
+pro-rated by the fraction of regulation time left (overtime
+counts as its 5 minutes against the 40 minute game). It is a
+simple clock pro-rate with no pace blending and no fouling or
+garbage-time adjustment, points only, not a proven live betting
+edge, and the card also shows the projection against the saved
+pregame line and total. Tapping Matchup details on a D1 card
+lazily loads that game's pregame panel from the current
+Predictions page and expands it in the card. Cover status during
+a game is plain arithmetic against the line. Non-D1 games show
+the score only. Each
 market-line refresh appends an immutable, timestamped
 snapshot to that day's `data/predictions_YYYY_MM_DD.csv`
 when anything substantive changed, stamped with the model

@@ -19,7 +19,17 @@ embedded as a fallback if those fetches fail.
 This module is separate from build_page.py on purpose: importing
 build_page reads the whole games history and takes half a minute,
 while these helpers are pure and unit-testable (test_live_page.py).
-No model formula lives here, only display arithmetic.
+No pregame model formula lives here, only display arithmetic.
+
+Live recalc (Dec 18, 2026, Ron): during a game the card shows a
+live model spread and total, the projected final margin and total
+from the current score plus the pregame expectation pro-rated by
+the fraction of regulation time left. Simple clock pro-rate only,
+no pace blending and no fouling adjustment, and no probability:
+points only, not a proven live betting edge. Tapping Matchup
+details on a D1 card lazily fetches predictions.html from this
+site and expands that game's pregame matchup panel inside the
+card, so the detail is always the current Predictions build.
 """
 
 import csv
@@ -183,6 +193,155 @@ def cover_text(margin, home_line, home_score, away_score,
                  "of covering right now")
 
 
+def parse_clock_seconds(clock):
+    """ESPN displayClock -> seconds left in the period, or None.
+
+    Handles "12:34", "0:45.6", and a bare "45.6" (ESPN drops the
+    minutes late in a period). Anything else is None, so the card
+    shows no recalc rather than a wrong number.
+    """
+    if clock is None:
+        return None
+    s = str(clock).strip()
+    if not s:
+        return None
+    if ":" in s:
+        parts = s.split(":")
+        if len(parts) != 2:
+            return None
+        try:
+            minutes = int(parts[0])
+            seconds = float(parts[1])
+        except ValueError:
+            return None
+        if minutes < 0 or not 0 <= seconds < 60:
+            return None
+        return minutes * 60 + seconds
+    try:
+        seconds = float(s)
+    except ValueError:
+        return None
+    if not 0 <= seconds < 60:
+        return None
+    return seconds
+
+
+def fraction_remaining(period, clock, status_name=""):
+    """Share of regulation time left, 1.0 at tip to 0.0 at the end.
+
+    Halftime is 0.5. Overtime counts as its 5 minutes pro-rated
+    against the 40 minute regulation game, so a full OT period
+    still to play is 5/40 of the pregame expectation.
+    """
+    if "HALFTIME" in str(status_name or "").upper():
+        return 0.5
+    try:
+        period = int(period)
+    except (TypeError, ValueError):
+        return None
+    seconds = parse_clock_seconds(clock)
+    if seconds is None or period < 1:
+        return None
+    if period == 1:
+        if seconds > 1200:
+            return None
+        return (1200 + seconds) / 2400
+    if period == 2:
+        if seconds > 1200:
+            return None
+        return seconds / 2400
+    if seconds > 300:
+        return None
+    return (seconds / 300) * (5 / 40)
+
+
+def live_projection(margin, total, home_score, away_score,
+                    period, clock, status_name="", state="in"):
+    """Projected final margin and total from right now.
+
+    margin is the pregame model margin for the home team (already
+    flipped by the caller for swapped neutral-site listings).
+    Current score plus the pregame expectation for the time left.
+    None when the game is not in progress or the clock is missing.
+    """
+    if state != "in":
+        return None
+    frac = fraction_remaining(period, clock, status_name)
+    if frac is None or (margin is None and total is None):
+        return None
+    proj_margin = (None if margin is None
+                   else (home_score - away_score) + margin * frac)
+    proj_total = (None if total is None
+                  else (home_score + away_score) + total * frac)
+    proj_home = proj_away = None
+    if proj_margin is not None and proj_total is not None:
+        proj_home = (proj_total + proj_margin) / 2
+        proj_away = (proj_total - proj_margin) / 2
+    return {"fraction_remaining": frac,
+            "projected_margin": proj_margin,
+            "projected_total": proj_total,
+            "projected_home": proj_home,
+            "projected_away": proj_away}
+
+
+def projected_cover_text(projected_margin, model_margin,
+                         saved_home_line):
+    """Projected finish against the saved pregame line, in points."""
+    if (projected_margin is None or model_margin is None
+            or saved_home_line is None or model_margin == 0):
+        return ""
+    home_by = projected_margin + saved_home_line
+    pick_by = home_by if model_margin > 0 else -home_by
+    if abs(pick_by) < 0.05:
+        return "Projected to finish exactly on the pregame line"
+    if pick_by > 0:
+        return (f"Projected to cover the pregame line "
+                f"by {pick_by:.1f}")
+    return (f"Projected short of the pregame line "
+            f"by {abs(pick_by):.1f}")
+
+
+def projected_total_text(projected_total, saved_market_total):
+    """Projected total against the saved pregame total, in points."""
+    if projected_total is None or saved_market_total is None:
+        return ""
+    diff = projected_total - saved_market_total
+    if abs(diff) < 0.05:
+        return "Projected total is right on the pregame total"
+    side = "over" if diff > 0 else "under"
+    return (f"Projected total is {abs(diff):.1f} {side} "
+            "the pregame total")
+
+
+def find_matchup_row(rows, away, home, tip_text=""):
+    """Index of a game's row in Predictions, or None.
+
+    rows are dicts with the row's data-search text and tip cell.
+    Both full team names must appear in data-search, in either
+    orientation. When the same teams meet on different dates the
+    tip text (for example "Fri 03:30 PM") picks the right row;
+    duplicate rows for the same game (All predictions and Trap
+    games) carry the same detail, so the first tip match wins.
+    Ambiguous with no tip match is None, never a guessed panel.
+    """
+    away_key = f" {norm_name(away)} "
+    home_key = f" {norm_name(home)} "
+    candidates = [i for i, r in enumerate(rows)
+                  if away_key in f" {norm_name(r.get('search'))} "
+                  and home_key in f" {norm_name(r.get('search'))} "]
+    if not candidates:
+        return None
+    if tip_text:
+        tip_key = norm_name(tip_text)
+        hits = [i for i in candidates
+                if norm_name(rows[i].get("tip")) == tip_key]
+        if hits:
+            return hits[0]
+    if len(candidates) == 1:
+        return candidates[0]
+    return None
+
+
 LIVE_CSS = """
 .live-controls { display: flex; flex-wrap: wrap; gap: 8px;
   align-items: center; margin: 14px 0; }
@@ -222,6 +381,28 @@ LIVE_CSS = """
 .live-model p { margin: 3px 0; }
 .live-model .label { color: #9aa7b4; }
 .live-cover { font-weight: 700; }
+.live-recalc { font-weight: 700; }
+.matchup-toggle { background: #11161d; color: #7ee787;
+  border: 1px solid #232b36; border-radius: 999px;
+  padding: 7px 14px; font-weight: 700; font-size: 14px;
+  cursor: pointer; margin-top: 10px; }
+.live-matchup-detail { border-top: 1px solid #232b36;
+  margin-top: 10px; padding-top: 8px; overflow-wrap: anywhere; }
+.live-detail-label { color: #9aa7b4; font-size: 12px;
+  font-weight: 700; text-transform: uppercase;
+  letter-spacing: .04em; margin: 0 0 6px; }
+.live-card { min-width: 0; }
+.live-matchup-detail .matchup-detail { max-width: 100%; }
+.live-matchup-detail .line-grid { min-width: 0; }
+.live-matchup-detail .matchup-summary { padding: 10px; }
+.live-matchup-detail .cmp-label { width: 34px; }
+.live-matchup-detail .cmp-val { width: 56px; }
+.live-matchup-detail .cmp-track { min-width: 56px; }
+.live-matchup-detail img { max-width: 100%; }
+@media (max-width: 600px) {
+  .live-matchup-detail .matchup-cols {
+    grid-template-columns: 1fr; gap: 4px; }
+}
 """
 
 # Browser code. Plain string, no f-string: the braces are JS.
@@ -234,7 +415,10 @@ LIVE_JS = r"""
     ? LIVE_EMBEDDED : {games: []};
   var state = {filter: "all", search: "", events: [],
                games: embedded.games || [], updated: null,
-               error: "", cycles: 0};
+               error: "", cycles: 0, expanded: {},
+               detailCache: {}, detailStatus: {},
+               cardGames: {}, predictionsDoc: null,
+               predictionsPromise: null};
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -381,6 +565,180 @@ LIVE_JS = r"""
       : "Our pick is " + Math.abs(pickBy).toFixed(1) +
         " points short of covering right now";
   }
+  function parseClockSeconds(clock) {
+    if (clock == null) return null;
+    var s = String(clock).trim();
+    if (!s) return null;
+    if (s.indexOf(":") !== -1) {
+      var parts = s.split(":");
+      if (parts.length !== 2) return null;
+      var minutes = parseInt(parts[0], 10);
+      var seconds = parseFloat(parts[1]);
+      if (isNaN(minutes) || isNaN(seconds) || minutes < 0 ||
+          seconds < 0 || seconds >= 60) return null;
+      return minutes * 60 + seconds;
+    }
+    var bare = parseFloat(s);
+    if (isNaN(bare) || bare < 0 || bare >= 60) return null;
+    return bare;
+  }
+  function fractionRemaining(period, clock, statusName) {
+    if (String(statusName || "").toUpperCase()
+          .indexOf("HALFTIME") !== -1) return 0.5;
+    var p = parseInt(period, 10);
+    var seconds = parseClockSeconds(clock);
+    if (isNaN(p) || seconds == null || p < 1) return null;
+    if (p === 1) {
+      if (seconds > 1200) return null;
+      return (1200 + seconds) / 2400;
+    }
+    if (p === 2) {
+      if (seconds > 1200) return null;
+      return seconds / 2400;
+    }
+    if (seconds > 300) return null;
+    return (seconds / 300) * (5 / 40);
+  }
+  function liveProjection(margin, total, homeScore, awayScore,
+                          period, clock, statusName, stateName) {
+    if (stateName !== "in") return null;
+    var frac = fractionRemaining(period, clock, statusName);
+    if (frac == null || (margin == null && total == null)) {
+      return null;
+    }
+    var projMargin = margin == null ? null
+      : (homeScore - awayScore) + margin * frac;
+    var projTotal = total == null ? null
+      : (homeScore + awayScore) + total * frac;
+    var projHome = null, projAway = null;
+    if (projMargin != null && projTotal != null) {
+      projHome = (projTotal + projMargin) / 2;
+      projAway = (projTotal - projMargin) / 2;
+    }
+    return {fractionRemaining: frac,
+            projectedMargin: projMargin,
+            projectedTotal: projTotal,
+            projectedHome: projHome,
+            projectedAway: projAway};
+  }
+  function projectedCoverText(projectedMargin, modelMargin,
+                              savedHomeLine) {
+    if (projectedMargin == null || modelMargin == null ||
+        savedHomeLine == null || modelMargin === 0) return "";
+    var homeBy = projectedMargin + savedHomeLine;
+    var pickBy = modelMargin > 0 ? homeBy : -homeBy;
+    if (Math.abs(pickBy) < 0.05) {
+      return "Projected to finish exactly on the pregame line";
+    }
+    if (pickBy > 0) {
+      return "Projected to cover the pregame line by " +
+        pickBy.toFixed(1);
+    }
+    return "Projected short of the pregame line by " +
+      Math.abs(pickBy).toFixed(1);
+  }
+  function projectedTotalText(projectedTotal, savedMarketTotal) {
+    if (projectedTotal == null || savedMarketTotal == null) {
+      return "";
+    }
+    var diff = projectedTotal - savedMarketTotal;
+    if (Math.abs(diff) < 0.05) {
+      return "Projected total is right on the pregame total";
+    }
+    return "Projected total is " + Math.abs(diff).toFixed(1) +
+      (diff > 0 ? " over" : " under") + " the pregame total";
+  }
+  function fmtTipRow(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Chicago", weekday: "short",
+      hour: "2-digit", minute: "2-digit"}).format(d)
+      .replace(",", "");
+  }
+  function findMatchupRow(rows, away, home, tipText) {
+    var awayKey = " " + norm(away) + " ";
+    var homeKey = " " + norm(home) + " ";
+    var candidates = [];
+    rows.forEach(function (r, i) {
+      var hay = " " + norm(r.search) + " ";
+      if (hay.indexOf(awayKey) !== -1 &&
+          hay.indexOf(homeKey) !== -1) candidates.push(i);
+    });
+    if (!candidates.length) return -1;
+    if (tipText) {
+      var tipKey = norm(tipText);
+      for (var j = 0; j < candidates.length; j++) {
+        if (norm(rows[candidates[j]].tip) === tipKey) {
+          return candidates[j];
+        }
+      }
+    }
+    return candidates.length === 1 ? candidates[0] : -1;
+  }
+  function extractMatchupDetail(doc, g) {
+    var rowEls = doc.querySelectorAll("tr.pred-row[data-search]");
+    var rows = [];
+    rowEls.forEach(function (row) {
+      var cells = row.querySelectorAll("td");
+      rows.push({search: row.getAttribute("data-search") || "",
+                 tip: cells.length ? cells[0].textContent : ""});
+    });
+    var idx = findMatchupRow(rows, g.away, g.home,
+                             fmtTipRow(g.tipoff));
+    if (idx < 0) return null;
+    var detailRow = rowEls[idx].nextElementSibling;
+    if (!detailRow || !detailRow.classList ||
+        !detailRow.classList.contains("pred-detail")) return null;
+    var detail = detailRow.querySelector(".matchup-detail");
+    if (!detail) return null;
+    var clone = detail.cloneNode(true);
+    clone.querySelectorAll("[id]").forEach(function (el) {
+      el.removeAttribute("id");
+    });
+    return clone.outerHTML;
+  }
+  function loadPredictionsDoc() {
+    if (state.predictionsDoc) {
+      return Promise.resolve(state.predictionsDoc);
+    }
+    if (state.predictionsPromise) return state.predictionsPromise;
+    var bucket = Math.floor(Date.now() / 300000);
+    state.predictionsPromise = fetch(
+      "predictions.html?v=" + bucket).then(function (r) {
+        if (!r.ok) throw new Error("predictions " + r.status);
+        return r.text();
+      }).then(function (text) {
+        state.predictionsDoc = new DOMParser()
+          .parseFromString(text, "text/html");
+        return state.predictionsDoc;
+      }).catch(function (err) {
+        state.predictionsPromise = null;
+        throw err;
+      });
+    return state.predictionsPromise;
+  }
+  function ensureDetail(gameId, g) {
+    if (state.detailCache[gameId] ||
+        state.detailStatus[gameId] === "loading") return;
+    state.detailStatus[gameId] = "loading";
+    loadPredictionsDoc().then(function (doc) {
+      var html = extractMatchupDetail(doc, g);
+      if (html) {
+        state.detailCache[gameId] =
+          '<div class="live-matchup-detail">' +
+          '<p class="live-detail-label">Pregame matchup detail ' +
+          "from Predictions</p>" + html + "</div>";
+        delete state.detailStatus[gameId];
+      } else {
+        state.detailStatus[gameId] = "error";
+      }
+      render();
+    }).catch(function () {
+      state.detailStatus[gameId] = "error";
+      render();
+    });
+  }
   function teamRow(comp, stateName, winner) {
     var team = comp.team || {};
     var name = team.shortDisplayName || team.displayName || "";
@@ -414,6 +772,9 @@ LIVE_JS = r"""
     } else statusText = fmtTimeCT(ev.date);
     var m = matchGame(home.team.displayName,
                       away.team.displayName, dateYmd);
+    var gameId = String(ev.id ||
+      (norm(away.team.displayName) + " at " +
+       norm(home.team.displayName) + " " + dateYmd));
     var modelHtml = "";
     if (m) {
       var g = m.game, s = m.swapped ? -1 : 1;
@@ -454,6 +815,36 @@ LIVE_JS = r"""
         }
         lines.push(tot + "</p>");
       }
+      if (stateName === "in") {
+        var proj = liveProjection(margin, g.total, homeScore,
+          awayScore, status.period, status.displayClock,
+          type.name, stateName);
+        if (proj && proj.projectedMargin != null) {
+          var recalc = '<p class="live-recalc">' +
+            '<span class="label">Live model:</span> ' +
+            esc(plainSpread(homeShort, awayShort,
+                            proj.projectedMargin));
+          if (proj.projectedTotal != null) {
+            recalc += ", total " + proj.projectedTotal.toFixed(1);
+          }
+          if (proj.projectedHome != null) {
+            recalc += " · projected final " + esc(awayShort) +
+              " " + Math.round(proj.projectedAway) + ", " +
+              esc(homeShort) + " " +
+              Math.round(proj.projectedHome);
+          }
+          lines.push(recalc + "</p>");
+          var vsPregame = [
+            projectedCoverText(proj.projectedMargin, margin,
+                               savedLine),
+            projectedTotalText(proj.projectedTotal,
+                               g.market_total)
+          ].filter(function (t) { return t; });
+          if (vsPregame.length) {
+            lines.push("<p>" + esc(vsPregame.join("; ")) + "</p>");
+          }
+        }
+      }
       if (stateName !== "pre") {
         var cover = coverText(margin, line, homeScore, awayScore,
                               stateName === "post");
@@ -461,6 +852,28 @@ LIVE_JS = r"""
           lines.push('<p class="live-cover">' + esc(cover) + "</p>");
         }
       }
+      state.cardGames[gameId] = g;
+      var expanded = !!state.expanded[gameId];
+      var slot = "";
+      if (expanded) {
+        if (state.detailCache[gameId]) {
+          slot = state.detailCache[gameId];
+        } else if (state.detailStatus[gameId] === "error") {
+          slot = '<div class="live-matchup-detail">' +
+            '<p class="live-meta">Could not load the matchup ' +
+            'detail here. <a href="predictions.html">Open ' +
+            "Predictions</a></p></div>";
+        } else {
+          slot = '<div class="live-matchup-detail">' +
+            '<p class="live-meta">Loading matchup detail...</p>' +
+            "</div>";
+        }
+      }
+      lines.push('<button type="button" class="matchup-toggle" ' +
+        'data-matchup-toggle="' + esc(gameId) +
+        '" aria-expanded="' + (expanded ? "true" : "false") +
+        '">' + (expanded ? "Hide matchup details"
+                         : "Matchup details") + "</button>" + slot);
       if (lines.length) {
         modelHtml = '<div class="live-model">' +
           lines.join("") + "</div>";
@@ -554,6 +967,36 @@ LIVE_JS = r"""
     }));
     Promise.all(jobs).then(render);
   }
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = {state: state, card: card,
+      liveProjection: liveProjection,
+      fractionRemaining: fractionRemaining,
+      parseClockSeconds: parseClockSeconds,
+      projectedCoverText: projectedCoverText,
+      projectedTotalText: projectedTotalText,
+      findMatchupRow: findMatchupRow,
+      extractMatchupDetail: extractMatchupDetail,
+      fmtTipRow: fmtTipRow};
+  }
+  if (typeof document === "undefined") return;
+  document.getElementById("live-grid").addEventListener(
+    "click", function (e) {
+      var btn = e.target.closest
+        ? e.target.closest("[data-matchup-toggle]") : null;
+      if (!btn) return;
+      var gameId = btn.getAttribute("data-matchup-toggle");
+      if (state.expanded[gameId]) {
+        delete state.expanded[gameId];
+        if (state.detailStatus[gameId] === "error") {
+          delete state.detailStatus[gameId];
+        }
+      } else {
+        state.expanded[gameId] = true;
+        var g = state.cardGames[gameId];
+        if (g) ensureDetail(gameId, g);
+      }
+      render();
+    });
   document.querySelectorAll("[data-live-filter]").forEach(
     function (btn) {
       btn.addEventListener("click", function () {
@@ -590,9 +1033,11 @@ def live_section_html(payload):
 <h2>Live scoreboard</h2>
 <p class="lede">Today's games from ESPN, checked every 30 seconds
 while this tab is visible, with our model spread and total next to
-the current DraftKings line where we have a prediction. Cover
-status during a game is plain arithmetic, current score against
-the line right now, not a new prediction.</p>
+the current DraftKings line where we have a prediction. During a
+game the Live model line recalculates the spread and total from
+the current score plus the pregame expectation for the time left.
+Tap Matchup details on a card for the full pregame panel from
+Predictions.</p>
 <div class="live-controls">
 <button type="button" data-live-filter="all" class="active">All</button>
 <button type="button" data-live-filter="live">Live</button>
@@ -608,10 +1053,17 @@ the line right now, not a new prediction.</p>
 <p class="note">Scores, clock, network, venue, and the current
 DraftKings line come from ESPN's public scoreboard. If ESPN drops
 the line after tip, the card falls back to the line saved in our
-latest predictions snapshot and says so. Games against non-D1
-teams show the score only, since we do not rate them. Model
+latest predictions snapshot and says so. The Live model spread
+and total are a simple clock pro-rate projection: current score
+plus the pregame expectation for the fraction of the game left,
+with no pace blending and no fouling or garbage-time adjustment,
+so late close games and blowouts will move it. It is points only
+and not a proven live betting edge. Games against non-D1 teams
+show the score only, since we do not rate them. Pregame model
 numbers refresh from the predictions file on this site, so they
-move when a market-line grab lands, not with every score check.</p>
+move when a market-line grab lands, not with every score check.
+Matchup details loads the pregame panel from the current
+Predictions page when tapped.</p>
 </section>
 <script>var LIVE_EMBEDDED = {embedded};</script>
 <script>{LIVE_JS}</script>"""

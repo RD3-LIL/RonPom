@@ -105,6 +105,100 @@ def test_cover_text():
     assert lp.cover_text(5.0, None, 40, 32) == ""
 
 
+def test_live_projection_halftime_example():
+    # The example Ron approved: pregame Nevada by 5.0, total
+    # 153.8, halftime Nevada up 40-35 projects Nevada by 7.5,
+    # total 151.9, final about Colorado St 72, Nevada 80.
+    p = lp.live_projection(5.0, 153.8, 40, 35, 1, "0:00",
+                           "STATUS_HALFTIME")
+    assert p["fraction_remaining"] == 0.5
+    assert abs(p["projected_margin"] - 7.5) < 1e-9
+    assert abs(p["projected_total"] - 151.9) < 1e-9
+    assert round(p["projected_home"]) == 80
+    assert round(p["projected_away"]) == 72
+    assert lp.plain_spread("Nevada", "Colorado St",
+                           p["projected_margin"]) == "Nevada by 7.5"
+    assert lp.projected_cover_text(
+        p["projected_margin"], 5.0, -4.5) == \
+        "Projected to cover the pregame line by 3.0"
+    assert lp.projected_total_text(p["projected_total"], 148.5) == \
+        "Projected total is 3.4 over the pregame total"
+
+
+def test_live_projection_late_and_ot():
+    # 2:00 left in the second half is 120/2400 = 5% of the game.
+    p = lp.live_projection(5.0, 150.0, 70, 66, 2, "2:00")
+    assert abs(p["fraction_remaining"] - 0.05) < 1e-9
+    assert abs(p["projected_margin"] - 4.25) < 1e-9
+    assert abs(p["projected_total"] - 143.5) < 1e-9
+    assert lp.projected_cover_text(
+        p["projected_margin"], 5.0, -4.5) == \
+        "Projected short of the pregame line by 0.2"
+    # Full OT still to play adds 5/40 of the pregame expectation.
+    p = lp.live_projection(5.0, 160.0, 80, 80, 3, "5:00")
+    assert abs(p["fraction_remaining"] - 0.125) < 1e-9
+    assert abs(p["projected_margin"] - 0.625) < 1e-9
+    assert abs(p["projected_total"] - 180.0) < 1e-9
+    # First half clock: 10:00 left in the first is 75% remaining.
+    assert lp.fraction_remaining(1, "10:00") == 0.75
+    assert lp.parse_clock_seconds("45.6") == 45.6
+    assert lp.parse_clock_seconds("0:45.6") == 45.6
+
+
+def test_live_projection_swapped_and_missing():
+    # Swapped neutral-site listing: ESPN home is Colorado State,
+    # so the caller flips the pregame margin to -5.0 and the
+    # current margin is Colorado State's. Halftime Colorado
+    # State 35, Nevada 40 still projects Nevada by 7.5.
+    p = lp.live_projection(-5.0, 153.8, 35, 40, 1, "0:00",
+                           "STATUS_HALFTIME")
+    assert abs(p["projected_margin"] - (-7.5)) < 1e-9
+    assert lp.plain_spread("Colorado St", "Nevada",
+                           p["projected_margin"]) == "Nevada by 7.5"
+    assert round(p["projected_home"]) == 72
+    assert round(p["projected_away"]) == 80
+    # Missing or bad clock, upcoming, and final: no recalc.
+    assert lp.live_projection(5.0, 150.0, 40, 35, 2, "") is None
+    assert lp.live_projection(5.0, 150.0, 40, 35, 2, None) is None
+    assert lp.live_projection(5.0, 150.0, 0, 0, 0, "0:00",
+                              state="pre") is None
+    assert lp.live_projection(5.0, 150.0, 80, 72, 2, "0:00",
+                              state="post") is None
+    assert lp.fraction_remaining(2, "25:00") is None
+    assert lp.fraction_remaining(3, "7:00") is None
+
+
+def test_find_matchup_row():
+    rows = [
+        {"search": "Colorado State Rams Nevada Wolf Pack "
+                   "Colorado St Nevada", "tip": "Fri 03:30 PM"},
+        {"search": "Nevada Wolf Pack Colorado State Rams "
+                   "Nevada Colorado St", "tip": "Sun 07:30 PM"},
+        {"search": "Missouri Tigers Indiana Hoosiers "
+                   "Missouri Indiana", "tip": "Fri 04:30 PM"},
+    ]
+    # Exact orientation and swapped orientation find the same row.
+    assert lp.find_matchup_row(
+        rows, "Colorado State Rams", "Nevada Wolf Pack",
+        "Fri 03:30 PM") == 0
+    assert lp.find_matchup_row(
+        rows, "Nevada Wolf Pack", "Colorado State Rams",
+        "Fri 03:30 PM") == 0
+    # Same teams, different date: tip text picks the right row.
+    assert lp.find_matchup_row(
+        rows, "Colorado State Rams", "Nevada Wolf Pack",
+        "Sun 07:30 PM") == 1
+    # Ambiguous with no tip match: no guessed panel.
+    assert lp.find_matchup_row(
+        rows, "Colorado State Rams", "Nevada Wolf Pack",
+        "Sat 01:00 PM") is None
+    # Non-matching game fails gracefully.
+    assert lp.find_matchup_row(
+        rows, "Youngstown State Penguins",
+        "Penn State Shenango Nittany Lions",
+        "Fri 03:30 PM") is None
+
+
 def test_section_html_markers():
     games = lp.payload_from_rows([row()])
     doc = lp.live_section_html(games)
@@ -112,6 +206,12 @@ def test_section_html_markers():
     assert "mens-college-basketball/scoreboard" in doc
     assert "30000" in doc and "30 seconds" in doc
     assert "data-live-filter" in doc
+    assert "Live model:" in doc
+    assert "liveProjection" in doc
+    assert "projected final" in doc
+    assert "Matchup details" in doc
+    assert "data-matchup-toggle" in doc
+    assert "extractMatchupDetail" in doc
     assert "grade" not in doc.lower()
     assert "confidence" not in doc.lower()
 
@@ -123,5 +223,9 @@ if __name__ == "__main__":
     test_match_prefers_same_date()
     test_plain_words()
     test_cover_text()
+    test_live_projection_halftime_example()
+    test_live_projection_late_and_ot()
+    test_live_projection_swapped_and_missing()
+    test_find_matchup_row()
     test_section_html_markers()
     print("test_live_page: all tests passed")
