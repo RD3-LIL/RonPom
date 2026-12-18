@@ -65,8 +65,15 @@ counts as its 5 minutes against the 40 minute game). It is a
 simple clock pro-rate with no pace blending and no fouling or
 garbage-time adjustment, points only, not a proven live betting
 edge, and the card also shows the projection against the saved
-pregame line and total. Tapping Matchup details on a D1 card
-lazily loads that game's pregame panel from the current
+pregame line and total. An in-progress card border is green when
+the projection is on pace to cover the pregame line and red when
+projected short, neutral with no line or no projection to judge
+against. Two boxes at the top tally today's spread and
+over/under record on finals so far, graded against the saved
+pregame line and total in the latest snapshot, which can differ
+from the official morning-line scoring on Predictions. Tapping
+Matchup details on a D1 card lazily loads that game's pregame
+panel from the current
 Predictions page and expands it in the card. Cover status during
 a game is plain arithmetic against the line. Non-D1 games show
 the score only. Each

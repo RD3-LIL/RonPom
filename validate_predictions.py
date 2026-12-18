@@ -1442,6 +1442,24 @@ class Validator:
                        "extractMatchupDetail"):
             if marker not in live:
                 self.fail(f"live: recalc marker {marker!r} missing")
+        # Dec 18, 2026, Ron: in-progress card border follows
+        # the projected cover, green on pace and red short,
+        # with the legend saying so in plain words.
+        for marker in ("pace-cover", "pace-short", "paceClass",
+                       "green border", "red border"):
+            if marker not in live:
+                self.fail(f"live: pace color marker {marker!r} "
+                          "missing")
+        # Dec 18, 2026, Ron: today record boxes at the top,
+        # spread and over/under, finals graded against the
+        # saved pregame line, labeled as such so it is never
+        # confused with official morning-line scoring.
+        for marker in ("Spread today", "Over/under today",
+                       "vs saved pregame line", "dailyRecord",
+                       "live-record"):
+            if marker not in live:
+                self.fail(f"live: record box marker {marker!r} "
+                          "missing")
         if re.search(r"\bgrade\b|\bconfidence\b", live, re.I):
             self.fail("live: grade/confidence language present")
         m = re.search(r"var LIVE_EMBEDDED = (\{.*?\});</script>",

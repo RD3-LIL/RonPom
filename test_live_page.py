@@ -168,6 +168,95 @@ def test_live_projection_swapped_and_missing():
     assert lp.fraction_remaining(3, "7:00") is None
 
 
+def test_pace_class():
+    # Dec 18, 2026, Ron: card border follows the projected
+    # cover, green on pace, red short, neutral otherwise.
+    # Halftime example: projected Nevada by 7.5 against the
+    # saved Nevada by 4.5 line is a 3.0 cushion, green.
+    cushion = lp.projected_cover_cushion(7.5, 5.0, -4.5)
+    assert abs(cushion - 3.0) < 1e-9
+    assert lp.pace_class(cushion) == "pace-cover"
+    # Ron's screenshot: projected Colorado St by 0.5 (margin
+    # -0.5 for Nevada) is 5.0 short of the line, red.
+    cushion = lp.projected_cover_cushion(-0.5, 5.0, -4.5)
+    assert abs(cushion + 5.0) < 1e-9
+    assert lp.pace_class(cushion) == "pace-short"
+    # Away pick flips the sign the same way.
+    assert lp.pace_class(
+        lp.projected_cover_cushion(-7.5, -5.0, 4.5)) == "pace-cover"
+    # Exact projected push is neutral, neither color.
+    assert lp.projected_cover_cushion(4.5, 5.0, -4.5) == 0
+    assert lp.pace_class(0) == ""
+    # No saved line, no pick, or no projection (missing clock
+    # upstream) is neutral, never green just for being live.
+    assert lp.projected_cover_cushion(7.5, 5.0, None) is None
+    assert lp.projected_cover_cushion(7.5, 0, -4.5) is None
+    assert lp.projected_cover_cushion(None, 5.0, -4.5) is None
+    assert lp.pace_class(None) == ""
+    p = lp.live_projection(5.0, 153.8, 40, 35, 1, "")
+    assert p is None
+    # Upcoming and final produce no projection, so no color.
+    assert lp.live_projection(5.0, 153.8, 0, 0, 1, "20:00",
+                              state="pre") is None
+    assert lp.live_projection(5.0, 153.8, 80, 72, 2, "0:00",
+                              state="post") is None
+
+
+def test_grade_final_and_tally():
+    # Dec 18, 2026, Ron: today record boxes, finals graded
+    # against the saved pregame line and total.
+    # Nevada pick by 5.0 vs saved Nevada by 4.5, wins 80-72:
+    # spread win. Model total 153.8 over market 148.5, actual
+    # 152: over lean wins.
+    assert lp.grade_final(5.0, -4.5, 153.8, 148.5, 80, 72) == \
+        ("W", "W")
+    # Same pick loses outright and the game goes under.
+    assert lp.grade_final(5.0, -4.5, 153.8, 148.5, 70, 72) == \
+        ("L", "L")
+    # Exact line and exact total are pushes, counted apart.
+    assert lp.grade_final(5.0, -4.5, 153.8, 148.5, 76, 71.5) \
+        == ("P", "L")
+    assert lp.grade_final(5.0, -4.5, 153.8, 148.5, 80, 68.5) \
+        == ("W", "P")
+    # Swapped orientation: caller flips margin and line, the
+    # away pick covering still grades a win.
+    assert lp.grade_final(-5.0, 4.5, 153.8, 148.5, 72, 80) == \
+        ("W", "W")
+    # Under lean: model total below market, low final wins,
+    # high final loses.
+    assert lp.grade_final(5.0, -4.5, 140.0, 148.5, 70, 66) == \
+        ("L", "W")
+    assert lp.grade_final(5.0, -4.5, 140.0, 148.5, 85, 80) == \
+        ("W", "L")
+    # Model total exactly on the market total: no lean, the
+    # over/under is not graded. No saved line: spread not
+    # graded. Pick'em model: no pick, not graded.
+    assert lp.grade_final(5.0, -4.5, 148.5, 148.5, 80, 72) == \
+        ("W", None)
+    assert lp.grade_final(5.0, None, 153.8, None, 80, 72) == \
+        (None, None)
+    assert lp.grade_final(0, -4.5, 153.8, 148.5, 80, 72)[0] \
+        is None
+    # Tally counts only today's finals.
+    entries = [
+        {"date": "20261218", "state": "post",
+         "spread": "W", "ou": "L"},
+        {"date": "20261218", "state": "post",
+         "spread": "P", "ou": "W"},
+        {"date": "20261218", "state": "in",
+         "spread": "W", "ou": "W"},
+        {"date": "20261217", "state": "post",
+         "spread": "W", "ou": "W"},
+        {"date": "20261219", "state": "post",
+         "spread": "L", "ou": "L"},
+        {"date": "20261218", "state": "post",
+         "spread": None, "ou": None},
+    ]
+    tally = lp.tally_today(entries, "20261218")
+    assert tally["spread"] == {"w": 1, "l": 0, "p": 1}
+    assert tally["ou"] == {"w": 1, "l": 1, "p": 0}
+
+
 def test_find_matchup_row():
     rows = [
         {"search": "Colorado State Rams Nevada Wolf Pack "
@@ -212,6 +301,11 @@ def test_section_html_markers():
     assert "Matchup details" in doc
     assert "data-matchup-toggle" in doc
     assert "extractMatchupDetail" in doc
+    assert "pace-cover" in doc and "pace-short" in doc
+    assert "green border" in doc and "red border" in doc
+    assert "Spread today" in doc and "Over/under today" in doc
+    assert "vs saved pregame line" in doc
+    assert "dailyRecord" in doc
     assert "grade" not in doc.lower()
     assert "confidence" not in doc.lower()
 
@@ -226,6 +320,8 @@ if __name__ == "__main__":
     test_live_projection_halftime_example()
     test_live_projection_late_and_ot()
     test_live_projection_swapped_and_missing()
+    test_pace_class()
+    test_grade_final_and_tally()
     test_find_matchup_row()
     test_section_html_markers()
     print("test_live_page: all tests passed")

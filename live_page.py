@@ -30,6 +30,12 @@ points only, not a proven live betting edge. Tapping Matchup
 details on a D1 card lazily fetches predictions.html from this
 site and expands that game's pregame matchup panel inside the
 card, so the detail is always the current Predictions build.
+
+Card color (Dec 18, 2026, Ron, following the signal highlight):
+an in-progress card border is green when the live projection is
+on pace to cover the saved pregame line and red when it is
+projected short, neutral when there is no projection or line to
+judge against. Upcoming and final cards stay neutral.
 """
 
 import csv
@@ -284,14 +290,40 @@ def live_projection(margin, total, home_score, away_score,
             "projected_away": proj_away}
 
 
+def projected_cover_cushion(projected_margin, model_margin,
+                            saved_home_line):
+    """Projected cover cushion for our pick, in points.
+
+    Positive means the live projection finishes covering the
+    saved pregame line, negative means projected short. None
+    when there is no projection, no pick, or no saved line.
+    """
+    if (projected_margin is None or model_margin is None
+            or saved_home_line is None or model_margin == 0):
+        return None
+    home_by = projected_margin + saved_home_line
+    return home_by if model_margin > 0 else -home_by
+
+
+def pace_class(cushion):
+    """Card color class from the projected cover cushion.
+
+    Green on pace to cover, red projected short, neutral for
+    an exact projected push or nothing to judge against.
+    """
+    if cushion is None or abs(cushion) < 0.05:
+        return ""
+    return "pace-cover" if cushion > 0 else "pace-short"
+
+
 def projected_cover_text(projected_margin, model_margin,
                          saved_home_line):
     """Projected finish against the saved pregame line, in points."""
-    if (projected_margin is None or model_margin is None
-            or saved_home_line is None or model_margin == 0):
+    pick_by = projected_cover_cushion(projected_margin,
+                                      model_margin,
+                                      saved_home_line)
+    if pick_by is None:
         return ""
-    home_by = projected_margin + saved_home_line
-    pick_by = home_by if model_margin > 0 else -home_by
     if abs(pick_by) < 0.05:
         return "Projected to finish exactly on the pregame line"
     if pick_by > 0:
@@ -311,6 +343,61 @@ def projected_total_text(projected_total, saved_market_total):
     side = "over" if diff > 0 else "under"
     return (f"Projected total is {abs(diff):.1f} {side} "
             "the pregame total")
+
+
+def grade_final(model_margin, saved_home_line, model_total,
+                market_total, home_score, away_score):
+    """Grade one final for the today record boxes.
+
+    All inputs are in ESPN home orientation (the caller flips
+    swapped neutral-site listings). Spread: our pick is the
+    model side against the saved pregame line. Over/under: the
+    model total lean against the saved pregame market total,
+    no lean when they are exactly equal. Returns (spread, ou),
+    each "W", "L", "P", or None when not graded. This grades
+    against the saved pregame line in the latest snapshot, not
+    the official morning-line scoring on Predictions.
+    """
+    cushion = projected_cover_cushion(home_score - away_score,
+                                      model_margin,
+                                      saved_home_line)
+    if cushion is None:
+        spread = None
+    elif abs(cushion) < 0.05:
+        spread = "P"
+    else:
+        spread = "W" if cushion > 0 else "L"
+    if (model_total is None or market_total is None
+            or model_total == market_total):
+        ou = None
+    else:
+        actual = home_score + away_score
+        if abs(actual - market_total) < 0.05:
+            ou = "P"
+        else:
+            went_over = actual > market_total
+            lean_over = model_total > market_total
+            ou = "W" if went_over == lean_over else "L"
+    return spread, ou
+
+
+def tally_today(entries, today):
+    """W-L-P tallies for today's finals from graded entries.
+
+    entries are dicts with date, state, spread, and ou (from
+    grade_final). Only finals dated today count. Pushes are
+    counted apart, never in the W-L or the percent.
+    """
+    out = {"spread": {"w": 0, "l": 0, "p": 0},
+           "ou": {"w": 0, "l": 0, "p": 0}}
+    for e in entries:
+        if e.get("date") != today or e.get("state") != "post":
+            continue
+        for key in ("spread", "ou"):
+            result = e.get(key)
+            if result in ("W", "L", "P"):
+                out[key][result.lower()] += 1
+    return out
 
 
 def find_matchup_row(rows, away, home, tip_text=""):
@@ -355,6 +442,16 @@ LIVE_CSS = """
   border: 1px solid #232b36; border-radius: 999px;
   padding: 7px 14px; font-size: 14px; min-width: 180px; }
 .live-meta { color: #9aa7b4; font-size: 14px; margin: 6px 0; }
+.live-record { display: grid; gap: 12px; margin: 14px 0 4px;
+  grid-template-columns: 1fr 1fr; }
+.live-record-box { background: #11161d; border: 1px solid #232b36;
+  border-radius: 10px; padding: 12px 14px; text-align: center; }
+.live-record-label { color: #9aa7b4; font-size: 12px;
+  font-weight: 700; text-transform: uppercase;
+  letter-spacing: .04em; }
+.live-record-big { font-size: 30px; font-weight: 800;
+  margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.live-record-sub { color: #9aa7b4; font-size: 13px; }
 .live-error { border: 1px solid #e3b341; background: #2a2113;
   color: #ffd479; border-radius: 8px; padding: 10px 12px;
   margin: 10px 0; }
@@ -362,7 +459,10 @@ LIVE_CSS = """
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
 .live-card { background: #11161d; border: 1px solid #232b36;
   border-radius: 10px; padding: 12px 14px; }
-.live-card.is-live { border-color: #7ee787; }
+.live-card.pace-cover { border-color: #7ee787; }
+.live-card.pace-short { border-color: #f85149; }
+.pace-cover-text { color: #7ee787; font-weight: 700; }
+.pace-short-text { color: #ff7b72; font-weight: 700; }
 .live-status { display: flex; justify-content: space-between;
   gap: 8px; font-size: 12px; font-weight: 700;
   text-transform: uppercase; letter-spacing: .04em;
@@ -621,12 +721,23 @@ LIVE_JS = r"""
             projectedHome: projHome,
             projectedAway: projAway};
   }
+  function projectedCoverCushion(projectedMargin, modelMargin,
+                                 savedHomeLine) {
+    if (projectedMargin == null || modelMargin == null ||
+        savedHomeLine == null || modelMargin === 0) return null;
+    var homeBy = projectedMargin + savedHomeLine;
+    return modelMargin > 0 ? homeBy : -homeBy;
+  }
+  function paceClass(cushion) {
+    if (cushion == null || Math.abs(cushion) < 0.05) return "";
+    return cushion > 0 ? "pace-cover" : "pace-short";
+  }
   function projectedCoverText(projectedMargin, modelMargin,
                               savedHomeLine) {
-    if (projectedMargin == null || modelMargin == null ||
-        savedHomeLine == null || modelMargin === 0) return "";
-    var homeBy = projectedMargin + savedHomeLine;
-    var pickBy = modelMargin > 0 ? homeBy : -homeBy;
+    var pickBy = projectedCoverCushion(projectedMargin,
+                                       modelMargin,
+                                       savedHomeLine);
+    if (pickBy == null) return "";
     if (Math.abs(pickBy) < 0.05) {
       return "Projected to finish exactly on the pregame line";
     }
@@ -647,6 +758,79 @@ LIVE_JS = r"""
     }
     return "Projected total is " + Math.abs(diff).toFixed(1) +
       (diff > 0 ? " over" : " under") + " the pregame total";
+  }
+  function scoreFinal(modelMargin, savedHomeLine, modelTotal,
+                      marketTotal, homeScore, awayScore) {
+    var cushion = projectedCoverCushion(homeScore - awayScore,
+                                        modelMargin,
+                                        savedHomeLine);
+    var spread = null;
+    if (cushion != null) {
+      spread = Math.abs(cushion) < 0.05 ? "P"
+        : (cushion > 0 ? "W" : "L");
+    }
+    var ou = null;
+    if (modelTotal != null && marketTotal != null &&
+        modelTotal !== marketTotal) {
+      var actual = homeScore + awayScore;
+      if (Math.abs(actual - marketTotal) < 0.05) ou = "P";
+      else {
+        ou = (actual > marketTotal) ===
+          (modelTotal > marketTotal) ? "W" : "L";
+      }
+    }
+    return {spread: spread, ou: ou};
+  }
+  function dailyRecord(dateYmd) {
+    var out = {spread: {w: 0, l: 0, p: 0},
+               ou: {w: 0, l: 0, p: 0}};
+    state.events.forEach(function (ev) {
+      var comp = (ev.competitions || [])[0] || {};
+      var type = ((comp.status || {}).type) || {};
+      if (type.state !== "post") return;
+      var home = null, away = null;
+      (comp.competitors || []).forEach(function (c) {
+        if (c.homeAway === "home") home = c; else away = c;
+      });
+      if (!home || !away) return;
+      var m = matchGame(home.team.displayName,
+                        away.team.displayName, dateYmd);
+      if (!m || m.game.date !== dateYmd) return;
+      var g = m.game, s = m.swapped ? -1 : 1;
+      var scored = scoreFinal(
+        g.margin == null ? null : s * g.margin,
+        g.market_spread == null ? null : s * g.market_spread,
+        g.total, g.market_total,
+        parseInt(home.score, 10) || 0,
+        parseInt(away.score, 10) || 0);
+      ["spread", "ou"].forEach(function (key) {
+        var r = scored[key];
+        if (r === "W" || r === "L" || r === "P") {
+          out[key][r.toLowerCase()]++;
+        }
+      });
+    });
+    return out;
+  }
+  function recordBox(label, tally) {
+    var counted = tally.w + tally.l;
+    var big = counted
+      ? Math.round(1000 * tally.w / counted) / 10 + "%"
+      : "0-0";
+    var sub = counted
+      ? tally.w + "-" + tally.l + " · " + counted +
+        (counted === 1 ? " final" : " finals") + " counted"
+      : "no finals counted yet";
+    if (tally.p) {
+      sub += " · " + tally.p +
+        (tally.p === 1 ? " push" : " pushes");
+    }
+    return '<div class="live-record-box">' +
+      '<div class="live-record-label">' + label + "</div>" +
+      '<div class="live-record-big">' + big + "</div>" +
+      '<div class="live-record-sub">' + sub + "</div>" +
+      '<div class="live-record-sub">finals so far, vs saved ' +
+      "pregame line</div></div>";
   }
   function fmtTipRow(iso) {
     var d = new Date(iso);
@@ -770,6 +954,7 @@ LIVE_JS = r"""
     else if (stateName === "in") {
       statusText = type.shortDetail || type.detail || "Live";
     } else statusText = fmtTimeCT(ev.date);
+    var pace = "";
     var m = matchGame(home.team.displayName,
                       away.team.displayName, dateYmd);
     var gameId = String(ev.id ||
@@ -834,14 +1019,22 @@ LIVE_JS = r"""
               Math.round(proj.projectedHome);
           }
           lines.push(recalc + "</p>");
-          var vsPregame = [
-            projectedCoverText(proj.projectedMargin, margin,
-                               savedLine),
-            projectedTotalText(proj.projectedTotal,
-                               g.market_total)
-          ].filter(function (t) { return t; });
-          if (vsPregame.length) {
-            lines.push("<p>" + esc(vsPregame.join("; ")) + "</p>");
+          pace = paceClass(projectedCoverCushion(
+            proj.projectedMargin, margin, savedLine));
+          var coverProj = projectedCoverText(
+            proj.projectedMargin, margin, savedLine);
+          var totalProj = projectedTotalText(
+            proj.projectedTotal, g.market_total);
+          var vsParts = [];
+          if (coverProj) {
+            vsParts.push(pace
+              ? '<span class="' + pace + '-text">' +
+                esc(coverProj) + "</span>"
+              : esc(coverProj));
+          }
+          if (totalProj) vsParts.push(esc(totalProj));
+          if (vsParts.length) {
+            lines.push("<p>" + vsParts.join("; ") + "</p>");
           }
         }
       }
@@ -884,7 +1077,8 @@ LIVE_JS = r"""
     var awayWinner = stateName === "post" && awayScore > homeScore;
     var homeWinner = stateName === "post" && homeScore > awayScore;
     return '<article class="live-card' +
-      (stateName === "in" ? " is-live" : "") + '">' +
+      (stateName === "in" ? " is-live" : "") +
+      (pace ? " " + pace : "") + '">' +
       '<div class="live-status"><span class="' +
       (stateName === "in" ? "now" : "") + '">' +
       esc(statusText) + "</span><span>" +
@@ -924,6 +1118,10 @@ LIVE_JS = r"""
       if (d) return d;
       return String(a.date) < String(b.date) ? -1 : 1;
     });
+    var record = dailyRecord(dateYmd);
+    document.getElementById("live-record").innerHTML =
+      recordBox("Spread today", record.spread) +
+      recordBox("Over/under today", record.ou);
     document.getElementById("live-counts").textContent =
       counts.in + " live · " + counts.pre + " upcoming · " +
       counts.post + " final · " + state.events.length + " games";
@@ -973,6 +1171,11 @@ LIVE_JS = r"""
       fractionRemaining: fractionRemaining,
       parseClockSeconds: parseClockSeconds,
       projectedCoverText: projectedCoverText,
+      projectedCoverCushion: projectedCoverCushion,
+      paceClass: paceClass,
+      scoreFinal: scoreFinal,
+      dailyRecord: dailyRecord,
+      recordBox: recordBox,
       projectedTotalText: projectedTotalText,
       findMatchupRow: findMatchupRow,
       extractMatchupDetail: extractMatchupDetail,
@@ -1038,6 +1241,20 @@ game the Live model line recalculates the spread and total from
 the current score plus the pregame expectation for the time left.
 Tap Matchup details on a card for the full pregame panel from
 Predictions.</p>
+<div class="live-record" id="live-record">
+<div class="live-record-box">
+<div class="live-record-label">Spread today</div>
+<div class="live-record-big">0-0</div>
+<div class="live-record-sub">no finals counted yet</div>
+<div class="live-record-sub">finals so far, vs saved pregame line</div>
+</div>
+<div class="live-record-box">
+<div class="live-record-label">Over/under today</div>
+<div class="live-record-big">0-0</div>
+<div class="live-record-sub">no finals counted yet</div>
+<div class="live-record-sub">finals so far, vs saved pregame line</div>
+</div>
+</div>
 <div class="live-controls">
 <button type="button" data-live-filter="all" class="active">All</button>
 <button type="button" data-live-filter="live">Live</button>
@@ -1048,6 +1265,11 @@ Predictions.</p>
 </div>
 <p class="live-meta" id="live-counts">Loading games...</p>
 <p class="live-meta" id="live-updated"></p>
+<p class="live-meta">During a game, a
+<span class="pace-cover-text">green border</span> means our pick
+is projected to cover the pregame line, and a
+<span class="pace-short-text">red border</span> means projected
+short.</p>
 <div class="live-error" id="live-error" style="display:none"></div>
 <div class="live-grid" id="live-grid"></div>
 <p class="note">Scores, clock, network, venue, and the current
