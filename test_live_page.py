@@ -248,6 +248,58 @@ def test_total_pace():
         "Spread: no saved pregame line to judge against"
 
 
+def test_final_result_lines():
+    # Dec 18, 2026, Ron: final cards get the same two labeled
+    # lines, colored by result, graded like the record boxes.
+    # Charlotte 67, UIC 63: model UIC by 2.1, saved UIC by 1.5,
+    # model total 146.1 vs market 141.5. Both red.
+    assert lp.final_spread_text(2.1, -1.5, 63, 67) == \
+        "Spread: missed covering by 5.5"
+    assert lp.pace_class(
+        lp.projected_cover_cushion(-4, 2.1, -1.5)) == "pace-short"
+    assert lp.final_total_text(146.1, 141.5, 63, 67) == \
+        ("Total: Over lean missed, finished 11.5 under "
+         "the pregame total")
+    assert lp.pace_class(
+        lp.total_pace_cushion(130, 146.1, 141.5)) == "pace-short"
+    # Spread cover and push.
+    assert lp.final_spread_text(5.0, -4.5, 80, 72) == \
+        "Spread: covered by 3.5"
+    assert lp.final_spread_text(5.0, -4.5, 76, 72) == \
+        "Spread: missed covering by 0.5"
+    assert lp.final_spread_text(4.5, -4.0, 76, 72) == \
+        "Spread: push"
+    # Away pick orientation flips the same way.
+    assert lp.final_spread_text(-5.0, 4.5, 72, 80) == \
+        "Spread: covered by 3.5"
+    # Total leans hit and miss both ways.
+    assert lp.final_total_text(153.8, 148.5, 80, 72) == \
+        ("Total: Over lean hit, finished 3.5 over "
+         "the pregame total")
+    assert lp.final_total_text(143.0, 148.5, 70, 66) == \
+        ("Total: Under lean hit, finished 12.5 under "
+         "the pregame total")
+    assert lp.final_total_text(143.0, 148.5, 80, 72) == \
+        ("Total: Under lean missed, finished 3.5 over "
+         "the pregame total")
+    # Total push, no lean, missing lines: neutral wording.
+    assert lp.final_total_text(153.8, 152.0, 80, 72) == \
+        ("Total: Over lean, push, finished right on "
+         "the pregame total")
+    assert lp.final_total_text(148.5, 148.5, 80, 72) == \
+        "Total: no lean, finished 3.5 over the pregame total"
+    assert lp.final_spread_text(5.0, None, 80, 72) == \
+        "Spread: no saved pregame line to judge against"
+    assert lp.final_total_text(153.8, None, 80, 72) == \
+        "Total: no saved pregame total to judge against"
+    assert lp.final_total_text(None, 148.5, 80, 72) == \
+        "Total: no saved pregame total to judge against"
+    # Card lines and record boxes grade the same game the
+    # same way: Charlotte at UIC is L and L in both.
+    assert lp.grade_final(2.1, -1.5, 146.1, 141.5, 63, 67) == \
+        ("L", "L")
+
+
 def test_grade_final_and_tally():
     # Dec 18, 2026, Ron: today record boxes, finals graded
     # against the saved pregame line and total.
@@ -364,6 +416,12 @@ def test_section_html_markers():
     assert "Over lean" in doc
     assert "Under lean" in doc
     assert "totalPaceCushion" in doc
+    assert "Spread: covered by" in doc
+    assert "Spread: missed covering by" in doc
+    assert " hit" in doc and " missed" in doc
+    assert "finalSpreadText" in doc
+    assert "finalTotalText" in doc
+    assert "green for a" in doc
     assert "Spread today" in doc and "Over/under today" in doc
     assert "vs saved pregame line" in doc
     assert "dailyRecord" in doc
@@ -383,6 +441,7 @@ if __name__ == "__main__":
     test_live_projection_swapped_and_missing()
     test_pace_class()
     test_total_pace()
+    test_final_result_lines()
     test_grade_final_and_tally()
     test_find_matchup_row()
     test_section_html_markers()

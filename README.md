@@ -71,7 +71,10 @@ pregame line and red when projected short, neutral with no line
 or no projection to judge against. The Spread and Total pace
 lines on the card are labeled and each colored by their own
 pace, the Total line naming our Over or Under lean, so both
-picks can be read at a glance. Two boxes at the top tally today's spread and
+picks can be read at a glance. Final cards show the same two
+labeled lines colored by result, graded against the saved
+pregame line and total exactly like the today record boxes,
+with a neutral border. Two boxes at the top tally today's spread and
 over/under record on finals so far, graded against the saved
 pregame line and total in the latest snapshot, which can differ
 from the official morning-line scoring on Predictions. Tapping

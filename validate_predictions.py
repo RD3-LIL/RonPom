@@ -1459,7 +1459,14 @@ class Validator:
                        "green border", "red border",
                        "border follows", "spread pace",
                        "Spread: projected", "Over lean",
-                       "Under lean", "totalPaceCushion"):
+                       "Under lean", "totalPaceCushion",
+                       # Final cards carry the same two
+                       # labeled lines, colored by result,
+                       # graded like the record boxes.
+                       "Spread: covered by",
+                       "Spread: missed covering by",
+                       " hit", " missed",
+                       "finalSpreadText", "finalTotalText"):
             if marker not in live:
                 self.fail(f"live: pace color marker {marker!r} "
                           "missing")

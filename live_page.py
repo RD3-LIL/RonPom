@@ -380,6 +380,49 @@ def projected_total_text(projected_total, model_total,
             "the pregame total")
 
 
+def final_spread_text(model_margin, saved_home_line,
+                      home_score, away_score):
+    """Final Spread result line, graded like the record boxes."""
+    cushion = projected_cover_cushion(home_score - away_score,
+                                      model_margin,
+                                      saved_home_line)
+    if cushion is None:
+        return ("Spread: no saved pregame line to judge "
+                "against")
+    if abs(cushion) < 0.05:
+        return "Spread: push"
+    if cushion > 0:
+        return f"Spread: covered by {cushion:.1f}"
+    return f"Spread: missed covering by {abs(cushion):.1f}"
+
+
+def final_total_text(model_total, saved_market_total,
+                     home_score, away_score):
+    """Final Total result line, lean named, plain over/under."""
+    if model_total is None or saved_market_total is None:
+        return ("Total: no saved pregame total to judge "
+                "against")
+    actual = home_score + away_score
+    diff = actual - saved_market_total
+    if model_total == saved_market_total:
+        lean = "no lean"
+    elif model_total > saved_market_total:
+        lean = "Over lean"
+    else:
+        lean = "Under lean"
+    if abs(diff) < 0.05:
+        return (f"Total: {lean}, push, finished right on the "
+                "pregame total")
+    side = "over" if diff > 0 else "under"
+    if lean == "no lean":
+        return (f"Total: no lean, finished {abs(diff):.1f} "
+                f"{side} the pregame total")
+    hit = (diff > 0) == (lean == "Over lean")
+    result = "hit" if hit else "missed"
+    return (f"Total: {lean} {result}, finished "
+            f"{abs(diff):.1f} {side} the pregame total")
+
+
 def grade_final(model_margin, saved_home_line, model_total,
                 market_total, home_score, away_score):
     """Grade one final for the today record boxes.
@@ -814,6 +857,45 @@ LIVE_JS = r"""
       Math.abs(diff).toFixed(1) +
       (diff > 0 ? " over" : " under") + " the pregame total";
   }
+  function finalSpreadText(modelMargin, savedHomeLine,
+                           homeScore, awayScore) {
+    var cushion = projectedCoverCushion(homeScore - awayScore,
+                                        modelMargin,
+                                        savedHomeLine);
+    if (cushion == null) {
+      return "Spread: no saved pregame line to judge against";
+    }
+    if (Math.abs(cushion) < 0.05) return "Spread: push";
+    if (cushion > 0) {
+      return "Spread: covered by " + cushion.toFixed(1);
+    }
+    return "Spread: missed covering by " +
+      Math.abs(cushion).toFixed(1);
+  }
+  function finalTotalText(modelTotal, savedMarketTotal,
+                          homeScore, awayScore) {
+    if (modelTotal == null || savedMarketTotal == null) {
+      return "Total: no saved pregame total to judge against";
+    }
+    var diff = homeScore + awayScore - savedMarketTotal;
+    var lean = modelTotal === savedMarketTotal ? "no lean"
+      : (modelTotal > savedMarketTotal ? "Over lean"
+                                       : "Under lean");
+    if (Math.abs(diff) < 0.05) {
+      return "Total: " + lean +
+        ", push, finished right on the pregame total";
+    }
+    var side = diff > 0 ? "over" : "under";
+    if (lean === "no lean") {
+      return "Total: no lean, finished " +
+        Math.abs(diff).toFixed(1) + " " + side +
+        " the pregame total";
+    }
+    var hit = (diff > 0) === (lean === "Over lean");
+    return "Total: " + lean + (hit ? " hit" : " missed") +
+      ", finished " + Math.abs(diff).toFixed(1) + " " + side +
+      " the pregame total";
+  }
   function scoreFinal(modelMargin, savedHomeLine, modelTotal,
                       marketTotal, homeScore, awayScore) {
     var cushion = projectedCoverCushion(homeScore - awayScore,
@@ -1115,12 +1197,32 @@ LIVE_JS = r"""
           }
         }
       }
-      if (stateName !== "pre") {
+      if (stateName === "in") {
         var cover = coverText(margin, line, homeScore, awayScore,
-                              stateName === "post");
+                              false);
         if (cover) {
           lines.push('<p class="live-cover">' + esc(cover) + "</p>");
         }
+      }
+      if (stateName === "post") {
+        var spreadCushion = projectedCoverCushion(
+          homeScore - awayScore, margin, savedLine);
+        var spreadPace = paceClass(spreadCushion);
+        var spreadFinal = finalSpreadText(
+          margin, savedLine, homeScore, awayScore);
+        lines.push('<p class="live-cover">' + (spreadPace
+          ? '<span class="' + spreadPace + '-text">' +
+            esc(spreadFinal) + "</span>"
+          : esc(spreadFinal)) + "</p>");
+        var totalCushion = totalPaceCushion(
+          homeScore + awayScore, g.total, g.market_total);
+        var finalTotalPace = paceClass(totalCushion);
+        var totalFinal = finalTotalText(
+          g.total, g.market_total, homeScore, awayScore);
+        lines.push('<p class="live-cover">' + (finalTotalPace
+          ? '<span class="' + finalTotalPace + '-text">' +
+            esc(totalFinal) + "</span>"
+          : esc(totalFinal)) + "</p>");
       }
       state.cardGames[gameId] = g;
       var expanded = !!state.expanded[gameId];
@@ -1256,6 +1358,8 @@ LIVE_JS = r"""
       recordBox: recordBox,
       projectedTotalText: projectedTotalText,
       totalPaceCushion: totalPaceCushion,
+      finalSpreadText: finalSpreadText,
+      finalTotalText: finalTotalText,
       findMatchupRow: findMatchupRow,
       hideMatchupButton: hideMatchupButton,
       toggleMatchup: toggleMatchup,
@@ -1361,7 +1465,9 @@ the spread pace: a
 spread pick is projected to cover the pregame line, and a
 <span class="pace-short-text">red border</span> means projected
 short. The Spread and Total lines on each card are each colored
-by their own pace, green on pace and red off pace.</p>
+by their own pace, green on pace and red off pace. On final
+cards those two lines show the result the same way, green for a
+hit and red for a miss.</p>
 <div class="live-error" id="live-error" style="display:none"></div>
 <div class="live-grid" id="live-grid"></div>
 <p class="note">Scores, clock, network, venue, and the current
