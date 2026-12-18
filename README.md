@@ -1,8 +1,14 @@
 # College Ratings (RonPom)
 
 KenPom-style college basketball ratings for all 365 Division I
-teams, built from free ESPN box scores. No KenPom data, no
+teams (2026-27), built from ESPN box scores. No KenPom data, no
 paywall, no login. Live site: https://rd3-lil.github.io/RonPom/
+Current ratings, records, and game counts live on that site and
+in the data CSVs, not in this file, so they cannot go stale here.
+What was tested and what it decided (recency, caps, priors,
+home court, tempo, calibration, totals, signals) is consolidated
+in [docs/experiments.md](docs/experiments.md), with links to the
+source reports in `comparisons/`.
 
 What is on the site: team ratings (AdjO, AdjD, Net, AdjT, Luck,
 SOS, NCSOS) with Bart Torvik's T-Rank shown for comparison,
@@ -24,14 +30,12 @@ seasons. (Shot Profiles was removed, landing live Dec 14,
 2026, until its refresh workflow is fixed.) Torvik, market,
 Pinnacle, and betting data are display only. They never feed
 the ratings or the picks, and the model has no proven betting
-edge yet (50.7% against the spread, 978 of 1,929 scored games
-through Dec 16, 2026, below the 52.4% breakeven).
-
-Last updated: Dec 17, 2026. Ratings through Dec 16 games:
-1,937 D1 games used, 365 teams, 6-14 games per team (median
-11). Top 5: 1 Illinois Net +45.7, 2 Houston +35.3,
-3 Vanderbilt +33.3, 4 Duke +33.2, 5 Utah State +31.9. The
-table is still provisional at about 11 games per team.
+edge yet: the current against-the-spread record, scored games,
+and top of the table are on the live site, and the historical
+tests behind that verdict are in
+[docs/experiments.md](docs/experiments.md). Early in a season
+the table is provisional, because each team has only a handful
+of games and the preseason prior is still carrying real weight.
 
 Updates run on GitHub Actions, triggered by cron-job.org
 since Dec 17, 2026 because GitHub's own scheduler kept
@@ -44,9 +48,16 @@ times a day Chicago time: 6:00 AM, noon, 3:00, 5:30, and
 7:30 PM. Every grab is saved as its own timestamped file
 under `data/betting-history/` and never overwritten, so the
 full history at every time of day is kept for later
-backtests. Predictions refreshes on every grab. A validator
-independently recomputes the predictions page after each
-build and stops the push if the numbers do not check out.
+backtests. Predictions refreshes on every grab. Each
+market-line refresh appends an immutable, timestamped
+snapshot to that day's `data/predictions_YYYY_MM_DD.csv`
+when anything substantive changed, stamped with the model
+version and the first-seen market spread and total for each
+game (first seen by our grabs, not a claimed opening line).
+Scoring uses the latest snapshot taken before tipoff. A
+validator independently recomputes the predictions page
+after each build and stops the push if the numbers do not
+check out.
 
 Torvik spread tracking started Dec 11, 2026, forward only.
 Each game-day build logs that day's games pregame in
@@ -78,8 +89,23 @@ on Dec 15, 2026 after a 4-11 forward start; Signal games stays
 and tracking continues in the background. No signal is proven
 profitable yet.
 
-Numbers in this file are a snapshot. If a number here disagrees
-with the live site, the site is right.
+Numbers in this file are either final-season history or dated
+test results. Anything that changes daily (ratings, records,
+game counts, signal tallies) is deliberately not copied here.
+If a number here disagrees with the live site, the site is right.
+
+Data source note, stated plainly: the box scores, schedules,
+market lines, and rosters come from ESPN's unofficial public
+web endpoints under `site.api.espn.com` (scoreboard, summary,
+and teams), the same endpoints ESPN's own site calls; they are
+not a documented, supported ESPN API product, and they can
+change or stop working without notice. The ratings, player
+metrics (RPR, ORtg, SHARP), predictions, and totals in this
+repo are derived stats computed here from those box scores,
+not ESPN or KenPom numbers. Player headshots are not stored in
+this repo: player pages link to ESPN's image CDN at
+`a.espncdn.com/i/headshots/mens-college-basketball/players/full/{athlete_id}.png`,
+so the image is served by ESPN when the page loads.
 
 ## Method (current)
 
@@ -156,20 +182,19 @@ JSONs are not, they are about 15 MB per full season.
   2 Houston +34.3, 3 Auburn +32.8. Illinois rank 14, Net +23.3.
 - 2025-26: 5,752 D1 games used, 365 teams. 1 Michigan +37.3,
   2 Duke +36.2, 3 Arizona +33.9. Illinois rank 5, Net +31.1.
-- 2026-27 (current, through Dec 16, 2026): 1,937 D1 games used,
-  365 teams, 6-14 games per team (median 11). 1 Illinois
-  Net +45.7 (AdjO 138.4, AdjD 92.7, AdjT 74.3, 11 GP),
-  2 Houston +35.3, 3 Vanderbilt +33.3, 4 Duke +33.2,
-  5 Utah State +31.9. Still provisional at about 11 games per team,
-  even with the noshrinkw600 preseason prior (see
-  `write_ratings.py`). The prior value is the team's own
-  last-season rating regressed 0.85 toward league; only the
-  prior weight is scaled by returning minutes. `prior.py` is
+- 2026-27 (current season, 365 teams): the live table, games
+  used, and games per team are on the site and in
+  `data/ratings_2026_27.csv`, not copied here. It stays
+  provisional early in the season even with the noshrinkw600
+  preseason prior (see `write_ratings.py`). The prior value is
+  the team's own last-season rating regressed 0.85 toward
+  league; only the prior weight is scaled, by informed
+  returning-plus-transfer minutes share. `prior.py` is
   superseded and is not the live method.
 
 ## Honest limits (read this before trusting the ranking)
 
-1. Early season, 6-14 games per team as of Dec 16, 2026.
+1. Early season, when each team has only a handful of games.
    The noshrinkw600 preseason
    prior helps, and KenPom leans on priors early in the season
    for exactly this reason, but the top of the table is still
@@ -203,10 +228,11 @@ KenPom's published numbers as the season fills in.
 
 ## Data grab (full, Nov 2026)
 
-`fetch_full.py` pulls three seasons from the free ESPN endpoints
+`fetch_full.py` pulls three seasons from the unofficial ESPN
+endpoints described in the data source note above
 (scoreboard with groups=50, full summary JSON per game):
 2024-25 (Nov 4, 2024 to Apr 7, 2025), 2025-26 (Nov 3, 2025 to
-Apr 6, 2026), and 2026-27 to date (from Nov 2, 2026).
+Apr 6, 2026), and the current 2026-27 season (from Nov 2, 2026).
 Raw summaries
 live in `data/raw/summary/{event_id}.json`, parsed games in
 `data/games_2024_25.json`, `data/games_2025_26.json`,
@@ -254,13 +280,12 @@ above about 5 MB). Per-40 can be recomputed from totals and
 minutes, and the headshot URL is deterministic from the ESPN
 athlete id.
 
-Current state (Dec 17, 2026):
-2024-25: 6,298 events in `data/games_2024_25.json`, 5,759 D1
-games used, 9,812 players in `data/players_2024_25.csv`.
-2025-26: 6,318 events, 5,752 D1 games used, 10,027 players.
-2026-27 to date: 1,937 D1 games used through Dec 16, 2026,
-with player profiles in `data/players_2026_27.csv`, up to
-14 GP.
+Final-season counts: 2024-25 has 6,298 events in
+`data/games_2024_25.json`, 5,759 D1 games used, and 9,812
+players in `data/players_2024_25.csv`. 2025-26 has 6,318
+events, 5,752 D1 games used, and 10,027 players. Current-season
+player profiles are in `data/players_2026_27.csv` and on the
+site; their counts change daily and are not copied here.
 Leaderboards, top-150, SHARP league rates, distributions and
 player-profile ranks are D1 only.
 Re-run `python3 player_profiles.py` to rebuild all three files
@@ -289,15 +314,19 @@ Honest limits: height, weight, and class year come from the
 roster pull (`fetch_rosters.py`, run Nov 28, 2026), joined by
 ESPN athlete_id; players missing from the roster files have
 no bio fields, never a guessed value.
-Early-season numbers are still small samples (about 11 games
-per team as of Dec 16, 2026), so per-game leaders can move fast. eFG% and TS% can read over 100% on tiny
+Early-season numbers are still small samples, so per-game
+leaders can move fast. eFG% and TS% can read over 100% on tiny
 samples when a player scores almost only on threes; that is the
 standard formula, not a bug. One data quirk: athlete id 5325549
 (Jeremiah White) appears for two non-D1 teams in 2025-26 (Paine
 and Bluefield, 1 game each), likely an ESPN id reuse, not a
-mid-season transfer. Verification: in a 25-game sample of
-2026-27, summed player points matched the parsed team score in
-25 of 25 games, both teams.
+mid-season transfer. Verification: in an early 25-game sample
+of 2026-27, summed player points matched the parsed team score
+in 25 of 25 games, both teams. `validate_full.py` now runs that
+summed-player-points check on every game whose raw summary is
+on disk and reports mismatches as a data-quality warning (see
+"Run it" below); an isolated ESPN mismatch does not stop the
+daily build, but duplicate event IDs and a missing games file do.
 
 ## Benchmark comparison (display only, NOT an input)
 
@@ -323,6 +352,11 @@ local files only.
 python3 fetch_full.py --season 2026-27 --start 20261117 --end 20261120
     # re-pull ESPN scoreboards and summaries for a date window;
     # checkpointed, so a re-run resumes where it left off
+python3 validate_full.py 2026-27
+    # data-quality gate: bad D1 stat rows, duplicate event IDs,
+    # and a missing games file fail; summed player points vs the
+    # team score and the D1 team count are reported as warnings
+    # (--no-player-points skips the raw-summary check)
 python3 player_profiles.py --season 2026-27
     # rebuild data/players_2026_27.json and .csv from the raw summaries
 python3 build_prior_2026.py
@@ -355,6 +389,7 @@ it stale instead of presenting it as current.
 
 Tests: `python3 test_solver.py` (solver and prior checks),
 `python3 test_player_profiles.py`, `python3 test_predict.py`,
+`python3 test_validate_full.py` (data-quality gate, synthetic),
 and the rest of `test_*.py`. Run them all with:
 
 ```
@@ -368,7 +403,7 @@ files are intentionally local-only and are covered by
 `.gitignore`, so a fresh clone cannot rebuild the site without
 re-fetching:
 
-- `data/raw/` (about 5.9 GB): the raw ESPN summary JSONs.
+- `data/raw/` (several GB and growing): the raw ESPN summary JSONs.
 - `data/games_*.json` (about 15 MB per full season): parsed games.
 - `data/players_*.json` (about 7-9 MB each): full player profiles.
 - `data/teams.json`, `data/recruits_*.json`: team and recruit lists.
@@ -380,5 +415,5 @@ What the repo does carry: the derived CSVs
 `teams/*.html`), and all the code. With the local data files
 present, the pipeline in "Run it" rebuilds everything. From
 scratch, `fetch_full.py` re-pulls all three seasons from the
-free ESPN endpoints, then the rest of the pipeline runs on
+unofficial ESPN endpoints, then the rest of the pipeline runs on
 local files. No KenPom data is used anywhere.

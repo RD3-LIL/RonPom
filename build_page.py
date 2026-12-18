@@ -66,6 +66,29 @@ def _latest_predictions_csv():
 
 
 PREDICTIONS_CSV = _latest_predictions_csv()
+
+
+def _latest_snapshot_rows(rows):
+    """One row per game: the latest snapshot row for it.
+
+    Dec 17, 2026: predict.py appends immutable intraday
+    snapshots to the daily predictions file instead of
+    overwriting it, so one game can appear once per
+    snapshot. Every reader of a predictions file must go
+    through this or games show up once per snapshot. Rows
+    order by snapshot_at, file position breaks ties, and
+    legacy rows with no stamp sort first, so any stamped
+    snapshot beats them. Kept rows return in file order.
+    """
+    best = {}
+    for i, r in enumerate(rows):
+        key = (r.get("date", ""), r.get("home", ""),
+               r.get("away", ""))
+        rank = (r.get("snapshot_at") or "", i)
+        if key not in best or rank > best[key][0]:
+            best[key] = (rank, i, r)
+    return [r for _, _, r in sorted(best.values(),
+                                     key=lambda t: t[1])]
 SCORES_CSV = DATA / "prediction_scores.csv"
 CALIB_JSON = HERE / "comparisons" / "live_calibration.json"
 REPO = "https://github.com/RD3-LIL/RonPom"
@@ -3550,7 +3573,8 @@ def _past_games_html():
 def predictions_section():
     """Upcoming-game spreads from predict.py, if the file exists.
 
-    Reads the newest data/predictions_*.csv file.
+    Reads the newest data/predictions_*.csv file, latest
+    snapshot row per game (see _latest_snapshot_rows).
     If no predictions file has been generated yet, the section
     is a short note instead, so the nav link still lands.
     The Trap flags column is the trap detector from trap.py: a
@@ -3566,7 +3590,7 @@ def predictions_section():
                 "<p>Upcoming-game spreads come from predict.py, which "
                 "recomputes them from the current ratings. No "
                 "predictions file has been generated yet.</p></section>")
-    rows = read_csv(PREDICTIONS_CSV)
+    rows = _latest_snapshot_rows(read_csv(PREDICTIONS_CSV))
     total_rows = len(rows)
     # Drop games that already tipped: a date before today, or a
     # final score already in the data, means it is not upcoming.
@@ -4543,7 +4567,8 @@ def paper_portfolio_section():
 
     # Open bets from the latest predictions file.
     if PREDICTIONS_CSV is not None and PREDICTIONS_CSV.exists():
-        upcoming = [r for r in read_csv(PREDICTIONS_CSV)
+        upcoming = [r for r in _latest_snapshot_rows(
+                        read_csv(PREDICTIONS_CSV))
                     if _is_upcoming_prediction(r)
                     and r.get("market_spread") not in (None, "")
                     and r.get("edge") not in (None, "")
@@ -4897,7 +4922,7 @@ def build_team_pages():
         # Only games that have not tipped yet: a date before
         # today, or a final score already in the data, is not
         # upcoming (see _is_upcoming_prediction).
-        for r in read_csv(PREDICTIONS_CSV):
+        for r in _latest_snapshot_rows(read_csv(PREDICTIONS_CSV)):
             if not _is_upcoming_prediction(r):
                 continue
             for key in (r["home"], r["away"]):
@@ -6054,7 +6079,7 @@ def _snapshot_torvik_log():
     if not TORVIK_MAP or PREDICTIONS_CSV is None:
         return
     try:
-        rows = read_csv(PREDICTIONS_CSV)
+        rows = _latest_snapshot_rows(read_csv(PREDICTIONS_CSV))
     except OSError:
         return
     existing = _torvik_log_rows()

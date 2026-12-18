@@ -25,15 +25,24 @@ One row per game: a game is predicted in several dated
 files (up to three days out), so the log keeps only the
 latest forecast before tipoff, the one with the freshest
 market line. Earlier forecasts of the same game are
-replaced, never double-counted. Each scored row also
-carries the constants its forecast was made with
-(home_court, logistic_a, logistic_b), because those
-changed mid-season (home court 4.69 to 5.33 on Nov 23,
-2026; temperature T=1.5, logistic 0.1526/0.1500 divided by
-1.5, on Nov 29, 2026). Prediction files carry no
-version stamp, so the constants are inferred from the
-prediction date against those documented change dates
-(see _version_for_date). The market line's capture time is
+replaced, never double-counted. Since Dec 17, 2026 each
+daily predictions file also holds immutable intraday
+snapshots (predict.py appends instead of overwriting), so
+the latest pre-tipoff forecast is picked across snapshots
+too, ordered by snapshot_at: a snapshot stamped at or
+after tipoff is excluded, exactly like a market line
+captured after tipoff, and the last pre-tipoff snapshot
+scores. Each scored row also carries the constants its
+forecast was made with (home_court, logistic_a,
+logistic_b), because those changed mid-season (home court
+4.69 to 5.33 on Nov 23, 2026; temperature T=1.5, logistic
+0.1526/0.1500 divided by 1.5, on Nov 29, 2026). Prediction
+files before Dec 17, 2026 carry no version stamp, so the
+constants are inferred from the prediction date against
+those documented change dates (see _version_for_date);
+newer files carry snapshot_at, model_version, and the
+first-seen market lines, and the scored row carries those
+through unchanged. The market line's capture time is
 carried through as market_captured_at when the prediction
 file has it (Nov 29 and later); earlier files have none,
 so those rows cannot say when their line was captured.
@@ -105,7 +114,9 @@ SCORE_FIELDS = [
     "home", "away", "home_short", "away_short", "neutral_site",
     "margin", "spread", "home_win_prob", "market_spread", "edge",
     "home_court", "logistic_a", "logistic_b",
-    "market_captured_at", "market_source",
+    "market_captured_at", "snapshot_at", "model_version",
+    "first_seen_market_spread", "first_seen_market_total",
+    "first_seen_at", "market_source",
     "trap", "trap_score", "trap_flags", "trap_favorite",
     "home_score", "away_score", "actual_home_margin", "home_won",
     "correct_pick", "brier", "logloss", "model_abs_err",
@@ -204,6 +215,49 @@ def _captured_after_tipoff(row):
     except ValueError:
         return False
     return cap_dt > tip_dt
+
+
+def _snapshot_at_or_after_tipoff(row):
+    """True when the snapshot itself was taken at/after tipoff.
+
+    Dec 17, 2026 snapshots: an intraday rerun after an early
+    tipoff can append a snapshot whose forecast for that
+    game was not knowable before the game, even when its
+    market line stamp is missing. That snapshot never
+    scores; the latest pre-tipoff snapshot does. Returns
+    False when either stamp is missing or unparsable, so
+    legacy rows keep the old market_captured_at rule alone.
+    """
+    snap = row.get("snapshot_at") or ""
+    tip = row.get("tipoff") or ""
+    if not snap or not tip:
+        return False
+    try:
+        snap_dt = datetime.fromisoformat(
+            snap.replace("Z", "+00:00"))
+        tip_dt = datetime.fromisoformat(tip.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return snap_dt >= tip_dt
+
+
+def _forecast_rank(pred, pred_date, seq):
+    """Chronological rank of one forecast row.
+
+    The snapshot stamp when the row has one, else the
+    prediction file's date at midnight UTC. Legacy rows
+    deliberately rank by file date alone, not by their
+    market capture stamp, so scoring of pre-snapshot games
+    is unchanged: a later dated file still wins, exactly as
+    before snapshots existed. seq (global read order) breaks
+    ties, so a later file, or a later snapshot in the same
+    file, wins over an earlier forecast of the same game.
+    """
+    stamp = pred.get("snapshot_at") or ""
+    if not stamp and len(pred_date) == 8:
+        stamp = (f"{pred_date[:4]}-{pred_date[4:6]}-"
+                 f"{pred_date[6:]}T00:00:00+00:00")
+    return (stamp, seq)
 
 
 def prediction_date_from_filename(path):
@@ -418,6 +472,17 @@ def score_row(pred, pred_file, pred_date, game):
         "logistic_a": log_a,
         "logistic_b": log_b,
         "market_captured_at": pred.get("market_captured_at") or "",
+        # Snapshot provenance (Dec 17, 2026): which intraday
+        # snapshot scored, the model version that made it,
+        # and the first-seen lines carried on that snapshot.
+        # Blank on legacy forecasts that predate the stamps.
+        "snapshot_at": pred.get("snapshot_at") or "",
+        "model_version": pred.get("model_version") or "",
+        "first_seen_market_spread": (
+            pred.get("first_seen_market_spread") or ""),
+        "first_seen_market_total": (
+            pred.get("first_seen_market_total") or ""),
+        "first_seen_at": pred.get("first_seen_at") or "",
         # Line source, so a live line is never mixed up with
         # the backtest's post-game pickcenter line
         # (comparisons/spread_backtest_2025_26.md): every line
@@ -848,44 +913,61 @@ def main():
     games = load_games()
     print(f"Games in file: {len(games)} finished")
     # One row per game: a game is predicted in several dated
-    # files, and the log keeps only the latest forecast before
-    # tipoff, the one with the freshest market line. Files
-    # sort chronologically, so a later file's row replaces an
-    # earlier forecast of the same game; earlier forecasts
-    # are never double-counted.
-    by_game = {}
-    excluded = []
+    # files, and since Dec 17, 2026 in several intraday
+    # snapshots inside one file. The log keeps only the
+    # latest forecast before tipoff, the one with the
+    # freshest market line, ranked by snapshot_at (see
+    # _forecast_rank); earlier forecasts are never
+    # double-counted, and a snapshot stamped at/after tipoff
+    # never replaces the last pre-tipoff forecast.
+    by_game = {}  # game key -> (rank, scored row)
+    excluded = []  # (game key, report tuple)
+    seq = 0
     for path in sorted(glob.glob(str(DATA / "predictions_*.csv"))):
         pred_file = Path(path).name
         pred_date = prediction_date_from_filename(path)
         with open(path, newline="") as f:
             preds = list(csv.DictReader(f))
-        scored_here = 0
+        scored_here = set()
         for p in preds:
+            seq += 1
             game_date = p.get("date", "")
             if pred_date > game_date:
                 continue  # forecast dated after the game played
-            game = games.get((game_date, p.get("home", ""),
-                              p.get("away", "")))
+            key = (game_date, p.get("home", ""),
+                   p.get("away", ""))
+            game = games.get(key)
             if game is None:
+                continue
+            if (_snapshot_at_or_after_tipoff(p)
+                    or _captured_after_tipoff(p)):
+                # Snapshot taken, or line captured, after
+                # tipoff: not knowable before the game, so
+                # excluded from scoring, not scored. Logged
+                # in the report only when no pre-tipoff
+                # forecast of the game scored either.
+                excluded.append((key, (
+                    game_date, p.get("home", ""),
+                    p.get("away", ""),
+                    p.get("snapshot_at")
+                    or p.get("market_captured_at") or "",
+                    p.get("tipoff") or "")))
                 continue
             row = score_row(p, pred_file, pred_date, game)
             if row is None:
                 continue
-            if _captured_after_tipoff(row):
-                # Line captured after tipoff: not knowable
-                # before the game, so excluded from scoring,
-                # not scored. Logged in the report and here.
-                excluded.append((game_date, p.get("home", ""),
-                                 p.get("away", ""),
-                                 row["market_captured_at"],
-                                 row["tipoff"]))
-                continue
-            by_game[(game_date, p.get("home", ""),
-                     p.get("away", ""))] = row
-            scored_here += 1
-        print(f"{pred_file}: {len(preds)} predictions, "
-              f"{scored_here} matched to finished games")
+            rank = _forecast_rank(p, pred_date, seq)
+            if key not in by_game or rank >= by_game[key][0]:
+                by_game[key] = (rank, row)
+            scored_here.add(key)
+        print(f"{pred_file}: {len(preds)} prediction rows, "
+              f"{len(scored_here)} games matched to finished "
+              f"games")
+    # Excluded post-tipoff snapshots of games that did score
+    # from an earlier snapshot are normal intraday history,
+    # not exclusions; report only games left unscored.
+    excluded = [t for key, t in excluded if key not in by_game]
+    by_game = {key: row for key, (rank, row) in by_game.items()}
     if excluded:
         print(f"Excluded {len(excluded)} row(s) whose market "
               f"line was captured after tipoff:")

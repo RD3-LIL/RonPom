@@ -79,13 +79,36 @@ stale one instead of showing a blank Edge column:
     model-minus-market disagreement, not a betting pick: do
     not present it as one, and there is no best-bets view.
 
+Snapshots (Dec 17, 2026, Ron: keep intraday history instead
+of overwriting it): writing to an existing predictions file
+appends a new snapshot of the whole slate, it never rewrites
+or deletes prior rows. Each row carries snapshot_at (UTC ISO
+run time, the same on every row of one snapshot),
+model_version (see MODEL_VERSION below), and first-seen
+market lines: first_seen_market_spread and
+first_seen_market_total are the earliest pre-tipoff lines we
+observed for that game, carried forward across snapshots in
+the same file and across the prior daily files in the same
+directory, and first_seen_at is when the first-seen spread
+was observed (or the total, when no spread was ever seen).
+First-seen means first seen by our grabs, never the opening
+line, which we do not observe. A rerun whose substance is
+identical to the latest snapshot (ignoring snapshot_at,
+market_captured_at, market_coverage, and the first-seen
+columns) leaves the file byte-identical, so the workflows'
+no-change hash checks still no-op. Consumers must use the
+latest snapshot row per game (see latest_snapshot_rows);
+the scorer keeps the latest pre-tipoff snapshot per game.
+
 Usage:
     python3 predict.py [--days 3] [--date YYYYMMDD] [--out FILE.csv]
 """
 
 import argparse
 import csv
+import io
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -123,6 +146,45 @@ HOME_COURT = 5.33
 # on the same logistic family (alpha 0, beta 1).
 LOGISTIC_A = 0.1526 / 1.5
 LOGISTIC_B = 0.1500 / 1.5
+# Model version stamp (Dec 17, 2026): one stable string
+# encoding every locked choice behind a prediction, so a
+# scored row can say exactly what produced it instead of
+# inferring constants from the date. It encodes the prior
+# (noshrinkw600: league plus 0.85 times last-season rating,
+# weight 600 scaled by informed share), home court 5.33,
+# the cross-fitted logistic numerators a=0.1526, b=0.1500,
+# temperature T=1.5 dividing them, and the total method
+# (expected possessions is mean AdjT, home court split half
+# and half). Bump the trailing version, and update the
+# encoded parts, whenever any of those change. Rows written
+# before this stamp existed are backfilled as "unknown" when
+# their file gains the column; their values never change.
+MODEL_VERSION = ("noshrinkw600-hc5.33-a0.1526-b0.1500"
+                 "-T1.5-totalmeanadjT-v1")
+# CSV columns, in file order. The snapshot columns go last
+# so the legacy column order is untouched.
+PREDICTION_FIELDS = [
+    "date", "tipoff", "home", "away", "home_short",
+    "away_short", "neutral_site", "margin", "spread",
+    "home_win_prob", "expected_poss", "home_pts",
+    "away_pts", "total", "market_spread",
+    "market_total", "edge",
+    "market_captured_at", "market_coverage",
+    "edge_available",
+    "trap", "trap_score", "trap_flags",
+    "trap_reasons", "trap_favorite",
+    "snapshot_at", "model_version",
+    "first_seen_market_spread", "first_seen_market_total",
+    "first_seen_at"]
+# Columns that do not count as substance when deciding
+# whether a rerun appends a snapshot: run/capture timestamps,
+# the file-level coverage fraction, and the derived
+# first-seen columns. Everything else, including
+# model_version, is substance: a model change appends.
+_SUBSTANCE_IGNORE = {
+    "snapshot_at", "market_captured_at", "market_coverage",
+    "first_seen_market_spread", "first_seen_market_total",
+    "first_seen_at"}
 SB_BASE = ("https://site.api.espn.com/apis/site/v2/sports/basketball/"
            "mens-college-basketball/scoreboard")
 HEADERS = {
@@ -319,6 +381,11 @@ def predict_all(ratings, league_o, league_t, games,
     # market lines at all. Rows built without a fetch (tests,
     # or a hand-built game list) fall back to the run time.
     run_captured_at = datetime.now(timezone.utc).isoformat()
+    # One snapshot stamp for the whole slate. write_predictions
+    # may restamp it when the rows are written, and it fills
+    # the first-seen columns from history; the values here are
+    # the no-history defaults (first seen is this run).
+    snapshot_at = run_captured_at
     with_market = sum(1 for g in games
                       if g.get("market_spread") is not None)
     coverage = (with_market / len(games)) if games else 0.0
@@ -361,8 +428,259 @@ def predict_all(ratings, league_o, league_t, games,
             "trap_flags": ";".join(trap["flags"]),
             "trap_reasons": "; ".join(trap["reasons"]),
             "trap_favorite": trap["favorite"] or "",
+            "snapshot_at": snapshot_at,
+            "model_version": MODEL_VERSION,
+            "first_seen_market_spread": market,
+            "first_seen_market_total": g.get("market_total"),
+            "first_seen_at": (
+                snapshot_at
+                if market is not None
+                or g.get("market_total") is not None else ""),
         })
     return rows
+
+
+def _csv_str(value):
+    """The string csv.DictWriter would write for a value."""
+    return "" if value is None else str(value)
+
+
+def _game_key(row):
+    return (str(row.get("date") or ""), row.get("home") or "",
+            row.get("away") or "")
+
+
+def latest_snapshot_rows(rows):
+    """One row per game: the latest snapshot row for it.
+
+    Rows are ordered by snapshot_at, with file position
+    breaking ties (legacy rows have no snapshot_at and sort
+    first, so any stamped snapshot beats them). The kept
+    rows come back in file order. Consumers of a predictions
+    file must read it through this, or a game predicted in
+    three snapshots shows up three times.
+    """
+    best = {}
+    for i, r in enumerate(rows):
+        key = _game_key(r)
+        rank = (r.get("snapshot_at") or "", i)
+        if key not in best or rank > best[key][0]:
+            best[key] = (rank, i, r)
+    return [r for _, _, r in sorted(best.values(),
+                                     key=lambda t: t[1])]
+
+
+def _parse_dt(raw):
+    if not raw:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def _observed_at(row):
+    """When this row's market line was observed, as stamped."""
+    return row.get("snapshot_at") or row.get(
+        "market_captured_at") or ""
+
+
+def _pre_tip_observation(row):
+    """False only when the row was stamped at/after tipoff.
+
+    A line first observed after tipoff is not a pregame line,
+    so it never becomes a first-seen line. Rows with no
+    stamp (legacy files) count as pre-tip observations: they
+    were written by a pregame run, we just do not know when.
+    """
+    obs = _parse_dt(_observed_at(row))
+    tip = _parse_dt(row.get("tipoff"))
+    return not (obs is not None and tip is not None
+                and obs >= tip)
+
+
+def _first_seen_map(rows):
+    """game key -> earliest observed pre-tipoff market lines.
+
+    Rows must be in chronological order (prior daily files,
+    then this file's snapshots in order, then the new
+    snapshot). Spread and total are tracked separately,
+    since a total can post hours after the spread; the
+    snapshot history itself keeps the exact timing of each.
+    """
+    out = {}
+    for r in rows:
+        if not _pre_tip_observation(r):
+            continue
+        entry = out.setdefault(_game_key(r), {
+            "spread": "", "spread_at": "",
+            "total": "", "total_at": ""})
+        spread = _csv_str(r.get("market_spread"))
+        if spread and not entry["spread"]:
+            entry["spread"] = spread
+            entry["spread_at"] = _observed_at(r)
+        total = _csv_str(r.get("market_total"))
+        if total and not entry["total"]:
+            entry["total"] = total
+            entry["total_at"] = _observed_at(r)
+    return out
+
+
+def _prior_daily_rows(out_path):
+    """Prediction rows from earlier daily files next to out.
+
+    A game is predicted up to three days out, so its first
+    observed line usually sits in a prior day's file. Scan
+    the predictions_*.csv siblings dated on or before the
+    output file and at most seven days earlier (every
+    sibling when the output name carries no date), oldest
+    first. This is what lets first-seen lines carry across
+    days with no workflow change: the daily and market
+    workflows already commit each day's file, and the next
+    day's run reads it back from the checkout.
+    """
+    out_path = Path(out_path)
+    m = re.search(r"(\d{4})_(\d{2})_(\d{2})", out_path.name)
+    out_date = None
+    if m:
+        try:
+            out_date = datetime(
+                int(m.group(1)), int(m.group(2)),
+                int(m.group(3))).date()
+        except ValueError:
+            out_date = None
+    rows = []
+    for path in sorted(out_path.parent.glob("predictions_*.csv")):
+        if path.resolve() == out_path.resolve():
+            continue
+        pm = re.search(r"(\d{4})_(\d{2})_(\d{2})", path.name)
+        if out_date is not None:
+            if not pm:
+                continue
+            try:
+                p_date = datetime(
+                    int(pm.group(1)), int(pm.group(2)),
+                    int(pm.group(3))).date()
+            except ValueError:
+                continue
+            if p_date > out_date or (out_date - p_date).days > 7:
+                continue
+        try:
+            with open(path, newline="") as f:
+                rows.extend(csv.DictReader(f))
+        except OSError:
+            continue
+    return rows
+
+
+def _substance(rows):
+    """game key -> substance tuple, timestamps ignored."""
+    return {
+        _game_key(r): tuple(
+            _csv_str(r.get(f)) for f in PREDICTION_FIELDS
+            if f not in _SUBSTANCE_IGNORE)
+        for r in rows}
+
+
+def write_predictions(rows, out_path, snapshot_at=None):
+    """Write prediction rows as an append-only snapshot.
+
+    Returns True when the file changed (new file, or a new
+    snapshot appended), False when it was left byte-identical
+    because the substance matches the latest snapshot already
+    in the file. Prior rows are never rewritten or deleted:
+    appending to a current-format file is a literal text
+    append, and appending to a legacy file (no snapshot
+    columns) rewrites only the header, backfilling the new
+    columns blank, model_version "unknown", with every
+    legacy value preserved exactly.
+
+    An empty slate never overwrites a non-empty file: that
+    is a scoreboard fetch failure, not a real slate, and the
+    last good snapshot stays.
+    """
+    out_path = Path(out_path)
+    if snapshot_at is None:
+        snapshot_at = (
+            rows[0].get("snapshot_at") if rows else None
+        ) or datetime.now(timezone.utc).isoformat()
+    existing_fields = None
+    existing_rows = []
+    existing_text = ""
+    if out_path.exists() and out_path.stat().st_size > 0:
+        existing_text = out_path.read_text()
+        reader = csv.DictReader(io.StringIO(existing_text))
+        existing_fields = reader.fieldnames
+        existing_rows = [
+            {k: v for k, v in r.items() if k is not None}
+            for r in reader]
+    if not rows:
+        if existing_rows:
+            print(f"WARNING: no games fetched; leaving "
+                  f"{out_path} unchanged with its "
+                  f"{len(existing_rows)} existing rows",
+                  flush=True)
+            return False
+        if existing_fields == PREDICTION_FIELDS:
+            return False
+        with open(out_path, "w", newline="") as f:
+            csv.DictWriter(
+                f, fieldnames=PREDICTION_FIELDS).writeheader()
+        return True
+    new_rows = []
+    for r in rows:
+        nr = {f: _csv_str(r.get(f)) for f in PREDICTION_FIELDS}
+        nr["snapshot_at"] = snapshot_at
+        nr["model_version"] = MODEL_VERSION
+        new_rows.append(nr)
+    # First-seen lines: earliest pre-tipoff observation in
+    # prior daily files, then this file's snapshots, then
+    # this snapshot itself.
+    first_seen = _first_seen_map(
+        _prior_daily_rows(out_path) + existing_rows + new_rows)
+    for nr in new_rows:
+        entry = first_seen.get(_game_key(nr), {})
+        nr["first_seen_market_spread"] = entry.get("spread", "")
+        nr["first_seen_market_total"] = entry.get("total", "")
+        nr["first_seen_at"] = (entry.get("spread_at")
+                               or entry.get("total_at") or "")
+    if existing_rows:
+        latest = latest_snapshot_rows(existing_rows)
+        # latest_snapshot_rows keeps one row per game across
+        # all snapshots; the substance comparison must be
+        # against the latest snapshot alone, or a game that
+        # dropped off the slate would block the no-op check
+        # forever. The latest snapshot is the set of rows
+        # sharing the newest snapshot_at (all rows, when the
+        # file is legacy and none carry a stamp).
+        newest = max((r.get("snapshot_at") or "")
+                     for r in existing_rows)
+        latest = [r for r in existing_rows
+                  if (r.get("snapshot_at") or "") == newest]
+        if _substance(latest) == _substance(new_rows):
+            return False
+    if existing_rows and existing_fields == PREDICTION_FIELDS:
+        with open(out_path, "a", newline="") as f:
+            if existing_text and not existing_text.endswith("\n"):
+                f.write("\n")
+            writer = csv.DictWriter(f,
+                                    fieldnames=PREDICTION_FIELDS)
+            writer.writerows(new_rows)
+        return True
+    with open(out_path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=PREDICTION_FIELDS)
+        writer.writeheader()
+        for r in existing_rows:
+            writer.writerow({
+                fld: (r.get(fld) if r.get(fld) not in (None, "")
+                      else ("unknown" if fld == "model_version"
+                            else ""))
+                for fld in PREDICTION_FIELDS})
+        writer.writerows(new_rows)
+    return True
 
 
 def tipoff_chicago(row):
@@ -433,20 +751,13 @@ def main():
     rows.sort(key=lambda r: (r["date"], r["tipoff"] or ""))
     print_table(rows)
     if args.out:
-        with open(args.out, "w", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=[
-                "date", "tipoff", "home", "away", "home_short",
-                "away_short", "neutral_site", "margin", "spread",
-                "home_win_prob", "expected_poss", "home_pts",
-                "away_pts", "total", "market_spread",
-                "market_total", "edge",
-                "market_captured_at", "market_coverage",
-                "edge_available",
-                "trap", "trap_score", "trap_flags",
-                "trap_reasons", "trap_favorite"])
-            writer.writeheader()
-            writer.writerows(rows)
-        print(f"wrote {args.out}")
+        changed = write_predictions(rows, args.out)
+        if changed:
+            print(f"wrote {args.out} (snapshot appended, "
+                  f"model {MODEL_VERSION})")
+        else:
+            print(f"{args.out} unchanged: substance matches "
+                  f"the latest snapshot, no snapshot appended")
     return 0
 
 

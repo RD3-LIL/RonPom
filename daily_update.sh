@@ -312,12 +312,17 @@ PYEOF
 }
 
 # _predictions_canon_hash <file>: sha256 of a predictions CSV
-# with market_captured_at stripped. predict.py stamps a fresh
-# capture time on every run, so a raw file hash differs on
-# every run even when no game or market line changed; the
+# with the timestamp columns stripped. predict.py stamps a
+# fresh capture time on every run, so a raw file hash differs
+# on every run even when no game or market line changed; the
 # no-change gate must compare substance (games + lines), not
 # timestamps, or it would rebuild and push every morning
-# regardless. Prints "missing" when the file does not exist.
+# regardless. Dec 17, 2026 snapshots: predict.py now appends
+# a snapshot only when substance changed and otherwise leaves
+# the file byte-identical, so this hash is a second guard;
+# strip snapshot_at, first_seen_at, and market_coverage too,
+# matching predict.py's substance rule. Prints "missing"
+# when the file does not exist.
 _predictions_canon_hash() {
   python3 - "$1" <<'PYEOF'
 import csv, hashlib, sys
@@ -328,7 +333,9 @@ if not p.exists():
     sys.exit(0)
 rows = list(csv.DictReader(open(p)))
 for r in rows:
-    r.pop('market_captured_at', None)
+    for k in ('market_captured_at', 'snapshot_at',
+              'first_seen_at', 'market_coverage'):
+        r.pop(k, None)
 canon = '\n'.join(','.join(str(r.get(k, '')) for k in sorted(r))
                   for r in rows)
 print(hashlib.sha256(canon.encode()).hexdigest())
@@ -353,10 +360,22 @@ _check_predictions() {
   python3 - "$file" "$today" <<'PYEOF'
 import csv, sys
 path, today = sys.argv[1], sys.argv[2]
-rows = list(csv.DictReader(open(path)))
+all_rows = list(csv.DictReader(open(path)))
+# Dec 17, 2026 snapshots: the file holds every intraday
+# snapshot, so count games from the latest snapshot row per
+# game (snapshot_at order, file position breaks ties), not
+# raw rows, or the log counts one game once per snapshot.
+best = {}
+for i, r in enumerate(all_rows):
+    key = (r.get('date', ''), r.get('home', ''), r.get('away', ''))
+    rank = (r.get('snapshot_at') or '', i)
+    if key not in best or rank > best[key][0]:
+        best[key] = (rank, r)
+rows = [r for _, r in best.values()]
 n_today = sum(1 for r in rows if r.get('date') == today)
 n_market = sum(1 for r in rows if r.get('market_spread'))
-print(f'predictions check: {len(rows)} rows, {n_today} for today '
+print(f'predictions check: {len(rows)} games '
+      f'({len(all_rows)} snapshot rows), {n_today} for today '
       f'({today}), {n_market} with a market line')
 if not rows:
     print('PREDICTIONS CHECK FAILED: no upcoming games at all in '

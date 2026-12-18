@@ -8,8 +8,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from predict import (  # noqa: E402
-    format_spread, market_spread, market_total, parse_upcoming,
-    predict_all, predict_margin, predict_score,
+    MODEL_VERSION, PREDICTION_FIELDS, format_spread,
+    latest_snapshot_rows, market_spread, market_total,
+    parse_upcoming, predict_all, predict_margin,
+    predict_score, write_predictions,
 )
 
 
@@ -211,6 +213,193 @@ def test_load_ratings_refuses_unconverged():
                 "an unconverged solve")
     finally:
         predict.solve = real_solve
+
+
+def _snap_rows(market=-6.5, total=148.5,
+               captured="2026-12-18T12:30:00+00:00"):
+    """One synthetic prediction row, game Dec 18 evening CT."""
+    ratings, lo, lt = _ratings()
+    game = _game()
+    game.update({"date": "20261218",
+                 "tipoff": "2026-12-19T00:00Z",
+                 "market_spread": market,
+                 "market_total": total,
+                 "market_captured_at": captured})
+    return predict_all(ratings, lo, lt, [game])
+
+
+def _read_rows(path):
+    import csv as _csv
+    with open(path, newline="") as f:
+        return list(_csv.DictReader(f))
+
+
+def test_snapshot_append_preserves_prior_and_first_seen():
+    import tempfile
+    tmp = Path(tempfile.mkdtemp())
+    out = tmp / "predictions_2026_12_18.csv"
+    morning = _snap_rows()
+    assert write_predictions(
+        morning, out,
+        snapshot_at="2026-12-18T12:30:00+00:00") is True
+    before_text = out.read_text()
+    before = _read_rows(out)
+    assert len(before) == 1
+    # Prediction values survive the CSV round trip exactly,
+    # and the row carries the snapshot and model stamps.
+    for field in ("margin", "home_win_prob", "total", "edge"):
+        assert float(before[0][field]) == morning[0][field]
+    assert before[0]["snapshot_at"] == "2026-12-18T12:30:00+00:00"
+    assert before[0]["model_version"] == MODEL_VERSION
+    assert before[0]["first_seen_market_spread"] == "-6.5"
+    assert before[0]["first_seen_market_total"] == "148.5"
+    assert before[0]["first_seen_at"] == "2026-12-18T12:30:00+00:00"
+    # Noon: the line moved. A new snapshot appends, the
+    # morning row is preserved byte for byte, and first-seen
+    # still points at the morning line.
+    noon = _snap_rows(market=-7.5, total=150.5,
+                      captured="2026-12-18T18:00:00+00:00")
+    assert write_predictions(
+        noon, out,
+        snapshot_at="2026-12-18T18:00:00+00:00") is True
+    assert out.read_text().startswith(before_text)
+    rows = _read_rows(out)
+    assert len(rows) == 2
+    assert rows[0] == before[0]
+    assert rows[1]["market_spread"] == "-7.5"
+    assert rows[1]["first_seen_market_spread"] == "-6.5"
+    assert rows[1]["first_seen_market_total"] == "148.5"
+    assert rows[1]["first_seen_at"] == "2026-12-18T12:30:00+00:00"
+    # The model did not move, only the market did.
+    assert rows[1]["margin"] == rows[0]["margin"]
+    assert rows[1]["home_win_prob"] == rows[0]["home_win_prob"]
+
+
+def test_snapshot_identical_rerun_noops():
+    import tempfile
+    tmp = Path(tempfile.mkdtemp())
+    out = tmp / "predictions_2026_12_18.csv"
+    assert write_predictions(
+        _snap_rows(), out,
+        snapshot_at="2026-12-18T12:30:00+00:00") is True
+    before = out.read_bytes()
+    # Same substance, fresher timestamps and coverage only:
+    # the file must stay byte-identical so the market
+    # workflow hash check still no-ops.
+    rerun = _snap_rows(captured="2026-12-18T18:00:00+00:00")
+    rerun[0]["market_coverage"] = 0.5
+    assert write_predictions(
+        rerun, out,
+        snapshot_at="2026-12-18T18:00:00+00:00") is False
+    assert out.read_bytes() == before
+
+
+def test_first_seen_carries_across_daily_files():
+    import tempfile
+    tmp = Path(tempfile.mkdtemp())
+    day1 = tmp / "predictions_2026_12_17.csv"
+    day2 = tmp / "predictions_2026_12_18.csv"
+    # Dec 17 file sees the Dec 18 game with no line yet.
+    assert write_predictions(
+        _snap_rows(market=None, total=None, captured=""), day1,
+        snapshot_at="2026-12-17T12:30:00+00:00") is True
+    row = _read_rows(day1)[0]
+    assert row["first_seen_market_spread"] == ""
+    assert row["first_seen_at"] == ""
+    # Dec 18 morning: line is out. First seen is now, not
+    # the Dec 17 no-line snapshot.
+    assert write_predictions(
+        _snap_rows(market=-5.0, total=140.0), day2,
+        snapshot_at="2026-12-18T12:30:00+00:00") is True
+    row = _read_rows(day2)[0]
+    assert row["first_seen_market_spread"] == "-5.0"
+    assert row["first_seen_at"] == "2026-12-18T12:30:00+00:00"
+    # Dec 18 noon append: first-seen carries from the
+    # morning snapshot in the same file.
+    assert write_predictions(
+        _snap_rows(market=-7.0, total=144.0,
+                   captured="2026-12-18T18:00:00+00:00"), day2,
+        snapshot_at="2026-12-18T18:00:00+00:00") is True
+    row = _read_rows(day2)[1]
+    assert row["first_seen_market_spread"] == "-5.0"
+    assert row["first_seen_market_total"] == "140.0"
+    # A fresh Dec 19 file for the same game (still pre-tip
+    # in this fixture) inherits first-seen from the prior
+    # daily files, not from its own fresher line.
+    day3 = tmp / "predictions_2026_12_19.csv"
+    assert write_predictions(
+        _snap_rows(market=-8.0, total=146.0,
+                   captured="2026-12-18T23:30:00+00:00"), day3,
+        snapshot_at="2026-12-18T23:30:00+00:00") is True
+    row = _read_rows(day3)[0]
+    assert row["first_seen_market_spread"] == "-5.0"
+    assert row["first_seen_at"] == "2026-12-18T12:30:00+00:00"
+
+
+def test_snapshot_legacy_file_still_works():
+    import csv as _csv
+    import tempfile
+    tmp = Path(tempfile.mkdtemp())
+    out = tmp / "predictions_2026_12_18.csv"
+    # Legacy format: no total columns, no snapshot columns.
+    legacy_fields = [
+        "date", "tipoff", "home", "away", "home_short",
+        "away_short", "neutral_site", "margin", "spread",
+        "home_win_prob", "market_spread", "edge",
+        "market_captured_at", "market_coverage",
+        "edge_available", "trap", "trap_score", "trap_flags",
+        "trap_reasons", "trap_favorite"]
+    legacy = {k: _snap_rows()[0].get(k, "") for k in legacy_fields}
+    with open(out, "w", newline="") as f:
+        w = _csv.DictWriter(f, fieldnames=legacy_fields)
+        w.writeheader()
+        w.writerow(legacy)
+    # First stamped run appends a snapshot. Legacy values are
+    # preserved exactly, new columns backfill blank with
+    # model_version unknown, history is not rewritten.
+    assert write_predictions(
+        _snap_rows(market=-7.5, total=150.5,
+                   captured="2026-12-18T18:00:00+00:00"), out,
+        snapshot_at="2026-12-18T18:00:00+00:00") is True
+    rows = _read_rows(out)
+    assert len(rows) == 2
+    for k in legacy_fields:
+        assert rows[0][k] == str(legacy[k]), k
+    assert rows[0]["snapshot_at"] == ""
+    assert rows[0]["model_version"] == "unknown"
+    assert rows[0]["first_seen_market_spread"] == ""
+    assert rows[1]["model_version"] == MODEL_VERSION
+    # First-seen derives from the legacy row's line and its
+    # capture stamp, even though the legacy row itself keeps
+    # blank first-seen columns.
+    assert rows[1]["first_seen_market_spread"] == "-6.5"
+    assert rows[1]["first_seen_at"] == "2026-12-18T12:30:00+00:00"
+    assert list(rows[0].keys()) == PREDICTION_FIELDS
+
+
+def test_latest_snapshot_rows_dedupes_consumers():
+    rows = [
+        {"date": "20261218", "home": "A", "away": "B",
+         "snapshot_at": "", "market_spread": "-5.0"},
+        {"date": "20261218", "home": "A", "away": "B",
+         "snapshot_at": "2026-12-18T12:30:00+00:00",
+         "market_spread": "-6.5"},
+        {"date": "20261218", "home": "C", "away": "D",
+         "snapshot_at": "2026-12-18T12:30:00+00:00",
+         "market_spread": "-2.0"},
+        {"date": "20261218", "home": "A", "away": "B",
+         "snapshot_at": "2026-12-18T18:00:00+00:00",
+         "market_spread": "-7.5"},
+    ]
+    latest = latest_snapshot_rows(rows)
+    assert [(r["home"], r["market_spread"]) for r in latest] == [
+        ("C", "-2.0"), ("A", "-7.5")]
+    # The validator's independent copy must agree.
+    import validate_predictions as vp
+    assert vp.latest_snapshot_rows(rows) == latest
+    # Legacy-only rows pass through one per game.
+    legacy = [dict(r, snapshot_at="") for r in rows[:1]]
+    assert latest_snapshot_rows(legacy) == legacy
 
 
 def main():

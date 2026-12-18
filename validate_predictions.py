@@ -389,6 +389,29 @@ def expected_bullets(model_h, mkt_h, bets_h, money_h, pin, morning,
     return out
 
 
+def latest_snapshot_rows(rows):
+    """One row per game: the latest snapshot row for it.
+
+    Independent reimplementation of the page builder's rule
+    (Dec 17, 2026 snapshots: predict.py appends intraday
+    snapshots to the daily predictions file, so a game
+    appears once per snapshot). Rows order by snapshot_at,
+    file position breaks ties, legacy rows with no stamp
+    sort first. The page must show the latest snapshot per
+    game, so the validator checks panels against that row,
+    not against a stale morning snapshot.
+    """
+    best = {}
+    for i, r in enumerate(rows):
+        key = (r.get("date", ""), r.get("home", ""),
+               r.get("away", ""))
+        rank = (r.get("snapshot_at") or "", i)
+        if key not in best or rank > best[key][0]:
+            best[key] = (rank, i, r)
+    return [r for _, _, r in sorted(best.values(),
+                                     key=lambda t: t[1])]
+
+
 def render_tipoff(tipoff_iso):
     """ISO tipoff -> 'Wed 07:30 PM' in Chicago time, as the page shows."""
     try:
@@ -418,7 +441,11 @@ class Validator:
         self.pred_file = pred_files[-1] if pred_files else None
         self.pred_rows = []
         if self.pred_file is not None:
-            self.pred_rows = list(csv.DictReader(open(self.pred_file)))
+            # Latest snapshot per game only (Dec 17, 2026):
+            # the file holds every intraday snapshot, the
+            # page shows the newest row per game.
+            self.pred_rows = latest_snapshot_rows(
+                list(csv.DictReader(open(self.pred_file))))
         # Dec 10, 2026: distinct games predicted per date, from
         # every predictions file dated on or before that date.
         # Independent recomputation of the page's completeness

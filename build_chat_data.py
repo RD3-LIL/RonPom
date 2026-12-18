@@ -240,11 +240,22 @@ def main():
             "gp": gp,
         })
 
-    # Predictions: latest file, for "who wins X vs Y".
+    # Predictions: latest file, for "who wins X vs Y". The file
+    # holds append-only intraday snapshots, so keep only the
+    # latest snapshot per game (legacy rows have no snapshot_at
+    # and sort first).
     pred_files = sorted(glob.glob(str(DATA / "predictions_*.csv")))
     preds = []
     if pred_files:
-        for row in read_csv(pred_files[-1]):
+        best = {}
+        for i, row in enumerate(read_csv(pred_files[-1])):
+            key = (row.get("date"), row.get("home"), row.get("away"))
+            rank = (row.get("snapshot_at") or "", i)
+            if key not in best or rank > best[key][0]:
+                best[key] = (rank, i, row)
+        latest = [r for _, _, r in sorted(best.values(),
+                                          key=lambda t: t[1])]
+        for row in latest:
             try:
                 preds.append({
                     "d": row["date"], "h": row["home"],

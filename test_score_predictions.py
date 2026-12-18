@@ -251,6 +251,78 @@ def test_dedup_one_row_per_game():
     assert "Scored 1 live games" in (tmp / "scorecard.md").read_text()
 
 
+def test_score_picks_latest_pre_tip_snapshot():
+    # Dec 17, 2026 snapshots: one file holds the morning,
+    # noon, and a post-tipoff snapshot of the same game.
+    # Scoring keeps the noon (latest pre-tipoff) forecast,
+    # excludes the post-tipoff snapshot, and carries the
+    # snapshot stamp, model version, and first-seen lines.
+    import csv as _csv
+    import json as _json
+    import score_predictions as sp
+    import tempfile
+    tmp = Path(tempfile.mkdtemp())
+    data = tmp / "data"
+    data.mkdir()
+    games = [{"date": "20261218", "home": "Alpha Aces",
+              "away": "Beta Bears", "home_score": 80,
+              "away_score": 70}]
+    (data / "games_2026_27.json").write_text(_json.dumps(games))
+    fields = ["date", "tipoff", "home", "away", "home_short",
+              "away_short", "neutral_site", "margin", "spread",
+              "home_win_prob", "market_spread", "edge",
+              "market_captured_at", "trap", "trap_score",
+              "trap_flags", "trap_favorite", "snapshot_at",
+              "model_version", "first_seen_market_spread",
+              "first_seen_market_total", "first_seen_at",
+              "total", "market_total"]
+    snaps = []
+    for margin, market, snap in (
+            (6.0, -5.0, "2026-12-18T12:30:00+00:00"),
+            (6.5, -6.0, "2026-12-18T18:00:00+00:00"),
+            (99.0, -20.0, "2026-12-19T01:00:00+00:00")):
+        p = _pred(margin=margin, prob=0.7, market=market)
+        p.update({"date": "20261218",
+                  "tipoff": "2026-12-19T00:00Z",
+                  "market_captured_at": snap,
+                  "snapshot_at": snap,
+                  "model_version": "test-model-v1",
+                  "first_seen_market_spread": "-5.0",
+                  "first_seen_market_total": "140.0",
+                  "first_seen_at": "2026-12-18T12:30:00+00:00",
+                  "total": "145.0", "market_total": "142.5"})
+        snaps.append(p)
+    with open(data / "predictions_2026_12_18.csv", "w",
+              newline="") as f:
+        w = _csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(snaps)
+    old_data, old_games, old_here = sp.DATA, sp.GAMES_FILE, sp.HERE
+    old_argv = sys.argv
+    sp.DATA, sp.GAMES_FILE, sp.HERE = data, data / "games_2026_27.json", tmp
+    sys.argv = ["score_predictions.py", "--out",
+                str(tmp / "scores.csv"), "--report",
+                str(tmp / "scorecard.md")]
+    try:
+        assert sp.main() == 0
+    finally:
+        sp.DATA, sp.GAMES_FILE, sp.HERE = old_data, old_games, old_here
+        sys.argv = old_argv
+    with open(tmp / "scores.csv", newline="") as f:
+        scored = list(_csv.DictReader(f))
+    assert len(scored) == 1
+    row = scored[0]
+    assert row["margin"] == "6.5"  # noon, not morning or post-tip
+    assert row["market_spread"] == "-6.0"
+    assert row["snapshot_at"] == "2026-12-18T18:00:00+00:00"
+    assert row["model_version"] == "test-model-v1"
+    assert row["first_seen_market_spread"] == "-5.0"
+    assert row["first_seen_at"] == "2026-12-18T12:30:00+00:00"
+    # The post-tip snapshot is normal history here, not an
+    # exclusion, since the game scored pre-tipoff.
+    assert "Excluded" not in (tmp / "scorecard.md").read_text()
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
