@@ -1451,10 +1451,15 @@ class Validator:
             if marker not in live:
                 self.fail(f"live: recalc marker {marker!r} missing")
         # Dec 18, 2026, Ron: in-progress card border follows
-        # the projected cover, green on pace and red short,
-        # with the legend saying so in plain words.
+        # the spread pace, green on pace and red short, and
+        # the Spread and Total pace lines are labeled and
+        # each colored by their own pace, so it is clear
+        # which pick a color belongs to.
         for marker in ("pace-cover", "pace-short", "paceClass",
-                       "green border", "red border"):
+                       "green border", "red border",
+                       "border follows", "spread pace",
+                       "Spread: projected", "Over lean",
+                       "Under lean", "totalPaceCushion"):
             if marker not in live:
                 self.fail(f"live: pace color marker {marker!r} "
                           "missing")

@@ -416,11 +416,13 @@ Predictions.</p>
 </div>
 <p class="live-meta" id="live-counts">Loading games...</p>
 <p class="live-meta" id="live-updated"></p>
-<p class="live-meta">During a game, a
-<span class="pace-cover-text">green border</span> means our pick
-is projected to cover the pregame line, and a
+<p class="live-meta">During a game, the card border follows
+the spread pace: a
+<span class="pace-cover-text">green border</span> means our
+spread pick is projected to cover the pregame line, and a
 <span class="pace-short-text">red border</span> means projected
-short.</p>
+short. The Spread and Total lines on each card are each colored
+by their own pace, green on pace and red off pace.</p>
 <div class="live-error" id="live-error" style="display:none"></div>
 <div class="live-grid" id="live-grid"></div>
 <p class="note">Scores, clock, network, venue, and the current
@@ -670,26 +672,44 @@ Predictions page when tapped.</p>
     var pickBy = projectedCoverCushion(projectedMargin,
                                        modelMargin,
                                        savedHomeLine);
-    if (pickBy == null) return "";
+    if (pickBy == null) {
+      return "Spread: no saved pregame line to judge against";
+    }
     if (Math.abs(pickBy) < 0.05) {
-      return "Projected to finish exactly on the pregame line";
+      return "Spread: projected to finish exactly on the " +
+        "pregame line";
     }
     if (pickBy > 0) {
-      return "Projected to cover the pregame line by " +
+      return "Spread: projected to cover the pregame line by " +
         pickBy.toFixed(1);
     }
-    return "Projected short of the pregame line by " +
+    return "Spread: projected short of the pregame line by " +
       Math.abs(pickBy).toFixed(1);
   }
-  function projectedTotalText(projectedTotal, savedMarketTotal) {
-    if (projectedTotal == null || savedMarketTotal == null) {
-      return "";
+  function totalPaceCushion(projectedTotal, modelTotal,
+                            savedMarketTotal) {
+    if (projectedTotal == null || modelTotal == null ||
+        savedMarketTotal == null ||
+        modelTotal === savedMarketTotal) return null;
+    var diff = projectedTotal - savedMarketTotal;
+    return modelTotal > savedMarketTotal ? diff : -diff;
+  }
+  function projectedTotalText(projectedTotal, modelTotal,
+                              savedMarketTotal) {
+    if (projectedTotal == null) return "";
+    if (modelTotal == null || savedMarketTotal == null) {
+      return "Total: no saved pregame total to judge against";
     }
     var diff = projectedTotal - savedMarketTotal;
+    var lean = modelTotal === savedMarketTotal ? "no lean"
+      : (modelTotal > savedMarketTotal ? "Over lean"
+                                       : "Under lean");
     if (Math.abs(diff) < 0.05) {
-      return "Projected total is right on the pregame total";
+      return "Total: " + lean +
+        ", projected right on the pregame total";
     }
-    return "Projected total is " + Math.abs(diff).toFixed(1) +
+    return "Total: " + lean + ", projected " +
+      Math.abs(diff).toFixed(1) +
       (diff > 0 ? " over" : " under") + " the pregame total";
   }
   function scoreFinal(modelMargin, savedHomeLine, modelTotal,
@@ -975,18 +995,21 @@ Predictions page when tapped.</p>
             proj.projectedMargin, margin, savedLine));
           var coverProj = projectedCoverText(
             proj.projectedMargin, margin, savedLine);
+          var totalPace = paceClass(totalPaceCushion(
+            proj.projectedTotal, g.total, g.market_total));
           var totalProj = projectedTotalText(
-            proj.projectedTotal, g.market_total);
-          var vsParts = [];
+            proj.projectedTotal, g.total, g.market_total);
           if (coverProj) {
-            vsParts.push(pace
+            lines.push("<p>" + (pace
               ? '<span class="' + pace + '-text">' +
                 esc(coverProj) + "</span>"
-              : esc(coverProj));
+              : esc(coverProj)) + "</p>");
           }
-          if (totalProj) vsParts.push(esc(totalProj));
-          if (vsParts.length) {
-            lines.push("<p>" + vsParts.join("; ") + "</p>");
+          if (totalProj) {
+            lines.push("<p>" + (totalPace
+              ? '<span class="' + totalPace + '-text">' +
+                esc(totalProj) + "</span>"
+              : esc(totalProj)) + "</p>");
           }
         }
       }
@@ -1130,6 +1153,7 @@ Predictions page when tapped.</p>
       dailyRecord: dailyRecord,
       recordBox: recordBox,
       projectedTotalText: projectedTotalText,
+      totalPaceCushion: totalPaceCushion,
       findMatchupRow: findMatchupRow,
       hideMatchupButton: hideMatchupButton,
       toggleMatchup: toggleMatchup,

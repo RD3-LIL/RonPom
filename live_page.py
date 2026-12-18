@@ -32,10 +32,13 @@ site and expands that game's pregame matchup panel inside the
 card, so the detail is always the current Predictions build.
 
 Card color (Dec 18, 2026, Ron, following the signal highlight):
-an in-progress card border is green when the live projection is
-on pace to cover the saved pregame line and red when it is
-projected short, neutral when there is no projection or line to
-judge against. Upcoming and final cards stay neutral.
+an in-progress card border follows the spread pace, green when
+the live projection is on pace to cover the saved pregame line
+and red when it is projected short, neutral when there is no
+projection or line to judge against. The Spread and Total pace
+lines on the card are labeled and each colored by its own pace,
+so Ron can see how both picks are doing at a glance. Upcoming
+and final cards stay neutral.
 """
 
 import csv
@@ -318,30 +321,62 @@ def pace_class(cushion):
 
 def projected_cover_text(projected_margin, model_margin,
                          saved_home_line):
-    """Projected finish against the saved pregame line, in points."""
+    """Spread pace line: projected finish vs the saved line."""
     pick_by = projected_cover_cushion(projected_margin,
                                       model_margin,
                                       saved_home_line)
     if pick_by is None:
-        return ""
+        return ("Spread: no saved pregame line to judge "
+                "against")
     if abs(pick_by) < 0.05:
-        return "Projected to finish exactly on the pregame line"
+        return ("Spread: projected to finish exactly on the "
+                "pregame line")
     if pick_by > 0:
-        return (f"Projected to cover the pregame line "
+        return (f"Spread: projected to cover the pregame line "
                 f"by {pick_by:.1f}")
-    return (f"Projected short of the pregame line "
+    return (f"Spread: projected short of the pregame line "
             f"by {abs(pick_by):.1f}")
 
 
-def projected_total_text(projected_total, saved_market_total):
-    """Projected total against the saved pregame total, in points."""
-    if projected_total is None or saved_market_total is None:
-        return ""
+def total_pace_cushion(projected_total, model_total,
+                       saved_market_total):
+    """Total pace cushion for our over/under lean, in points.
+
+    The lean is Over when the pregame model total is above the
+    saved pregame market total, Under when below, no lean when
+    exactly equal (same rule as grading finals). Positive means
+    the live projected total is on pace for the lean, negative
+    means off pace. None when there is no lean or nothing to
+    judge against.
+    """
+    if (projected_total is None or model_total is None
+            or saved_market_total is None
+            or model_total == saved_market_total):
+        return None
     diff = projected_total - saved_market_total
+    return diff if model_total > saved_market_total else -diff
+
+
+def projected_total_text(projected_total, model_total,
+                         saved_market_total):
+    """Total pace line: lean named, pace in plain over/under."""
+    if projected_total is None:
+        return ""
+    if model_total is None or saved_market_total is None:
+        return ("Total: no saved pregame total to judge "
+                "against")
+    diff = projected_total - saved_market_total
+    if model_total == saved_market_total:
+        lean = "no lean"
+    elif model_total > saved_market_total:
+        lean = "Over lean"
+    else:
+        lean = "Under lean"
     if abs(diff) < 0.05:
-        return "Projected total is right on the pregame total"
+        return (f"Total: {lean}, projected right on the "
+                "pregame total")
     side = "over" if diff > 0 else "under"
-    return (f"Projected total is {abs(diff):.1f} {side} "
+    return (f"Total: {lean}, projected {abs(diff):.1f} {side} "
             "the pregame total")
 
 
@@ -739,26 +774,44 @@ LIVE_JS = r"""
     var pickBy = projectedCoverCushion(projectedMargin,
                                        modelMargin,
                                        savedHomeLine);
-    if (pickBy == null) return "";
+    if (pickBy == null) {
+      return "Spread: no saved pregame line to judge against";
+    }
     if (Math.abs(pickBy) < 0.05) {
-      return "Projected to finish exactly on the pregame line";
+      return "Spread: projected to finish exactly on the " +
+        "pregame line";
     }
     if (pickBy > 0) {
-      return "Projected to cover the pregame line by " +
+      return "Spread: projected to cover the pregame line by " +
         pickBy.toFixed(1);
     }
-    return "Projected short of the pregame line by " +
+    return "Spread: projected short of the pregame line by " +
       Math.abs(pickBy).toFixed(1);
   }
-  function projectedTotalText(projectedTotal, savedMarketTotal) {
-    if (projectedTotal == null || savedMarketTotal == null) {
-      return "";
+  function totalPaceCushion(projectedTotal, modelTotal,
+                            savedMarketTotal) {
+    if (projectedTotal == null || modelTotal == null ||
+        savedMarketTotal == null ||
+        modelTotal === savedMarketTotal) return null;
+    var diff = projectedTotal - savedMarketTotal;
+    return modelTotal > savedMarketTotal ? diff : -diff;
+  }
+  function projectedTotalText(projectedTotal, modelTotal,
+                              savedMarketTotal) {
+    if (projectedTotal == null) return "";
+    if (modelTotal == null || savedMarketTotal == null) {
+      return "Total: no saved pregame total to judge against";
     }
     var diff = projectedTotal - savedMarketTotal;
+    var lean = modelTotal === savedMarketTotal ? "no lean"
+      : (modelTotal > savedMarketTotal ? "Over lean"
+                                       : "Under lean");
     if (Math.abs(diff) < 0.05) {
-      return "Projected total is right on the pregame total";
+      return "Total: " + lean +
+        ", projected right on the pregame total";
     }
-    return "Projected total is " + Math.abs(diff).toFixed(1) +
+    return "Total: " + lean + ", projected " +
+      Math.abs(diff).toFixed(1) +
       (diff > 0 ? " over" : " under") + " the pregame total";
   }
   function scoreFinal(modelMargin, savedHomeLine, modelTotal,
@@ -1044,18 +1097,21 @@ LIVE_JS = r"""
             proj.projectedMargin, margin, savedLine));
           var coverProj = projectedCoverText(
             proj.projectedMargin, margin, savedLine);
+          var totalPace = paceClass(totalPaceCushion(
+            proj.projectedTotal, g.total, g.market_total));
           var totalProj = projectedTotalText(
-            proj.projectedTotal, g.market_total);
-          var vsParts = [];
+            proj.projectedTotal, g.total, g.market_total);
           if (coverProj) {
-            vsParts.push(pace
+            lines.push("<p>" + (pace
               ? '<span class="' + pace + '-text">' +
                 esc(coverProj) + "</span>"
-              : esc(coverProj));
+              : esc(coverProj)) + "</p>");
           }
-          if (totalProj) vsParts.push(esc(totalProj));
-          if (vsParts.length) {
-            lines.push("<p>" + vsParts.join("; ") + "</p>");
+          if (totalProj) {
+            lines.push("<p>" + (totalPace
+              ? '<span class="' + totalPace + '-text">' +
+                esc(totalProj) + "</span>"
+              : esc(totalProj)) + "</p>");
           }
         }
       }
@@ -1199,6 +1255,7 @@ LIVE_JS = r"""
       dailyRecord: dailyRecord,
       recordBox: recordBox,
       projectedTotalText: projectedTotalText,
+      totalPaceCushion: totalPaceCushion,
       findMatchupRow: findMatchupRow,
       hideMatchupButton: hideMatchupButton,
       toggleMatchup: toggleMatchup,
@@ -1298,11 +1355,13 @@ Predictions.</p>
 </div>
 <p class="live-meta" id="live-counts">Loading games...</p>
 <p class="live-meta" id="live-updated"></p>
-<p class="live-meta">During a game, a
-<span class="pace-cover-text">green border</span> means our pick
-is projected to cover the pregame line, and a
+<p class="live-meta">During a game, the card border follows
+the spread pace: a
+<span class="pace-cover-text">green border</span> means our
+spread pick is projected to cover the pregame line, and a
 <span class="pace-short-text">red border</span> means projected
-short.</p>
+short. The Spread and Total lines on each card are each colored
+by their own pace, green on pace and red off pace.</p>
 <div class="live-error" id="live-error" style="display:none"></div>
 <div class="live-grid" id="live-grid"></div>
 <p class="note">Scores, clock, network, venue, and the current

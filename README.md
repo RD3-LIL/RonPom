@@ -65,10 +65,13 @@ counts as its 5 minutes against the 40 minute game). It is a
 simple clock pro-rate with no pace blending and no fouling or
 garbage-time adjustment, points only, not a proven live betting
 edge, and the card also shows the projection against the saved
-pregame line and total. An in-progress card border is green when
-the projection is on pace to cover the pregame line and red when
-projected short, neutral with no line or no projection to judge
-against. Two boxes at the top tally today's spread and
+pregame line and total. An in-progress card border follows the
+spread pace, green when the projection is on pace to cover the
+pregame line and red when projected short, neutral with no line
+or no projection to judge against. The Spread and Total pace
+lines on the card are labeled and each colored by their own
+pace, the Total line naming our Over or Under lean, so both
+picks can be read at a glance. Two boxes at the top tally today's spread and
 over/under record on finals so far, graded against the saved
 pregame line and total in the latest snapshot, which can differ
 from the official morning-line scoring on Predictions. Tapping

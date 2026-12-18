@@ -120,9 +120,9 @@ def test_live_projection_halftime_example():
                            p["projected_margin"]) == "Nevada by 7.5"
     assert lp.projected_cover_text(
         p["projected_margin"], 5.0, -4.5) == \
-        "Projected to cover the pregame line by 3.0"
-    assert lp.projected_total_text(p["projected_total"], 148.5) == \
-        "Projected total is 3.4 over the pregame total"
+        "Spread: projected to cover the pregame line by 3.0"
+    assert lp.projected_total_text(p["projected_total"], 153.8, 148.5) == \
+        "Total: Over lean, projected 3.4 over the pregame total"
 
 
 def test_live_projection_late_and_ot():
@@ -133,7 +133,7 @@ def test_live_projection_late_and_ot():
     assert abs(p["projected_total"] - 143.5) < 1e-9
     assert lp.projected_cover_text(
         p["projected_margin"], 5.0, -4.5) == \
-        "Projected short of the pregame line by 0.2"
+        "Spread: projected short of the pregame line by 0.2"
     # Full OT still to play adds 5/40 of the pregame expectation.
     p = lp.live_projection(5.0, 160.0, 80, 80, 3, "5:00")
     assert abs(p["fraction_remaining"] - 0.125) < 1e-9
@@ -200,6 +200,52 @@ def test_pace_class():
                               state="pre") is None
     assert lp.live_projection(5.0, 153.8, 80, 72, 2, "0:00",
                               state="post") is None
+
+
+def test_total_pace():
+    # Dec 18, 2026, Ron: the Total line gets its own color,
+    # labeled with the lean, separate from the spread pace.
+    # Nevada screenshot: model total 153.8 vs market 148.5 is
+    # an Over lean, projected 158.3 is 9.8 over, green, while
+    # the spread line in that screenshot was red.
+    cushion = lp.total_pace_cushion(158.3, 153.8, 148.5)
+    assert abs(cushion - 9.8) < 1e-9
+    assert lp.pace_class(cushion) == "pace-cover"
+    assert lp.projected_total_text(158.3, 153.8, 148.5) == \
+        "Total: Over lean, projected 9.8 over the pregame total"
+    # Over lean but projected under the pregame total: red.
+    assert lp.pace_class(
+        lp.total_pace_cushion(145.0, 153.8, 148.5)) == "pace-short"
+    assert lp.projected_total_text(145.0, 153.8, 148.5) == \
+        "Total: Over lean, projected 3.5 under the pregame total"
+    # Under lean: projected under is green, projected over red.
+    assert lp.pace_class(
+        lp.total_pace_cushion(140.0, 143.0, 148.5)) == "pace-cover"
+    assert lp.pace_class(
+        lp.total_pace_cushion(151.5, 143.0, 148.5)) == "pace-short"
+    assert lp.projected_total_text(151.5, 143.0, 148.5) == \
+        "Total: Under lean, projected 3.0 over the pregame total"
+    # Projected exactly on the pregame total: neutral.
+    assert lp.total_pace_cushion(148.5, 153.8, 148.5) == 0
+    assert lp.pace_class(0) == ""
+    assert lp.projected_total_text(148.5, 153.8, 148.5) == \
+        "Total: Over lean, projected right on the pregame total"
+    # Model equals market: no lean, neutral, labeled as such.
+    assert lp.total_pace_cushion(155.0, 148.5, 148.5) is None
+    assert lp.pace_class(
+        lp.total_pace_cushion(155.0, 148.5, 148.5)) == ""
+    assert lp.projected_total_text(155.0, 148.5, 148.5) == \
+        "Total: no lean, projected 6.5 over the pregame total"
+    # Missing market or model total: neutral, labeled.
+    assert lp.total_pace_cushion(155.0, 153.8, None) is None
+    assert lp.total_pace_cushion(155.0, None, 148.5) is None
+    assert lp.projected_total_text(155.0, 153.8, None) == \
+        "Total: no saved pregame total to judge against"
+    # Spread line labels itself and stays neutral with no line.
+    assert lp.projected_cover_text(-0.8, 5.0, -4.5) == \
+        "Spread: projected short of the pregame line by 5.3"
+    assert lp.projected_cover_text(7.5, 5.0, None) == \
+        "Spread: no saved pregame line to judge against"
 
 
 def test_grade_final_and_tally():
@@ -313,6 +359,11 @@ def test_section_html_markers():
     assert doc.count("data-matchup-hide-bottom") >= 2
     assert "pace-cover" in doc and "pace-short" in doc
     assert "green border" in doc and "red border" in doc
+    assert "border follows" in doc and "spread pace" in doc
+    assert "Spread: projected" in doc
+    assert "Over lean" in doc
+    assert "Under lean" in doc
+    assert "totalPaceCushion" in doc
     assert "Spread today" in doc and "Over/under today" in doc
     assert "vs saved pregame line" in doc
     assert "dailyRecord" in doc
@@ -331,6 +382,7 @@ if __name__ == "__main__":
     test_live_projection_late_and_ot()
     test_live_projection_swapped_and_missing()
     test_pace_class()
+    test_total_pace()
     test_grade_final_and_tally()
     test_find_matchup_row()
     test_section_html_markers()
