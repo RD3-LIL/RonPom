@@ -1400,6 +1400,63 @@ class Validator:
                   f"ATS us {model_wins}/{ats_n}, "
                   f"Torvik {tv_wins}/{ats_n}")
 
+    def check_live(self):
+        """Live scoreboard page checks (Dec 18, 2026).
+
+        Independent of live_page.py: the embedded fallback payload
+        must hold exactly the latest-snapshot games from the
+        newest predictions file, recomputed in load(), and the
+        page must carry the ESPN endpoint, the 30 second refresh,
+        and its own nav link. No grade or confidence language:
+        Ron killed both Dec 11, and cover status on Live is plain
+        arithmetic only. Both scheduled paths rebuild live.html
+        before validating (full build daily, --predictions-only
+        intraday), so a missing or stale page here is a real
+        failure, not a scheduling artifact.
+        """
+        live_path = self.html_path.parent / "live.html"
+        if not live_path.exists():
+            self.fail("live: live.html missing after build")
+            return
+        live = live_path.read_text()
+        if 'href="live.html"' not in live:
+            self.fail("live: nav link to live.html missing")
+        if ("site.api.espn.com/apis/site/v2/sports/basketball/"
+                "mens-college-basketball/scoreboard") not in live:
+            self.fail("live: ESPN scoreboard endpoint missing")
+        if "30000" not in live or "30 seconds" not in live:
+            self.fail("live: 30 second refresh missing")
+        if re.search(r"\bgrade\b|\bconfidence\b", live, re.I):
+            self.fail("live: grade/confidence language present")
+        m = re.search(r"var LIVE_EMBEDDED = (\{.*?\});</script>",
+                      live, re.S)
+        if not m:
+            self.fail("live: embedded predictions payload missing")
+            return
+        try:
+            payload = json.loads(m.group(1))
+        except ValueError:
+            self.fail("live: embedded payload is not valid JSON")
+            return
+        games = payload.get("games")
+        if not isinstance(games, list):
+            self.fail("live: embedded payload has no games list")
+            return
+        if len(games) != len(self.pred_rows):
+            self.fail(
+                f"live: embedded payload holds {len(games)} games, "
+                f"latest-snapshot predictions recomputed as "
+                f"{len(self.pred_rows)}")
+            return
+        bad = [g for g in games
+               if not g.get("home") or not g.get("away")]
+        if bad:
+            self.fail(f"live: {len(bad)} embedded games missing "
+                      "home/away")
+            return
+        print(f"live: live.html present, {len(games)} embedded "
+              "predictions, ESPN refresh wired")
+
     def run(self):
         self.load()
         self.check_banner()
@@ -1408,6 +1465,7 @@ class Validator:
         self.check_freshness()
         self.check_panels()
         self.check_torvik_card()
+        self.check_live()
         if self.failures:
             print(f"VALIDATE FAIL: {len(self.failures)} failure(s)")
             return 1

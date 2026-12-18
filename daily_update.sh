@@ -181,7 +181,7 @@ from pathlib import Path
 outdir, pred_file = Path(sys.argv[1]), sys.argv[2]
 repo = Path(os.environ["REPO_DIR"])
 ordered = ["index.html", "ratings.html", "players.html",
-           "predictions.html", "paper-portfolio.html", "history.html", "how-to-read.html",
+           "predictions.html", "live.html", "paper-portfolio.html", "history.html", "how-to-read.html",
            "distributions.html", "3season.html",
            "data/shot_charts_2026_27.json",
            "data/torvik_2026_27.json", "data/torvik_spread_log.csv",
@@ -411,7 +411,7 @@ _push_git() {
   local pred_file="$1" games="$2" today="$3"
   git config user.name "github-actions"
   git config user.email "github-actions@github.com"
-  git add index.html ratings.html players.html predictions.html \
+  git add index.html ratings.html players.html predictions.html live.html \
     paper-portfolio.html history.html how-to-read.html distributions.html 3season.html \
     data/ratings_2026_27.csv data/players_2026_27.csv \
     data/players_2025_26.csv data/players_2024_25.csv \

@@ -51,7 +51,15 @@ times a day Chicago time: 6:00 AM, noon, 3:00, 5:30, and
 7:30 PM. Every grab is saved as its own timestamped file
 under `data/betting-history/` and never overwritten, so the
 full history at every time of day is kept for later
-backtests. Predictions refreshes on every grab. Each
+backtests. Predictions refreshes on every grab. The Live page
+(`live.html`, Dec 18, 2026) is a scoreboard for today's games:
+the browser fetches ESPN's public scoreboard every 30 seconds
+while the tab is visible and overlays our model spread and
+total from the predictions CSV this site serves, next to the
+current DraftKings line from ESPN (falling back to the saved
+line, labeled as such, if ESPN drops it after tip). Cover
+status during a game is plain arithmetic against the line, no
+grade. Non-D1 games show the score only. Each
 market-line refresh appends an immutable, timestamped
 snapshot to that day's `data/predictions_YYYY_MM_DD.csv`
 when anything substantive changed, stamped with the model

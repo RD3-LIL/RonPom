@@ -50,6 +50,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from landing_range import format_landing_range
+import live_page
 
 HERE = Path(__file__).parent
 DATA = HERE / "data"
@@ -4713,6 +4714,7 @@ def _nav_html(prefix=""):
              ("ratings.html", "Ratings"),
              ("players.html", "Players"),
              ("predictions.html", "Predictions"),
+             ("live.html", "Live"),
              ("distributions.html", "Distributions"),
              ("3season.html", "3-Season"),
              ("history.html", "History"),
@@ -6341,7 +6343,10 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     <p><strong>Getting around</strong>: the bar at the top links to
     Ratings (the 2026-27 table), Players (player leaders and every
     player with a profile), Predictions (spreads, totals, signal
-    games, and matchup detail),
+    games, and matchup detail), Live (today's scoreboard, checked
+    every 30 seconds in your browser, with our model spread and
+    total next to the current DraftKings line and plain cover
+    status during games),
     History (past seasons), and How to read, plus Distributions
     and 3-Season. Conference tabs
     above the ratings table filter to one conference; the filter box
@@ -6472,6 +6477,19 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     backtest says it predicts worse.</p></section>"""
 
 
+def _write_live_page():
+    """Live scoreboard (Dec 18, 2026, Ron): static page whose
+    browser JS fetches ESPN scores every 30 seconds and overlays
+    the predictions CSV served by this site. Written in both the
+    full build and --predictions-only mode so the embedded
+    fallback payload stays fresh; the page itself also refetches
+    the CSV in the browser, since intraday workflows only commit
+    predictions.html. See live_page.py."""
+    return live_page.write_live_page(
+        HERE, _nav_html(), CSS, DATASTAMP, BUILT,
+        SITE_DESCRIPTION, REPO, PREDICTIONS_CSV)
+
+
 def _write_page(filename, title, body, logs_seasons=()):
     """Write one split page (hub, ratings, players, predictions,
     history, how-to-read) with the shared nav already in the
@@ -6538,6 +6556,7 @@ def main():
         _write_page("predictions.html", "Predictions",
                     nav_only + predictions,
                     logs_seasons=())
+        _write_live_page()
         return 0
     sections = {s: season_section(s, CONF_BY_ID)
                 for s in DISPLAY_SEASONS}
@@ -6583,6 +6602,9 @@ def main():
     _write_page("predictions.html", "Predictions",
                 nav_only + predictions,
                 logs_seasons=())
+
+    # Live: today's ESPN scoreboard in the browser, model overlay.
+    _write_live_page()
 
     # Paper Portfolio: paper betting log, recomputed from
     # data/prediction_scores.csv on every build. Dec 5, 2026:
@@ -6640,6 +6662,9 @@ def main():
         ("predictions.html", "Predictions",
          "Model spreads and totals vs market, Pinnacle, and Torvik, "
          "plus signal games and past games."),
+        ("live.html", "Live",
+         "Today's scores, updated every 30 seconds, with our model "
+         "spread and total next to the current DraftKings line."),
         # Paper Portfolio card removed Dec 5, 2026 (Ron: keep
         # tracking it, hide it for now). Still built locally.
         ("distributions.html", "Distributions",
