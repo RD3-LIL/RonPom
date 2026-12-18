@@ -25,6 +25,19 @@ forward results existed:
     Discovery: 14 of 23, 60.9%. Adjacent 5-10 band was
     35.9%, non-monotonic, tracked with that warning.
 
+Green tracking (Dec 17, 2026, Ron): the *_agree columns
+record whether each displayed signal agreed with the model
+at the same last grab before tipoff that grades the signal,
+so a signal green in the morning but plain by that grab
+counts as plain, and one that only turns green at that
+grab counts as green. 1 is green, 0 is plain, blank is no
+graded signal instance or no model lean. Spread and
+moneyline agreement is judged against the effective_edge
+sign, total agreement against model_total versus the
+Playbook total in that grab, matching the green highlight
+in Signal games. The green record for a signal is its wins
+where *_agree is 1, the plain record where *_agree is 0.
+
 Dec 8-13 rows are the discovery sample that suggested the
 rules, marked phase=discovery. Dec 14, 2026 onward is
 phase=forward, the honest test. Judge at 300-500 forward
@@ -49,7 +62,9 @@ FIELDS = ["game_date", "home", "away", "phase", "grab_at",
           "total_bets_over", "total_money_over",
           "playbook_total", "sharp_spread", "sharp_total",
           "fade_public_total", "sharp_model_agree",
-          "move_with_public", "ml_sharp"]
+          "move_with_public", "ml_sharp",
+          "sharp_spread_agree", "sharp_total_agree",
+          "fade_public_total_agree", "ml_sharp_agree"]
 
 
 def _grab_time(path):
@@ -124,7 +139,11 @@ def main():
                "sharp_spread": "", "sharp_total": "",
                "fade_public_total": "",
                "sharp_model_agree": "",
-               "move_with_public": "", "ml_sharp": ""}
+               "move_with_public": "", "ml_sharp": "",
+               "sharp_spread_agree": "",
+               "sharp_total_agree": "",
+               "fade_public_total_agree": "",
+               "ml_sharp_agree": ""}
         # Sharp spread vs effective line.
         line = r.get("close_spread") or r.get("market_spread")
         if (bets_h is not None and money_h is not None
@@ -191,6 +210,37 @@ def main():
                 row["ml_sharp"] = (
                     home_cover if ml_money > ml_bets
                     else 1 - home_cover)
+        # Green (model agreement) flags, judged on this same
+        # last pre-tip grab. Only graded instances get a flag,
+        # so green plus plain denominators match the signal's.
+        def spread_agree(home_side):
+            if ee in (None, "") or float(ee) == 0:
+                return ""
+            return 1 if home_side == (float(ee) > 0) else 0
+
+        model_total = r.get("model_total")
+
+        def total_agree(over_side):
+            if model_total in (None, "") or not total:
+                return ""
+            gap = float(model_total) - float(total)
+            if gap == 0:
+                return ""
+            return 1 if over_side == (gap > 0) else 0
+
+        if row["sharp_spread"] != "":
+            row["sharp_spread_agree"] = spread_agree(
+                money_h > bets_h)
+        if row["sharp_total"] != "":
+            row["sharp_total_agree"] = total_agree(
+                money_o > bets_o)
+        if row["fade_public_total"] != "":
+            # Fade side is Over when 70%+ of bets are Under.
+            row["fade_public_total_agree"] = total_agree(
+                bets_o <= 30)
+        if row["ml_sharp"] != "":
+            row["ml_sharp_agree"] = spread_agree(
+                ml_money > ml_bets)
         out.append(row)
     with open("data/signal_scores.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS)
@@ -207,6 +257,18 @@ def main():
                 print(f"{key} {phase}: {sum(vals)}/"
                       f"{len(vals)} = "
                       f"{sum(vals)/len(vals):.1%}")
+    for key in ("sharp_spread", "sharp_total",
+                "fade_public_total", "ml_sharp"):
+        for phase in ("discovery", "forward"):
+            for agree, label in ((1, "green"), (0, "plain")):
+                vals = [int(r[key]) for r in out
+                        if r["phase"] == phase
+                        and r[key] not in (None, "")
+                        and r[key + "_agree"] == agree]
+                if vals:
+                    print(f"{key} {phase} {label}: "
+                          f"{sum(vals)}/{len(vals)} = "
+                          f"{sum(vals)/len(vals):.1%}")
     print(f"signal rows: {len(out)}")
 
 
