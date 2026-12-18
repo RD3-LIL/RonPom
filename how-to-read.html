@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to read | College Ratings</title>
-<meta name="description" content="KenPom-style college basketball ratings for all 365 Division I teams, built from free ESPN box scores, with player ratings and model spreads next to the market, Pinnacle, and Torvik.">
+<meta name="description" content="KenPom-style college basketball ratings for all 365 Division I teams, built from free ESPN box scores, with player ratings, model spreads and totals next to the market, Pinnacle, and Torvik, and a signal games watch list.">
 <style>
 body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; color: #e8ecf1;
@@ -294,6 +294,8 @@ input.filter { padding: 6px 10px; font-size: 14px; width: 240px;
   h1 { font-size: 1.7em; }
 }
 .note { color: #9aa7b4; font-size: 14px; }
+.signal-agree { color: #7ee787; background: #123524;
+  border-radius: 4px; padding: 1px 4px; font-weight: 700; }
 .datestamp { color: #9aa7b4; font-size: 14px; margin: 4px 0 0; }
 .table-scroll { overflow-x: auto; }
 .warn { background: #2a2113; border: 1px solid #e3b341; padding: 10px 14px;
@@ -304,11 +306,12 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
 </head>
 <body>
 <h1>College Ratings</h1>
-<p class="datestamp">Ratings through Dec 16 games, built December 17, 2026, 12:54 PM CT · 2,414 events, 1,937 D1 games used</p>
+<p class="datestamp">Ratings through Dec 17 games, built December 18, 2026, 6:32 AM CT · 2,432 events, 1,951 D1 games used</p>
 <nav class="topnav"><a href="index.html">Home</a><a href="ratings.html">Ratings</a><a href="players.html">Players</a><a href="predictions.html">Predictions</a><a href="distributions.html">Distributions</a><a href="3season.html">3-Season</a><a href="history.html">History</a><a href="how-to-read.html">How to read</a></nav><section id="how-to-read"><h2>How to read this</h2>
     <p><strong>Getting around</strong>: the bar at the top links to
     Ratings (the 2026-27 table), Players (player leaders and every
-    player with a profile), Predictions (spreads and matchup detail),
+    player with a profile), Predictions (spreads, totals, signal
+    games, and matchup detail),
     History (past seasons), and How to read, plus Distributions
     and 3-Season. Conference tabs
     above the ratings table filter to one conference; the filter box
@@ -336,6 +339,19 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
     are built from, so W+L equals GP; non-D1 games are excluded.
     <strong>Home</strong> is the share of a team's games played at
     home so far, with home heavy teams marked in that column.</p>
+    <p><strong>Net landing range</strong>: each current-season
+    team page shows Net plus or minus a range, for example
+    Net +45.7 ±4.1 with an 80% end-of-season landing range of
+    +41.6 to +49.8. That is where the published Net is expected
+    to land by season end, based on how much Net ratings at the
+    same games-played stage moved by season end in 2024-25 and
+    2025-26. The 80% ranges contained the final Net about 81%
+    of the time when tested across those seasons. It is not a
+    confidence interval for true strength, and it is not a rank
+    range. It shrinks as games pile up, from about ±5.2 points
+    at 6 or fewer games to about ±1.6 at 22 or more. Completed
+    seasons do not show one, because their Net has already
+    landed.</p>
     <p><strong>Why Torvik and we disagree</strong>: both columns rank the
     same games, but ours start from each team's prior, its own
     last-season rating regressed 0.85 toward the league average, with
@@ -343,7 +359,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
     only a few games played, the table is still mostly prior plus a few
     blowouts, so teams whose roster turned over sit far from Torvik, and
     newcomers with no last-season rating at all start from the league
-    average alone. Largest gaps right now: Missouri State Bears ours #245 vs Torvik #311; Sacramento State Hornets ours #289 vs Torvik #230; Navy Midshipmen ours #301 vs Torvik #352; West Florida Argonauts ours #292 vs Torvik #342; Bethune-Cookman Wildcats ours #229 vs Torvik #182; Yale Bulldogs ours #149 vs Torvik #196; Alabama State Hornets ours #347 vs Torvik #302. One game can also explain a gap on its
+    average alone. Largest gaps right now: Missouri State Bears ours #244 vs Torvik #309; Sacramento State Hornets ours #288 vs Torvik #229; West Florida Argonauts ours #291 vs Torvik #342; Navy Midshipmen ours #301 vs Torvik #351; Alabama State Hornets ours #347 vs Torvik #301; Yale Bulldogs ours #149 vs Torvik #195; Pepperdine Waves ours #191 vs Torvik #146. One game can also explain a gap on its
     own: Missouri State's Nov 30 loss to Lindenwood is excluded from
     our GP, W-L, and Net because ESPN published a final score but no
     box score, while Torvik includes it.</p>
@@ -382,14 +398,30 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
     Pinnacle vs our model and the market, and line movement
     since the morning. There is no grade and no single
     confidence call, judge the points yourself. It is display
-    only and never changes our ratings or picks.
+    only and never changes our ratings or picks. Betting splits
+    are grabbed five times a day Chicago time (6:00 AM, noon,
+    3:00, 5:30, and 7:30 PM) and every grab is saved, so the
+    history at every time of day is kept for backtests.
+    <strong>Signal games</strong> on Predictions lists upcoming
+    games showing a locked betting signal in the latest grab;
+    a signal highlighted green agrees with the model (spread
+    and moneyline signals against the model edge, total
+    signals against the model total lean). Six signals track
+    forward from Dec 14, 2026, graded on the last grab before
+    tipoff, with the Dec 8-13 discovery sample kept separate.
+    It is a watch list, not a bet slip: no signal is proven
+    profitable yet. <strong>Over/under</strong>: each matchup
+    shows a model total and predicted score next to the market
+    and Pinnacle totals, with the lean in plain Over or Under
+    words and no grade; a walk-forward test put leans at
+    49.8% against the closing total, so there is no proven
+    over/under edge yet.
     <strong>Us vs Torvik</strong>: since Dec 11, 2026 we log
     Torvik's implied spread pregame every game day and score
-    it against the same market line as our model, so the
-    Predictions card shows who is actually better against the
-    spread, on margin error, and on picking winners. Forward
-    only, no backfill, because today's Torvik ratings already
-    include earlier results.</p>
+    it against the same market line as our model, shown as two
+    against-the-spread boxes, ours and Torvik's, on the same
+    scored games. Forward only, no backfill, because today's
+    Torvik ratings already include earlier results.</p>
     <p><strong>Honest limits</strong>: 2026-27 is 6 to 14 games
     per team (median 11), so its order is mostly noise. The 2024-25 and 2025-26
     seasons are full seasons. The ratings are also home-schedule-biased
@@ -406,7 +438,7 @@ footer { margin-top: 48px; color: #9aa7b4; font-size: 14px;
     backtest says it predicts worse.</p></section>
 <footer>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
-<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 17, 2026.
+<a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built December 18, 2026.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
 </footer>
 <script>var GAME_LOGS = {};</script>
