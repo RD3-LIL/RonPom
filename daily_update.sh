@@ -190,6 +190,11 @@ ordered = ["index.html", "ratings.html", "players.html",
            "data/prior_2026_27.json", "data/cap20_2026_27.json",
            "data/skipped_games.json",
            pred_file, "data/prediction_scores.csv"]
+# Paper totals experiment (Dec 17, 2026): tracker creates the
+# CSV on its first run, so include it only when present; a
+# plan-only run before that must not fail on a missing file.
+if (repo / "data/paper_totals.csv").exists():
+    ordered.append("data/paper_totals.csv")
 ordered += sorted(str(p) for p in (repo / "teams").glob("*.html"))
 ordered += sorted(str(p) for p in (repo / "players").glob("*.html"))
 # Ordered paths are repo-relative; teams/players globs above
@@ -418,6 +423,9 @@ _push_git() {
     data/shot_charts_2026_27.json data/skipped_games.json \
     "$pred_file" data/prediction_scores.csv \
     FETCH_STATUS.md teams/*.html players/*.html
+  # Separate add: if the paper tracker failed before creating
+  # its CSV, a missing pathspec must not sink the whole add.
+  git add data/paper_totals.csv 2>/dev/null || true
   echo "staged for commit:"
   git diff --cached --name-only
   if git diff --cached --quiet; then
@@ -766,6 +774,7 @@ if [ "$GAMES_AFTER" -eq "$GAMES_BEFORE" ] && [ "$HASH_AFTER" = "$HASH_BEFORE" ] 
     exit 1
   }
   python3 track_signals.py || echo "signal tracking failed, continuing"
+  python3 track_paper_totals.py || echo "paper totals tracking failed, continuing"
   if [ "$(_predictions_canon_hash "$PRED_FILE")" = "$PRED_HASH_BEFORE" ]; then
     echo "today's predictions unchanged too (same games and lines, only the capture timestamp moved), nothing to rebuild"
     # Dec 14, 2026: the Haslametrics trial fetch and the
@@ -777,6 +786,7 @@ if [ "$GAMES_AFTER" -eq "$GAMES_BEFORE" ] && [ "$HASH_AFTER" = "$HASH_BEFORE" ] 
       git config user.name "github-actions"
       git config user.email "github-actions@github.com"
       git add data/haslametrics_trial.json data/prediction_scores.csv data/signal_scores.csv
+      git add data/paper_totals.csv 2>/dev/null || true
       if git diff --cached --quiet; then
         echo "no trial or scores changes either, nothing to push"
       else
@@ -826,6 +836,7 @@ python3 score_predictions.py || {
   exit 1
 }
 python3 track_signals.py || echo "signal tracking failed, continuing"
+python3 track_paper_totals.py || echo "paper totals tracking failed, continuing"
 
 python3 build_page.py || exit 1
 python3 sharp_rating.py || exit 1
