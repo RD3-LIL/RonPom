@@ -14,10 +14,12 @@ What is on the site: team ratings (AdjO, AdjD, Net, AdjT, Luck,
 SOS, NCSOS) with Bart Torvik's T-Rank shown for comparison,
 player leaders and profiles (RPR, ORtg, SHARP), predictions for
 the next 3 days with the model spread next to the market line,
-Pinnacle, and Torvik's implied spread, an over/under section
+Pinnacle, DraftKings, FanDuel, BetMGM, and Torvik's implied
+spread, an over/under section
 for each matchup (model total and predicted score from
 expected possessions and each offense against the other
-defense, next to the market and Pinnacle totals; home court
+defense, next to the market total and the same four books'
+totals; home court
 cancels out of the total, and a walk-forward last-season
 test put the typical total error at about 14 points with
 leans covering 49.8% against the closing total, so there
@@ -43,7 +45,8 @@ dropping runs. Ratings rebuild at 6:30 AM Chicago time
 (8:00 AM backup if that run is dropped), and Torvik refreshes
 inside that morning build. Market lines refresh at noon and
 5:30 PM Chicago time. Betting splits (Playbook bet/money
-percentages, plus PropLine Pinnacle lines) are grabbed five
+percentages, plus PropLine lines for Pinnacle, DraftKings,
+FanDuel, and BetMGM) are grabbed five
 times a day Chicago time: 6:00 AM, noon, 3:00, 5:30, and
 7:30 PM. Every grab is saved as its own timestamped file
 under `data/betting-history/` and never overwritten, so the

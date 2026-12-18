@@ -2779,6 +2779,42 @@ def _betting_pinnacle(r, ev):
     return pin
 
 
+# The four books the PropLine collector saves on every grab
+# (free-odds-test/collect_betting.py slim_propline). Dec 18,
+# 2026, Ron: show all four book lines on Predictions, not
+# just Pinnacle. Display only, like the rest of the betting
+# data, never a model input.
+_BOOKS = (("pinnacle", "Pinnacle"), ("draftkings", "DraftKings"),
+          ("fanduel", "FanDuel"), ("betmgm", "BetMGM"))
+
+
+def _book_lines(r, ev):
+    """{book_key: (spread, total)} for the four saved books,
+    spread in home perspective (negative = home favored),
+    flipped when PropLine lists the teams the other way
+    round. Totals are symmetric, no flip. Missing pieces
+    are None."""
+    out = {}
+    if not ev:
+        return out
+    books = ev.get("books") or {}
+    home, away = r.get("home_short", ""), r.get("away_short", "")
+    swapped = (_betting_name_matches(away, ev.get("home_team", ""))
+               and not _betting_name_matches(home,
+                                             ev.get("home_team", "")))
+    for key, _label in _BOOKS:
+        book = books.get(key) or {}
+        spread = book.get("spread_home")
+        if spread is not None:
+            spread = float(spread)
+            if swapped:
+                spread = -spread
+        total = book.get("total")
+        total = float(total) if isinstance(total, (int, float)) else None
+        out[key] = (spread, total)
+    return out
+
+
 def _fav_text(val, home, away):
     """Who a home-perspective spread favors, in plain words.
     Negative means home favored, positive means away."""
@@ -3110,12 +3146,20 @@ def _ou_html(r):
         gap_sub = f"Model leans Over by {gap:.1f}"
     else:
         gap_sub = f"Model leans Under by {abs(gap):.1f}"
+    book_totals = _book_lines(r, ev)
     cells = (_cell("Model total", total, model_sub)
              + _cell("Market total", mkt_total, mkt_sub)
              + _cell("Pinnacle total", pin_total,
                      "sharp book" if pin_total is not None
                      else "No total yet")
-             + _cell("Total gap", gap, gap_sub, signed=True))
+             + _cell("Total gap", gap, gap_sub, signed=True)
+             + "".join(
+                 _cell(f"{label} total",
+                       book_totals.get(key, (None, None))[1],
+                       "PropLine" if book_totals.get(
+                           key, (None, None))[1] is not None
+                       else "No total yet")
+                 for key, label in _BOOKS[1:]))
     notes = []
     if poss is not None:
         ratings = _ratings_2026()
@@ -3204,11 +3248,20 @@ def _matchup_summary_html(r, pick):
     tv_h = -tv_margin if tv_margin is not None else None
     mkt_v = float(mkt_h) if mkt_h is not None else None
     pin_v = float(pin) if pin is not None else None
+    # Dec 18, 2026, Ron: the other three saved books join
+    # Pinnacle in this grid, so all four book spreads sit
+    # next to Model / Market / Torvik. Same in the
+    # over/under grid below for totals.
+    book_spreads = _book_lines(r, ev)
     cells = (
         _cell("Model", model_h, _sub(model_h, missing=""))
         + _cell("Market", mkt_v, _sub(mkt_v, "Playbook"))
         + _cell("Pinnacle", pin_v, _sub(pin_v, "sharp book"))
-        + _cell("Torvik", tv_h, _sub(tv_h, missing="No Torvik data")))
+        + _cell("Torvik", tv_h, _sub(tv_h, missing="No Torvik data"))
+        + "".join(
+            _cell(label, book_spreads.get(key, (None,))[0],
+                  _sub(book_spreads.get(key, (None,))[0]))
+            for key, label in _BOOKS[1:]))
     return (f"<div class=\"matchup-summary\">"
             f"<div class=\"line-grid\">{cells}</div></div>"
             f"<p>{pick}</p>")
@@ -6373,7 +6426,11 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     good and bad betting data for our pick, with the numbers:
     sharp money (money % vs bets % on our side), public crowd,
     Pinnacle vs our model and the market, and line movement
-    since the morning. There is no grade and no single
+    since the morning. Each matchup summary shows all four
+    saved books, Pinnacle, DraftKings, FanDuel, and BetMGM,
+    next to the model, market, and Torvik spreads, and the
+    over/under section shows the same four books' totals,
+    all from the latest PropLine grab. There is no grade and no single
     confidence call, judge the points yourself. It is display
     only and never changes our ratings or picks. Betting splits
     are grabbed five times a day Chicago time (6:00 AM, noon,

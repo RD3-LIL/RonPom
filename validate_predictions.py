@@ -292,6 +292,37 @@ def pinnacle_line(home_short, away_short, event):
     return pin
 
 
+BOOKS = (("pinnacle", "Pinnacle"), ("draftkings", "DraftKings"),
+         ("fanduel", "FanDuel"), ("betmgm", "BetMGM"))
+
+
+def expected_book_lines(home_short, away_short, event):
+    """Recompute the four saved PropLine books from scratch:
+    {label: (spread, total)}, spread in home perspective
+    flipped when PropLine lists the teams the other way
+    round. Missing pieces are None. Dec 18, 2026, Ron: all
+    four books show in the matchup summary grid (spreads)
+    and the over/under grid (totals), not just Pinnacle."""
+    out = {label: (None, None) for _key, label in BOOKS}
+    if not event:
+        return out
+    books = event.get("books") or {}
+    swapped = (name_matches(away_short, event.get("home_team", ""))
+               and not name_matches(home_short,
+                                    event.get("home_team", "")))
+    for key, label in BOOKS:
+        book = books.get(key) or {}
+        spread = book.get("spread_home")
+        if spread is not None:
+            spread = float(spread)
+            if swapped:
+                spread = -spread
+        total = book.get("total")
+        total = float(total) if isinstance(total, (int, float)) else None
+        out[label] = (spread, total)
+    return out
+
+
 def _fav(val, home, away):
     if val is None:
         return "no line"
@@ -798,8 +829,12 @@ class Validator:
                     r'<div class="line-label">([^<]+)</div>'
                     r'<div class="line-value">([^<]+)</div>'
                     r'<div class="line-sub">([^<]*)</div>', chunk):
-                cells[cm.group(1).strip()] = (
-                    cm.group(2).strip(), cm.group(3).strip())
+                # First cell with a label wins: the summary
+                # Pinnacle cell comes before the Book lines
+                # Pinnacle cell, which is parsed separately
+                # below and must not overwrite it.
+                cells.setdefault(cm.group(1).strip(), (
+                    cm.group(2).strip(), cm.group(3).strip()))
             pick = re.search(
                 r"<p><strong>Model has ([^<]+) by ([0-9.]+)\.</strong> "
                 r"Model gives ([^<]+) a (\d+)% chance to win\.(.*?)</p>",
@@ -1083,6 +1118,11 @@ class Validator:
                 else "No total yet", False),
             "Total gap": (gap, gap_sub, True),
         }
+        for _key, _label in BOOKS[1:]:
+            _bt = expected_book_lines(hs, aws, event)[_label][1]
+            expected[f"{_label} total"] = (
+                _bt, "PropLine" if _bt is not None
+                else "No total yet", False)
         for label, (value, exp_sub, signed) in expected.items():
             cell = panel["cells"].get(label)
             if cell is None:
@@ -1212,8 +1252,13 @@ class Validator:
         if panel["has_grade"]:
             self.fail(f"{name}: betting grade or confidence "
                       f"signal is back on the panel")
+        book_spreads = expected_book_lines(hs, aws, event)
         for label, value in (("Model", model_h), ("Market", mkt_h),
-                             ("Pinnacle", pin)):
+                             ("Pinnacle", pin),
+                             ("DraftKings",
+                              book_spreads["DraftKings"][0]),
+                             ("FanDuel", book_spreads["FanDuel"][0]),
+                             ("BetMGM", book_spreads["BetMGM"][0])):
             cell = panel["cells"].get(label)
             if cell is None:
                 self.fail(f"{name}: {label} cell missing")
@@ -1237,16 +1282,19 @@ class Validator:
             # state who is favored ("Tennessee by 2.5 ·
             # Playbook"), not a bare signed number. Values are
             # home perspective: negative = home favored.
-            if label in ("Market", "Pinnacle"):
-                source = "Playbook" if label == "Market" else "sharp book"
+            if label in ("Market", "Pinnacle", "DraftKings",
+                         "FanDuel", "BetMGM"):
+                source = {"Market": "Playbook",
+                          "Pinnacle": "sharp book"}.get(label, "")
+                tail = f" \u00b7 {source}" if source else ""
                 if value is None:
-                    exp_sub = f"No line yet \u00b7 {source}"
+                    exp_sub = f"No line yet{tail}"
                 elif abs(float(value)) < 0.05:
-                    exp_sub = f"Pick'em \u00b7 {source}"
+                    exp_sub = f"Pick'em{tail}"
                 else:
                     fav = hs if float(value) < 0 else aws
-                    exp_sub = (f"{fav} by {abs(float(value)):.1f} "
-                               f"\u00b7 {source}")
+                    exp_sub = (f"{fav} by {abs(float(value)):.1f}"
+                               f"{tail}")
                 shown_sub = html_lib.unescape(cell[1]).strip()
                 if shown_sub != exp_sub:
                     self.fail(f"{name}: {label} sublabel is "
