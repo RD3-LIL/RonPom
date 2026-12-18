@@ -77,7 +77,11 @@ pregame line and total exactly like the today record boxes,
 with a neutral border. Two boxes at the top tally today's spread and
 over/under record on finals so far, graded against the saved
 pregame line and total in the latest snapshot, which can differ
-from the official morning-line scoring on Predictions. Tapping
+from the official morning-line scoring on Predictions. Under
+each actual record, a Projected line adds the in-progress games
+graded at their current pace by the same rules that color the
+cards, so it estimates where today's record stands if the live
+games finish on pace. Upcoming games do not count. Tapping
 Matchup details on a D1 card lazily loads that game's pregame
 panel from the current
 Predictions page and expands it in the card, with a Hide matchup

@@ -355,6 +355,97 @@ def test_grade_final_and_tally():
     assert tally["ou"] == {"w": 1, "l": 1, "p": 0}
 
 
+def test_projected_record():
+    # Dec 18, 2026, Ron: a Projected line under the actual
+    # record in each box, finals plus the live games graded at
+    # their current pace by the same rules that color the cards.
+    # Halftime Nevada up 40-35 projects Nevada by 7.5 against
+    # the saved Nevada by 4.5 line and total 151.9 against the
+    # saved 148.5 with an Over lean: projected win both ways.
+    assert lp.grade_live(5.0, -4.5, 153.8, 148.5, 40, 35, 1,
+                         "0:00", "STATUS_HALFTIME") == ("W", "W")
+    # Halftime down 30-40 projects short of the line and under
+    # the total against the Over lean: projected loss both ways.
+    assert lp.grade_live(5.0, -4.5, 153.8, 148.5, 30, 40, 1,
+                         "0:00", "STATUS_HALFTIME") == ("L", "L")
+    # Projected pushes: halftime up 37-35 projects Nevada by
+    # exactly 4.5, right on the line. A 35-35 half with model
+    # total 150.0 projects total 145.0, right on the saved
+    # total, while the spread projects short.
+    assert lp.grade_live(5.0, -4.5, 153.8, 148.5, 37, 35, 1,
+                         "0:00", "STATUS_HALFTIME") == ("P", "W")
+    assert lp.grade_live(5.0, -4.5, 150.0, 145.0, 35, 35, 1,
+                         "0:00", "STATUS_HALFTIME") == ("L", "P")
+    # Nothing to judge against counts in neither box, same as
+    # no pace color: no saved line or total, no usable clock,
+    # and no model margin (the card shows no projection then).
+    assert lp.grade_live(5.0, None, 153.8, None, 40, 35, 1,
+                         "0:00", "STATUS_HALFTIME") == (None, None)
+    assert lp.grade_live(5.0, -4.5, 153.8, 148.5, 40, 35, 2,
+                         "") == (None, None)
+    assert lp.grade_live(None, -4.5, 153.8, 148.5, 40, 35, 1,
+                         "0:00", "STATUS_HALFTIME") == (None, None)
+    # One side can count without the other: no lean leaves the
+    # over/under out, a pick'em model leaves the spread out.
+    assert lp.grade_live(5.0, -4.5, 148.5, 148.5, 40, 35, 1,
+                         "0:00", "STATUS_HALFTIME") == ("W", None)
+    assert lp.grade_live(0, -4.5, 153.8, 148.5, 40, 35, 1,
+                         "0:00", "STATUS_HALFTIME") == (None, "W")
+    # Ron's screenshot moment: actual 0-2 in both boxes, Nevada
+    # projected to win both, the other live game projected
+    # short on the spread, so spread projected reads 1-3.
+    entries = [
+        {"date": "20261218", "state": "post",
+         "spread": "L", "ou": "L"},
+        {"date": "20261218", "state": "post",
+         "spread": "L", "ou": "L"},
+        {"date": "20261218", "state": "in",
+         "spread": "W", "ou": "W"},
+        {"date": "20261218", "state": "in",
+         "spread": "L", "ou": "W"},
+        # Upcoming games never count, other dates never count,
+        # and a live game with nothing to judge against does
+        # not add to the live count.
+        {"date": "20261218", "state": "pre",
+         "spread": "W", "ou": "W"},
+        {"date": "20261217", "state": "in",
+         "spread": "W", "ou": "W"},
+        {"date": "20261218", "state": "in",
+         "spread": None, "ou": None},
+    ]
+    tally = lp.tally_projected(entries, "20261218")
+    assert tally["spread"] == {"w": 1, "l": 3, "p": 0, "live": 2}
+    assert tally["ou"] == {"w": 2, "l": 2, "p": 0, "live": 2}
+    assert lp.projected_record_text(tally["spread"]) == \
+        "Projected: 1-3 · 25% · 2 live counted"
+    assert lp.projected_record_text(tally["ou"]) == \
+        "Projected: 2-2 · 50% · 2 live counted"
+    # Actual tally stays finals only.
+    actual = lp.tally_today(entries, "20261218")
+    assert actual["spread"] == {"w": 0, "l": 2, "p": 0}
+    # Pushes show as a third number, out of the percent.
+    push_tally = lp.tally_projected([
+        {"date": "20261218", "state": "post",
+         "spread": "P", "ou": "W"},
+        {"date": "20261218", "state": "in",
+         "spread": "P", "ou": "P"},
+        {"date": "20261218", "state": "in",
+         "spread": "W", "ou": "L"},
+    ], "20261218")
+    assert lp.projected_record_text(push_tally["spread"]) == \
+        "Projected: 1-0-2 · 100% · 2 live counted"
+    assert lp.projected_record_text(push_tally["ou"]) == \
+        "Projected: 1-1-1 · 50% · 2 live counted"
+    # No live games counted: projected still shows, equal to
+    # the actual record.
+    finals_only = lp.tally_projected(entries[:2], "20261218")
+    assert lp.projected_record_text(finals_only["spread"]) == \
+        "Projected: 0-2 · 0% · no live games counted"
+    empty = lp.tally_projected([], "20261218")
+    assert lp.projected_record_text(empty["ou"]) == \
+        "Projected: 0-0 · no live games counted"
+
+
 def test_find_matchup_row():
     rows = [
         {"search": "Colorado State Rams Nevada Wolf Pack "
@@ -425,6 +516,15 @@ def test_section_html_markers():
     assert "Spread today" in doc and "Over/under today" in doc
     assert "vs saved pregame line" in doc
     assert "dailyRecord" in doc
+    # Projected record line under the actual record (Ron,
+    # Dec 18): placeholder, live grading, and the legend.
+    assert "Projected: 0-0 · no live games counted" in doc
+    assert "live counted" in doc
+    assert "live-record-projected" in doc
+    assert "scoreLive" in doc
+    assert "projectedRecordText" in doc
+    assert "both vs saved pregame line" in doc
+    assert "adds the live games at their current pace" in doc
     assert "grade" not in doc.lower()
     assert "confidence" not in doc.lower()
 
@@ -443,6 +543,7 @@ if __name__ == "__main__":
     test_total_pace()
     test_final_result_lines()
     test_grade_final_and_tally()
+    test_projected_record()
     test_find_matchup_row()
     test_section_html_markers()
     print("test_live_page: all tests passed")

@@ -39,6 +39,15 @@ projection or line to judge against. The Spread and Total pace
 lines on the card are labeled and each colored by its own pace,
 so Ron can see how both picks are doing at a glance. Upcoming
 and final cards stay neutral.
+
+Projected record (Dec 18, 2026, Ron): each today record box
+also shows a projected record under the actual finals record,
+the finals tally plus the in-progress games graded at their
+current pace by the same projection and cushion rules that
+color the cards. Upcoming games do not count, and a live game
+with no matched prediction, no saved line or total, no lean,
+or no usable clock is left out of that box, same as it gets
+no pace color. Still points and pace only, no probability.
 """
 
 import csv
@@ -478,6 +487,94 @@ def tally_today(entries, today):
     return out
 
 
+def _cushion_result(cushion):
+    """W, L, or P from a pace cushion, None with no cushion."""
+    if cushion is None:
+        return None
+    if abs(cushion) < 0.05:
+        return "P"
+    return "W" if cushion > 0 else "L"
+
+
+def grade_live(model_margin, saved_home_line, model_total,
+               market_total, home_score, away_score, period,
+               clock, status_name=""):
+    """Grade one in-progress game at its current pace.
+
+    Same rules that color the card: the live projection from
+    the current score and clock, spread judged by the projected
+    cover cushion against the saved pregame line, over/under by
+    the total pace cushion against the saved pregame total and
+    our lean. Returns (spread, ou), each "W", "L", "P", or None
+    when that side has nothing to judge against (no saved line
+    or total, no lean, a pick'em model, or no usable clock).
+    No model margin means no projection on the card at all, so
+    neither side counts, matching the card.
+    """
+    proj = live_projection(model_margin, model_total, home_score,
+                           away_score, period, clock, status_name,
+                           state="in")
+    if proj is None or proj["projected_margin"] is None:
+        return None, None
+    spread = _cushion_result(projected_cover_cushion(
+        proj["projected_margin"], model_margin, saved_home_line))
+    ou = _cushion_result(total_pace_cushion(
+        proj["projected_total"], model_total, market_total))
+    return spread, ou
+
+
+def tally_projected(entries, today):
+    """Projected W-L-P tallies: today's finals plus live pace.
+
+    entries are dicts with date, state, spread, and ou (finals
+    from grade_final, in-progress from grade_live). Only finals
+    and in-progress games dated today count; upcoming games
+    never do. Each tally also carries "live", how many
+    in-progress games were counted in that box, which can
+    differ between spread and over/under when one side has no
+    line or lean to judge against.
+    """
+    out = {"spread": {"w": 0, "l": 0, "p": 0, "live": 0},
+           "ou": {"w": 0, "l": 0, "p": 0, "live": 0}}
+    for e in entries:
+        if e.get("date") != today:
+            continue
+        if e.get("state") not in ("post", "in"):
+            continue
+        for key in ("spread", "ou"):
+            result = e.get(key)
+            if result in ("W", "L", "P"):
+                out[key][result.lower()] += 1
+                if e.get("state") == "in":
+                    out[key]["live"] += 1
+    return out
+
+
+def projected_record_text(tally):
+    """Projected line for a record box, plain words.
+
+    "Projected: 1-3 · 25% · 2 live counted", pushes shown as a
+    third number when present and left out of the percent, the
+    same convention as the actual record. With no live games
+    counted it still shows, equal to the actual record, so it
+    is clear the line is working.
+    """
+    record = f"{tally['w']}-{tally['l']}"
+    if tally.get("p"):
+        record += f"-{tally['p']}"
+    text = f"Projected: {record}"
+    counted = tally["w"] + tally["l"]
+    if counted:
+        pct = int(1000 * tally["w"] / counted + 0.5) / 10
+        text += f" · {pct:g}%"
+    live = tally.get("live", 0)
+    if live:
+        text += f" · {live} live counted"
+    else:
+        text += " · no live games counted"
+    return text
+
+
 def find_matchup_row(rows, away, home, tip_text=""):
     """Index of a game's row in Predictions, or None.
 
@@ -530,6 +627,9 @@ LIVE_CSS = """
 .live-record-big { font-size: 30px; font-weight: 800;
   margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
 .live-record-sub { color: #9aa7b4; font-size: 13px; }
+.live-record-projected { color: #e8ecf1; font-size: 13px;
+  font-weight: 700; margin-top: 6px;
+  font-variant-numeric: tabular-nums; }
 .live-error { border: 1px solid #e3b341; background: #2a2113;
   color: #ffd479; border-radius: 8px; padding: 10px 12px;
   margin: 10px 0; }
@@ -918,13 +1018,36 @@ LIVE_JS = r"""
     }
     return {spread: spread, ou: ou};
   }
+  function cushionResult(cushion) {
+    if (cushion == null) return null;
+    if (Math.abs(cushion) < 0.05) return "P";
+    return cushion > 0 ? "W" : "L";
+  }
+  function scoreLive(modelMargin, savedHomeLine, modelTotal,
+                     marketTotal, homeScore, awayScore, period,
+                     clock, statusName) {
+    var proj = liveProjection(modelMargin, modelTotal, homeScore,
+      awayScore, period, clock, statusName, "in");
+    if (!proj || proj.projectedMargin == null) {
+      return {spread: null, ou: null};
+    }
+    return {
+      spread: cushionResult(projectedCoverCushion(
+        proj.projectedMargin, modelMargin, savedHomeLine)),
+      ou: cushionResult(totalPaceCushion(
+        proj.projectedTotal, modelTotal, marketTotal))};
+  }
   function dailyRecord(dateYmd) {
-    var out = {spread: {w: 0, l: 0, p: 0},
-               ou: {w: 0, l: 0, p: 0}};
+    var out = {
+      spread: {w: 0, l: 0, p: 0,
+               projected: {w: 0, l: 0, p: 0, live: 0}},
+      ou: {w: 0, l: 0, p: 0,
+           projected: {w: 0, l: 0, p: 0, live: 0}}};
     state.events.forEach(function (ev) {
       var comp = (ev.competitions || [])[0] || {};
-      var type = ((comp.status || {}).type) || {};
-      if (type.state !== "post") return;
+      var status = comp.status || {};
+      var type = status.type || {};
+      if (type.state !== "post" && type.state !== "in") return;
       var home = null, away = null;
       (comp.competitors || []).forEach(function (c) {
         if (c.homeAway === "home") home = c; else away = c;
@@ -934,20 +1057,44 @@ LIVE_JS = r"""
                         away.team.displayName, dateYmd);
       if (!m || m.game.date !== dateYmd) return;
       var g = m.game, s = m.swapped ? -1 : 1;
-      var scored = scoreFinal(
-        g.margin == null ? null : s * g.margin,
-        g.market_spread == null ? null : s * g.market_spread,
-        g.total, g.market_total,
-        parseInt(home.score, 10) || 0,
-        parseInt(away.score, 10) || 0);
+      var margin = g.margin == null ? null : s * g.margin;
+      var savedLine = g.market_spread == null
+        ? null : s * g.market_spread;
+      var homeScore = parseInt(home.score, 10) || 0;
+      var awayScore = parseInt(away.score, 10) || 0;
+      var scored = type.state === "post"
+        ? scoreFinal(margin, savedLine, g.total, g.market_total,
+                     homeScore, awayScore)
+        : scoreLive(margin, savedLine, g.total, g.market_total,
+                    homeScore, awayScore, status.period,
+                    status.displayClock, type.name);
       ["spread", "ou"].forEach(function (key) {
         var r = scored[key];
-        if (r === "W" || r === "L" || r === "P") {
+        if (r !== "W" && r !== "L" && r !== "P") return;
+        out[key].projected[r.toLowerCase()]++;
+        if (type.state === "post") {
           out[key][r.toLowerCase()]++;
+        } else {
+          out[key].projected.live++;
         }
       });
     });
     return out;
+  }
+  function projectedRecordText(tally) {
+    var proj = tally.projected || tally;
+    var record = proj.w + "-" + proj.l +
+      (proj.p ? "-" + proj.p : "");
+    var text = "Projected: " + record;
+    var counted = proj.w + proj.l;
+    if (counted) {
+      text += " · " +
+        Math.round(1000 * proj.w / counted) / 10 + "%";
+    }
+    text += proj.live
+      ? " · " + proj.live + " live counted"
+      : " · no live games counted";
+    return text;
   }
   function recordBox(label, tally) {
     var counted = tally.w + tally.l;
@@ -966,7 +1113,9 @@ LIVE_JS = r"""
       '<div class="live-record-label">' + label + "</div>" +
       '<div class="live-record-big">' + big + "</div>" +
       '<div class="live-record-sub">' + sub + "</div>" +
-      '<div class="live-record-sub">finals so far, vs saved ' +
+      '<div class="live-record-projected">' +
+      projectedRecordText(tally) + "</div>" +
+      '<div class="live-record-sub">both vs saved ' +
       "pregame line</div></div>";
   }
   function fmtTipRow(iso) {
@@ -1354,8 +1503,10 @@ LIVE_JS = r"""
       projectedCoverCushion: projectedCoverCushion,
       paceClass: paceClass,
       scoreFinal: scoreFinal,
+      scoreLive: scoreLive,
       dailyRecord: dailyRecord,
       recordBox: recordBox,
+      projectedRecordText: projectedRecordText,
       projectedTotalText: projectedTotalText,
       totalPaceCushion: totalPaceCushion,
       finalSpreadText: finalSpreadText,
@@ -1440,13 +1591,15 @@ Predictions.</p>
 <div class="live-record-label">Spread today</div>
 <div class="live-record-big">0-0</div>
 <div class="live-record-sub">no finals counted yet</div>
-<div class="live-record-sub">finals so far, vs saved pregame line</div>
+<div class="live-record-projected">Projected: 0-0 · no live games counted</div>
+<div class="live-record-sub">both vs saved pregame line</div>
 </div>
 <div class="live-record-box">
 <div class="live-record-label">Over/under today</div>
 <div class="live-record-big">0-0</div>
 <div class="live-record-sub">no finals counted yet</div>
-<div class="live-record-sub">finals so far, vs saved pregame line</div>
+<div class="live-record-projected">Projected: 0-0 · no live games counted</div>
+<div class="live-record-sub">both vs saved pregame line</div>
 </div>
 </div>
 <div class="live-controls">
@@ -1467,7 +1620,8 @@ spread pick is projected to cover the pregame line, and a
 short. The Spread and Total lines on each card are each colored
 by their own pace, green on pace and red off pace. On final
 cards those two lines show the result the same way, green for a
-hit and red for a miss.</p>
+hit and red for a miss. The Projected line in each record box
+adds the live games at their current pace to the finals record.</p>
 <div class="live-error" id="live-error" style="display:none"></div>
 <div class="live-grid" id="live-grid"></div>
 <p class="note">Scores, clock, network, venue, and the current
