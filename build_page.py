@@ -4713,8 +4713,8 @@ def _nav_html(prefix=""):
     links = [("index.html", "Home"),
              ("ratings.html", "Ratings"),
              ("players.html", "Players"),
-             ("predictions.html", "Predictions"),
              ("live.html", "Live"),
+             ("predictions.html", "Predictions"),
              ("distributions.html", "Distributions"),
              ("3season.html", "3-Season"),
              ("history.html", "History"),
@@ -6659,12 +6659,12 @@ def main():
          "All 365 teams, 2026-27, with Torvik rank for comparison."),
         ("players.html", "Players",
          "Player leaders by RPR and ORtg, plus every player profile."),
-        ("predictions.html", "Predictions",
-         "Model spreads and totals vs market, Pinnacle, and Torvik, "
-         "plus signal games and past games."),
         ("live.html", "Live",
          "Today's scores, updated every 30 seconds, with our model "
          "spread and total next to the current DraftKings line."),
+        ("predictions.html", "Predictions",
+         "Model spreads and totals vs market, Pinnacle, and Torvik, "
+         "plus signal games and past games."),
         # Paper Portfolio card removed Dec 5, 2026 (Ron: keep
         # tracking it, hide it for now). Still built locally.
         ("distributions.html", "Distributions",

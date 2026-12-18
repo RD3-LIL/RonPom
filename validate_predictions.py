@@ -1421,6 +1421,13 @@ class Validator:
         live = live_path.read_text()
         if 'href="live.html"' not in live:
             self.fail("live: nav link to live.html missing")
+        elif ('href="predictions.html"' in live and
+              live.index('href="live.html"') >
+              live.index('href="predictions.html"')):
+            # Dec 18, 2026, Ron: Live is third in line, before
+            # Predictions, in the nav and the hub cards.
+            self.fail("live: nav order must put Live before "
+                      "Predictions")
         if ("site.api.espn.com/apis/site/v2/sports/basketball/"
                 "mens-college-basketball/scoreboard") not in live:
             self.fail("live: ESPN scoreboard endpoint missing")
