@@ -1439,7 +1439,15 @@ class Validator:
         for marker in ("Live model:", "liveProjection",
                        "projected final", "Matchup details",
                        "data-matchup-toggle",
-                       "extractMatchupDetail"):
+                       "extractMatchupDetail",
+                       # Dec 18, 2026, Ron: hide button at the
+                       # bottom of an expanded panel too, so
+                       # collapsing does not mean scrolling
+                       # back to the top of the card.
+                       "Hide matchup details",
+                       "data-matchup-hide-bottom",
+                       "matchup-toggle-bottom",
+                       "hideMatchupButton"):
             if marker not in live:
                 self.fail(f"live: recalc marker {marker!r} missing")
         # Dec 18, 2026, Ron: in-progress card border follows

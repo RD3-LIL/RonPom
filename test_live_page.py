@@ -301,6 +301,16 @@ def test_section_html_markers():
     assert "Matchup details" in doc
     assert "data-matchup-toggle" in doc
     assert "extractMatchupDetail" in doc
+    # Bottom hide button on an expanded panel (Ron, Dec 18):
+    # same toggle target as the top button, distinct marker,
+    # full width class, and the collapse scrolls back up.
+    assert "Hide matchup details" in doc
+    assert "data-matchup-hide-bottom" in doc
+    assert "matchup-toggle-bottom" in doc
+    assert "hideMatchupButton" in doc
+    assert "toggleMatchup" in doc
+    assert "scrollIntoView" in doc
+    assert doc.count("data-matchup-hide-bottom") >= 2
     assert "pace-cover" in doc and "pace-short" in doc
     assert "green border" in doc and "red border" in doc
     assert "Spread today" in doc and "Over/under today" in doc

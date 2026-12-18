@@ -486,12 +486,14 @@ LIVE_CSS = """
   border: 1px solid #232b36; border-radius: 999px;
   padding: 7px 14px; font-weight: 700; font-size: 14px;
   cursor: pointer; margin-top: 10px; }
+.matchup-toggle-bottom { display: block; width: 100%;
+  padding: 11px 14px; margin-top: 12px; }
 .live-matchup-detail { border-top: 1px solid #232b36;
   margin-top: 10px; padding-top: 8px; overflow-wrap: anywhere; }
 .live-detail-label { color: #9aa7b4; font-size: 12px;
   font-weight: 700; text-transform: uppercase;
   letter-spacing: .04em; margin: 0 0 6px; }
-.live-card { min-width: 0; }
+.live-card { min-width: 0; scroll-margin-top: 64px; }
 .live-matchup-detail .matchup-detail { max-width: 100%; }
 .live-matchup-detail .line-grid { min-width: 0; }
 .live-matchup-detail .matchup-summary { padding: 10px; }
@@ -902,6 +904,25 @@ LIVE_JS = r"""
       });
     return state.predictionsPromise;
   }
+  function hideMatchupButton(gameId) {
+    return '<button type="button" class="matchup-toggle ' +
+      'matchup-toggle-bottom" data-matchup-toggle="' +
+      esc(gameId) + '" data-matchup-hide-bottom="1" ' +
+      'aria-expanded="true">Hide matchup details</button>';
+  }
+  function toggleMatchup(gameId) {
+    if (state.expanded[gameId]) {
+      delete state.expanded[gameId];
+      if (state.detailStatus[gameId] === "error") {
+        delete state.detailStatus[gameId];
+      }
+      return false;
+    }
+    state.expanded[gameId] = true;
+    var g = state.cardGames[gameId];
+    if (g) ensureDetail(gameId, g);
+    return true;
+  }
   function ensureDetail(gameId, g) {
     if (state.detailCache[gameId] ||
         state.detailStatus[gameId] === "loading") return;
@@ -1050,7 +1071,8 @@ LIVE_JS = r"""
       var slot = "";
       if (expanded) {
         if (state.detailCache[gameId]) {
-          slot = state.detailCache[gameId];
+          slot = state.detailCache[gameId] +
+            hideMatchupButton(gameId);
         } else if (state.detailStatus[gameId] === "error") {
           slot = '<div class="live-matchup-detail">' +
             '<p class="live-meta">Could not load the matchup ' +
@@ -1178,6 +1200,8 @@ LIVE_JS = r"""
       recordBox: recordBox,
       projectedTotalText: projectedTotalText,
       findMatchupRow: findMatchupRow,
+      hideMatchupButton: hideMatchupButton,
+      toggleMatchup: toggleMatchup,
       extractMatchupDetail: extractMatchupDetail,
       fmtTipRow: fmtTipRow};
   }
@@ -1188,17 +1212,26 @@ LIVE_JS = r"""
         ? e.target.closest("[data-matchup-toggle]") : null;
       if (!btn) return;
       var gameId = btn.getAttribute("data-matchup-toggle");
-      if (state.expanded[gameId]) {
-        delete state.expanded[gameId];
-        if (state.detailStatus[gameId] === "error") {
-          delete state.detailStatus[gameId];
-        }
-      } else {
-        state.expanded[gameId] = true;
-        var g = state.cardGames[gameId];
-        if (g) ensureDetail(gameId, g);
-      }
+      var fromBottom = btn.hasAttribute(
+        "data-matchup-hide-bottom");
+      var nowExpanded = toggleMatchup(gameId);
       render();
+      if (fromBottom && !nowExpanded) {
+        var tops = document.querySelectorAll(
+          "[data-matchup-toggle]");
+        for (var i = 0; i < tops.length; i++) {
+          if (tops[i].getAttribute("data-matchup-toggle") ===
+                gameId &&
+              !tops[i].hasAttribute(
+                "data-matchup-hide-bottom")) {
+            var cardEl = tops[i].closest
+              ? tops[i].closest(".live-card") : null;
+            (cardEl || tops[i]).scrollIntoView(
+              {behavior: "smooth", block: "start"});
+            break;
+          }
+        }
+      }
     });
   document.querySelectorAll("[data-live-filter]").forEach(
     function (btn) {

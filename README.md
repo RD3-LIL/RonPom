@@ -74,7 +74,9 @@ pregame line and total in the latest snapshot, which can differ
 from the official morning-line scoring on Predictions. Tapping
 Matchup details on a D1 card lazily loads that game's pregame
 panel from the current
-Predictions page and expands it in the card. Cover status during
+Predictions page and expands it in the card, with a Hide matchup
+details button at the bottom of the panel too, so collapsing it
+does not mean scrolling back to the top of the card. Cover status during
 a game is plain arithmetic against the line. Non-D1 games show
 the score only. Each
 market-line refresh appends an immutable, timestamped
