@@ -417,3 +417,15 @@ present, the pipeline in "Run it" rebuilds everything. From
 scratch, `fetch_full.py` re-pulls all three seasons from the
 unofficial ESPN endpoints, then the rest of the pipeline runs on
 local files. No KenPom data is used anywhere.
+
+## Copyright
+
+Copyright (c) 2026 Ron Demsher. All rights reserved.
+
+This repository is public for viewing and evaluation only. No
+license is granted to copy, modify, redistribute, or use the
+code, documentation, or derived outputs in this repository,
+in whole or in part, without prior written permission.
+Third-party data and marks (including ESPN, Bart Torvik, and
+betting providers) remain the property of their respective
+owners and are not covered by this notice.
