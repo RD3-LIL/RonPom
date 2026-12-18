@@ -1,6 +1,6 @@
 # Uncertainty and analytic probabilities, Dec 17, 2026
 
-Batch B research only. Nothing here is adopted, wired into the live site, or pushed. No Monte Carlo, no betting grade. Script: `uncertainty_calibration.py`. Tests: `test_uncertainty_calibration.py`.
+Batch B research, Dec 17, 2026. Update the same day: Ron approved the Net landing range for team pages, implemented in `landing_range.py` with the flat GP-bucket SDs pooled from the two cross-season directions below. Cover/over probabilities remain rejected and are not displayed. No Monte Carlo, no betting grade. Script: `uncertainty_calibration.py`. Tests: `test_uncertainty_calibration.py`, `test_landing_range.py`.
 
 Pre-stated display bar for probabilities: held-out Brier below 0.25 (the market-implied 50% forecast) and every calibration bucket with n >= 100 within about 5 points of its mean predicted probability.
 

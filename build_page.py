@@ -49,6 +49,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from landing_range import format_landing_range
+
 HERE = Path(__file__).parent
 DATA = HERE / "data"
 RAW_SUMMARY = DATA / "raw" / "summary"
@@ -3856,6 +3858,18 @@ def _hero_html(team, season, d):
         _bar_html("AdjD", _clean_zero_disp(r["adj_d"]), rk["adj_d"]),
         _bar_html("AdjT", _clean_zero_disp(r["adj_t"]), rk["adj_t"]),
     ])
+    # Net landing range (Dec 17, 2026, Ron approved): where
+    # the published Net is expected to land by season end,
+    # from the calibrated GP-bucket SDs in landing_range.py.
+    # Current-season hero only, so completed seasons never
+    # carry a landing range. Missing gp/net omits the line.
+    landing_txt = format_landing_range(r.get("net"), r.get("gp"))
+    landing_html = (
+        f"<p class=\"hero-line\"><strong>{landing_txt}</strong>"
+        f"<br>That range is where the published Net is expected "
+        f"to land by season end, not a confidence interval for "
+        f"true strength. It shrinks as games pile up.</p>"
+        if landing_txt else "")
     strength = _strength_line(rk)
     players = _top_players_by_rpr(team, season, 3)
     plist = ("<br>".join(
@@ -3883,7 +3897,7 @@ def _hero_html(team, season, d):
         if bits:
             form_html = ("<p class=\"hero-line\">"
                          + " &middot; ".join(bits) + "</p>")
-    return (head + bars + _bar_legend()
+    return (head + landing_html + bars + _bar_legend()
             + (f"<p class=\"hero-line\"><strong>{strength}"
                f"</strong></p>" if strength else "")
             + f"<p class=\"hero-line\"><strong>Key players:</strong>"
@@ -6302,6 +6316,19 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     are built from, so W+L equals GP; non-D1 games are excluded.
     <strong>Home</strong> is the share of a team's games played at
     home so far, with home heavy teams marked in that column.</p>
+    <p><strong>Net landing range</strong>: each current-season
+    team page shows Net plus or minus a range, for example
+    Net +45.7 ±4.1 with an 80% end-of-season landing range of
+    +41.6 to +49.8. That is where the published Net is expected
+    to land by season end, based on how much Net ratings at the
+    same games-played stage moved by season end in 2024-25 and
+    2025-26. The 80% ranges contained the final Net about 81%
+    of the time when tested across those seasons. It is not a
+    confidence interval for true strength, and it is not a rank
+    range. It shrinks as games pile up, from about ±5.2 points
+    at 6 or fewer games to about ±1.6 at 22 or more. Completed
+    seasons do not show one, because their Net has already
+    landed.</p>
     <p><strong>Why Torvik and we disagree</strong>: both columns rank the
     same games, but ours start from each team's prior, its own
     last-season rating regressed 0.85 toward the league average, with
