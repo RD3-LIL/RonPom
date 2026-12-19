@@ -11,7 +11,7 @@
     {
       "rank": 2,
       "team": "Houston Cougars",
-      "net": 35.3
+      "net": 35.4
     },
     {
       "rank": 3,
@@ -21,12 +21,12 @@
     {
       "rank": 4,
       "team": "Vanderbilt Commodores",
-      "net": 33.3
+      "net": 32.9
     },
     {
       "rank": 5,
       "team": "Utah State Aggies",
-      "net": 31.8
+      "net": 31.7
     },
     {
       "rank": 6,
@@ -36,16 +36,16 @@
     {
       "rank": 7,
       "team": "Kansas Jayhawks",
-      "net": 30.5
+      "net": 30.4
     },
     {
       "rank": 8,
-      "team": "Miami Hurricanes",
+      "team": "UConn Huskies",
       "net": 29.9
     },
     {
       "rank": 9,
-      "team": "UConn Huskies",
+      "team": "Miami Hurricanes",
       "net": 29.9
     },
     {
@@ -63,7 +63,7 @@
     {
       "rank": 2,
       "team": "Houston Cougars",
-      "net": 27.7
+      "net": 27.8
     },
     {
       "rank": 3,
@@ -72,23 +72,23 @@
     },
     {
       "rank": 4,
-      "team": "Florida Gators",
-      "net": 24.3
+      "team": "Kansas Jayhawks",
+      "net": 24.1
     },
     {
       "rank": 5,
-      "team": "Kansas Jayhawks",
-      "net": 24.2
+      "team": "Florida Gators",
+      "net": 24.0
     },
     {
       "rank": 6,
       "team": "Duke Blue Devils",
-      "net": 23.9
+      "net": 24.0
     },
     {
       "rank": 7,
       "team": "Vanderbilt Commodores",
-      "net": 23.7
+      "net": 23.3
     },
     {
       "rank": 8,
@@ -97,13 +97,13 @@
     },
     {
       "rank": 9,
-      "team": "Iowa State Cyclones",
-      "net": 22.2
+      "team": "Michigan State Spartans",
+      "net": 22.0
     },
     {
       "rank": 10,
-      "team": "Michigan State Spartans",
-      "net": 22.0
+      "team": "Iowa State Cyclones",
+      "net": 21.8
     }
   ]
 }
