@@ -2117,7 +2117,7 @@ def _signal_games_html(rows):
             items.append((r, sigs))
     head = "<h3>Signal games</h3>"
     if not items:
-        return (head + "<p class=\"note\">No upcoming game is showing a locked signal in the latest betting grab.</p>")
+        return (head + "<p class=\"note\">No upcoming game is showing a locked signal in the latest betting grab. <span class=\"signal-agree\">Green signals agree with the model</span> when they appear: spread signals on the same side as the model edge, total signals on the same side as the model total lean.</p>")
     lis = ""
     for r, sigs in items:
         sig_html = "; ".join(
