@@ -86,9 +86,12 @@
 name: Market lines refresh
 
 on:
-  schedule:
-    - cron: "0 18 * * *"
-    - cron: "30 23 * * *"
+  # Scheduling: cron-job.org triggers this workflow at noon and 5:30 PM
+  # America/Chicago via the workflow_dispatch API (set up
+  # Dec 17, 2026, first-day verified Dec 18). The GitHub
+  # schedule block was removed so GitHub's flaky scheduler
+  # no longer duplicates or delays runs. Manual runs from
+  # the Actions tab still work through workflow_dispatch.
   workflow_dispatch:
 
 permissions:
