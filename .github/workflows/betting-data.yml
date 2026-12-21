@@ -69,18 +69,12 @@
 name: Betting data collection
 
 on:
-  schedule:
-    # Dec 9, 2026 push race fix: the morning grab was 12:30 UTC,
-    # the same time as Daily update, and it pushed first while
-    # Daily update was still building, so Daily update was
-    # rejected. Morning grab is now 12:00 UTC (6:00 AM CST),
-    # so it finishes before Daily update starts at 12:30 UTC
-    # and the daily build includes the fresh betting data.
-    - cron: "0 12 * * *"
-    - cron: "0 18 * * *"
-    - cron: "0 21 * * *"
-    - cron: "30 23 * * *"
-    - cron: "30 1 * * *"
+  # Scheduling: cron-job.org triggers this workflow at 6:00 AM, noon, 3:00 PM, 5:30 PM, and 7:30 PM
+  # America/Chicago via the workflow_dispatch API (set up
+  # Dec 17, 2026, first-day verified Dec 18). The GitHub
+  # schedule block was removed so GitHub's flaky scheduler
+  # no longer duplicates or delays runs. Manual runs from
+  # the Actions tab still work through workflow_dispatch.
   workflow_dispatch:
 
 permissions:
