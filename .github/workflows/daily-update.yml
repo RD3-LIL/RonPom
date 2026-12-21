@@ -73,20 +73,12 @@
 name: Daily update
 
 on:
-  # 12:30 UTC. That is 6:30 AM CST in winter and 7:30 AM CDT in
-  # summer (Chicago is UTC-6 in standard time, UTC-5 in daylight
-  # time); the cron itself does not shift, the local time does.
-  # STAGGERED ON PURPOSE (Dec 2, 2026 fix): the Muse cron fires
-  # at 6:00 AM Chicago (12:00 UTC winter, 11:00 UTC summer), so
-  # 12:30 UTC keeps the two runners 30 minutes apart in either
-  # season and they never fire at the same instant. Disable the
-  # Muse 6 AM cron BEFORE the first Actions run, never after it
-  # succeeds: the two runners must never both be live. Do NOT
-  # disable the Muse cron while this workflow is still not
-  # loaded: disabling now would stop daily updates.
-  schedule:
-    - cron: "30 12 * * *"
-    - cron: "0 14 * * *"
+  # Scheduling: cron-job.org triggers this workflow at 6:30 AM
+  # America/Chicago via the workflow_dispatch API (set up
+  # Dec 17, 2026, first-day verified Dec 18). The GitHub
+  # schedule block was removed so GitHub's flaky scheduler
+  # no longer duplicates or delays runs. Manual runs from
+  # the Actions tab still work through workflow_dispatch.
   workflow_dispatch:
 
 permissions:
