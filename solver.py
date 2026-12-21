@@ -299,6 +299,7 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
           margin_cap=None, margin_cap_per_poss=None,
           decay_half_life=None, as_of=None,
           defense_prior_weight_mult=1.0,
+          tempo_prior_mult=0.5,
           return_info=False):
     """Solve AdjO/AdjD/AdjT by damped Gauss-Seidel with a prior.
 
@@ -337,6 +338,21 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
         its prior more strongly than AdjO. Added Dec 2026
         for the defense-specific prior test (deep review,
         recommendation 2); no shipped code passes it.
+    tempo_prior_mult: multiplier on the prior weight in the
+        tempo update only. Each game contributes one tempo
+        observation per team. The default 0.5 is deliberate,
+        not a leftover: until Dec 21, 2026 the home/away loop
+        appended each game twice per team, which halved the
+        effective tempo prior (about 3.3 games instead of
+        6.6). The Dec 21, 2026 walk-forward backtest over
+        10,895 games found counting each game once at full
+        prior weight (tempo_prior_mult=1.0) left margin MAE
+        unchanged but made total MAE worse by 0.058 points,
+        so the weaker tempo prior is kept on purpose and the
+        double count is gone. One observation at half prior
+        weight is mathematically identical to the old double
+        count, so no rating, margin, or total changes. See
+        comparisons/adjt_fix_2026-12-21.md.
     home_court: points per 100 possessions, default 0.0 (off).
     damping: relaxation factor, 0 < damping <= 1. 0.5 is the
         default; 1.0 is plain Gauss-Seidel and can oscillate
@@ -424,8 +440,10 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
                 (opp_name, eff, poss * w_game, s_eff))
             def_obs.setdefault(opp_name, []).append(
                 (name, eff, poss * w_game, s_eff))
+            # One tempo observation per team per game: this
+            # side's entry here, the opponent's entry when the
+            # loop reaches the other side.
             tempo_obs.setdefault(name, []).append((opp_name, poss, w_game))
-            tempo_obs.setdefault(opp_name, []).append((name, poss, w_game))
 
     if not teams:
         info = {"iterations": 0, "converged": False, "max_change": 0.0,
@@ -496,8 +514,12 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
             new = (1 - damping) * adj_d[name] + damping * target
             max_change = max(max_change, abs(new - adj_d[name]))
             adj_d[name] = new
-            # Tempo: one observation per game, prior in games.
-            w_games = w / league_t if league_t else 0.0
+            # Tempo: one observation per game, prior in games,
+            # scaled by tempo_prior_mult (default 0.5, see the
+            # parameter note: the weaker tempo prior tested
+            # better for totals on Dec 21, 2026).
+            w_games = (w / league_t * tempo_prior_mult
+                       if league_t else 0.0)
             num = w_games * prior_t[name]
             den = w_games
             for opp, p, gw in tempo_obs.get(name, []):
@@ -533,6 +555,7 @@ def solve(games, prior=None, prior_weight=DEFAULT_PRIOR_WEIGHT,
             "max_change": max_change, "prior_weight": prior_weight,
             "decay_half_life": decay_half_life, "as_of": as_of,
             "defense_prior_weight_mult": defense_prior_weight_mult,
+            "tempo_prior_mult": tempo_prior_mult,
             "home_court": home_court, "damping": damping,
             "league_o": league_o, "league_t": league_t,
             "n_games": len(games) - skipped_zero_poss - skipped_non_d1

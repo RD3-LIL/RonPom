@@ -468,6 +468,46 @@ def test_home_court_is_per_side():
         assert abs(base[t]["net"] - with_hc[t]["net"]) < 1e-6
 
 
+def test_tempo_prior_mult_default_is_half():
+    # Dec 21, 2026: one tempo observation per game at half
+    # prior weight is the shipped default, identical to the
+    # old double count and better for totals in backtest than
+    # full prior weight. Guard the default and the direction:
+    # a fast team (90 poss/game vs league about 79) must sit
+    # closer to its raw tempo at mult 0.5 than at mult 1.0,
+    # with AdjO/AdjD untouched either way.
+    fast = {"fga": 80, "orb": 10, "tov": 12, "fta": 20}
+    slow = {"fga": 50, "orb": 8, "tov": 10, "fta": 16}
+    # Fast plays only fast games, Slow only slow games, Mid
+    # plays both, so game possessions differ by team.
+    games = []
+    for _ in range(6):
+        games.append({"home": "Fast", "away": "Mid",
+                      "home_score": 90, "away_score": 80,
+                      "home_stats": dict(fast),
+                      "away_stats": dict(fast)})
+        games.append({"home": "Mid", "away": "Fast",
+                      "home_score": 80, "away_score": 90,
+                      "home_stats": dict(fast),
+                      "away_stats": dict(fast)})
+        games.append({"home": "Slow", "away": "Mid",
+                      "home_score": 60, "away_score": 65,
+                      "home_stats": dict(slow),
+                      "away_stats": dict(slow)})
+        games.append({"home": "Mid", "away": "Slow",
+                      "home_score": 65, "away_score": 60,
+                      "home_stats": dict(slow),
+                      "away_stats": dict(slow)})
+    half, _, _, info = solve(games, return_info=True)
+    full, _, _ = solve(games, tempo_prior_mult=1.0)
+    assert info["tempo_prior_mult"] == 0.5
+    assert half["Fast"]["adj_t"] > full["Fast"]["adj_t"]
+    assert half["Slow"]["adj_t"] < full["Slow"]["adj_t"]
+    for t in half:
+        assert abs(half[t]["adj_o"] - full[t]["adj_o"]) < 1e-4
+        assert abs(half[t]["adj_d"] - full[t]["adj_d"]) < 1e-4
+
+
 if __name__ == "__main__":
     failed = 0
     for name, fn in sorted(list(globals().items())):
