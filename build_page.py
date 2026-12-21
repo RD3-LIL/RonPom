@@ -6452,8 +6452,12 @@ def _how_to_read_html(gp_min, gp_med, gp_max):
     simple clock pro-rate with no pace blending and no fouling
     or garbage-time adjustment, so late close games and blowouts
     will move it. Points only, not a proven live betting edge.
+    The date strip at the top of Live picks any date this
+    season to see that day's games and the model record for the
+    day, graded against the last line saved before tipoff.
     Tapping Matchup details on a Live card loads the pregame
-    panel from the current Predictions page into the card.
+    panel from the current Predictions page into the card, so
+    it shows only for today and the next two days.
     <strong>Signal games</strong> on Predictions lists upcoming
     games showing a locked betting signal in the latest grab;
     a signal highlighted green agrees with the model (spread

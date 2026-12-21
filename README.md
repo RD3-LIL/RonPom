@@ -56,9 +56,13 @@ times a day Chicago time: 6:00 AM, noon, 3:00, 5:30, and
 under `data/betting-history/` and never overwritten, so the
 full history at every time of day is kept for later
 backtests. Predictions refreshes on every grab. The Live page
-(`live.html`, Dec 18, 2026) is a scoreboard for today's games:
-the browser fetches ESPN's public scoreboard every 30 seconds
-while the tab is visible and overlays our model spread and
+(`live.html`, Dec 18, 2026) is a scoreboard with an ESPN-style
+date strip (Dec 21, 2026): pick a date, or jump with the
+calendar, to see that day's games and how the model did, with
+the date in the URL as `?date=YYYY-MM-DD` so a day can be
+shared. Today fetches ESPN's public scoreboard every 30 seconds
+while the tab is visible; a past or future date fetches once.
+It overlays our model spread and
 total from the predictions CSV this site serves, next to the
 current DraftKings line from ESPN (falling back to the saved
 line, labeled as such, if ESPN drops it after tip). During a
@@ -77,18 +81,21 @@ lines on the card are labeled and each colored by their own
 pace, the Total line naming our Over or Under lean, so both
 picks can be read at a glance. Final cards show the same two
 labeled lines colored by result, graded against the saved
-pregame line and total exactly like the today record boxes,
-with a neutral border. Two boxes at the top tally today's spread and
-over/under record on finals so far, graded against the saved
-pregame line and total in the latest snapshot, which can differ
-from the official morning-line scoring on Predictions. Under
-each actual record, a Projected line adds the in-progress games
-graded at their current pace by the same rules that color the
-cards, so it estimates where today's record stands if the live
-games finish on pace. Upcoming games do not count. Tapping
+pregame line and total exactly like the record boxes, with a
+neutral border. Two boxes at the top tally the selected date's
+spread and over/under record on finals, labeled with that date,
+graded against the last line and total saved before tipoff (our
+pick is the side the model favors against that line), which can
+differ from the official morning-line scoring on Predictions.
+When the selected date has live games, a Projected line under
+each actual record adds the in-progress games graded at their
+current pace by the same rules that color the cards, so it
+estimates where the record stands if the live games finish on
+pace. Upcoming games do not count. Tapping
 Matchup details on a D1 card lazily loads that game's pregame
-panel from the current
-Predictions page and expands it in the card, with a Hide matchup
+panel from the current Predictions page and expands it in the
+card, so the button shows only for today and the next two days,
+the slate that page holds. There is a Hide matchup
 details button at the bottom of the panel too, so collapsing it
 does not mean scrolling back to the top of the card. Cover status during
 a game is plain arithmetic against the line. Non-D1 games show

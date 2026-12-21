@@ -102,6 +102,22 @@ def test_cover_text():
     # means our pick gets 4.5, down 2 is still covering by 2.5.
     assert lp.cover_text(-1.0, -4.5, 40, 38) == \
         "Our pick is covering by 2.5 right now"
+    # Pick is the edge side, not the model favorite (fixed
+    # Dec 21, 2026 while adding the date strip: grading the
+    # favorite showed Dec 19 as 43-40, the edge side 31-52,
+    # next to the official 29-50 morning-line record). Model
+    # home by 2.0 vs saved home by 4.5 picks away getting 4.5,
+    # so home winning by 3 still covers our pick by 1.5.
+    assert lp.cover_text(2.0, -4.5, 75, 72, final=True) == \
+        "Our pick covered by 1.5"
+    assert lp.projected_cover_cushion(3.0, 2.0, -4.5) == 1.5
+    assert lp.final_spread_text(2.0, -4.5, 75, 72) == \
+        "Spread: covered by 1.5"
+    assert lp.grade_final(2.0, -4.5, 153.8, 148.5, 75, 72)[0] \
+        == "W"
+    # Model exactly on the line: no pick, nothing to judge.
+    assert lp.cover_text(4.5, -4.5, 80, 72) == ""
+    assert lp.projected_cover_cushion(7.5, 4.5, -4.5) is None
     assert lp.cover_text(5.0, None, 40, 32) == ""
 
 
@@ -187,10 +203,12 @@ def test_pace_class():
     # Exact projected push is neutral, neither color.
     assert lp.projected_cover_cushion(4.5, 5.0, -4.5) == 0
     assert lp.pace_class(0) == ""
-    # No saved line, no pick, or no projection (missing clock
-    # upstream) is neutral, never green just for being live.
+    # No saved line or no projection (missing clock upstream)
+    # is neutral, never green just for being live. A pick'em
+    # model against a home by 4.5 line picks away, so a
+    # projected home win by 7.5 is 3.0 short for our pick.
     assert lp.projected_cover_cushion(7.5, 5.0, None) is None
-    assert lp.projected_cover_cushion(7.5, 0, -4.5) is None
+    assert lp.projected_cover_cushion(7.5, 0, -4.5) == -3.0
     assert lp.projected_cover_cushion(None, 5.0, -4.5) is None
     assert lp.pace_class(None) == ""
     p = lp.live_projection(5.0, 153.8, 40, 35, 1, "")
@@ -328,12 +346,16 @@ def test_grade_final_and_tally():
         ("W", "L")
     # Model total exactly on the market total: no lean, the
     # over/under is not graded. No saved line: spread not
-    # graded. Pick'em model: no pick, not graded.
+    # graded. Pick'em model vs home by 4.5 picks away, and
+    # home winning by 8 beats that pick. Model exactly on the
+    # line: no pick, not graded.
     assert lp.grade_final(5.0, -4.5, 148.5, 148.5, 80, 72) == \
         ("W", None)
     assert lp.grade_final(5.0, None, 153.8, None, 80, 72) == \
         (None, None)
     assert lp.grade_final(0, -4.5, 153.8, 148.5, 80, 72)[0] \
+        == "L"
+    assert lp.grade_final(4.5, -4.5, 153.8, 148.5, 80, 72)[0] \
         is None
     # Tally counts only today's finals.
     entries = [
@@ -386,11 +408,16 @@ def test_projected_record():
     assert lp.grade_live(None, -4.5, 153.8, 148.5, 40, 35, 1,
                          "0:00", "STATUS_HALFTIME") == (None, None)
     # One side can count without the other: no lean leaves the
-    # over/under out, a pick'em model leaves the spread out.
+    # over/under out, model exactly on the line leaves the
+    # spread out. A pick'em model picks away getting 4.5, and
+    # halftime home up 5 projects home by 5, so that pick is
+    # projected short.
     assert lp.grade_live(5.0, -4.5, 148.5, 148.5, 40, 35, 1,
                          "0:00", "STATUS_HALFTIME") == ("W", None)
-    assert lp.grade_live(0, -4.5, 153.8, 148.5, 40, 35, 1,
+    assert lp.grade_live(4.5, -4.5, 153.8, 148.5, 40, 35, 1,
                          "0:00", "STATUS_HALFTIME") == (None, "W")
+    assert lp.grade_live(0, -4.5, 153.8, 148.5, 40, 35, 1,
+                         "0:00", "STATUS_HALFTIME") == ("L", "W")
     # Ron's screenshot moment: actual 0-2 in both boxes, Nevada
     # projected to win both, the other live game projected
     # short on the spread, so spread projected reads 1-3.
@@ -517,16 +544,150 @@ def test_section_html_markers():
     assert "vs saved pregame line" in doc
     assert "dailyRecord" in doc
     # Projected record line under the actual record (Ron,
-    # Dec 18): placeholder, live grading, and the legend.
-    assert "Projected: 0-0 · no live games counted" in doc
+    # Dec 18): live grading and the legend. Since the date
+    # strip (Dec 21) it shows only when the selected date has
+    # live games, so the static placeholder has no Projected
+    # line and the subtext drops the word both.
+    assert "Projected: 0-0" not in doc
+    assert "showProjected" in doc
     assert "live counted" in doc
     assert "live-record-projected" in doc
     assert "scoreLive" in doc
     assert "projectedRecordText" in doc
-    assert "both vs saved pregame line" in doc
-    assert "adds the live games at their current pace" in doc
+    assert "both vs saved" in doc
+    assert "vs saved pregame line" in doc
+    assert "adds those games at their" in doc
+    # Date strip (Ron, Dec 21): ESPN-style strip plus calendar
+    # jump, selected date in the URL, past and future dates
+    # fetch once while today polls, record boxes relabel.
+    assert "live-datestrip" in doc
+    assert "data-live-date" in doc
+    assert "live-date-input" in doc
+    assert "Jump to date" in doc
+    assert "URLSearchParams" in doc
+    assert "replaceState" in doc
+    assert "selectDate" in doc
+    assert "recordLabel" in doc
+    assert "matchupAllowed" in doc
+    assert "2026-11-02" in doc
+    assert "Pick a date in the strip" in doc
+    assert "last line and" in doc
+    assert "\u2014" not in doc
     assert "grade" not in doc.lower()
     assert "confidence" not in doc.lower()
+
+
+def test_pregame_snapshot_selection():
+    # Dec 21, 2026, Ron: a past date grades against the last
+    # snapshot saved at or before tipoff, never a post-tip grab
+    # whose market line moved. Tipoff 21:30Z in row().
+    games = lp.payload_from_rows([
+        row(margin="4.0", market_spread="-3.5",
+            snapshot="2026-12-18T12:00:00+00:00"),
+        row(margin="5.0", market_spread="-4.5",
+            snapshot="2026-12-18T21:00:00+00:00"),
+        row(margin="9.0", market_spread="-8.5",
+            market_total="160.5",
+            snapshot="2026-12-19T01:00:00+00:00"),
+    ])
+    assert len(games) == 1
+    assert games[0]["margin"] == 5.0
+    assert games[0]["market_spread"] == -4.5
+    # Snapshot exactly at tipoff counts as pregame.
+    games = lp.payload_from_rows([
+        row(market_spread="-4.5",
+            snapshot="2026-12-18T21:00:00+00:00"),
+        row(market_spread="-5.5",
+            snapshot="2026-12-18T21:30:00+00:00"),
+    ])
+    assert games[0]["market_spread"] == -5.5
+    # Only a post-tip snapshot: keep the model numbers, blank
+    # the market line and total so nothing grades against a
+    # moved line.
+    games = lp.payload_from_rows([
+        row(market_spread="-8.5", market_total="160.5",
+            snapshot="2026-12-19T01:00:00+00:00"),
+    ])
+    assert games[0]["margin"] == 5.0
+    assert games[0]["market_spread"] is None
+    assert games[0]["market_total"] is None
+    # Early-season file with no snapshot_at, no tipoff, and no
+    # total columns: spread verdict only, total stays None.
+    early = {"date": "20261102", "home": "App State Mountaineers",
+             "away": "Merrimack Warriors",
+             "home_short": "App State", "away_short": "Merrimack",
+             "margin": "-0.2", "market_spread": "1.5"}
+    games = lp.payload_from_rows([early])
+    assert games[0]["total"] is None
+    assert games[0]["home_pts"] is None
+    assert lp.grade_final(-0.2, 1.5, games[0]["total"],
+                          games[0]["market_total"], 72, 70) == \
+        ("W", None)
+
+
+def test_merge_across_prediction_files():
+    # Game date D merges the D-2, D-1, and D files, oldest
+    # first. A pre-tip snapshot in the D file beats older
+    # snapshots and a post-tip snapshot in the same file.
+    def game(margin, line, snapshot):
+        return lp.payload_from_rows([row(
+            margin=str(margin), market_spread=str(line),
+            snapshot=snapshot)])[0]
+    merged = lp.merge_payload_lists([
+        [game(3.0, -2.5, "2026-12-16T12:00:00+00:00")],
+        [game(4.0, -3.5, "2026-12-17T12:00:00+00:00")],
+        [game(5.0, -4.5, "2026-12-18T12:00:00+00:00"),
+         game(9.0, -8.5, "2026-12-19T01:00:00+00:00")],
+    ])
+    # Note: payload_from_rows already collapsed the D list to
+    # its pre-tip row; merging raw lists behaves the same.
+    assert len(merged) == 1
+    assert merged[0]["margin"] == 5.0
+    assert merged[0]["market_spread"] == -4.5
+    # No snapshot_at anywhere (early season): the file closest
+    # to the game date wins, so the later list wins.
+    def bare(margin, line):
+        g = game(margin, line, "2026-12-18T12:00:00+00:00")
+        g["snapshot_at"] = ""
+        g["tipoff"] = ""
+        return g
+    merged = lp.merge_payload_lists([
+        [bare(3.0, -2.5)], [bare(4.0, -3.5)], [bare(5.0, -4.5)]])
+    assert merged[0]["margin"] == 5.0
+    # A no-snapshot row beats a post-tip-only snapshot row.
+    merged = lp.merge_payload_lists([
+        [bare(4.0, -3.5)],
+        [game(9.0, -8.5, "2026-12-19T01:00:00+00:00")],
+    ])
+    assert merged[0]["margin"] == 4.0
+    assert merged[0]["market_spread"] == -3.5
+
+
+def test_date_strip_helpers():
+    # Dec 21, 2026, Ron: date strip labels and file coverage.
+    assert lp.live_date_label("2026-12-20") == "Sun Dec 20"
+    assert lp.live_date_label("2026-12-19") == "Sat Dec 19"
+    assert lp.live_date_label("2026-11-02") == "Mon Nov 2"
+    assert lp.record_box_label("Spread", "2026-12-21",
+                               "2026-12-21") == "Spread today"
+    assert lp.record_box_label("Spread", "2026-12-20",
+                               "2026-12-21") == \
+        "Spread \u00b7 Sun Dec 20"
+    assert lp.record_box_label("Over/under", "2026-12-20",
+                               "2026-12-21") == \
+        "Over/under \u00b7 Sun Dec 20"
+    assert lp.prediction_file_dates("2026-12-20") == [
+        "2026-12-18", "2026-12-19", "2026-12-20"]
+    assert lp.prediction_file_dates("2027-01-01") == [
+        "2026-12-30", "2026-12-31", "2027-01-01"]
+    # Matchup details only for the current Predictions slate:
+    # today through today plus two, never a past date.
+    assert lp.matchup_details_allowed("2026-12-21", "2026-12-21")
+    assert lp.matchup_details_allowed("2026-12-23", "2026-12-21")
+    assert not lp.matchup_details_allowed("2026-12-20",
+                                          "2026-12-21")
+    assert not lp.matchup_details_allowed("2026-12-24",
+                                          "2026-12-21")
 
 
 if __name__ == "__main__":
@@ -545,5 +706,8 @@ if __name__ == "__main__":
     test_grade_final_and_tally()
     test_projected_record()
     test_find_matchup_row()
+    test_pregame_snapshot_selection()
+    test_merge_across_prediction_files()
+    test_date_strip_helpers()
     test_section_html_markers()
     print("test_live_page: all tests passed")

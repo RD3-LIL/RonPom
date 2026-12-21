@@ -1480,6 +1480,19 @@ class Validator:
             if marker not in live:
                 self.fail(f"live: record box marker {marker!r} "
                           "missing")
+        # Dec 21, 2026, Ron: ESPN-style date strip with a
+        # calendar jump, the selected date in the URL, record
+        # boxes relabeling to the selected date, and matchup
+        # details gated to the current Predictions slate, so a
+        # rebuild cannot silently drop the date picker.
+        for marker in ("live-datestrip", "data-live-date",
+                       "live-date-input", "Jump to date",
+                       "URLSearchParams", "replaceState",
+                       "selectDate", "recordLabel",
+                       "matchupAllowed", "showProjected"):
+            if marker not in live:
+                self.fail(f"live: date strip marker {marker!r} "
+                          "missing")
         if re.search(r"\bgrade\b|\bconfidence\b", live, re.I):
             self.fail("live: grade/confidence language present")
         m = re.search(r"var LIVE_EMBEDDED = (\{.*?\});</script>",

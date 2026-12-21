@@ -9,12 +9,30 @@ so scores stay current with no backend and no extra Actions runs.
 Model numbers come from the predictions CSVs served by the site
 itself. The intraday workflows only commit predictions.html, so
 live.html cannot rely on being regenerated when lines move; instead
-the browser fetches data/predictions_YYYY_MM_DD.csv for yesterday,
-today, and tomorrow (Chicago dates, the file is named for the day
-predict.py generated it and holds the next three days of games),
-keeps the latest snapshot per game, and overlays it on the ESPN
-slate by team name. A build-time snapshot of the same payload is
-embedded as a fallback if those fetches fail.
+the browser fetches data/predictions_YYYY_MM_DD.csv for the two
+days before the selected date and the selected date itself (the
+file is named for the day predict.py generated it and holds that
+day plus the next two days of games, so those three files cover
+every snapshot saved for the selected date, and missing files are
+fine). It keeps the last snapshot saved at or before tipoff per
+game, so a post-tip grab never moves the saved pregame line a
+final is graded against, and overlays it on the ESPN slate by team
+name. A build-time snapshot of the same payload is embedded as a
+fallback if those fetches fail.
+
+Date strip (Dec 21, 2026, Ron): an ESPN-style strip at the top
+picks the date, with a calendar jump for going far back. The
+selected date lives in the URL as ?date=YYYY-MM-DD so a day can be
+shared and survives reload. Today polls ESPN every 30 seconds
+while the tab is visible, exactly as before; a past or future date
+fetches once and does not poll. The record boxes relabel to the
+selected date and grade that day's finals against the saved
+pregame line and total, pushes apart and out of the percent, the
+same as the today boxes always did. The Projected line shows only
+when the selected date has live games. Matchup details stays on
+today and the next two days, the slate the current Predictions
+page holds; on a past date the button is hidden rather than
+fetching a panel for the wrong day.
 
 This module is separate from build_page.py on purpose: importing
 build_page reads the whole games history and takes half a minute,
@@ -55,12 +73,16 @@ import html
 import json
 import re
 import unicodedata
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 ESPN_SCOREBOARD = (
     "https://site.api.espn.com/apis/site/v2/sports/basketball/"
     "mens-college-basketball/scoreboard")
 REFRESH_MS = 30000
+# First predictions file of the 2026-27 season; the date strip
+# starts here and runs to about two weeks ahead of today.
+SEASON_START = "2026-11-02"
 
 
 def norm_name(name):
@@ -95,16 +117,127 @@ def latest_snapshot_rows(rows):
                                      key=lambda t: t[1])]
 
 
+def _parse_time(value):
+    """ISO timestamp -> aware datetime, or None."""
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(
+            str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _snapshot_rank(game, order):
+    """Rank one saved row for a game; higher wins.
+
+    A snapshot saved at or before tipoff beats everything, and
+    the latest such snapshot wins: that is the saved pregame
+    line a final is graded against, never a post-tip grab whose
+    market line may have moved. A row with no snapshot_at (the
+    early-season files) beats a post-tip-only row, and among
+    no-snapshot rows the later list wins, because the lists are
+    passed oldest file first and the file closest to the game
+    date carries the freshest pregame numbers. A post-tip-only
+    row ranks last, earliest first; the caller blanks its market
+    line and total rather than grading against a moved line.
+    A snapshot with no tipoff to compare against counts as
+    pregame, since there is nothing to prove it late.
+    """
+    snap = _parse_time(game.get("snapshot_at"))
+    if snap is None:
+        return (1, 0.0, order)
+    tip = _parse_time(game.get("tipoff"))
+    stamp = snap.timestamp()
+    if tip is None or snap <= tip:
+        return (2, stamp, order)
+    return (0, -stamp, order)
+
+
+def merge_payload_lists(lists):
+    """Merge overlay payloads, one row per game.
+
+    lists are payload game dicts oldest predictions file first
+    (for a game date D: the D-2, D-1, and D files, with the
+    embedded fallback first of all). Selection per game follows
+    _snapshot_rank. Games keep first-appearance order.
+    """
+    best = {}
+    order = 0
+    for games in lists:
+        for g in games:
+            key = (g.get("date", ""), norm_name(g.get("home")),
+                   norm_name(g.get("away")))
+            rank = _snapshot_rank(g, order)
+            order += 1
+            if key not in best or rank > best[key][0]:
+                best[key] = (rank, g)
+    out = []
+    for rank, g in best.values():
+        if rank[0] == 0:
+            g = dict(g, market_spread=None, market_total=None)
+        out.append(g)
+    return out
+
+
+def prediction_file_dates(iso):
+    """Predictions file dates covering a game date, oldest first.
+
+    A file named for day X holds games on X, X+1, and X+2, so
+    the files that can hold snapshots for game date D are D-2,
+    D-1, and D. Any of them may be missing; that is fine.
+    """
+    day = date.fromisoformat(iso)
+    return [(day + timedelta(days=off)).isoformat()
+            for off in (-2, -1, 0)]
+
+
+_WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul",
+           "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def live_date_label(iso):
+    """ISO date -> "Sun Dec 20", the strip and box label."""
+    day = date.fromisoformat(iso)
+    return (f"{_WEEKDAYS[day.weekday()]} "
+            f"{_MONTHS[day.month - 1]} {day.day}")
+
+
+def record_box_label(kind, iso, today_iso):
+    """Record box label for a date: today keeps its old label."""
+    if iso == today_iso:
+        return f"{kind} today"
+    return f"{kind} · {live_date_label(iso)}"
+
+
+def matchup_details_allowed(iso, today_iso):
+    """Matchup panel exists only for the current slate.
+
+    predictions.html holds today plus the next two days, so the
+    button shows for those dates and is hidden for past dates
+    (and far future dates) rather than fetching a wrong panel.
+    """
+    day = date.fromisoformat(iso)
+    today = date.fromisoformat(today_iso)
+    return today <= day <= today + timedelta(days=2)
+
+
 def payload_from_rows(rows):
     """Predictions CSV rows -> the compact overlay payload.
 
     Only the fields the Live page shows. margin is the model
     margin for the home team (positive means home favored);
     market_spread is the saved home-team line (negative means
-    home favored), matching predict.py's convention.
+    home favored), matching predict.py's convention. One row per
+    game, chosen by merge_payload_lists: the last snapshot at or
+    before tipoff, so the embedded fallback grades finals
+    against the saved pregame line too. Early-season rows may
+    lack total and home_pts columns; those come out None and the
+    card shows the spread verdict only.
     """
     games = []
-    for r in latest_snapshot_rows(rows):
+    for r in rows:
         games.append({
             "date": r.get("date", ""),
             "tipoff": r.get("tipoff", ""),
@@ -122,7 +255,7 @@ def payload_from_rows(rows):
             "market_total": _float(r.get("market_total")),
             "snapshot_at": r.get("snapshot_at", ""),
         })
-    return games
+    return merge_payload_lists([games])
 
 
 def payload_from_csv(path):
@@ -189,15 +322,22 @@ def cover_text(margin, home_line, home_score, away_score,
     """Live cover status for our pick, plain arithmetic only.
 
     margin is the model margin for the home team, home_line the
-    market home-team line. Returns "" when there is no line to
-    judge against. No grade, no confidence call: just where the
-    current score sits against the line right now.
+    market home-team line. Our pick is the edge side, the side
+    the model favors against the line (margin + home_line > 0
+    picks home), the same pick Predictions and the official
+    spread record score. Returns "" when there is no line or
+    the model sits exactly on the line, so there is no pick.
+    No grade, no confidence call: just where the current score
+    sits against the line right now.
     """
     if margin is None or home_line is None:
         return ""
+    edge = margin + home_line
+    if edge == 0:
+        return ""
     current = home_score - away_score
     home_cover_by = current + home_line
-    pick_by = home_cover_by if margin >= 0 else -home_cover_by
+    pick_by = home_cover_by if edge > 0 else -home_cover_by
     if abs(pick_by) < 0.05:
         return ("Our pick finished exactly on the line" if final
                 else "Our pick is exactly on the line right now")
@@ -306,15 +446,23 @@ def projected_cover_cushion(projected_margin, model_margin,
                             saved_home_line):
     """Projected cover cushion for our pick, in points.
 
-    Positive means the live projection finishes covering the
-    saved pregame line, negative means projected short. None
-    when there is no projection, no pick, or no saved line.
+    Our pick is the edge side (model margin + saved home line
+    > 0 picks home), matching Predictions and the official
+    spread record, not simply the model favorite: model home
+    by 2.0 against a saved home by 4.5 line picks the away
+    team getting 4.5. Positive means the projection finishes
+    covering the saved pregame line, negative means projected
+    short. None when there is no projection, no saved line, or
+    the model sits exactly on the line so there is no pick.
     """
     if (projected_margin is None or model_margin is None
-            or saved_home_line is None or model_margin == 0):
+            or saved_home_line is None):
+        return None
+    edge = model_margin + saved_home_line
+    if edge == 0:
         return None
     home_by = projected_margin + saved_home_line
-    return home_by if model_margin > 0 else -home_by
+    return home_by if edge > 0 else -home_by
 
 
 def pace_class(cushion):
@@ -438,7 +586,7 @@ def grade_final(model_margin, saved_home_line, model_total,
 
     All inputs are in ESPN home orientation (the caller flips
     swapped neutral-site listings). Spread: our pick is the
-    model side against the saved pregame line. Over/under: the
+    edge side against the saved pregame line. Over/under: the
     model total lean against the saved pregame market total,
     no lean when they are exactly equal. Returns (spread, ou),
     each "W", "L", "P", or None when not graded. This grades
@@ -605,6 +753,30 @@ def find_matchup_row(rows, away, home, tip_text=""):
 
 
 LIVE_CSS = """
+.live-datebar { display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: stretch; margin: 14px 0 4px; }
+.live-datestrip { display: flex; flex: 1 1 260px; gap: 2px;
+  overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  border-bottom: 1px solid #232b36; padding-bottom: 2px; }
+.live-datestrip::-webkit-scrollbar { display: none; }
+.live-date-btn { background: none; border: none;
+  color: #9aa7b4; cursor: pointer; flex: 0 0 auto;
+  min-width: 62px; padding: 6px 8px 8px; text-align: center;
+  font: inherit; scroll-snap-align: center;
+  box-shadow: inset 0 -3px 0 transparent; }
+.live-date-btn .dow { display: block; font-size: 12px;
+  font-weight: 700; text-transform: uppercase;
+  letter-spacing: .04em; }
+.live-date-btn .md { display: block; font-size: 15px;
+  font-weight: 700; white-space: nowrap; }
+.live-date-btn.active { color: #7ee787;
+  box-shadow: inset 0 -3px 0 #7ee787; }
+.live-datejump { display: flex; align-items: center; gap: 8px;
+  color: #9aa7b4; font-size: 14px; font-weight: 600; }
+.live-datejump input { background: #11161d; color: #e8ecf1;
+  border: 1px solid #232b36; border-radius: 999px;
+  padding: 7px 12px; font-size: 14px; color-scheme: dark; }
 .live-controls { display: flex; flex-wrap: wrap; gap: 8px;
   align-items: center; margin: 14px 0; }
 .live-controls button { background: #11161d; color: #e8ecf1;
@@ -693,12 +865,15 @@ LIVE_JS = r"""
   var REFRESH_MS = 30000;
   var embedded = (typeof LIVE_EMBEDDED !== "undefined")
     ? LIVE_EMBEDDED : {games: []};
+  var SEASON_START = "2026-11-02";
   var state = {filter: "all", search: "", events: [],
                games: embedded.games || [], updated: null,
                error: "", cycles: 0, expanded: {},
                detailCache: {}, detailStatus: {},
                cardGames: {}, predictionsDoc: null,
-               predictionsPromise: null};
+               predictionsPromise: null,
+               selected: null, seq: 0, loading: true,
+               stripToday: "", gamesByDate: {}};
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -717,7 +892,68 @@ LIVE_JS = r"""
     var m = {};
     parts.forEach(function (p) { m[p.type] = p.value; });
     return {ymd: m.year + m.month + m.day,
-            file: m.year + "_" + m.month + "_" + m.day};
+            file: m.year + "_" + m.month + "_" + m.day,
+            iso: m.year + "-" + m.month + "-" + m.day};
+  }
+  function todayISO() { return chicagoDate(0).iso; }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function parseISODate(iso) {
+    // Strict YYYY-MM-DD and a real calendar date, else null.
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) return null;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (d.getUTCFullYear() !== +m[1] ||
+        d.getUTCMonth() !== +m[2] - 1 ||
+        d.getUTCDate() !== +m[3]) return null;
+    return iso;
+  }
+  function addDaysISO(iso, days) {
+    var parts = iso.split("-");
+    var d = new Date(Date.UTC(+parts[0], +parts[1] - 1,
+                              +parts[2] + days));
+    return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) +
+      "-" + pad2(d.getUTCDate());
+  }
+  function ymdOf(iso) { return iso.replace(/-/g, ""); }
+  function fileOf(iso) { return iso.replace(/-/g, "_"); }
+  var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri",
+                  "Sat"];
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul",
+                "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function dateParts(iso) {
+    var parts = iso.split("-");
+    var d = new Date(Date.UTC(+parts[0], +parts[1] - 1,
+                              +parts[2]));
+    return {dow: WEEKDAYS[d.getUTCDay()],
+            md: MONTHS[d.getUTCMonth()] + " " + d.getUTCDate()};
+  }
+  function dateLabel(iso) {
+    var p = dateParts(iso);
+    return p.dow + " " + p.md;
+  }
+  function recordLabel(kind, iso) {
+    return iso === todayISO() ? kind + " today"
+      : kind + " \u00b7 " + dateLabel(iso);
+  }
+  function matchupAllowed(iso) {
+    // predictions.html holds today plus the next two days.
+    var today = todayISO();
+    return iso >= today && iso <= addDaysISO(today, 2);
+  }
+  function initialDate() {
+    try {
+      var q = new URLSearchParams(window.location.search)
+        .get("date");
+      if (parseISODate(q)) return q;
+    } catch (e) { /* no URL access: default today */ }
+    return todayISO();
+  }
+  function setUrlDate(iso) {
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.set("date", iso);
+      window.history.replaceState(null, "", url);
+    } catch (e) { /* file preview: selection still works */ }
   }
   function fmtTimeCT(iso) {
     var d = new Date(iso);
@@ -769,24 +1005,61 @@ LIVE_JS = r"""
       market_total: num(r.market_total),
       snapshot_at: r.snapshot_at || ""};
   }
+  function snapshotRank(g, order) {
+    // Mirror of live_page._snapshot_rank: the last snapshot at
+    // or before tipoff wins, so a post-tip grab never moves the
+    // saved pregame line a final is scored against. No
+    // snapshot_at (early-season files) beats post-tip-only, and
+    // among those the later file wins because lists arrive
+    // oldest file first. Post-tip-only ranks last, earliest
+    // first, and mergeGames blanks its market line and total.
+    var snap = g.snapshot_at ? Date.parse(g.snapshot_at) : NaN;
+    if (isNaN(snap)) return [1, 0, order];
+    var tip = g.tipoff ? Date.parse(g.tipoff) : NaN;
+    if (isNaN(tip) || snap <= tip) return [2, snap, order];
+    return [0, -snap, order];
+  }
   function mergeGames(lists) {
-    var best = {};
+    var best = {}, order = 0;
     lists.forEach(function (games) {
       games.forEach(function (g) {
-        var key = g.date + "|" + norm(g.home) + "|" + norm(g.away);
-        if (!best[key] ||
-            (g.snapshot_at || "") >= (best[key].snapshot_at || "")) {
-          best[key] = g;
+        var key = g.date + "|" + norm(g.home) + "|" +
+          norm(g.away);
+        var rank = snapshotRank(g, order++);
+        if (!best[key] || rank[0] > best[key].rank[0] ||
+            (rank[0] === best[key].rank[0] &&
+             (rank[1] > best[key].rank[1] ||
+              (rank[1] === best[key].rank[1] &&
+               rank[2] > best[key].rank[2])))) {
+          best[key] = {rank: rank, game: g};
         }
       });
     });
-    return Object.keys(best).map(function (k) { return best[k]; });
+    return Object.keys(best).map(function (k) {
+      var entry = best[k];
+      if (entry.rank[0] !== 0) return entry.game;
+      var copy = {};
+      Object.keys(entry.game).forEach(function (key) {
+        copy[key] = entry.game[key];
+      });
+      copy.market_spread = null;
+      copy.market_total = null;
+      return copy;
+    });
   }
-  function fetchPredictions() {
+  function fetchPredictions(iso, force) {
+    // Files D-2, D-1, and D cover every snapshot saved for
+    // game date D (a file holds its own day plus two more).
+    // Missing files are fine. Past and future dates cache for
+    // the session; today refetches on the refresh cycle so new
+    // grabs move the overlay.
+    if (!force && state.gamesByDate[iso]) {
+      return Promise.resolve(state.gamesByDate[iso]);
+    }
     var bucket = Math.floor(Date.now() / 300000);
-    var jobs = [-1, 0, 1].map(function (off) {
-      var url = "data/predictions_" + chicagoDate(off).file +
-        ".csv?v=" + bucket;
+    var jobs = [-2, -1, 0].map(function (off) {
+      var url = "data/predictions_" +
+        fileOf(addDaysISO(iso, off)) + ".csv?v=" + bucket;
       return fetch(url).then(function (r) {
         if (!r.ok) throw new Error("csv " + r.status);
         return r.text();
@@ -796,9 +1069,13 @@ LIVE_JS = r"""
     });
     return Promise.all(jobs).then(function (lists) {
       var got = lists.filter(function (x) { return x !== null; });
-      if (got.length) {
-        state.games = mergeGames([embedded.games || []].concat(got));
+      if (!got.length && state.gamesByDate[iso]) {
+        return state.gamesByDate[iso];
       }
+      var games = mergeGames(
+        [embedded.games || []].concat(got));
+      if (got.length) state.gamesByDate[iso] = games;
+      return games;
     });
   }
   function matchGame(homeName, awayName, dateYmd) {
@@ -808,7 +1085,10 @@ LIVE_JS = r"""
       if (gh === hk && ga === ak) swapped = false;
       else if (gh === ak && ga === hk) swapped = true;
       else return;
-      var score = (g.date === dateYmd ? 0 : 2) + (swapped ? 1 : 0);
+      // Same date only: a rematch on another date is a
+      // different game with different model numbers.
+      if (g.date !== dateYmd) return;
+      var score = swapped ? 1 : 0;
       if (!best || score < best.score) {
         best = {game: g, swapped: swapped, score: score};
       }
@@ -829,8 +1109,11 @@ LIVE_JS = r"""
   }
   function coverText(margin, homeLine, homeScore, awayScore, final) {
     if (margin == null || homeLine == null) return "";
+    // Our pick is the edge side, as on Predictions.
+    var edge = margin + homeLine;
+    if (edge === 0) return "";
     var homeBy = (homeScore - awayScore) + homeLine;
-    var pickBy = margin >= 0 ? homeBy : -homeBy;
+    var pickBy = edge > 0 ? homeBy : -homeBy;
     if (Math.abs(pickBy) < 0.05) {
       return final ? "Our pick finished exactly on the line"
         : "Our pick is exactly on the line right now";
@@ -904,9 +1187,13 @@ LIVE_JS = r"""
   function projectedCoverCushion(projectedMargin, modelMargin,
                                  savedHomeLine) {
     if (projectedMargin == null || modelMargin == null ||
-        savedHomeLine == null || modelMargin === 0) return null;
+        savedHomeLine == null) return null;
+    // Edge side picks, matching Predictions: model home by
+    // 2.0 vs a saved home by 4.5 line picks away getting 4.5.
+    var edge = modelMargin + savedHomeLine;
+    if (edge === 0) return null;
     var homeBy = projectedMargin + savedHomeLine;
-    return modelMargin > 0 ? homeBy : -homeBy;
+    return edge > 0 ? homeBy : -homeBy;
   }
   function paceClass(cushion) {
     if (cushion == null || Math.abs(cushion) < 0.05) return "";
@@ -1096,7 +1383,7 @@ LIVE_JS = r"""
       : " · no live games counted";
     return text;
   }
-  function recordBox(label, tally) {
+  function recordBox(label, tally, showProjected) {
     var counted = tally.w + tally.l;
     var big = counted
       ? Math.round(1000 * tally.w / counted) / 10 + "%"
@@ -1109,14 +1396,21 @@ LIVE_JS = r"""
       sub += " · " + tally.p +
         (tally.p === 1 ? " push" : " pushes");
     }
+    // Projected line only when the selected date has live
+    // games; on a past or future date the finals record (or
+    // the empty box) stands alone.
     return '<div class="live-record-box">' +
       '<div class="live-record-label">' + label + "</div>" +
       '<div class="live-record-big">' + big + "</div>" +
       '<div class="live-record-sub">' + sub + "</div>" +
-      '<div class="live-record-projected">' +
-      projectedRecordText(tally) + "</div>" +
-      '<div class="live-record-sub">both vs saved ' +
-      "pregame line</div></div>";
+      (showProjected
+        ? '<div class="live-record-projected">' +
+          projectedRecordText(tally) + "</div>" +
+          '<div class="live-record-sub">both vs saved ' +
+          "pregame line</div>"
+        : '<div class="live-record-sub">vs saved ' +
+          "pregame line</div>") +
+      "</div>";
   }
   function fmtTipRow(iso) {
     var d = new Date(iso);
@@ -1374,7 +1668,8 @@ LIVE_JS = r"""
           : esc(totalFinal)) + "</p>");
       }
       state.cardGames[gameId] = g;
-      var expanded = !!state.expanded[gameId];
+      var expanded = !!state.expanded[gameId] &&
+        matchupAllowed(state.selected);
       var slot = "";
       if (expanded) {
         if (state.detailCache[gameId]) {
@@ -1391,11 +1686,14 @@ LIVE_JS = r"""
             "</div>";
         }
       }
-      lines.push('<button type="button" class="matchup-toggle" ' +
-        'data-matchup-toggle="' + esc(gameId) +
-        '" aria-expanded="' + (expanded ? "true" : "false") +
-        '">' + (expanded ? "Hide matchup details"
-                         : "Matchup details") + "</button>" + slot);
+      if (matchupAllowed(state.selected)) {
+        lines.push('<button type="button" ' +
+          'class="matchup-toggle" data-matchup-toggle="' +
+          esc(gameId) + '" aria-expanded="' +
+          (expanded ? "true" : "false") + '">' +
+          (expanded ? "Hide matchup details"
+                    : "Matchup details") + "</button>" + slot);
+      }
       if (lines.length) {
         modelHtml = '<div class="live-model">' +
           lines.join("") + "</div>";
@@ -1423,7 +1721,8 @@ LIVE_JS = r"""
     return ((comp.status || {}).type || {}).state || "pre";
   }
   function render() {
-    var dateYmd = chicagoDate(0).ymd;
+    var iso = state.selected || todayISO();
+    var dateYmd = ymdOf(iso);
     var order = {in: 0, pre: 1, post: 2};
     var counts = {in: 0, pre: 0, post: 0};
     state.events.forEach(function (ev) { counts[stateOf(ev)]++; });
@@ -1448,51 +1747,137 @@ LIVE_JS = r"""
       return String(a.date) < String(b.date) ? -1 : 1;
     });
     var record = dailyRecord(dateYmd);
+    var hasLive = counts.in > 0;
     document.getElementById("live-record").innerHTML =
-      recordBox("Spread today", record.spread) +
-      recordBox("Over/under today", record.ou);
+      recordBox(recordLabel("Spread", iso), record.spread,
+                hasLive) +
+      recordBox(recordLabel("Over/under", iso), record.ou,
+                hasLive);
     document.getElementById("live-counts").textContent =
-      counts.in + " live · " + counts.pre + " upcoming · " +
-      counts.post + " final · " + state.events.length + " games";
+      state.loading ? "Loading games..."
+      : counts.in + " live \u00b7 " + counts.pre +
+        " upcoming \u00b7 " + counts.post + " final \u00b7 " +
+        state.events.length + " games";
     var stamp = document.getElementById("live-updated");
-    if (state.updated) {
-      stamp.textContent = "Scores updated " +
-        fmtTimeCT(state.updated.toISOString()) +
-        ". Checks every 30 seconds while this tab is visible.";
+    if (iso === todayISO()) {
+      stamp.textContent = state.updated
+        ? "Scores updated " +
+          fmtTimeCT(state.updated.toISOString()) +
+          ". Checks every 30 seconds while this tab is visible."
+        : "";
+    } else {
+      stamp.textContent = "Showing " + dateLabel(iso) +
+        ". Scores check every 30 seconds only on Today.";
     }
     var err = document.getElementById("live-error");
     if (state.error) {
       err.textContent = state.error;
       err.style.display = "block";
     } else err.style.display = "none";
-    document.getElementById("live-grid").innerHTML = shown.length
-      ? shown.map(function (ev) { return card(ev, dateYmd); }).join("")
-      : '<p class="live-meta">No games match.</p>';
+    document.getElementById("live-grid").innerHTML =
+      state.loading
+        ? '<p class="live-meta">Loading games...</p>'
+        : shown.length
+          ? shown.map(function (ev) {
+              return card(ev, dateYmd);
+            }).join("")
+          : '<p class="live-meta">No games match.</p>';
   }
-  function refresh() {
-    if (document.hidden) return;
-    state.cycles++;
-    var jobs = [];
-    if (state.cycles === 1 || state.cycles % 10 === 0) {
-      jobs.push(fetchPredictions());
+  function renderDateStrip() {
+    var strip = document.getElementById("live-datestrip");
+    if (!strip) return;
+    var today = todayISO();
+    var start = SEASON_START < state.selected
+      ? SEASON_START : state.selected;
+    var end = addDaysISO(today, 14);
+    if (state.selected > end) end = state.selected;
+    var html = "";
+    for (var iso = start; iso <= end; iso = addDaysISO(iso, 1)) {
+      var parts = dateParts(iso);
+      var active = iso === state.selected;
+      html += '<button type="button" class="live-date-btn' +
+        (active ? " active" : "") + '" data-live-date="' + iso +
+        '" aria-pressed="' + (active ? "true" : "false") +
+        '" aria-label="' + dateLabel(iso) + '">' +
+        '<span class="dow">' +
+        (iso === today ? "Today" : parts.dow) + "</span>" +
+        '<span class="md">' + parts.md + "</span></button>";
     }
-    var url = ESPN + "?dates=" + chicagoDate(0).ymd +
+    strip.innerHTML = html;
+    state.stripToday = today;
+    var input = document.getElementById("live-date-input");
+    if (input) input.value = state.selected;
+    scrollStripToSelected();
+  }
+  function scrollStripToSelected() {
+    var strip = document.getElementById("live-datestrip");
+    if (!strip) return;
+    var btn = strip.querySelector(
+      '[data-live-date="' + state.selected + '"]');
+    if (!btn) return;
+    // Center the selected date in the strip without scrolling
+    // the page itself.
+    strip.scrollLeft = btn.offsetLeft -
+      (strip.clientWidth - btn.offsetWidth) / 2;
+  }
+  function loadDate(iso, forcePredictions) {
+    var seq = ++state.seq;
+    var jobs = [fetchPredictions(iso, forcePredictions)
+      .then(function (games) {
+        if (seq !== state.seq || iso !== state.selected) return;
+        state.games = games;
+      })];
+    var url = ESPN + "?dates=" + ymdOf(iso) +
       "&limit=500&groups=50";
     jobs.push(fetch(url).then(function (r) {
       if (!r.ok) throw new Error("espn " + r.status);
       return r.json();
     }).then(function (d) {
+      if (seq !== state.seq || iso !== state.selected) return;
       state.events = d.events || [];
       state.updated = new Date();
       state.error = "";
     }).catch(function () {
+      if (seq !== state.seq || iso !== state.selected) return;
       state.error = state.events.length
-        ? "Could not refresh scores from ESPN. Showing the last " +
-          "scores that loaded."
-        : "Could not load scores from ESPN right now. " +
-          "This page will keep trying every 30 seconds.";
+        ? "Could not refresh scores from ESPN. Showing the " +
+          "last scores that loaded."
+        : iso === todayISO()
+          ? "Could not load scores from ESPN right now. " +
+            "This page will keep trying every 30 seconds."
+          : "Could not load scores from ESPN for " +
+            dateLabel(iso) + ".";
     }));
-    Promise.all(jobs).then(render);
+    return Promise.all(jobs).then(function () {
+      if (seq !== state.seq || iso !== state.selected) return;
+      state.loading = false;
+      render();
+    });
+  }
+  function selectDate(iso, pushUrl) {
+    if (!parseISODate(iso)) return;
+    state.selected = iso;
+    state.events = [];
+    state.games = embedded.games || [];
+    state.updated = null;
+    state.error = "";
+    state.loading = true;
+    state.expanded = {};
+    state.detailStatus = {};
+    state.cardGames = {};
+    if (pushUrl !== false) setUrlDate(iso);
+    renderDateStrip();
+    render();
+    loadDate(iso, false);
+  }
+  function refresh() {
+    // Only today polls. A past or future date fetched once in
+    // selectDate and stays put.
+    if (document.hidden || state.selected !== todayISO()) return;
+    if (state.stripToday !== todayISO()) renderDateStrip();
+    state.cycles++;
+    loadDate(state.selected,
+             state.cycles === 1 || state.cycles % 10 === 0);
   }
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {state: state, card: card,
@@ -1515,7 +1900,13 @@ LIVE_JS = r"""
       hideMatchupButton: hideMatchupButton,
       toggleMatchup: toggleMatchup,
       extractMatchupDetail: extractMatchupDetail,
-      fmtTipRow: fmtTipRow};
+      fmtTipRow: fmtTipRow,
+      mergeGames: mergeGames,
+      dateLabel: dateLabel,
+      recordLabel: recordLabel,
+      parseISODate: parseISODate,
+      addDaysISO: addDaysISO,
+      matchupAllowed: matchupAllowed};
   }
   if (typeof document === "undefined") return;
   document.getElementById("live-grid").addEventListener(
@@ -1561,10 +1952,26 @@ LIVE_JS = r"""
       state.search = e.target.value;
       render();
     });
+  document.getElementById("live-datestrip").addEventListener(
+    "click", function (e) {
+      var btn = e.target.closest
+        ? e.target.closest("[data-live-date]") : null;
+      if (btn) selectDate(btn.getAttribute("data-live-date"));
+    });
+  document.getElementById("live-date-input").addEventListener(
+    "change", function (e) {
+      if (parseISODate(e.target.value)) {
+        selectDate(e.target.value);
+      }
+    });
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) refresh();
   });
-  refresh();
+  state.selected = initialDate();
+  state.cycles = 1;
+  renderDateStrip();
+  render();
+  loadDate(state.selected, true);
   setInterval(refresh, REFRESH_MS);
 })();
 """
@@ -1579,27 +1986,34 @@ def live_section_html(payload):
     embedded = embedded.replace("</", "<\\/")
     return f"""<section id="live">
 <h2>Live scoreboard</h2>
-<p class="lede">Today's games from ESPN, checked every 30 seconds
-while this tab is visible, with our model spread and total next to
-the current DraftKings line where we have a prediction. During a
+<p class="lede">Pick a date in the strip to see that day's games
+from ESPN and how our model did, or jump to a date with the
+calendar. Today checks every 30 seconds while this tab is
+visible. Cards show our model spread and total next to the
+current DraftKings line where we have a prediction. During a
 game the Live model line recalculates the spread and total from
 the current score plus the pregame expectation for the time left.
 Tap Matchup details on a card for the full pregame panel from
 Predictions.</p>
+<div class="live-datebar">
+<div class="live-datestrip" id="live-datestrip" role="group"
+ aria-label="Choose a date"></div>
+<label class="live-datejump">Jump to date
+<input id="live-date-input" type="date"
+ aria-label="Jump to date"></label>
+</div>
 <div class="live-record" id="live-record">
 <div class="live-record-box">
 <div class="live-record-label">Spread today</div>
 <div class="live-record-big">0-0</div>
 <div class="live-record-sub">no finals counted yet</div>
-<div class="live-record-projected">Projected: 0-0 · no live games counted</div>
-<div class="live-record-sub">both vs saved pregame line</div>
+<div class="live-record-sub">vs saved pregame line</div>
 </div>
 <div class="live-record-box">
 <div class="live-record-label">Over/under today</div>
 <div class="live-record-big">0-0</div>
 <div class="live-record-sub">no finals counted yet</div>
-<div class="live-record-projected">Projected: 0-0 · no live games counted</div>
-<div class="live-record-sub">both vs saved pregame line</div>
+<div class="live-record-sub">vs saved pregame line</div>
 </div>
 </div>
 <div class="live-controls">
@@ -1620,8 +2034,9 @@ spread pick is projected to cover the pregame line, and a
 short. The Spread and Total lines on each card are each colored
 by their own pace, green on pace and red off pace. On final
 cards those two lines show the result the same way, green for a
-hit and red for a miss. The Projected line in each record box
-adds the live games at their current pace to the finals record.</p>
+hit and red for a miss. When the selected date has live games,
+the Projected line in each record box adds those games at their
+current pace to the finals record.</p>
 <div class="live-error" id="live-error" style="display:none"></div>
 <div class="live-grid" id="live-grid"></div>
 <p class="note">Scores, clock, network, venue, and the current
@@ -1636,8 +2051,11 @@ and not a proven live betting edge. Games against non-D1 teams
 show the score only, since we do not rate them. Pregame model
 numbers refresh from the predictions file on this site, so they
 move when a market-line grab lands, not with every score check.
-Matchup details loads the pregame panel from the current
-Predictions page when tapped.</p>
+For a past date, finals are scored against the last line and
+total saved before tipoff, so a later grab cannot move the
+result. Matchup details loads the pregame panel from the current
+Predictions page when tapped, so it shows only for today and the
+next two days, the slate that page holds.</p>
 </section>
 <script>var LIVE_EMBEDDED = {embedded};</script>
 <script>{LIVE_JS}</script>"""
