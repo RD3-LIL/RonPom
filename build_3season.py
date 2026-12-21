@@ -258,6 +258,7 @@ __ILL_NET__ after just __ILL_GP__ games, which would falsely top Duke's
 __DUKE_NET__ final from 2024-25. The current season gets its own
 provisional table below instead.</p>
 </details></div>
+<footer><p>Disclaimer: This site is for informational and entertainment purposes only. Nothing here is financial, investment, or betting advice, or a recommendation to place any wager. Predictions are statistical estimates, have no proven edge, and can be wrong. You are solely responsible for your own decisions. If you choose to bet, do so responsibly, only where legal, and never with money you cannot afford to lose.</p></footer>
 </body>
 </html>
 """

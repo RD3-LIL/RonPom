@@ -372,6 +372,7 @@ Houston&rdquo;, or &ldquo;Who wins Duke vs North Carolina?&rdquo;</p></div>
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
 <a href="https://github.com/RD3-LIL/RonPom">RD3-LIL/RonPom on GitHub</a>. Built {built}.
 Not affiliated with KenPom.</p>
+<p>Disclaimer: This site is for informational and entertainment purposes only. Nothing here is financial, investment, or betting advice, or a recommendation to place any wager. Predictions are statistical estimates, have no proven edge, and can be wrong. You are solely responsible for your own decisions. If you choose to bet, do so responsibly, only where legal, and never with money you cannot afford to lose.</p>
 </footer>
 <script>
 {js}

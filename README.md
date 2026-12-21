@@ -10,6 +10,10 @@ home court, tempo, calibration, totals, signals) is consolidated
 in [docs/experiments.md](docs/experiments.md), with links to the
 source reports in `comparisons/`.
 
+## Disclaimer
+
+Disclaimer: This site is for informational and entertainment purposes only. Nothing here is financial, investment, or betting advice, or a recommendation to place any wager. Predictions are statistical estimates, have no proven edge, and can be wrong. You are solely responsible for your own decisions. If you choose to bet, do so responsibly, only where legal, and never with money you cannot afford to lose.
+
 What is on the site: team ratings (AdjO, AdjD, Net, AdjT, Luck,
 SOS, NCSOS) with Bart Torvik's T-Rank shown for comparison,
 player leaders and profiles (RPR, ORtg, SHARP), predictions for

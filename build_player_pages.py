@@ -816,6 +816,7 @@ def profile_html(p, ranks, league, league_def, logs, teammates,
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
 <a href="{REPO}">RD3-LIL/RonPom on GitHub</a>. Data through {through}
 ({n_events} events, {n_d1} D1 games used). Built {BUILT}. Not affiliated with KenPom.</p>
+<p>Disclaimer: This site is for informational and entertainment purposes only. Nothing here is financial, investment, or betting advice, or a recommendation to place any wager. Predictions are statistical estimates, have no proven edge, and can be wrong. You are solely responsible for your own decisions. If you choose to bet, do so responsibly, only where legal, and never with money you cannot afford to lose.</p>
 </footer>
 </body>
 </html>
@@ -844,6 +845,7 @@ def players_index_html(players, top_list, through, n_events, n_d1, css):
 <h1>Players</h1>
 {NAV}
 <p class="lede">The player list moved to the <a href="../players.html">Players page</a>.</p>
+<footer><p>Disclaimer: This site is for informational and entertainment purposes only. Nothing here is financial, investment, or betting advice, or a recommendation to place any wager. Predictions are statistical estimates, have no proven edge, and can be wrong. You are solely responsible for your own decisions. If you choose to bet, do so responsibly, only where legal, and never with money you cannot afford to lose.</p></footer>
 </body>
 </html>
 """

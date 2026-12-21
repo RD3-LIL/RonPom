@@ -1666,6 +1666,7 @@ def write_live_page(here, nav_html, css, datestamp, built,
 <p>Data: ESPN public scoreboard and box scores. Code and full CSVs:
 <a href="{repo}">RD3-LIL/RonPom on GitHub</a>. Built {built}.
 Torvik ratings from barttorvik.com. Not affiliated with KenPom or Bart Torvik.</p>
+<p>Disclaimer: This site is for informational and entertainment purposes only. Nothing here is financial, investment, or betting advice, or a recommendation to place any wager. Predictions are statistical estimates, have no proven edge, and can be wrong. You are solely responsible for your own decisions. If you choose to bet, do so responsibly, only where legal, and never with money you cannot afford to lose.</p>
 </footer>
 </body>
 </html>
