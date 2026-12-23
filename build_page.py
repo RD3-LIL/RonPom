@@ -6672,14 +6672,16 @@ def main():
                 "so the top 25 is a rough sketch until teams have "
                 "about 12 to 15 games. See the Ratings page for the "
                 "full note.</p>")
+    # Dec 23, 2026, Ron: Live is the first box on the home
+    # page, ahead of Ratings and Players.
     cards = [
+        ("live.html", "Live",
+         "Today's scores, updated every 30 seconds, with our model "
+         "spread and total next to the current DraftKings line."),
         ("ratings.html", "Ratings",
          "All 365 teams, 2026-27, with Torvik rank for comparison."),
         ("players.html", "Players",
          "Player leaders by RPR and ORtg, plus every player profile."),
-        ("live.html", "Live",
-         "Today's scores, updated every 30 seconds, with our model "
-         "spread and total next to the current DraftKings line."),
         ("predictions.html", "Predictions",
          "Model spreads and totals vs market, Pinnacle, and Torvik, "
          "plus signal games and past games."),

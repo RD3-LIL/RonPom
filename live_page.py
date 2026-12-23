@@ -34,6 +34,19 @@ today and the next two days, the slate the current Predictions
 page holds; on a past date the button is hidden rather than
 fetching a panel for the wrong day.
 
+Sort order (Dec 23, 2026, Ron): trump order is most recent
+first, then highest ranked. Games in progress always come
+first, then upcoming games, then finals, and inside each of
+those groups the matchup with the lowest combined rank in our
+ratings (home rank plus away rank, so 1 vs 2 beats 100 vs 101)
+comes first and the weakest matchups sink to the bottom. A
+team we do not rate (non-D1) counts as 366, just below the
+worst D1 team, so a top team playing a non-D1 opponent still
+sorts near other strong matchups instead of vanishing. Ranks
+come from the ratings CSV this site serves, with a build-time
+copy embedded as the fallback, the same pattern as the model
+overlay. Tip time only breaks combined-rank ties.
+
 This module is separate from build_page.py on purpose: importing
 build_page reads the whole games history and takes half a minute,
 while these helpers are pure and unit-testable (test_live_page.py).
@@ -264,6 +277,41 @@ def payload_from_csv(path):
         return []
     with open(path, newline="") as f:
         return payload_from_rows(list(csv.DictReader(f)))
+
+
+UNRANKED = 366
+
+
+def ranks_from_rows(rows):
+    """Ratings CSV rows -> {normalized team name: rank}."""
+    ranks = {}
+    for r in rows:
+        try:
+            rank = int(r.get("rank"))
+        except (TypeError, ValueError):
+            continue
+        if r.get("team"):
+            ranks[norm_name(r["team"])] = rank
+    return ranks
+
+
+def ranks_from_csv(path):
+    """Rank map from a ratings CSV path, {} if absent."""
+    if path is None or not Path(path).exists():
+        return {}
+    with open(path, newline="") as f:
+        return ranks_from_rows(list(csv.DictReader(f)))
+
+
+def combined_rank(home_name, away_name, ranks):
+    """Home rank plus away rank; unrated teams count 366.
+
+    Lower is the stronger matchup: 1 vs 2 is 3, the two worst
+    D1 teams are 729, and a rated team against a non-D1 team
+    lands between, by how strong the rated team is.
+    """
+    return (ranks.get(norm_name(home_name), UNRANKED)
+            + ranks.get(norm_name(away_name), UNRANKED))
 
 
 def match_prediction(games, home_name, away_name, date=""):
@@ -867,7 +915,8 @@ LIVE_JS = r"""
     ? LIVE_EMBEDDED : {games: []};
   var SEASON_START = "2026-11-02";
   var state = {filter: "all", search: "", events: [],
-               games: embedded.games || [], updated: null,
+               games: embedded.games || [],
+               ranks: embedded.ranks || {}, updated: null,
                error: "", cycles: 0, expanded: {},
                detailCache: {}, detailStatus: {},
                cardGames: {}, predictionsDoc: null,
@@ -1094,6 +1143,73 @@ LIVE_JS = r"""
       }
     });
     return best;
+  }
+  function rankOf(name) {
+    // Unrated (non-D1) counts 366, just below the worst D1
+    // team. Mirror of live_page.combined_rank.
+    var r = state.ranks[norm(name)];
+    return r ? r : 366;
+  }
+  function combinedRank(ev, dateYmd) {
+    var comp = (ev.competitions || [])[0] || {};
+    var home = null, away = null;
+    (comp.competitors || []).forEach(function (c) {
+      if (c.homeAway === "home") home = c; else away = c;
+    });
+    if (!home || !away) return 732;
+    var homeRank = rankOf(home.team.displayName);
+    var awayRank = rankOf(away.team.displayName);
+    if (homeRank === 366 || awayRank === 366) {
+      // ESPN's display name missed our ratings; the matched
+      // prediction carries our own team names, try those
+      // before calling a team unrated.
+      var m = matchGame(home.team.displayName,
+                        away.team.displayName, dateYmd);
+      if (m) {
+        if (homeRank === 366) homeRank = rankOf(m.game.home);
+        if (awayRank === 366) awayRank = rankOf(m.game.away);
+        if (homeRank === 366) homeRank = rankOf(m.game.away);
+        if (awayRank === 366) awayRank = rankOf(m.game.home);
+      }
+    }
+    return homeRank + awayRank;
+  }
+  function sortEvents(events, dateYmd) {
+    // Dec 23, 2026, Ron: most recent trumps highest ranked.
+    // In-progress games first, then upcoming, then finals, and
+    // inside each group the lowest combined rank (strongest
+    // matchup) first. Tip time only breaks ties.
+    var order = {in: 0, pre: 1, post: 2};
+    return events.slice().sort(function (a, b) {
+      var d = order[stateOf(a)] - order[stateOf(b)];
+      if (d) return d;
+      d = combinedRank(a, dateYmd) - combinedRank(b, dateYmd);
+      if (d) return d;
+      if (String(a.date) === String(b.date)) return 0;
+      return String(a.date) < String(b.date) ? -1 : 1;
+    });
+  }
+  function fetchRanks() {
+    // Fresh ranks from the ratings CSV this site serves, so
+    // the sort follows the latest daily ratings even when
+    // live.html itself is a day old. The embedded copy covers
+    // the first paint and any fetch failure.
+    var bucket = Math.floor(Date.now() / 300000);
+    return fetch("data/ratings_2026_27.csv?v=" + bucket)
+      .then(function (r) {
+        if (!r.ok) throw new Error("ratings " + r.status);
+        return r.text();
+      }).then(function (t) {
+        var ranks = {};
+        parseCSV(t).forEach(function (row) {
+          var rank = parseInt(row.rank, 10);
+          if (row.team && rank) ranks[norm(row.team)] = rank;
+        });
+        if (Object.keys(ranks).length) {
+          state.ranks = ranks;
+          render();
+        }
+      }).catch(function () { /* embedded ranks stand */ });
   }
   function plainSpread(homeShort, awayShort, margin) {
     if (margin == null) return "";
@@ -1723,11 +1839,10 @@ LIVE_JS = r"""
   function render() {
     var iso = state.selected || todayISO();
     var dateYmd = ymdOf(iso);
-    var order = {in: 0, pre: 1, post: 2};
     var counts = {in: 0, pre: 0, post: 0};
     state.events.forEach(function (ev) { counts[stateOf(ev)]++; });
     var q = norm(state.search);
-    var shown = state.events.filter(function (ev) {
+    var shown = sortEvents(state.events.filter(function (ev) {
       var st = stateOf(ev);
       if (state.filter === "live" && st !== "in") return false;
       if (state.filter === "upcoming" && st !== "pre") return false;
@@ -1741,11 +1856,7 @@ LIVE_JS = r"""
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
-    }).sort(function (a, b) {
-      var d = order[stateOf(a)] - order[stateOf(b)];
-      if (d) return d;
-      return String(a.date) < String(b.date) ? -1 : 1;
-    });
+    }), dateYmd);
     var record = dailyRecord(dateYmd);
     var hasLive = counts.in > 0;
     document.getElementById("live-record").innerHTML =
@@ -1906,7 +2017,9 @@ LIVE_JS = r"""
       recordLabel: recordLabel,
       parseISODate: parseISODate,
       addDaysISO: addDaysISO,
-      matchupAllowed: matchupAllowed};
+      matchupAllowed: matchupAllowed,
+      combinedRank: combinedRank,
+      sortEvents: sortEvents};
   }
   if (typeof document === "undefined") return;
   document.getElementById("live-grid").addEventListener(
@@ -1971,15 +2084,17 @@ LIVE_JS = r"""
   state.cycles = 1;
   renderDateStrip();
   render();
+  fetchRanks();
   loadDate(state.selected, true);
   setInterval(refresh, REFRESH_MS);
 })();
 """
 
 
-def live_section_html(payload):
+def live_section_html(payload, ranks=None):
     """Body section for live.html, with the fallback payload."""
-    embedded = json.dumps({"games": payload},
+    embedded = json.dumps({"games": payload,
+                           "ranks": ranks or {}},
                           separators=(",", ":"))
     # A team name can never contain this, but keep the script
     # tag unbreakable on principle.
@@ -1989,7 +2104,10 @@ def live_section_html(payload):
 <p class="lede">Pick a date in the strip to see that day's games
 from ESPN and how our model did, or jump to a date with the
 calendar. Today checks every 30 seconds while this tab is
-visible. Cards show our model spread and total next to the
+visible. Games playing now come first, then upcoming games,
+then finals, and inside each group the strongest matchup by
+combined team rank comes first. Cards show our model spread
+and total next to the
 current DraftKings line where we have a prediction. During a
 game the Live model line recalculates the spread and total from
 the current score plus the pregame expectation for the time left.
@@ -2066,9 +2184,11 @@ def write_live_page(here, nav_html, css, datestamp, built,
     """Write live.html next to the other split pages."""
     here = Path(here)
     payload = payload_from_csv(predictions_csv)
+    ranks = ranks_from_csv(
+        here / "data" / "ratings_2026_27.csv")
     body = (f"<h1>College Ratings</h1>\n"
             f'<p class="datestamp">{html.escape(datestamp)}</p>\n'
-            f"{nav_html}" + live_section_html(payload))
+            f"{nav_html}" + live_section_html(payload, ranks))
     doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>

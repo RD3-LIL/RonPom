@@ -1493,6 +1493,15 @@ class Validator:
             if marker not in live:
                 self.fail(f"live: date strip marker {marker!r} "
                           "missing")
+        # Dec 23, 2026, Ron: Live sorts most recent first
+        # (in progress, then upcoming, then finals), then by
+        # lowest combined team rank inside each group, so a
+        # rebuild cannot silently drop back to tip-time order.
+        for marker in ("combinedRank", "sortEvents",
+                       "fetchRanks", "ratings_2026_27.csv",
+                       "combined team rank"):
+            if marker not in live:
+                self.fail(f"live: sort marker {marker!r} missing")
         if re.search(r"\bgrade\b|\bconfidence\b", live, re.I):
             self.fail("live: grade/confidence language present")
         m = re.search(r"var LIVE_EMBEDDED = (\{.*?\});</script>",

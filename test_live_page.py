@@ -571,6 +571,14 @@ def test_section_html_markers():
     assert "matchupAllowed" in doc
     assert "2026-11-02" in doc
     assert "Pick a date in the strip" in doc
+    # Sort (Ron, Dec 23): live first, then upcoming, then
+    # finals, strongest combined rank first inside each group.
+    assert "combinedRank" in doc
+    assert "sortEvents" in doc
+    assert "fetchRanks" in doc
+    assert "ratings_2026_27.csv" in doc
+    assert "combined team rank" in doc
+    assert "366" in doc
     assert "last line and" in doc
     assert "\u2014" not in doc
     assert "grade" not in doc.lower()
@@ -690,6 +698,35 @@ def test_date_strip_helpers():
                                           "2026-12-21")
 
 
+def test_combined_rank_sort_key():
+    # Dec 23, 2026, Ron: lowest combined rank is the strongest
+    # matchup and sorts first inside its group; a non-D1 team
+    # counts 366, just below the worst D1 team.
+    ranks = lp.ranks_from_rows([
+        {"rank": "1", "team": "Illinois Fighting Illini"},
+        {"rank": "2", "team": "Houston Cougars"},
+        {"rank": "100", "team": "Nevada Wolf Pack"},
+        {"rank": "101", "team": "Colorado State Rams"},
+        {"rank": "365", "team": "Arkansas-Pine Bluff Golden Lions"},
+        {"rank": "", "team": "Broken Row"},
+    ])
+    assert ranks["illinois fighting illini"] == 1
+    assert "broken row" not in ranks
+    assert lp.combined_rank("Illinois Fighting Illini",
+                            "Houston Cougars", ranks) == 3
+    assert lp.combined_rank("Nevada Wolf Pack",
+                            "Colorado State Rams", ranks) == 201
+    assert lp.combined_rank("Illinois Fighting Illini",
+                            "Penn State Shenango Nittany Lions",
+                            ranks) == 367
+    assert lp.combined_rank("Arkansas-Pine Bluff Golden Lions",
+                            "Penn State Shenango Nittany Lions",
+                            ranks) == 731
+    # Embedded ranks ride along in the section payload.
+    doc = lp.live_section_html([], ranks)
+    assert '"ranks":{"illinois fighting illini":1' in doc
+
+
 if __name__ == "__main__":
     test_payload_latest_snapshot_wins()
     test_payload_missing_numbers_become_none()
@@ -709,5 +746,6 @@ if __name__ == "__main__":
     test_pregame_snapshot_selection()
     test_merge_across_prediction_files()
     test_date_strip_helpers()
+    test_combined_rank_sort_key()
     test_section_html_markers()
     print("test_live_page: all tests passed")
