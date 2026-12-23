@@ -1,0 +1,239 @@
+[
+  {
+    "home_team": "Robert Morris",
+    "away_team": "Ohio",
+    "commence_time": "2026-12-23T19:00:00Z",
+    "books": {
+      "betmgm": {
+        "ml_home": 3300,
+        "spread_home": 18.5,
+        "spread_home_price": -700,
+        "total": 166.5
+      },
+      "draftkings": {
+        "ml_home": 3500,
+        "spread_home": 16.5,
+        "spread_home_price": -160,
+        "total": 162.5
+      },
+      "fanduel": {
+        "spread_home": 16.5,
+        "spread_home_price": 120,
+        "total": 162.5
+      },
+      "pinnacle": {
+        "ml_home": 1697,
+        "spread_home": 15.0,
+        "spread_home_price": -119,
+        "total": 160.5
+      }
+    }
+  },
+  {
+    "home_team": "UConn",
+    "away_team": "Georgetown",
+    "commence_time": "2026-12-23T20:00:00Z",
+    "books": {
+      "betmgm": {
+        "ml_home": -10000,
+        "spread_home": -25.5,
+        "spread_home_price": -110,
+        "total": 137.5
+      },
+      "draftkings": {
+        "spread_home": -24.5,
+        "spread_home_price": -116,
+        "total": 137.5
+      },
+      "fanduel": {
+        "ml_home": -100000,
+        "spread_home": -24.5,
+        "spread_home_price": -122,
+        "total": 136.5
+      },
+      "pinnacle": {
+        "spread_home": -24.5,
+        "spread_home_price": -115,
+        "total": 135.0
+      }
+    }
+  },
+  {
+    "home_team": "New Mexico",
+    "away_team": "Boise St.",
+    "commence_time": "2026-12-23T20:30:00Z",
+    "books": {
+      "betmgm": {
+        "ml_home": -475,
+        "spread_home": -8.5,
+        "spread_home_price": -125,
+        "total": 152.5
+      },
+      "draftkings": {
+        "ml_home": -436,
+        "spread_home": -8.5,
+        "spread_home_price": -119,
+        "total": 151.5
+      },
+      "fanduel": {
+        "ml_home": -460,
+        "spread_home": -8.5,
+        "spread_home_price": -118,
+        "total": 152.5
+      },
+      "pinnacle": {
+        "ml_home": -501,
+        "spread_home": -9.5,
+        "spread_home_price": -104,
+        "total": 153.0
+      }
+    }
+  },
+  {
+    "home_team": "Butler",
+    "away_team": "Marquette",
+    "commence_time": "2026-12-23T23:00:00Z",
+    "books": {
+      "betmgm": {
+        "ml_home": 290,
+        "spread_home": 8.5,
+        "spread_home_price": -118,
+        "total": 145.5
+      },
+      "draftkings": {
+        "ml_home": 293,
+        "spread_home": 8.5,
+        "spread_home_price": -119,
+        "total": 145.5
+      },
+      "fanduel": {
+        "ml_home": 275,
+        "spread_home": 8.5,
+        "spread_home_price": -120,
+        "total": 145.5
+      },
+      "pinnacle": {
+        "ml_home": 310,
+        "spread_home": 8.5,
+        "spread_home_price": -117,
+        "total": 145.0
+      }
+    }
+  },
+  {
+    "home_team": "Oregon St.",
+    "away_team": "Santa Clara",
+    "commence_time": "2026-12-23T23:00:00Z",
+    "books": {
+      "betmgm": {
+        "ml_home": -155,
+        "spread_home": -2.5,
+        "spread_home_price": -118,
+        "total": 167.5
+      },
+      "draftkings": {
+        "ml_home": -155,
+        "spread_home": -2.5,
+        "spread_home_price": -114,
+        "total": 167.5
+      },
+      "fanduel": {
+        "ml_home": -150,
+        "spread_home": -2.5,
+        "spread_home_price": -115,
+        "total": 167.5
+      },
+      "pinnacle": {
+        "ml_home": -154,
+        "spread_home": -3.0,
+        "spread_home_price": -108,
+        "total": 167.5
+      }
+    }
+  },
+  {
+    "home_team": "Dayton",
+    "away_team": "Southeastern Louisiana",
+    "commence_time": "2026-12-24T00:00:00Z",
+    "books": {
+      "betmgm": {
+        "ml_home": -2500,
+        "spread_home": -16.5,
+        "spread_home_price": -118,
+        "total": 142.5
+      },
+      "draftkings": {
+        "spread_home": -16.5,
+        "spread_home_price": -112,
+        "total": 142.5,
+        "ml_home": -1960
+      },
+      "fanduel": {
+        "ml_home": -2800,
+        "spread_home": -16.5,
+        "spread_home_price": -120,
+        "total": 142.5
+      },
+      "pinnacle": {
+        "spread_home": -17.0,
+        "spread_home_price": -106,
+        "total": 143.0
+      }
+    }
+  },
+  {
+    "home_team": "Seton Hall",
+    "away_team": "St. John's",
+    "commence_time": "2026-12-24T01:00:00Z",
+    "books": {
+      "draftkings": {
+        "ml_home": 278,
+        "spread_home": 7.5,
+        "spread_home_price": -103,
+        "total": 140.5
+      },
+      "fanduel": {
+        "ml_home": 260,
+        "spread_home": 7.5,
+        "spread_home_price": -110,
+        "total": 140.5
+      },
+      "pinnacle": {
+        "ml_home": 296,
+        "spread_home": 8.5,
+        "spread_home_price": -118,
+        "total": 140.5
+      }
+    }
+  },
+  {
+    "home_team": "Arizona State Sun Devils",
+    "away_team": "Idaho Vandals",
+    "commence_time": "2026-12-24T01:00:00Z",
+    "books": {
+      "betmgm": {
+        "ml_home": -10000,
+        "spread_home": -21.5,
+        "spread_home_price": -110,
+        "total": 145.5
+      },
+      "draftkings": {
+        "spread_home": -21.5,
+        "spread_home_price": -108,
+        "total": 145.5,
+        "ml_home": -4500
+      },
+      "fanduel": {
+        "ml_home": -7000,
+        "spread_home": -21.5,
+        "spread_home_price": -112,
+        "total": 145.5
+      },
+      "pinnacle": {
+        "spread_home": -21.0,
+        "spread_home_price": -115,
+        "total": 145.0
+      }
+    }
+  }
+]
