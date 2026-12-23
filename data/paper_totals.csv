@@ -116,29 +116,35 @@ game_id,game_date,tipoff,home,away,home_conf_id,away_conf_id,tier,group,side,ent
 401925093,20261221,2026-12-22T01:00Z,Texas A&M-Corpus Christi Islanders,Stephen F. Austin Lumberjacks,25,25,low_major,control_low_gap,over,143.5,2026-12-21T12:32:27Z,12.46,146.94,3.44,143.5,0.00,159,win,0.9091
 401909748,20261221,2026-12-22T02:00Z,Arizona Wildcats,Northern Illinois Huskies,8,45,non_low_major,control_non_low,over,150.5,2026-12-20T21:04:50Z,28.92,156.96,6.46,152.5,2.00,151,win,0.9091
 401922517,20261221,2026-12-22T02:00Z,Illinois State Redbirds,Belmont Bruins,18,18,non_low_major,control_non_low,over,138.5,2026-12-20T21:04:50Z,28.92,148.08,9.58,140.5,2.00,142,win,0.9091
-20261222|IU Indianapolis Jaguars|Charleston Southern Buccaneers,20261222,2026-12-22T17:00Z,IU Indianapolis Jaguars,Charleston Southern Buccaneers,45,6,low_major,primary,under,162.5,2026-12-22T12:32:39Z,4.46,154.13,-8.37,,,,,
-20261222|William & Mary Tribe|Coastal Carolina Chanticleers,20261222,2026-12-22T17:00Z,William & Mary Tribe,Coastal Carolina Chanticleers,10,27,non_low_major,control_non_low,under,159.5,2026-12-22T12:32:39Z,4.46,153.84,-5.66,,,,,
-20261222|Kentucky Wildcats|Sacred Heart Pioneers,20261222,2026-12-22T18:00Z,Kentucky Wildcats,Sacred Heart Pioneers,23,13,non_low_major,control_non_low,over,155.5,2026-12-21T23:32:02Z,18.47,160.50,5.00,,,,,
-20261222|NC State Wolfpack|Alabama A&M Bulldogs,20261222,2026-12-22T18:00Z,NC State Wolfpack,Alabama A&M Bulldogs,2,26,non_low_major,control_non_low,over,146.5,2026-12-22T12:32:39Z,5.46,155.22,8.72,,,,,
-20261222|Liberty Flames|Maryland Eastern Shore Hawks,20261222,2026-12-22T21:00Z,Liberty Flames,Maryland Eastern Shore Hawks,11,16,non_low_major,control_non_low,over,130.5,2026-12-22T12:32:39Z,8.46,141.31,10.81,,,,,
-20261222|Syracuse Orange|Binghamton Bearcats,20261222,2026-12-22T21:00Z,Syracuse Orange,Binghamton Bearcats,2,1,non_low_major,control_non_low,over,140.5,2026-12-22T12:32:39Z,8.46,147.33,6.83,,,,,
-20261222|Charlotte 49ers|North Carolina A&T Aggies,20261222,2026-12-22T23:00Z,Charlotte 49ers,North Carolina A&T Aggies,62,10,non_low_major,control_non_low,over,142.5,2026-12-21T23:32:02Z,23.47,147.96,5.46,,,,,
-20261222|Drexel Dragons|Norfolk State Spartans,20261222,2026-12-22T23:00Z,Drexel Dragons,Norfolk State Spartans,10,16,low_major,primary,over,137.5,2026-12-22T12:32:39Z,10.46,142.74,5.24,,,,,
-20261222|Kansas Jayhawks|Indiana State Sycamores,20261222,2026-12-22T23:00Z,Kansas Jayhawks,Indiana State Sycamores,8,18,non_low_major,control_non_low,under,154.5,2026-12-21T23:32:02Z,23.47,149.46,-5.04,,,,,
-20261222|LSU Tigers|Louisiana Ragin' Cajuns,20261222,2026-12-22T23:00Z,LSU Tigers,Louisiana Ragin' Cajuns,23,27,non_low_major,control_non_low,over,139.5,2026-12-21T23:32:02Z,23.47,144.58,5.08,,,,,
-20261222|Michigan State Spartans|Oakland Golden Grizzlies,20261222,2026-12-22T23:00Z,Michigan State Spartans,Oakland Golden Grizzlies,7,45,non_low_major,control_non_low,over,148.5,2026-12-21T23:32:02Z,23.47,157.53,9.03,,,,,
-20261222|Wofford Terriers|Western Carolina Catamounts,20261222,2026-12-22T23:00Z,Wofford Terriers,Western Carolina Catamounts,24,24,low_major,primary,over,149.5,2026-12-21T23:32:02Z,23.47,156.71,7.21,,,,,
-20261222|Charleston Cougars|South Florida Bulls,20261222,2026-12-23T00:00Z,Charleston Cougars,South Florida Bulls,10,62,non_low_major,control_non_low,under,172.5,2026-12-21T23:32:02Z,24.47,163.69,-8.81,,,,,
-20261222|Chattanooga Mocs|Samford Bulldogs,20261222,2026-12-23T00:00Z,Chattanooga Mocs,Samford Bulldogs,24,24,low_major,primary,over,149.5,2026-12-21T23:32:02Z,24.47,157.40,7.90,,,,,
-20261222|Drake Bulldogs|Southern Illinois Salukis,20261222,2026-12-23T00:00Z,Drake Bulldogs,Southern Illinois Salukis,18,18,non_low_major,control_non_low,over,145.5,2026-12-21T23:32:02Z,24.47,151.00,5.50,,,,,
-20261222|Fresno State Bulldogs|UC Santa Barbara Gauchos,20261222,2026-12-23T00:00Z,Fresno State Bulldogs,UC Santa Barbara Gauchos,21,9,non_low_major,control_non_low,over,143.5,2026-12-21T23:32:02Z,24.47,151.09,7.59,,,,,
-20261222|Georgia Tech Yellow Jackets|Longwood Lancers,20261222,2026-12-23T00:00Z,Georgia Tech Yellow Jackets,Longwood Lancers,2,6,non_low_major,control_non_low,under,165.5,2026-12-22T12:32:39Z,11.46,159.30,-6.20,,,,,
-20261222|Radford Highlanders|Elon Phoenix,20261222,2026-12-23T00:00Z,Radford Highlanders,Elon Phoenix,6,10,low_major,primary,over,143.5,2026-12-22T12:32:39Z,11.46,149.39,5.89,,,,,
-20261222|San José State Spartans|UC San Diego Tritons,20261222,2026-12-23T00:30Z,San José State Spartans,UC San Diego Tritons,44,9,non_low_major,control_non_low,over,151.5,2026-12-21T23:32:02Z,24.97,158.90,7.40,,,,,
-20261222|Tennessee Tech Golden Eagles|Mercer Bears,20261222,2026-12-23T00:30Z,Tennessee Tech Golden Eagles,Mercer Bears,24,24,low_major,primary,under,179.5,2026-12-21T23:32:02Z,24.97,171.57,-7.93,,,,,
-20261222|Grand Canyon Lopes|UMBC Retrievers,20261222,2026-12-23T01:00Z,Grand Canyon Lopes,UMBC Retrievers,44,1,non_low_major,control_non_low,under,150.5,2026-12-22T12:32:39Z,12.46,143.05,-7.45,,,,,
-20261222|TCU Horned Frogs|Houston Christian Huskies,20261222,2026-12-23T01:00Z,TCU Horned Frogs,Houston Christian Huskies,8,25,non_low_major,control_non_low,over,148.5,2026-12-22T12:32:39Z,12.46,154.59,6.09,,,,,
-20261222|Wisconsin Badgers|Purdue Fort Wayne Mastodons,20261222,2026-12-23T01:00Z,Wisconsin Badgers,Purdue Fort Wayne Mastodons,7,45,non_low_major,control_non_low,over,141.5,2026-12-21T23:32:02Z,25.47,146.82,5.32,,,,,
-20261222|SMU Mustangs|Oklahoma Sooners,20261222,2026-12-23T01:30Z,SMU Mustangs,Oklahoma Sooners,2,23,non_low_major,control_non_low,over,147.5,2026-12-21T23:32:02Z,25.97,153.49,5.99,,,,,
-20261222|Xavier Musketeers|Creighton Bluejays,20261222,2026-12-23T01:30Z,Xavier Musketeers,Creighton Bluejays,4,4,non_low_major,control_non_low,under,159.5,2026-12-21T23:32:02Z,25.97,154.39,-5.11,,,,,
-20261222|Saint Mary's Gaels|Harvard Crimson,20261222,2026-12-23T02:00Z,Saint Mary's Gaels,Harvard Crimson,29,12,non_low_major,control_non_low,over,141.5,2026-12-22T12:32:39Z,13.46,148.06,6.56,,,,,
+401911387,20261222,2026-12-22T17:00Z,IU Indianapolis Jaguars,Charleston Southern Buccaneers,45,6,low_major,primary,under,162.5,2026-12-22T12:32:39Z,4.46,154.13,-8.37,162.5,0.00,176,loss,-1.0000
+401918460,20261222,2026-12-22T17:00Z,William & Mary Tribe,Coastal Carolina Chanticleers,10,27,non_low_major,control_non_low,under,159.5,2026-12-22T12:32:39Z,4.46,153.84,-5.66,159.5,0.00,168,loss,-1.0000
+401921807,20261222,2026-12-22T18:00Z,Kentucky Wildcats,Sacred Heart Pioneers,23,13,non_low_major,control_non_low,over,155.5,2026-12-21T23:32:02Z,18.47,160.50,5.00,157.5,2.00,157,win,0.9091
+401918965,20261222,2026-12-22T18:00Z,NC State Wolfpack,Alabama A&M Bulldogs,2,26,non_low_major,control_non_low,over,146.5,2026-12-22T12:32:39Z,5.46,155.22,8.72,146.5,0.00,130,loss,-1.0000
+401925844,20261222,2026-12-22T21:00Z,Liberty Flames,Maryland Eastern Shore Hawks,11,16,non_low_major,control_non_low,over,130.5,2026-12-22T12:32:39Z,8.46,141.31,10.81,130.5,0.00,147,win,0.9091
+401909724,20261222,2026-12-22T21:00Z,Syracuse Orange,Binghamton Bearcats,2,1,non_low_major,control_non_low,over,140.5,2026-12-22T12:32:39Z,8.46,147.33,6.83,142.5,2.00,136,loss,-1.0000
+401921164,20261222,2026-12-22T23:00Z,Charlotte 49ers,North Carolina A&T Aggies,62,10,non_low_major,control_non_low,over,142.5,2026-12-21T23:32:02Z,23.47,147.96,5.46,144.5,2.00,159,win,0.9091
+401925903,20261222,2026-12-22T23:00Z,Drexel Dragons,Norfolk State Spartans,10,16,low_major,control_low_gap,over,138.5,2026-12-22T18:02:19Z,4.96,142.74,4.24,138.5,0.00,150,win,0.9091
+401925903,20261222,2026-12-22T23:00Z,Drexel Dragons,Norfolk State Spartans,10,16,low_major,primary,over,137.5,2026-12-22T12:32:39Z,10.46,142.74,5.24,138.5,1.00,150,win,0.9091
+401909794,20261222,2026-12-22T23:00Z,Kansas Jayhawks,Indiana State Sycamores,8,18,non_low_major,control_non_low,under,154.5,2026-12-21T23:32:02Z,23.47,149.46,-5.04,154.5,0.00,152,win,0.9091
+401921813,20261222,2026-12-22T23:00Z,LSU Tigers,Louisiana Ragin' Cajuns,23,27,non_low_major,control_non_low,over,139.5,2026-12-21T23:32:02Z,23.47,144.58,5.08,138.5,-1.00,149,win,0.9091
+401925759,20261222,2026-12-22T23:00Z,Michigan State Spartans,Oakland Golden Grizzlies,7,45,non_low_major,control_non_low,over,148.5,2026-12-21T23:32:02Z,23.47,157.53,9.03,144.5,-4.00,157,win,0.9091
+401911062,20261222,2026-12-22T23:00Z,Rhode Island Rams,Buffalo Bulls,3,14,non_low_major,control_non_low,over,143.5,2026-12-22T18:02:19Z,4.96,148.61,5.11,143.5,0.00,126,loss,-1.0000
+401911833,20261222,2026-12-22T23:00Z,Wofford Terriers,Western Carolina Catamounts,24,24,low_major,primary,over,149.5,2026-12-21T23:32:02Z,23.47,156.71,7.21,151.5,2.00,156,win,0.9091
+401919000,20261222,2026-12-23T00:00Z,Charleston Cougars,South Florida Bulls,10,62,non_low_major,control_non_low,under,172.5,2026-12-21T23:32:02Z,24.47,163.69,-8.81,172.5,0.00,167,win,0.9091
+401911832,20261222,2026-12-23T00:00Z,Chattanooga Mocs,Samford Bulldogs,24,24,low_major,primary,over,149.5,2026-12-21T23:32:02Z,24.47,157.40,7.90,147.5,-2.00,152,win,0.9091
+401922519,20261222,2026-12-23T00:00Z,Drake Bulldogs,Southern Illinois Salukis,18,18,non_low_major,control_non_low,over,145.5,2026-12-21T23:32:02Z,24.47,151.00,5.50,148.5,3.00,149,win,0.9091
+401928355,20261222,2026-12-23T00:00Z,Fresno State Bulldogs,UC Santa Barbara Gauchos,21,9,non_low_major,control_non_low,over,143.5,2026-12-21T23:32:02Z,24.47,151.09,7.59,146.5,3.00,124,loss,-1.0000
+401920314,20261222,2026-12-23T00:00Z,Georgia Tech Yellow Jackets,Longwood Lancers,2,6,non_low_major,control_non_low,under,165.5,2026-12-22T12:32:39Z,11.46,159.30,-6.20,164.5,1.00,158,win,0.9091
+401921147,20261222,2026-12-23T00:00Z,Radford Highlanders,Elon Phoenix,6,10,low_major,primary,over,143.5,2026-12-22T12:32:39Z,11.46,149.39,5.89,145.5,2.00,150,win,0.9091
+401911478,20261222,2026-12-23T00:30Z,San José State Spartans,UC San Diego Tritons,44,9,non_low_major,control_non_low,over,151.5,2026-12-21T23:32:02Z,24.97,158.90,7.40,150.5,-1.00,150,loss,-1.0000
+401911831,20261222,2026-12-23T00:30Z,Tennessee Tech Golden Eagles,Mercer Bears,24,24,low_major,primary,under,179.5,2026-12-21T23:32:02Z,24.97,171.57,-7.93,180.5,-1.00,181,loss,-1.0000
+401911354,20261222,2026-12-23T01:00Z,Grand Canyon Lopes,UMBC Retrievers,44,1,non_low_major,control_non_low,under,150.5,2026-12-22T12:32:39Z,12.46,143.05,-7.45,151.5,-1.00,148,win,0.9091
+401919742,20261222,2026-12-23T01:00Z,Missouri Tigers,Chicago State Cougars,23,19,non_low_major,control_non_low,over,142.5,2026-12-22T18:02:19Z,6.96,148.66,6.16,142.5,0.00,119,loss,-1.0000
+401919054,20261222,2026-12-23T01:00Z,TCU Horned Frogs,Houston Christian Huskies,8,25,non_low_major,control_non_low,over,148.5,2026-12-22T12:32:39Z,12.46,154.59,6.09,146.5,-2.00,178,win,0.9091
+401920898,20261222,2026-12-23T01:00Z,Wisconsin Badgers,Purdue Fort Wayne Mastodons,7,45,non_low_major,control_non_low,over,141.5,2026-12-21T23:32:02Z,25.47,146.82,5.32,142.5,1.00,111,loss,-1.0000
+401906813,20261222,2026-12-23T01:30Z,SMU Mustangs,Oklahoma Sooners,2,23,non_low_major,control_non_low,over,147.5,2026-12-21T23:32:02Z,25.97,153.49,5.99,145.5,-2.00,124,loss,-1.0000
+401920574,20261222,2026-12-23T01:30Z,Xavier Musketeers,Creighton Bluejays,4,4,non_low_major,control_non_low,under,159.5,2026-12-21T23:32:02Z,25.97,154.39,-5.11,160.5,-1.00,136,win,0.9091
+401917585,20261222,2026-12-23T02:00Z,Saint Mary's Gaels,Harvard Crimson,29,12,non_low_major,control_non_low,over,141.5,2026-12-22T12:32:39Z,13.46,148.06,6.56,140.5,-1.00,159,win,0.9091
+401920127,20261222,2026-12-23T03:00Z,UNLV Rebels,Cal Poly Mustangs,44,9,non_low_major,control_non_low,under,166.5,2026-12-22T23:30:57Z,3.48,160.22,-6.28,166.5,0.00,181,loss,-1.0000
+20261223|UConn Huskies|Georgetown Hoyas,20261223,2026-12-23T20:00Z,UConn Huskies,Georgetown Hoyas,4,4,non_low_major,control_non_low,over,148.5,2026-12-22T23:30:57Z,20.48,154.01,5.51,,,,,
+20261223|Arizona State Sun Devils|Idaho Vandals,20261223,2026-12-24T01:00Z,Arizona State Sun Devils,Idaho Vandals,8,5,non_low_major,control_non_low,over,145.5,2026-12-23T12:33:17Z,12.45,151.37,5.87,,,,,
