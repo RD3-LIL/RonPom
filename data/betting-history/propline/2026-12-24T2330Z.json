@@ -1,0 +1,63 @@
+[
+  {
+    "home_team": "Southern University at New Orleans",
+    "away_team": "Southern University",
+    "commence_time": "2026-12-28T20:00:00Z",
+    "books": {}
+  },
+  {
+    "home_team": "Old Dominion",
+    "away_team": "Charleston Southern",
+    "commence_time": "2026-12-28T22:00:00Z",
+    "books": {}
+  },
+  {
+    "home_team": "Clemson Tigers",
+    "away_team": "Virginia Cavaliers",
+    "commence_time": "2026-12-29T17:00:00Z",
+    "books": {
+      "draftkings": {
+        "spread_home": 10.5,
+        "spread_home_price": -109,
+        "total": 140.5
+      }
+    }
+  },
+  {
+    "home_team": "Florida State Seminoles",
+    "away_team": "Syracuse Orange",
+    "commence_time": "2026-12-29T23:00:00Z",
+    "books": {
+      "draftkings": {
+        "ml_home": -113,
+        "spread_home": -1.5,
+        "spread_home_price": -102,
+        "total": 160.5
+      }
+    }
+  },
+  {
+    "home_team": "Miami-Florida Hurricanes",
+    "away_team": "North Carolina State Wolfpack",
+    "commence_time": "2026-12-30T01:00:00Z",
+    "books": {
+      "draftkings": {
+        "spread_home": -10.5,
+        "spread_home_price": -102,
+        "total": 156.5
+      }
+    }
+  },
+  {
+    "home_team": "UCLA Bruins",
+    "away_team": "San Diego State Aztecs",
+    "commence_time": "2026-12-30T03:00:00Z",
+    "books": {
+      "draftkings": {
+        "spread_home": -9.5,
+        "spread_home_price": -108,
+        "total": 148.5
+      }
+    }
+  }
+]
