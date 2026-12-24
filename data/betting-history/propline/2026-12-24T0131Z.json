@@ -1,0 +1,89 @@
+[
+  {
+    "home_team": "Dayton",
+    "away_team": "Southeastern Louisiana",
+    "commence_time": "2026-12-24T00:00:00Z",
+    "books": {
+      "betmgm": {
+        "ml_home": -10000,
+        "spread_home": -15.5,
+        "spread_home_price": -125,
+        "total": 136.5
+      },
+      "draftkings": {
+        "spread_home": -15.5,
+        "spread_home_price": -110,
+        "total": 137.5,
+        "ml_home": -100000
+      },
+      "fanduel": {
+        "ml_home": -50000,
+        "spread_home": -15.5,
+        "spread_home_price": -130,
+        "total": 136.5
+      },
+      "pinnacle": {
+        "spread_home": -15.5,
+        "spread_home_price": -107,
+        "total": 143.0,
+        "ml_home": -1621
+      }
+    }
+  },
+  {
+    "home_team": "Seton Hall",
+    "away_team": "St. John's",
+    "commence_time": "2026-12-24T01:00:00Z",
+    "books": {
+      "draftkings": {
+        "ml_home": 830,
+        "spread_home": 13.5,
+        "spread_home_price": -114,
+        "total": 144.5
+      },
+      "fanduel": {
+        "ml_home": 700,
+        "spread_home": 12.5,
+        "spread_home_price": -112,
+        "total": 144.5
+      },
+      "pinnacle": {
+        "ml_home": 625,
+        "spread_home": 12.5,
+        "spread_home_price": -113,
+        "total": 145.0
+      }
+    }
+  },
+  {
+    "home_team": "Arizona State Sun Devils",
+    "away_team": "Idaho Vandals",
+    "commence_time": "2026-12-24T01:00:00Z",
+    "books": {
+      "betmgm": {
+        "ml_home": -1200,
+        "spread_home": -13.5,
+        "spread_home_price": -105,
+        "total": 142.5
+      },
+      "draftkings": {
+        "spread_home": -12.5,
+        "spread_home_price": -120,
+        "total": 140.5,
+        "ml_home": -1600
+      },
+      "fanduel": {
+        "ml_home": -1800,
+        "spread_home": -12.5,
+        "spread_home_price": -114,
+        "total": 142.5
+      },
+      "pinnacle": {
+        "spread_home": -12.5,
+        "spread_home_price": -108,
+        "total": 142.0,
+        "ml_home": -1198
+      }
+    }
+  }
+]
