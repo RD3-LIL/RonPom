@@ -146,5 +146,5 @@ game_id,game_date,tipoff,home,away,home_conf_id,away_conf_id,tier,group,side,ent
 401920574,20261222,2026-12-23T01:30Z,Xavier Musketeers,Creighton Bluejays,4,4,non_low_major,control_non_low,under,159.5,2026-12-21T23:32:02Z,25.97,154.39,-5.11,160.5,-1.00,136,win,0.9091
 401917585,20261222,2026-12-23T02:00Z,Saint Mary's Gaels,Harvard Crimson,29,12,non_low_major,control_non_low,over,141.5,2026-12-22T12:32:39Z,13.46,148.06,6.56,140.5,-1.00,159,win,0.9091
 401920127,20261222,2026-12-23T03:00Z,UNLV Rebels,Cal Poly Mustangs,44,9,non_low_major,control_non_low,under,166.5,2026-12-22T23:30:57Z,3.48,160.22,-6.28,166.5,0.00,181,loss,-1.0000
-20261223|UConn Huskies|Georgetown Hoyas,20261223,2026-12-23T20:00Z,UConn Huskies,Georgetown Hoyas,4,4,non_low_major,control_non_low,over,148.5,2026-12-22T23:30:57Z,20.48,154.01,5.51,,,,,
-20261223|Arizona State Sun Devils|Idaho Vandals,20261223,2026-12-24T01:00Z,Arizona State Sun Devils,Idaho Vandals,8,5,non_low_major,control_non_low,over,145.5,2026-12-23T12:33:17Z,12.45,151.37,5.87,,,,,
+401920578,20261223,2026-12-23T20:00Z,UConn Huskies,Georgetown Hoyas,4,4,non_low_major,control_non_low,over,148.5,2026-12-22T23:30:57Z,20.48,154.01,5.51,145.5,-3.00,150,win,0.9091
+401921738,20261223,2026-12-24T01:00Z,Arizona State Sun Devils,Idaho Vandals,8,5,non_low_major,control_non_low,over,145.5,2026-12-23T12:33:17Z,12.45,151.37,5.87,145.5,0.00,132,loss,-1.0000
