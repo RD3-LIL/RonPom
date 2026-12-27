@@ -148,3 +148,4 @@ game_id,game_date,tipoff,home,away,home_conf_id,away_conf_id,tier,group,side,ent
 401920127,20261222,2026-12-23T03:00Z,UNLV Rebels,Cal Poly Mustangs,44,9,non_low_major,control_non_low,under,166.5,2026-12-22T23:30:57Z,3.48,160.22,-6.28,166.5,0.00,181,loss,-1.0000
 401920578,20261223,2026-12-23T20:00Z,UConn Huskies,Georgetown Hoyas,4,4,non_low_major,control_non_low,over,148.5,2026-12-22T23:30:57Z,20.48,154.01,5.51,145.5,-3.00,150,win,0.9091
 401921738,20261223,2026-12-24T01:00Z,Arizona State Sun Devils,Idaho Vandals,8,5,non_low_major,control_non_low,over,145.5,2026-12-23T12:33:17Z,12.45,151.37,5.87,145.5,0.00,132,loss,-1.0000
+20261228|Tarleton State Texans|West Florida Argonauts,20261228,2026-12-29T01:00Z,Tarleton State Texans,West Florida Argonauts,30,46,low_major,primary,over,143.5,2026-12-27T12:31:03Z,36.48,148.94,5.44,,,,,
