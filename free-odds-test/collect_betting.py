@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
-"""Collect betting data for RonPom, 3x a day via GitHub Actions.
+"""Collect betting data for RonPom, 5x a day via GitHub Actions.
 
 Providers (free only, no card):
-  - Playbook splits: 1 call per grab, bet % + money % spread/ML/total,
-    plus the line. Free limit 500 requests/month.
-  - PropLine: 1 call per grab, Pinnacle + 119 books. Free limit
-    1,000 requests/day. Raw response is ~39 MB, so it is NEVER
-    saved raw. Only the slim extract below is written to disk.
+  - Playbook splits: bet % + money % spread/ML/total, plus the
+    line, aggregated across about 8-13 books. RATIONED since
+    Dec 28, 2026: the free tier is 500 weighted units/month and
+    each splits call counts as 5 units, so only about 100 splits
+    calls/month total across both sites, not 500. RonPom calls
+    Playbook only on the 5:30 PM and 7:30 PM Chicago grabs
+    (2/day); the NBA site calls it once a day at 5:30 PM.
+    Combined 3/day is about 90 calls or 450 units a month.
+  - PropLine odds: 1 call per grab, Pinnacle + 119 books. Free
+    limit 1,000 requests/day. Raw response is ~39 MB, so it is
+    NEVER saved raw. Only the slim extract below is written.
+  - PropLine DraftKings splits: 1 call per grab, DraftKings
+    customers only (one book, not the whole market), handle %
+    and bets % for moneyline, spread, and total. Free tier,
+    counts against the same 1,000 requests/day. Saved raw.
 
 Keys come only from environment variables (GitHub Secrets in the
 workflow): PLAYBOOK_API_KEY, PROPLINE_API_KEY. Never hardcoded,
@@ -16,14 +26,21 @@ Limits, hard stop:
   - No retry loop. A 401 or 429 is logged, that provider is skipped
     for this grab, the other provider still runs, and nothing is
     upgraded. Monthly/daily limits just reset on their own.
-  - Playbook usage at 3 grabs/day: 1 call x 3 x 30 = 90/month,
-    18% of the 500/month free limit.
-  - PropLine usage at 3 grabs/day: 3/day, 0.3% of the 1,000/day
-    free limit.
+  - Playbook usage rationed: RonPom 2 calls/day plus NBA 1/day
+    is about 90 calls/month at 5 units each, 450 of 500 units.
+    Before rationing, 8 calls/day exhausted the month on
+    Dec 23, 2026 (HTTP 429 from that noon grab on).
+  - PropLine usage: odds plus DraftKings splits, 2 calls per
+    grab x 5 grabs = 10/day here, plus 10/day on the NBA site,
+    2% of the 1,000/day free limit.
 
 Output, timestamped UTC, never overwritten:
   - data/betting-history/playbook_splits/YYYY-MM-DDTHHMMZ.json (raw, ~57 KB)
   - data/betting-history/propline/YYYY-MM-DDTHHMMZ.json (slim only, ~15 KB)
+  - data/betting-history/propline/dk_splits/YYYY-MM-DDTHHMMZ.json
+    (raw DraftKings splits; subdir so the propline/*.json glob
+    consumers never read it as an odds grab, while the workflow
+    git add of the propline dir still commits it)
 """
 import datetime
 import json
@@ -32,6 +49,7 @@ import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 BASE = Path(__file__).resolve().parent.parent
 HISTORY = BASE / "data" / "betting-history"
@@ -39,6 +57,40 @@ HISTORY = BASE / "data" / "betting-history"
 
 def ts_now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H%MZ")
+
+
+# Playbook ration slots, Chicago time. The betting grabs run at
+# 6:00 AM, noon, 3:00 PM, 5:30 PM, and 7:30 PM Chicago. Only
+# the two evening grabs, closest to tip, may spend a Playbook
+# splits call (5 weighted units each). A run outside these
+# windows, scheduled or manual, skips Playbook entirely and
+# spends nothing. Windows are wide enough for a late trigger.
+PLAYBOOK_SLOTS = ((17, 15, 17, 45), (19, 15, 19, 45))
+
+
+def playbook_allowed(now=None):
+    """True when Chicago time is inside a rationed Playbook slot."""
+    if now is None:
+        now = datetime.datetime.now(ZoneInfo("America/Chicago"))
+    mins = now.hour * 60 + now.minute
+    return any(h1 * 60 + m1 <= mins <= h2 * 60 + m2
+               for h1, m1, h2, m2 in PLAYBOOK_SLOTS)
+
+
+def write_never_overwrite(directory, ts, payload):
+    """Write payload to directory/<ts>.json, never replacing an
+    earlier grab. A same-minute rerun gets a _2, _3 suffix."""
+    directory.mkdir(parents=True, exist_ok=True)
+    candidate = directory / f"{ts}.json"
+    n = 2
+    while True:
+        try:
+            with open(candidate, "xb") as f:
+                f.write(payload)
+            return candidate
+        except FileExistsError:
+            candidate = directory / f"{ts}_{n}.json"
+            n += 1
 
 
 def fetch(url, timeout=30):
@@ -64,14 +116,17 @@ def playbook(ts):
     if status != 200:
         print(f"playbook: HTTP {status}, skipped this grab")
         return False
-    d = HISTORY / "playbook_splits"
-    d.mkdir(parents=True, exist_ok=True)
-    (d / f"{ts}.json").write_bytes(body)
     try:
         data = json.loads(body)
-        print(f"playbook: saved {len(data.get('data', []))} games")
     except Exception:
-        print("playbook: saved (unparsed)")
+        # An unparseable 200 body is an error page, not a grab.
+        print("playbook: HTTP 200 but body is not JSON, skipped this grab")
+        return False
+    if not isinstance(data, dict) or not isinstance(data.get("data"), list):
+        print("playbook: HTTP 200 but no data list, skipped this grab")
+        return False
+    path = write_never_overwrite(HISTORY / "playbook_splits", ts, body)
+    print(f"playbook: saved {len(data['data'])} games to {path.name}")
     return True
 
 
@@ -154,12 +209,53 @@ def propline(ts):
     return True
 
 
+def propline_splits(ts):
+    """DraftKings splits via PropLine, every grab, free tier.
+
+    One book's customers only, unlike Playbook's multi-book
+    aggregate. Saved raw under propline/dk_splits/ so existing
+    propline/*.json consumers never mistake it for odds.
+    """
+    key = os.environ.get("PROPLINE_API_KEY")
+    if not key:
+        print("dk_splits: no PROPLINE_API_KEY, skipped")
+        return False
+    status, body = fetch(
+        "https://api.prop-line.com/v1/sports/basketball_ncaab/splits"
+        f"?apiKey={key}"
+    )
+    if status == 401 or status == 429:
+        print(f"dk_splits: HTTP {status}, limit/auth hit, skipped this grab, no retry")
+        return False
+    if status != 200:
+        print(f"dk_splits: HTTP {status}, skipped this grab")
+        return False
+    try:
+        data = json.loads(body)
+    except Exception:
+        print("dk_splits: bad JSON, skipped")
+        return False
+    if not isinstance(data, dict) or not isinstance(data.get("games"), list):
+        print("dk_splits: HTTP 200 but no games list, skipped this grab")
+        return False
+    path = write_never_overwrite(
+        HISTORY / "propline" / "dk_splits", ts, body)
+    print(f"dk_splits: saved {len(data['games'])} games to {path.name}")
+    return True
+
+
 def main():
     ts = ts_now()
     print(f"betting collect {ts}")
-    ok_play = playbook(ts)
+    if playbook_allowed():
+        ok_play = playbook(ts)
+    else:
+        print("playbook: skipped by ration guard "
+              "(evening slots only, no request spent)")
+        ok_play = False
     ok_prop = propline(ts)
-    if not ok_play and not ok_prop:
+    ok_dk = propline_splits(ts)
+    if not ok_play and not ok_prop and not ok_dk:
         print("ERROR: no provider succeeded")
         return 1
     print("done")
