@@ -148,5 +148,21 @@ game_id,game_date,tipoff,home,away,home_conf_id,away_conf_id,tier,group,side,ent
 401920127,20261222,2026-12-23T03:00Z,UNLV Rebels,Cal Poly Mustangs,44,9,non_low_major,control_non_low,under,166.5,2026-12-22T23:30:57Z,3.48,160.22,-6.28,166.5,0.00,181,loss,-1.0000
 401920578,20261223,2026-12-23T20:00Z,UConn Huskies,Georgetown Hoyas,4,4,non_low_major,control_non_low,over,148.5,2026-12-22T23:30:57Z,20.48,154.01,5.51,145.5,-3.00,150,win,0.9091
 401921738,20261223,2026-12-24T01:00Z,Arizona State Sun Devils,Idaho Vandals,8,5,non_low_major,control_non_low,over,145.5,2026-12-23T12:33:17Z,12.45,151.37,5.87,145.5,0.00,132,loss,-1.0000
-20261228|Oklahoma Sooners|UL Monroe Warhawks,20261228,2026-12-29T01:00Z,Oklahoma Sooners,UL Monroe Warhawks,23,27,non_low_major,control_non_low,over,142.5,2026-12-28T12:31:54Z,12.47,149.41,6.91,,,,,
-20261228|Tarleton State Texans|West Florida Argonauts,20261228,2026-12-29T01:00Z,Tarleton State Texans,West Florida Argonauts,30,46,low_major,primary,over,143.5,2026-12-27T12:31:03Z,36.48,148.94,5.44,,,,,
+401906814,20261228,2026-12-29T01:00Z,Oklahoma Sooners,UL Monroe Warhawks,23,27,non_low_major,control_non_low,over,142.5,2026-12-28T12:31:54Z,12.47,149.41,6.91,143.5,1.00,129,loss,-1.0000
+401922258,20261228,2026-12-29T01:00Z,Tarleton State Texans,West Florida Argonauts,30,46,low_major,primary,over,143.5,2026-12-27T12:31:03Z,36.48,148.94,5.44,139.5,-4.00,147,win,0.9091
+20261229|Clemson Tigers|Virginia Cavaliers,20261229,2026-12-29T17:00Z,Clemson Tigers,Virginia Cavaliers,2,2,non_low_major,control_non_low,over,138.5,2026-12-28T23:30:46Z,17.49,143.67,5.17,,,,,
+20261229|Fairfield Stags|Siena Saints,20261229,2026-12-30T00:00Z,Fairfield Stags,Siena Saints,13,13,low_major,primary,under,165.5,2026-12-28T23:30:46Z,24.49,159.71,-5.79,,,,,
+20261229|Georgia Bulldogs|North Florida Ospreys,20261229,2026-12-30T00:00Z,Georgia Bulldogs,North Florida Ospreys,23,46,non_low_major,control_non_low,under,167.5,2026-12-29T12:32:32Z,11.46,160.77,-6.73,,,,,
+20261229|Illinois Fighting Illini|Seattle U Redhawks,20261229,2026-12-30T00:00Z,Illinois Fighting Illini,Seattle U Redhawks,7,29,non_low_major,control_non_low,under,167.5,2026-12-28T23:30:46Z,24.49,159.84,-7.66,,,,,
+20261229|Indiana State Sycamores|Drake Bulldogs,20261229,2026-12-30T00:00Z,Indiana State Sycamores,Drake Bulldogs,18,18,non_low_major,control_non_low,over,140.5,2026-12-28T23:30:46Z,24.49,146.47,5.97,,,,,
+20261229|Merrimack Warriors|Iona Gaels,20261229,2026-12-30T00:00Z,Merrimack Warriors,Iona Gaels,13,13,low_major,primary,over,128.5,2026-12-28T23:30:46Z,24.49,135.72,7.22,,,,,
+20261229|Rider Broncs|Quinnipiac Bobcats,20261229,2026-12-30T00:00Z,Rider Broncs,Quinnipiac Bobcats,13,13,low_major,primary,over,141.5,2026-12-28T23:30:46Z,24.49,148.50,7.00,,,,,
+20261229|Stephen F. Austin Lumberjacks|Northwestern State Demons,20261229,2026-12-30T00:30Z,Stephen F. Austin Lumberjacks,Northwestern State Demons,25,25,low_major,primary,over,138.5,2026-12-29T12:32:32Z,11.96,145.31,6.81,,,,,
+20261229|Arkansas Razorbacks|UT Rio Grande Valley Vaqueros,20261229,2026-12-30T01:00Z,Arkansas Razorbacks,UT Rio Grande Valley Vaqueros,23,25,non_low_major,control_non_low,over,144.5,2026-12-29T12:32:32Z,12.46,150.22,5.72,,,,,
+20261229|Colorado Buffaloes|Denver Pioneers,20261229,2026-12-30T01:00Z,Colorado Buffaloes,Denver Pioneers,8,29,non_low_major,control_non_low,over,144.5,2026-12-28T23:30:46Z,25.49,151.76,7.26,,,,,
+20261229|Northwestern Wildcats|Chicago State Cougars,20261229,2026-12-30T01:00Z,Northwestern Wildcats,Chicago State Cougars,7,19,non_low_major,control_non_low,over,134.5,2026-12-29T12:32:32Z,12.46,141.95,7.45,,,,,
+20261229|Texas A&M Aggies|Prairie View A&M Panthers,20261229,2026-12-30T01:00Z,Texas A&M Aggies,Prairie View A&M Panthers,23,26,non_low_major,control_non_low,under,162.5,2026-12-29T12:32:32Z,12.46,155.22,-7.28,,,,,
+20261229|Vanderbilt Commodores|Alcorn State Braves,20261229,2026-12-30T01:00Z,Vanderbilt Commodores,Alcorn State Braves,23,26,non_low_major,control_non_low,under,166.5,2026-12-29T12:32:32Z,12.46,156.15,-10.35,,,,,
+20261229|Iowa Hawkeyes|South Dakota Coyotes,20261229,2026-12-30T01:30Z,Iowa Hawkeyes,South Dakota Coyotes,7,49,non_low_major,control_non_low,over,135.5,2026-12-28T23:30:46Z,25.99,149.08,13.58,,,,,
+20261229|Boise State Broncos|Lamar Cardinals,20261229,2026-12-30T02:00Z,Boise State Broncos,Lamar Cardinals,21,25,non_low_major,control_non_low,under,170.5,2026-12-29T12:32:32Z,13.46,160.00,-10.50,,,,,
+20261229|Nevada Wolf Pack|South Dakota State Jackrabbits,20261229,2026-12-30T03:00Z,Nevada Wolf Pack,South Dakota State Jackrabbits,44,49,non_low_major,control_non_low,over,149.5,2026-12-28T23:30:46Z,27.49,154.82,5.32,,,,,
