@@ -246,6 +246,77 @@ def flip_playbook(game):
     return g
 
 
+def dk_to_playbook_game(g):
+    """Independent copy of the DraftKings splits adapter
+    (Dec 29, 2026): PropLine DK splits, one book's
+    customers, converted to the Playbook game shape so the
+    panel checks below recompute from whichever source the
+    page should show. Missing pieces become None."""
+    if not isinstance(g, dict):
+        return None
+    markets = g.get("markets") or {}
+
+    def sel(market, side):
+        for o in markets.get(market) or []:
+            if isinstance(o, dict) and o.get("side") == side:
+                return o
+        return {}
+
+    def num(v):
+        return float(v) if isinstance(v, (int, float)) else None
+
+    def pcts(market, side_a, side_b, key_a, key_b):
+        a = num(sel(market, side_a).get("bets_pct"))
+        b = num(sel(market, side_b).get("bets_pct"))
+        ma = num(sel(market, side_a).get("handle_pct"))
+        mb = num(sel(market, side_b).get("handle_pct"))
+        if a is None and b is not None:
+            a = 100 - b
+        if b is None and a is not None:
+            b = 100 - a
+        if ma is None and mb is not None:
+            ma = 100 - mb
+        if mb is None and ma is not None:
+            mb = 100 - ma
+        return {"bets": {key_a: a, key_b: b},
+                "money": {key_a: ma, key_b: mb}}
+
+    commence = g.get("commence_time") or ""
+    total_point = num(sel("total", "over").get("point"))
+    if total_point is None:
+        total_point = num(sel("total", "under").get("point"))
+    return {
+        "source": "draftkings",
+        "homeTeamName": g.get("home_team") or "",
+        "awayTeamName": g.get("away_team") or "",
+        "date": commence[:10],
+        "startTime": commence,
+        "lines": {
+            "spread": {
+                "home": num(sel("spread", "home").get("point")),
+                "away": num(sel("spread", "away").get("point")),
+            },
+            "total": total_point,
+            "totalPrice": {
+                "over": num(sel("total", "over").get("price")),
+                "under": num(sel("total", "under").get("price")),
+            },
+            "moneyline": {
+                "home": num(sel("moneyline", "home").get("price")),
+                "away": num(sel("moneyline", "away").get("price")),
+            },
+        },
+        "splits": {
+            "spread": pcts("spread", "home", "away",
+                           "homePercent", "awayPercent"),
+            "total": pcts("total", "over", "under",
+                          "overPercent", "underPercent"),
+            "moneyline": pcts("moneyline", "home", "away",
+                              "homePercent", "awayPercent"),
+        },
+    }
+
+
 def find_playbook(home_short, away_short, games):
     """(game, flipped) for one prediction row, or (None, False).
 
@@ -497,23 +568,52 @@ class Validator:
                     (_r.get("home", ""), _r.get("away", "")))
         self.pred_counts = {d: len(s) for d, s in _by_date.items()}
         pb_dir = self.data_dir / "betting-history" / "playbook_splits"
+        dk_dir = (self.data_dir / "betting-history" / "propline"
+                  / "dk_splits")
         pp_dir = self.data_dir / "betting-history" / "propline"
         self.pb_files = sorted(pb_dir.glob("*.json")) if pb_dir.exists() else []
+        self.dk_files = sorted(dk_dir.glob("*.json")) if dk_dir.exists() else []
         self.pp_files = sorted(pp_dir.glob("*.json")) if pp_dir.exists() else []
         self.pb_latest = []
         self.pp_latest = []
-        self.pb_morning = None  # earliest Playbook list for the latest day
-        if self.pb_files:
-            self.pb_latest = json.loads(
-                self.pb_files[-1].read_text()).get("data", []) or []
+        self.pb_morning = None  # earliest list for the latest day
+        # Freshest splits source wins for display (Dec 29,
+        # 2026): DraftKings when its latest grab is newer
+        # than Playbook's, else Playbook. pb_latest holds
+        # the chosen source's games in Playbook shape;
+        # splits_source names it for label checks.
+        pb_ts = self.pb_files[-1].stem if self.pb_files else ""
+        dk_ts = self.dk_files[-1].stem if self.dk_files else ""
+        self.splits_source = ("draftkings"
+                              if dk_ts and dk_ts > pb_ts
+                              else "playbook")
+        self.splits_ts = (dk_ts if self.splits_source == "draftkings"
+                          else pb_ts)
+        chosen_files = (self.dk_files
+                        if self.splits_source == "draftkings"
+                        else self.pb_files)
+
+        def _games(path):
+            payload = json.loads(path.read_text())
+            if self.splits_source == "draftkings":
+                out = [dk_to_playbook_game(g)
+                       for g in payload.get("games", []) or []]
+                return [g for g in out if g]
+            games = payload.get("data", []) or []
+            for g in games:
+                if isinstance(g, dict):
+                    g.setdefault("source", "playbook")
+            return games
+
+        if chosen_files:
+            self.pb_latest = _games(chosen_files[-1])
             # Morning line: earliest file on the day of the latest
             # file, and only when there are at least 2 files that day.
-            day = self.pb_files[-1].stem[:10]
-            day_files = [f for f in self.pb_files
+            day = chosen_files[-1].stem[:10]
+            day_files = [f for f in chosen_files
                          if f.stem.startswith(day)]
             if len(day_files) >= 2:
-                self.pb_morning = json.loads(
-                    day_files[0].read_text()).get("data", []) or []
+                self.pb_morning = _games(day_files[0])
         if self.pp_files:
             self.pp_latest = json.loads(self.pp_files[-1].read_text())
             if not isinstance(self.pp_latest, list):
@@ -756,6 +856,13 @@ class Validator:
             self.fail("signals: signal games heading missing")
         if "Green signals agree with the model" not in self.html:
             self.fail("signals: green model-agreement legend missing")
+        # Source label (Dec 29, 2026): when splits are shown,
+        # the page must name the source, DraftKings or
+        # Playbook, so stale and fresh publics never blur.
+        if self.pb_latest and not (
+                "DraftKings splits" in self.html
+                or "Playbook splits" in self.html):
+            self.fail("signals: splits source label missing")
         if ".signal-agree" not in self.html:
             self.fail("signals: signal-agree style missing")
         if "<h3>Betting signals</h3>" in self.html:
@@ -1076,7 +1183,9 @@ class Validator:
             lines = game.get("lines") or {}
             if isinstance(lines.get("total"), (int, float)):
                 mkt_total = float(lines["total"])
-                mkt_source = "Playbook"
+                mkt_source = ("DraftKings"
+                              if game.get("source") == "draftkings"
+                              else "Playbook")
                 price = lines.get("totalPrice") or {}
                 if price.get("over") is not None \
                         and price.get("under") is not None:
@@ -1182,8 +1291,12 @@ class Validator:
                               else 100 - bets_over)
                 money_share = (money_over if side == "Over"
                                else 100 - money_over)
+                src = ("DraftKings"
+                       if game.get("source") == "draftkings"
+                       else "Playbook")
                 notes.append(
-                    f"Total splits: {bets_share:.0f}% of bets "
+                    f"Total splits ({src}): "
+                    f"{bets_share:.0f}% of bets "
                     f"and {money_share:.0f}% of money on the "
                     f"{side}.")
         notes.append(
@@ -1215,7 +1328,7 @@ class Validator:
         if panel["no_betting"]:
             if in_pb:
                 self.fail(f"{name}: panel shows 'No betting data yet' "
-                          f"but the game is in the latest Playbook file")
+                          f"but the game is in the latest splits file")
             elif in_pp:
                 # PropLine-only is by design, not a bug: the
                 # panel is driven by the Playbook file, and
@@ -1226,11 +1339,11 @@ class Validator:
                 # failure, just noted.
                 print(f"INFO: {name}: panel shows 'No betting data "
                       f"yet'; game is in the latest PropLine file "
-                      f"only (no Playbook line yet)")
+                      f"only (no splits line yet)")
             return
         if not in_pb:
             self.fail(f"{name}: panel shows betting data but the game "
-                      f"is not in the latest Playbook file, cannot "
+                      f"is not in the latest splits file, cannot "
                       f"recompute it")
             return
 
@@ -1284,7 +1397,10 @@ class Validator:
             # home perspective: negative = home favored.
             if label in ("Market", "Pinnacle", "DraftKings",
                          "FanDuel", "BetMGM"):
-                source = {"Market": "Playbook",
+                market_src = ("DraftKings"
+                              if game.get("source") == "draftkings"
+                              else "Playbook")
+                source = {"Market": market_src,
                           "Pinnacle": "sharp book"}.get(label, "")
                 tail = f" \u00b7 {source}" if source else ""
                 if value is None:

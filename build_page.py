@@ -1971,7 +1971,9 @@ def _signal_scoreboard_html():
             "in moneyline splits. The Dec 8-13 sample that "
             "suggested these rules is shown separately and "
             "does not count. Judge at a few hundred forward "
-            "games, not daily. Breakeven is 52.4%.</p>")
+            "games, not daily. Breakeven is 52.4%. This record "
+            "is Playbook splits; DraftKings splits track "
+            "separately from Dec 28, 2026.</p>")
     explain = {
         "sharp_spread": "Money % is 10+ points higher than bet % on one team. Bigger bets on that side, follow it against the spread.",
         "sharp_total": "Same money vs bet gap on the over/under. Follow the money side.",
@@ -1981,10 +1983,16 @@ def _signal_scoreboard_html():
         "ml_sharp": "Money % vs bet % gap of 10+ in moneyline bets. Graded on that team covering the spread.",
     }
     def _card(label, key):
-        fwd = [int(r[key]) for r in rows
+        # Playbook record only here. DraftKings rows carry
+        # source=draftkings and are tracked separately, never
+        # blended into this record (Dec 29, 2026). Rows from
+        # before the source column count as Playbook.
+        pb_rows = [r for r in rows
+                   if (r.get("source") or "playbook") == "playbook"]
+        fwd = [int(r[key]) for r in pb_rows
                if r.get("phase") == "forward"
                and r.get(key) not in (None, "")]
-        disc = [int(r[key]) for r in rows
+        disc = [int(r[key]) for r in pb_rows
                 if r.get("phase") == "discovery"
                 and r.get(key) not in (None, "")]
         disc_txt = (f"Discovery Dec 8-13: {sum(disc)} of "
@@ -2116,8 +2124,9 @@ def _signal_games_html(rows):
         if sigs:
             items.append((r, sigs))
     head = "<h3>Signal games</h3>"
+    src_label = _splits_source_label()
     if not items:
-        return (head + "<p class=\"note\">No upcoming game is showing a locked signal in the latest betting grab. <span class=\"signal-agree\">Green signals agree with the model</span> when they appear: spread signals on the same side as the model edge, total signals on the same side as the model total lean.</p>")
+        return (head + f"<p class=\"note\">No upcoming game is showing a locked signal in the latest betting grab ({src_label}). <span class=\"signal-agree\">Green signals agree with the model</span> when they appear: spread signals on the same side as the model edge, total signals on the same side as the model total lean.</p>")
     lis = ""
     for r, sigs in items:
         sig_html = "; ".join(
@@ -2127,7 +2136,7 @@ def _signal_games_html(rows):
         lis += (f"<li><strong>{html.escape(r['away_short'])} @ {html.escape(r['home_short'])}</strong> "
                 f"({html.escape(fmt_tipoff(r['tipoff'], r['date']))}): "
                 + sig_html + "</li>")
-    return (head + "<p class=\"note\">Upcoming games showing a locked signal in the latest betting grab, identified before tipoff. <span class=\"signal-agree\">Green signals agree with the model</span>: spread signals on the same side as the model edge, total signals on the same side as the model total lean. Watch list, not a bet slip: no signal is proven profitable yet and the forward record above is still being built.</p>"
+    return (head + f"<p class=\"note\">Upcoming games showing a locked signal in the latest betting grab ({src_label}), identified before tipoff. <span class=\"signal-agree\">Green signals agree with the model</span>: spread signals on the same side as the model edge, total signals on the same side as the model total lean. Watch list, not a bet slip: no signal is proven profitable yet and the forward record above is still being built.</p>"
             f"<ul>{lis}</ul>")
 
 
@@ -2593,21 +2602,156 @@ def _betting_flip_playbook(game):
     return g
 
 
+def _dk_num(v):
+    return float(v) if isinstance(v, (int, float)) else None
+
+
+def _dk_to_playbook_game(g):
+    """Adapt one PropLine DraftKings splits game to the
+    Playbook game shape the display and signal code already
+    read (Dec 29, 2026, Ron approved wiring DK splits in as
+    their own separately tracked source). DraftKings is one
+    book's customers, Playbook aggregates about 8-13 books;
+    the shape is shared, the records never are. Missing
+    markets, sides, or percents become None, never a crash.
+    A missing side percent is filled as 100 minus the other
+    side when only one side is present."""
+    if not isinstance(g, dict):
+        return None
+    markets = g.get("markets") or {}
+
+    def sel(market, side):
+        for o in markets.get(market) or []:
+            if isinstance(o, dict) and o.get("side") == side:
+                return o
+        return {}
+
+    def pcts(market, side_a, side_b, key_a, key_b):
+        a = _dk_num(sel(market, side_a).get("bets_pct"))
+        b = _dk_num(sel(market, side_b).get("bets_pct"))
+        ma = _dk_num(sel(market, side_a).get("handle_pct"))
+        mb = _dk_num(sel(market, side_b).get("handle_pct"))
+        if a is None and b is not None:
+            a = 100 - b
+        if b is None and a is not None:
+            b = 100 - a
+        if ma is None and mb is not None:
+            ma = 100 - mb
+        if mb is None and ma is not None:
+            mb = 100 - ma
+        return {"bets": {key_a: a, key_b: b},
+                "money": {key_a: ma, key_b: mb}}
+
+    commence = g.get("commence_time") or ""
+    total_point = _dk_num(sel("total", "over").get("point"))
+    if total_point is None:
+        total_point = _dk_num(sel("total", "under").get("point"))
+    return {
+        "source": "draftkings",
+        "homeTeamName": g.get("home_team") or "",
+        "awayTeamName": g.get("away_team") or "",
+        "date": commence[:10],
+        "startTime": commence,
+        "event_id": g.get("event_id"),
+        "lines": {
+            "spread": {
+                "home": _dk_num(sel("spread", "home").get("point")),
+                "away": _dk_num(sel("spread", "away").get("point")),
+            },
+            "total": total_point,
+            "totalPrice": {
+                "over": _dk_num(sel("total", "over").get("price")),
+                "under": _dk_num(sel("total", "under").get("price")),
+            },
+            "moneyline": {
+                "home": _dk_num(sel("moneyline", "home").get("price")),
+                "away": _dk_num(sel("moneyline", "away").get("price")),
+            },
+        },
+        "splits": {
+            "spread": pcts("spread", "home", "away",
+                           "homePercent", "awayPercent"),
+            "total": pcts("total", "over", "under",
+                          "overPercent", "underPercent"),
+            "moneyline": pcts("moneyline", "home", "away",
+                              "homePercent", "awayPercent"),
+        },
+    }
+
+
+def _dk_games(payload):
+    games = (payload or {}).get("games") or []
+    out = [_dk_to_playbook_game(g) for g in games]
+    return [g for g in out if g]
+
+
+def _choose_splits_source(pb_ts, dk_ts):
+    """Freshest splits source wins for display: DraftKings
+    when its latest grab is newer than Playbook's latest,
+    else Playbook. Tracking stays separate by source either
+    way; this only picks what the page shows."""
+    if dk_ts and (not pb_ts or dk_ts > pb_ts):
+        return "draftkings"
+    return "playbook"
+
+
+def _splits_source_label():
+    """Visible source label with grab time, for example
+    'DraftKings splits, grabbed Dec 29, 12:01 UTC'."""
+    _load_betting()
+    source = _BETTING_CACHE.get("source", "playbook")
+    ts = _BETTING_CACHE.get("ts", "")
+    name = ("DraftKings splits" if source == "draftkings"
+            else "Playbook splits")
+    if len(ts) >= 14:
+        months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        try:
+            when = (f"{months[int(ts[5:7]) - 1]} {int(ts[8:10])}, "
+                    f"{ts[11:13]}:{ts[13:15]} UTC")
+            return f"{name}, grabbed {when}"
+        except (ValueError, IndexError):
+            pass
+    return name
+
+
 def _load_betting():
-    """Latest Playbook splits list + PropLine slim list.
-    Returns (playbook_list, propline_list, timestamp). Cached."""
+    """Freshest splits list + PropLine slim list. Returns
+    (splits_list, propline_list, timestamp) where the splits
+    list is DraftKings (adapted to Playbook shape) when its
+    latest grab is newer than Playbook's, else Playbook.
+    Each game carries a source field. Cached."""
     if _BETTING_CACHE:
         return (_BETTING_CACHE["pb"], _BETTING_CACHE["pp"],
                 _BETTING_CACHE["ts"])
-    pb, pp, ts = [], [], ""
+    pb, dk, pp = [], [], []
+    pb_ts = dk_ts = ""
     try:
         pb_files = sorted((DATA / "betting-history" /
                            "playbook_splits").glob("*.json"))
         if pb_files:
-            ts = pb_files[-1].stem
+            pb_ts = pb_files[-1].stem
             pb = json.loads(pb_files[-1].read_text()).get("data", []) or []
+            for g in pb:
+                if isinstance(g, dict):
+                    g.setdefault("source", "playbook")
     except (OSError, ValueError):
         pass
+    try:
+        dk_files = sorted((DATA / "betting-history" / "propline" /
+                           "dk_splits").glob("*.json"))
+        if dk_files:
+            dk_ts = dk_files[-1].stem
+            dk = _dk_games(json.loads(dk_files[-1].read_text()))
+    except (OSError, ValueError):
+        pass
+    source = _choose_splits_source(pb_ts, dk_ts)
+    games, ts = (dk, dk_ts) if source == "draftkings" else (pb, pb_ts)
+    if not games and (pb or dk):
+        # Chosen source file was empty or unreadable; show
+        # the other source rather than no splits at all.
+        games, ts, source = ((pb, pb_ts, "playbook") if dk_ts and not dk
+                             else (dk, dk_ts, "draftkings"))
     try:
         pp_files = sorted((DATA / "betting-history" /
                            "propline").glob("*.json"))
@@ -2615,9 +2759,10 @@ def _load_betting():
             pp = json.loads(pp_files[-1].read_text())
     except (OSError, ValueError):
         pass
-    _BETTING_CACHE["pb"], _BETTING_CACHE["pp"] = pb, pp
+    _BETTING_CACHE["pb"], _BETTING_CACHE["pp"] = games, pp
     _BETTING_CACHE["ts"] = ts
-    return pb, pp, ts
+    _BETTING_CACHE["source"] = source
+    return games, pp, ts
 
 
 def _betting_for(r):
@@ -2670,16 +2815,22 @@ def _betting_morning_line(r, game):
     if not ts:
         return None, None
     day = ts[:10]
+    source = (game or {}).get("source") or _BETTING_CACHE.get(
+        "source", "playbook")
+    subdir = (("propline", "dk_splits") if source == "draftkings"
+              else ("playbook_splits",))
     try:
-        files = sorted((DATA / "betting-history" /
-                        "playbook_splits").glob(f"{day}*.json"))
+        files = sorted((DATA / "betting-history").joinpath(
+            *subdir).glob(f"{day}*.json"))
     except OSError:
         return None, None
     if len(files) < 2:
         return None, None
     hs, aws = r.get("home_short", ""), r.get("away_short", "")
     try:
-        first = json.loads(files[0].read_text()).get("data", []) or []
+        payload = json.loads(files[0].read_text())
+        first = (_dk_games(payload) if source == "draftkings"
+                 else payload.get("data", []) or [])
     except (OSError, ValueError):
         return None, None
     for g in first:
@@ -2712,11 +2863,26 @@ def _betting_day(day):
     iso = f"{day[:4]}-{day[4:6]}-{day[6:8]}"
     pb_last, pp_last, pb_first = [], [], []
     try:
-        files = sorted((DATA / "betting-history" /
-                        "playbook_splits").glob(f"{iso}*.json"))
+        pb_files = sorted((DATA / "betting-history" /
+                           "playbook_splits").glob(f"{iso}*.json"))
+        dk_files = sorted((DATA / "betting-history" / "propline" /
+                           "dk_splits").glob(f"{iso}*.json"))
+        source = _choose_splits_source(
+            pb_files[-1].stem if pb_files else "",
+            dk_files[-1].stem if dk_files else "")
+        files = dk_files if source == "draftkings" else pb_files
         if files:
-            pb_first = json.loads(files[0].read_text()).get("data", []) or []
-            pb_last = json.loads(files[-1].read_text()).get("data", []) or []
+            def _games(path):
+                payload = json.loads(path.read_text())
+                if source == "draftkings":
+                    return _dk_games(payload)
+                games = payload.get("data", []) or []
+                for g in games:
+                    if isinstance(g, dict):
+                        g.setdefault("source", "playbook")
+                return games
+            pb_first = _games(files[0])
+            pb_last = _games(files[-1])
     except (OSError, ValueError):
         pass
     try:
@@ -2920,7 +3086,8 @@ def _betting_points(r, bets_h, money_h, pin, model_h, mkt_h, morning):
     return our, pts
 
 
-def _betting_bars_html(bets_h, money_h, home, away):
+def _betting_bars_html(bets_h, money_h, home, away,
+                       source_label="Playbook splits"):
     """Two bars, Bets % and Money %, spread splits only.
     Dec 9, 2026, Ron asked for them back: they were in the
     dark snapshot preview, but the live panel shipped
@@ -2950,7 +3117,8 @@ def _betting_bars_html(bets_h, money_h, home, away):
         f"{_row('Bets', bets_h, '#ff6b5e')}"
         f"{_row('Money', money_h, '#2fd673')}"
         f"<p style=\"color:#9aa7b4;font-size:13px;margin:6px 0 0\">"
-        f"Spread splits, not moneyline.</p></div>")
+        f"Spread splits, not moneyline. "
+        f"{html.escape(source_label)}.</p></div>")
 
 
 def _betting_html(r):
@@ -2985,7 +3153,8 @@ def _betting_html(r):
         }[kind]
         return (f"<div style=\"padding:3px 0\"><span style=\"color:{color};"
                 f"font-weight:700\">{mark}</span> {html.escape(text)}</div>")
-    bars = _betting_bars_html(bets_h, money_h, home, away)
+    bars = _betting_bars_html(bets_h, money_h, home, away,
+                              _splits_source_label())
     head = (f"<p><strong>Betting data for our pick ({html.escape(our)}):</strong></p>"
             if our else "<p><strong>Betting data:</strong></p>")
     out = [head, bars]
@@ -3103,7 +3272,9 @@ def _ou_html(r):
         lines = game.get("lines") or {}
         if isinstance(lines.get("total"), (int, float)):
             mkt_total = float(lines["total"])
-            mkt_source = "Playbook"
+            mkt_source = ("DraftKings"
+                          if game.get("source") == "draftkings"
+                          else "Playbook")
             price = lines.get("totalPrice") or {}
             if price.get("over") is not None \
                     and price.get("under") is not None:
@@ -3182,9 +3353,11 @@ def _ou_html(r):
                           else 100 - bets_over)
             money_share = (money_over if side == "Over"
                            else 100 - money_over)
+            src = ("DraftKings" if game.get("source") == "draftkings"
+                   else "Playbook")
             notes.append(
-                f"Total splits: {bets_share:.0f}% of bets and "
-                f"{money_share:.0f}% of money on the {side}.")
+                f"Total splits ({src}): {bets_share:.0f}% of bets "
+                f"and {money_share:.0f}% of money on the {side}.")
     notes.append(
         "Model total is expected possessions times each "
         "offense against the other defense. Home court "
@@ -3256,7 +3429,10 @@ def _matchup_summary_html(r, pick):
     book_spreads = _book_lines(r, ev)
     cells = (
         _cell("Model", model_h, _sub(model_h, missing=""))
-        + _cell("Market", mkt_v, _sub(mkt_v, "Playbook"))
+        + _cell("Market", mkt_v,
+                _sub(mkt_v,
+                     "DraftKings" if (game or {}).get("source")
+                     == "draftkings" else "Playbook"))
         + _cell("Pinnacle", pin_v, _sub(pin_v, "sharp book"))
         + _cell("Torvik", tv_h, _sub(tv_h, missing="No Torvik data"))
         + "".join(
