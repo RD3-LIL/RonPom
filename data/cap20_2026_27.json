@@ -21,7 +21,7 @@
     {
       "rank": 4,
       "team": "Vanderbilt Commodores",
-      "net": 31.5
+      "net": 31.6
     },
     {
       "rank": 5,
@@ -31,22 +31,22 @@
     {
       "rank": 6,
       "team": "Kansas Jayhawks",
-      "net": 31.1
+      "net": 31.3
     },
     {
       "rank": 7,
-      "team": "UCLA Bruins",
+      "team": "Florida Gators",
       "net": 30.7
     },
     {
       "rank": 8,
-      "team": "Florida Gators",
+      "team": "UCLA Bruins",
       "net": 30.7
     },
     {
       "rank": 9,
       "team": "Utah State Aggies",
-      "net": 30.5
+      "net": 30.4
     },
     {
       "rank": 10,
@@ -67,18 +67,18 @@
     },
     {
       "rank": 3,
+      "team": "Duke Blue Devils",
+      "net": 25.7
+    },
+    {
+      "rank": 4,
       "team": "Arizona Wildcats",
       "net": 25.4
     },
     {
-      "rank": 4,
-      "team": "Duke Blue Devils",
-      "net": 25.2
-    },
-    {
       "rank": 5,
       "team": "Kansas Jayhawks",
-      "net": 24.1
+      "net": 24.2
     },
     {
       "rank": 6,
@@ -88,22 +88,22 @@
     {
       "rank": 7,
       "team": "Michigan State Spartans",
-      "net": 22.6
+      "net": 22.7
     },
     {
       "rank": 8,
-      "team": "St. John's Red Storm",
-      "net": 22.5
+      "team": "Virginia Cavaliers",
+      "net": 22.4
     },
     {
       "rank": 9,
-      "team": "Virginia Cavaliers",
-      "net": 22.5
+      "team": "Vanderbilt Commodores",
+      "net": 22.3
     },
     {
       "rank": 10,
-      "team": "Vanderbilt Commodores",
-      "net": 22.2
+      "team": "Indiana Hoosiers",
+      "net": 21.6
     }
   ]
 }

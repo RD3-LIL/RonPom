@@ -603,3 +603,44 @@ game_date,home,away,phase,source,grab_at,spread_bets_home,spread_money_home,tota
 20261229,Utah Utes,Air Force Falcons,forward,draftkings,2026-12-30T01:30:00Z,63.0,73.0,40.0,0.0,162.5,0,0,,0,,1,1,1,,0
 20261229,Vanderbilt Commodores,Alcorn State Braves,forward,draftkings,2026-12-29T23:31:00Z,68.0,53.0,50.0,12.0,166.5,1,0,,,,,0,1,,
 20261229,Villanova Wildcats,Fairleigh Dickinson Knights,forward,draftkings,2026-12-29T23:31:00Z,59.0,24.0,58.0,74.0,146.5,1,0,,1,0,1,1,0,,1
+20261230,Bucknell Bison,Colgate Raiders,forward,draftkings,2026-12-30T23:31:00Z,48.0,87.0,70.0,66.0,140.5,0,,1,,,1,0,,0,1
+20261230,Cleveland State Vikings,Wright State Raiders,forward,draftkings,2026-12-30T23:31:00Z,62.0,18.0,76.0,94.0,150.5,1,1,0,1,,,1,1,0,
+20261230,Dayton Flyers,La Salle Explorers,forward,draftkings,2026-12-30T23:31:00Z,67.0,53.0,41.0,4.0,144.5,0,0,,,,0,0,0,,0
+20261230,DePaul Blue Demons,Seton Hall Pirates,forward,draftkings,2026-12-30T18:01:00Z,28.0,22.0,75.0,10.0,130.5,,0,0,,,,,1,1,
+20261230,Detroit Mercy Titans,Milwaukee Panthers,forward,draftkings,2026-12-30T23:31:00Z,52.0,52.0,57.0,13.0,153.5,,0,,,,0,,1,,1
+20261230,Duquesne Dukes,Davidson Wildcats,forward,draftkings,2026-12-30T23:31:00Z,56.0,96.0,67.0,100.0,135.5,0,1,,0,,1,1,1,,0
+20261230,Fordham Rams,Saint Louis Billikens,forward,draftkings,2026-12-30T23:31:00Z,54.0,60.0,68.0,65.0,152.5,,,,,1,,,,,
+20261230,George Mason Patriots,Richmond Spiders,forward,draftkings,2026-12-30T23:31:00Z,53.0,96.0,62.0,53.0,145.5,1,,,1,,,1,,,
+20261230,Georgetown Hoyas,Xavier Musketeers,forward,draftkings,2026-12-30T23:31:00Z,53.0,42.0,91.0,90.0,158.5,0,,0,,,1,0,,1,1
+20261230,Georgia Tech Yellow Jackets,Duke Blue Devils,forward,draftkings,2026-12-30T23:31:00Z,39.0,71.0,71.0,64.0,151.5,1,,1,,,1,0,,1,0
+20261230,Holy Cross Crusaders,Army Black Knights,forward,draftkings,2026-12-30T18:01:00Z,62.0,81.0,80.0,98.0,143.5,0,0,1,0,,0,1,1,0,1
+20261230,Lehigh Mountain Hawks,American University Eagles,forward,draftkings,2026-12-30T18:01:00Z,78.0,99.0,0.0,0.0,142.5,0,,1,0,0,0,1,,1,1
+20261230,Little Rock Trojans,Stetson Hatters,forward,draftkings,2026-12-30T23:31:00Z,61.0,11.0,67.0,29.0,157.5,1,0,,1,,1,1,0,,1
+20261230,Loyola Chicago Ramblers,George Washington Revolutionaries,forward,draftkings,2026-12-30T23:31:00Z,73.0,59.0,100.0,100.0,141.5,1,,0,1,,1,1,,0,1
+20261230,Loyola Maryland Greyhounds,Boston University Terriers,forward,draftkings,2026-12-30T18:01:00Z,20.0,8.0,93.0,55.0,139.5,0,0,0,,,1,0,0,0,1
+20261230,Massachusetts Minutemen,Akron Zips,forward,draftkings,2026-12-30T22:19:00Z,46.0,6.0,33.0,1.0,157.5,1,1,,1,,,1,1,,
+20261230,Memphis Tigers,East Carolina Pirates,forward,draftkings,2026-12-31T01:30:00Z,57.0,18.0,82.0,79.0,156.5,1,,0,,,1,0,,1,0
+20261230,Mercer Bears,East Tennessee State Buccaneers,forward,draftkings,2026-12-30T22:19:00Z,60.0,16.0,47.0,32.0,155.5,1,0,,1,,0,1,1,,0
+20261230,Michigan Wolverines,Toledo Rockets,forward,draftkings,2026-12-30T12:01:00Z,69.0,45.0,50.0,10.0,167.5,0,1,,0,,0,1,1,,1
+20261230,Navy Midshipmen,Lafayette Leopards,forward,draftkings,2026-12-30T18:01:00Z,67.0,29.0,50.0,99.0,133.5,0,1,,,1,0,0,1,,0
+20261230,Nebraska Cornhuskers,New Haven Chargers,forward,draftkings,2026-12-30T18:01:00Z,78.0,92.0,86.0,18.0,141.5,1,0,0,,,,0,1,1,
+20261230,North Carolina Tar Heels,California Golden Bears,forward,draftkings,2026-12-30T18:01:00Z,71.0,57.0,95.0,100.0,155.5,0,,1,,,,0,,1,
+20261230,Notre Dame Fighting Irish,Stanford Cardinal,forward,draftkings,2026-12-30T18:01:00Z,87.0,98.0,87.0,87.0,141.5,1,,1,,,1,0,,0,0
+20261230,Oakland Golden Grizzlies,Green Bay Phoenix,forward,draftkings,2026-12-30T23:31:00Z,43.0,6.0,77.0,86.0,150.5,0,,1,0,,1,1,,0,0
+20261230,Ohio State Buckeyes,Oregon Ducks,forward,draftkings,2026-12-30T18:01:00Z,64.0,51.0,70.0,2.0,161.5,0,0,0,0,,,1,1,1,
+20261230,Providence Friars,St. John's Red Storm,forward,draftkings,2026-12-30T22:19:00Z,26.0,28.0,40.0,2.0,155.5,,1,,,,,,1,,
+20261230,Purdue Boilermakers,USC Trojans,forward,draftkings,2026-12-30T22:19:00Z,46.0,82.0,69.0,94.0,144.5,1,1,,1,,1,1,1,,1
+20261230,Purdue Fort Wayne Mastodons,Robert Morris Colonials,forward,draftkings,2026-12-30T23:31:00Z,34.0,20.0,50.0,23.0,140.5,1,1,,,,,0,0,,
+20261230,Rice Owls,Temple Owls,forward,draftkings,2026-12-30T18:01:00Z,74.0,97.0,75.0,63.0,152.5,1,1,1,1,,,1,0,0,
+20261230,SIU Edwardsville Cougars,Lindenwood Lions,forward,draftkings,2026-12-31T01:30:00Z,58.0,90.0,100.0,100.0,138.5,1,,1,1,,0,1,,1,0
+20261230,Saint Joseph's Hawks,Rhode Island Rams,forward,draftkings,2026-12-30T23:31:00Z,58.0,77.0,80.0,97.0,142.5,1,0,1,,,0,0,0,1,1
+20261230,St. Bonaventure Bonnies,VCU Rams,forward,draftkings,2026-12-30T23:31:00Z,56.0,80.0,71.0,4.0,145.5,1,1,1,1,,,1,0,0,
+20261230,Tulsa Golden Hurricane,South Florida Bulls,forward,draftkings,2026-12-30T23:31:00Z,56.0,95.0,83.0,100.0,159.5,0,1,0,0,,0,1,0,1,1
+20261230,UAB Blazers,Tulane Green Wave,forward,draftkings,2026-12-30T23:31:00Z,63.0,69.0,67.0,79.0,150.5,,1,,,,0,,1,,1
+20261230,UNC Greensboro Spartans,The Citadel Bulldogs,forward,draftkings,2026-12-30T23:31:00Z,61.0,96.0,75.0,55.0,142.5,1,0,0,1,1,,1,0,0,
+20261230,VMI Keydets,Furman Paladins,forward,draftkings,2026-12-30T22:19:00Z,44.0,24.0,70.0,96.0,154.5,0,1,0,0,,1,1,0,1,0
+20261230,Virginia Tech Hokies,Louisville Cardinals,forward,draftkings,2026-12-30T23:31:00Z,53.0,89.0,83.0,98.0,146.5,0,1,0,0,,1,1,1,0,0
+20261230,Western Carolina Catamounts,Chattanooga Mocs,forward,draftkings,2026-12-30T12:01:00Z,47.0,88.0,67.0,39.0,147.5,0,1,,,1,0,0,0,,0
+20261230,Wisconsin Badgers,Colorado State Rams,forward,draftkings,2026-12-30T23:31:00Z,74.0,81.0,71.0,3.0,149.5,,1,1,,0,,,0,0,
+20261230,Wofford Terriers,Tennessee Tech Golden Eagles,forward,draftkings,2026-12-30T22:19:00Z,47.0,81.0,56.0,82.0,172.5,1,0,,1,,1,1,1,,1
+20261230,Youngstown State Penguins,Northern Illinois Huskies,forward,draftkings,2026-12-30T22:19:00Z,31.0,75.0,64.0,76.0,146.5,0,1,,0,1,1,1,1,,0
