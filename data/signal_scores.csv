@@ -687,3 +687,22 @@ game_date,home,away,phase,source,grab_at,spread_bets_home,spread_money_home,tota
 20261231,California Baptist Lancers,UC Santa Barbara Gauchos,forward,playbook,2027-01-01T01:30:00Z,34,35,35,57,139.5,,0,,,,,,1,,
 20261231,Idaho Vandals,Utah Tech Trailblazers,forward,playbook,2027-01-01T01:30:00Z,34,29,45,37,155.5,,,,,,1,,,,1
 20261231,Southern Indiana Screaming Eagles,Tennessee State Tigers,forward,playbook,2027-01-01T01:30:00Z,32,24,57,47,150.5,,1,,,,,,1,,
+20270101,Belmont Bruins,UIC Flames,forward,draftkings,2027-01-01T21:01:00Z,74.0,97.0,42.0,83.0,136.5,1,1,,1,,1,1,1,,1
+20270101,Longwood Lancers,Charleston Southern Buccaneers,forward,draftkings,2027-01-01T21:01:00Z,64.0,74.0,31.0,23.0,162.5,0,,,0,0,0,1,,,1
+20270101,Manhattan Jaspers,Merrimack Warriors,forward,draftkings,2027-01-01T18:00:00Z,41.0,29.0,67.0,59.0,133.5,0,,,,,1,0,,,1
+20270101,Marist Red Foxes,Canisius Golden Griffins,forward,draftkings,2027-01-01T18:00:00Z,49.0,51.0,69.0,51.0,130.5,,0,,,,0,,0,,0
+20270101,Murray State Racers,Drake Bulldogs,forward,draftkings,2027-01-01T18:00:00Z,71.0,81.0,38.0,90.0,155.5,1,0,,1,,0,1,0,,0
+20270101,Quinnipiac Bobcats,Saint Peter's Peacocks,forward,draftkings,2027-01-01T18:00:00Z,85.0,93.0,69.0,61.0,130.5,,,,,,0,,,,1
+20270101,Radford Highlanders,Presbyterian Blue Hose,forward,draftkings,2027-01-01T18:00:00Z,44.0,45.0,62.0,100.0,139.5,,1,,,,,,1,,
+20270101,Rider Broncs,Fairfield Stags,forward,draftkings,2027-01-01T23:31:00Z,38.0,63.0,42.0,41.0,137.5,0,,,0,,,1,,,
+20270101,Sacred Heart Pioneers,Niagara Purple Eagles,forward,draftkings,2027-01-01T18:00:00Z,62.0,41.0,41.0,86.0,155.5,0,1,,,1,,0,1,,
+20270101,Siena Saints,Iona Gaels,forward,draftkings,2027-01-01T18:00:00Z,82.0,93.0,10.0,0.0,165.5,1,1,0,1,,,1,1,0,
+20270101,Winthrop Eagles,Gardner-Webb Runnin' Bulldogs,forward,draftkings,2027-01-01T18:00:00Z,71.0,46.0,31.0,98.0,154.5,0,1,,,,,0,1,,
+20270101,Belmont Bruins,UIC Flames,forward,playbook,2027-01-01T01:30:00Z,48,46,46,38,136.5,,,,,,,,,,
+20270101,Manhattan Jaspers,Merrimack Warriors,forward,playbook,2027-01-01T01:30:00Z,48,46,53,49,134.5,,,,,,,,,,
+20270101,Marist Red Foxes,Canisius Golden Griffins,forward,playbook,2027-01-01T01:30:00Z,62,68,37,31,131.5,,,,,,,,,,
+20270101,Murray State Racers,Drake Bulldogs,forward,playbook,2027-01-01T01:30:00Z,63,68,55,52,152.5,,,,,,,,,,
+20270101,Quinnipiac Bobcats,Saint Peter's Peacocks,forward,playbook,2027-01-01T01:30:00Z,51,54,55,59,130.5,,,,,,,,,,
+20270101,Rider Broncs,Fairfield Stags,forward,playbook,2027-01-01T23:31:00Z,53,61,42,29,138.5,,0,,,,,,0,,
+20270101,Sacred Heart Pioneers,Niagara Purple Eagles,forward,playbook,2027-01-01T01:30:00Z,52,54,55,59,154.5,,,,,,,,,,
+20270101,Siena Saints,Iona Gaels,forward,playbook,2027-01-01T01:30:00Z,59,64,57,53,162.5,,,,,,,,,,
